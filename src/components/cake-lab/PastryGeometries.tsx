@@ -18,8 +18,14 @@ import { createFlutedRosetteGeometry } from "./SmartPipingEngine";
 
 // --- PROCEDURAL PASTRY TEXTURES (MATERIAL TRUTH) ---
 
+let cachedFrostingBumpMap: THREE.CanvasTexture | null = null;
+let cachedCrumbBumpMap: THREE.CanvasTexture | null = null;
+const cakeGeometryCache = new Map<string, THREE.BufferGeometry>();
+
 export function createFrostingBumpMap(): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
+  if (cachedFrostingBumpMap) return cachedFrostingBumpMap;
+
   const size = 512;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -55,11 +61,14 @@ export function createFrostingBumpMap(): THREE.CanvasTexture | null {
   texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(2, 1);
   texture.needsUpdate = true;
+  cachedFrostingBumpMap = texture;
   return texture;
 }
 
 export function createCrumbBumpMap(): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
+  if (cachedCrumbBumpMap) return cachedCrumbBumpMap;
+
   const size = 512;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -105,6 +114,7 @@ export function createCrumbBumpMap(): THREE.CanvasTexture | null {
   texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(3, 3);
   texture.needsUpdate = true;
+  cachedCrumbBumpMap = texture;
   return texture;
 }
 
@@ -113,6 +123,10 @@ export function createArtisanalCakeGeometry(
   height: number = 1.0,
   bevelRadius: number = 0.04
 ): THREE.BufferGeometry {
+  const cacheKey = `${radius.toFixed(3)}_${height.toFixed(3)}_${bevelRadius.toFixed(3)}`;
+  const cached = cakeGeometryCache.get(cacheKey);
+  if (cached) return cached;
+
   const points: THREE.Vector2[] = [];
   const halfH = height / 2;
   const segments = 8;
@@ -140,10 +154,13 @@ export function createArtisanalCakeGeometry(
   }
   points.push(new THREE.Vector2(0, halfH));
 
-  const geom = new THREE.LatheGeometry(points, 64);
+  const geom = new THREE.LatheGeometry(points, 48);
   geom.computeVertexNormals();
+  cakeGeometryCache.set(cacheKey, geom);
   return geom;
 }
+
+const lambethShellCache = new Map<string, THREE.BufferGeometry>();
 
 /**
  * Fluted Lambeth Shell Geometry for Royal Wilton #21 borders.
@@ -154,6 +171,10 @@ export function createLambethShellGeometry(
   baseRadius: number = 0.055,
   length: number = 0.38
 ): THREE.BufferGeometry {
+  const cacheKey = `${baseRadius.toFixed(3)}_${length.toFixed(3)}`;
+  const cached = lambethShellCache.get(cacheKey);
+  if (cached) return cached;
+
   const geom = new THREE.BufferGeometry();
   const segments = 16;
   const points = 8;
@@ -226,14 +247,20 @@ export function createLambethShellGeometry(
   geom.setIndex(indices);
   geom.computeVertexNormals();
 
+  lambethShellCache.set(cacheKey, geom);
   return geom;
 }
+
+const cherryGeometryCache = new Map<number, THREE.BufferGeometry>();
 
 /**
  * Realistic Cherry Geometry (Indented stem cavity & subtle heart-shaped plumpness)
  */
 export function createRealisticCherryGeometry(radius: number = 0.13): THREE.BufferGeometry {
-  const geom = new THREE.SphereGeometry(radius, 32, 32);
+  const cached = cherryGeometryCache.get(radius);
+  if (cached) return cached;
+
+  const geom = new THREE.SphereGeometry(radius, 24, 24);
   const pos = geom.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);

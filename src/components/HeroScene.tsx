@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useMemo } from "react";
+import React, { useRef, useMemo, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, MeshDistortMaterial, Sphere } from "@react-three/drei";
 import * as THREE from "three";
@@ -19,14 +19,14 @@ function FloatingPastry() {
   return (
     <group ref={cakeGroup} position={[0, -0.2, 0]}>
       {/* Base Cake Sponge */}
-      <mesh position={[0, -0.6, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[1.8, 1.8, 0.7, 64]} />
+      <mesh position={[0, -0.6, 0]}>
+        <cylinderGeometry args={[1.8, 1.8, 0.7, 32]} />
         <meshStandardMaterial color="#FFF9E6" roughness={0.35} metalness={0.05} />
       </mesh>
 
       {/* Middle Icing Cream (Pastel Pink with Distort Material) */}
-      <mesh position={[0, -0.15, 0]} castShadow>
-        <cylinderGeometry args={[1.5, 1.5, 0.6, 64]} />
+      <mesh position={[0, -0.15, 0]}>
+        <cylinderGeometry args={[1.5, 1.5, 0.6, 32]} />
         <MeshDistortMaterial
           color="#FFAEC9"
           speed={1.5}
@@ -37,15 +37,15 @@ function FloatingPastry() {
       </mesh>
 
       {/* Top Tier (Baby Blue Cream) */}
-      <mesh position={[0, 0.25, 0]} castShadow>
-        <cylinderGeometry args={[1.1, 1.1, 0.45, 64]} />
+      <mesh position={[0, 0.25, 0]}>
+        <cylinderGeometry args={[1.1, 1.1, 0.45, 32]} />
         <meshStandardMaterial color="#BDE0FE" roughness={0.2} metalness={0.05} />
       </mesh>
 
       {/* Glossy Cherry on Top */}
       <Float speed={2.5} rotationIntensity={0.6} floatIntensity={0.6}>
         <group position={[0, 0.75, 0]}>
-          <Sphere args={[0.26, 32, 32]} castShadow>
+          <Sphere args={[0.26, 24, 24]}>
             <meshPhysicalMaterial
               color="#FF1A4B"
               roughness={0.08}
@@ -66,7 +66,7 @@ function FloatingPastry() {
 }
 
 // Pastel Floating Sprinkles Particles Cloud
-function SprinklesParticles({ count = 120 }) {
+function SprinklesParticles({ count = 60 }) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
@@ -84,6 +84,17 @@ function SprinklesParticles({ count = 120 }) {
     }));
   }, [count]);
 
+  // Set colors once on mount to avoid re-uploading buffer to GPU every single frame
+  useEffect(() => {
+    if (!meshRef.current) return;
+    particles.forEach((p, i) => {
+      meshRef.current?.setColorAt(i, p.color);
+    });
+    if (meshRef.current.instanceColor) {
+      meshRef.current.instanceColor.needsUpdate = true;
+    }
+  }, [particles]);
+
   useFrame((state) => {
     if (!meshRef.current) return;
     const t = state.clock.getElapsedTime();
@@ -98,11 +109,9 @@ function SprinklesParticles({ count = 120 }) {
       dummy.rotation.y = p.rot[1] + t * 0.15;
       dummy.updateMatrix();
       meshRef.current?.setMatrixAt(i, dummy.matrix);
-      meshRef.current?.setColorAt(i, p.color);
     });
 
     meshRef.current.instanceMatrix.needsUpdate = true;
-    if (meshRef.current.instanceColor) meshRef.current.instanceColor.needsUpdate = true;
   });
 
   return (
@@ -116,7 +125,7 @@ function SprinklesParticles({ count = 120 }) {
 import { useInView } from "./common/useInView";
 
 export default function HeroScene() {
-  const [sectionRef, isInView] = useInView<HTMLElement>({ rootMargin: "200px 0px" });
+  const [sectionRef, isInView] = useInView<HTMLElement>({ rootMargin: "0px 0px" });
 
   return (
     <section ref={sectionRef} className="relative w-full min-h-screen flex items-center justify-center pt-20 pb-16 overflow-hidden">
@@ -125,19 +134,19 @@ export default function HeroScene() {
         <Canvas
           camera={{ position: [0, 1.2, 4.8], fov: 42 }}
           frameloop={isInView ? "always" : "never"}
-          dpr={[1, 1.5]}
+          dpr={[1, 1.15]}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         >
           {/* Pastel Lighting Studio */}
           <ambientLight intensity={1.1} />
-          <directionalLight position={[6, 8, 6]} intensity={1.6} color="#FFF5EA" castShadow />
+          <directionalLight position={[6, 8, 6]} intensity={1.6} color="#FFF5EA" />
           {/* Rim light 1: Cotton Candy Pink */}
           <pointLight position={[-4, 3, -2]} intensity={2.2} color="#FFAEC9" />
           {/* Rim light 2: Sky Blue */}
           <pointLight position={[4, 2, -3]} intensity={1.8} color="#A0C4FF" />
 
           <FloatingPastry />
-          <SprinklesParticles count={100} />
+          <SprinklesParticles count={60} />
         </Canvas>
       </div>
 
@@ -146,7 +155,7 @@ export default function HeroScene() {
         {/* Academic Capstone Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel border border-wishes-pink/70 text-wishes-chocolate text-xs font-bold shadow-pastel mb-6">
           <Heart className="w-3.5 h-3.5 text-wishes-cherry animate-pulse" />
-          <span>FPT Capstone Project 2026 • GFA26GD60 • Nguyễn Hồng Thu Phương</span>
+          <span>FPT Capstone Project 2026 • GFA26GD60 • Dương Thị Thảo Quyên</span>
         </div>
 
         {/* Cinematic Main Title */}

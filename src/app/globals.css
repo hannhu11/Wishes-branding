@@ -103,3 +103,16 @@ html, body {
   background-image: radial-gradient(rgba(74, 46, 27, 0.04) 1px, transparent 0);
   background-size: 24px 24px;
 }
+
+/* GPU Layer Promotion & Jitter Prevention */
+.gpu-accelerated {
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Canvas Interaction & Rendering Optimization */
+canvas {
+  touch-action: none;
+}
+

@@ -1,60 +1,94 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 export default function CustomCursor() {
-  const [position, setPosition] = useState({ x: -100, y: -100 });
-  const [isHovering, setIsHovering] = useState(false);
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLSpanElement>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const posRef = useRef({ x: -100, y: -100 });
+  const rafIdRef = useRef<number | null>(null);
+  const isHoveringRef = useRef(false);
+  const lastCheckTimeRef = useRef(0);
 
   useEffect(() => {
     // Only enable on fine pointer devices (desktop mouse)
-    if (window.matchMedia("(pointer: coarse)").matches) return;
+    if (typeof window === "undefined" || window.matchMedia("(pointer: coarse)").matches) return;
 
     setIsVisible(true);
 
-    const onMouseMove = (e: MouseEvent) => {
-      setPosition({ x: e.clientX, y: e.clientY });
+    const updatePosition = () => {
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate3d(${posRef.current.x}px, ${posRef.current.y}px, 0) translate(-50%, -50%)`;
+      }
+      rafIdRef.current = null;
+    };
 
-      // Check if hovering interactive element
-      const target = e.target as HTMLElement;
-      if (
-        target.closest("button") ||
-        target.closest("a") ||
-        target.closest("input") ||
-        target.closest("[data-cursor='pointer']")
-      ) {
-        setIsHovering(true);
-      } else {
-        setIsHovering(false);
+    const onMouseMove = (e: MouseEvent) => {
+      posRef.current.x = e.clientX;
+      posRef.current.y = e.clientY;
+
+      if (!rafIdRef.current) {
+        rafIdRef.current = requestAnimationFrame(updatePosition);
+      }
+
+      // Throttle hover checks to once every 60ms to avoid DOM traversal overhead
+      const now = performance.now();
+      if (now - lastCheckTimeRef.current > 60) {
+        lastCheckTimeRef.current = now;
+        const target = e.target as HTMLElement | null;
+        const hovering = !!(
+          target &&
+          (target.closest("button") ||
+            target.closest("a") ||
+            target.closest("input") ||
+            target.closest("[data-cursor='pointer']"))
+        );
+
+        if (hovering !== isHoveringRef.current) {
+          isHoveringRef.current = hovering;
+          if (dotRef.current) {
+            if (hovering) {
+              dotRef.current.className =
+                "rounded-full border transition-all duration-150 w-12 h-12 bg-wishes-pink/30 scale-110 border-wishes-cherry shadow-pastel";
+            } else {
+              dotRef.current.className =
+                "rounded-full border transition-all duration-150 w-6 h-6 bg-wishes-blue/20 scale-100 border-wishes-pink";
+            }
+          }
+          if (badgeRef.current) {
+            badgeRef.current.style.display = hovering ? "block" : "none";
+          }
+        }
       }
     };
 
-    window.addEventListener("mousemove", onMouseMove);
-    return () => window.removeEventListener("mousemove", onMouseMove);
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+    };
   }, []);
 
   if (!isVisible) return null;
 
   return (
     <div
-      className="fixed pointer-events-none z-50 transition-transform duration-75 ease-out -translate-x-1/2 -translate-y-1/2"
-      style={{
-        left: `${position.x}px`,
-        top: `${position.y}px`,
-      }}
+      ref={cursorRef}
+      className="fixed pointer-events-none z-50 top-0 left-0 will-change-transform"
+      style={{ transform: "translate3d(-100px, -100px, 0) translate(-50%, -50%)" }}
     >
       <div
-        className={`rounded-full border border-wishes-pink transition-all duration-300 ${
-          isHovering
-            ? "w-12 h-12 bg-wishes-pink/30 scale-125 border-wishes-cherry shadow-pastel"
-            : "w-6 h-6 bg-wishes-blue/20 scale-100"
-        }`}
+        ref={dotRef}
+        className="rounded-full border transition-all duration-150 w-6 h-6 bg-wishes-blue/20 scale-100 border-wishes-pink"
       />
-      {isHovering && (
-        <span className="absolute -top-3 left-6 text-[9px] font-bold text-wishes-cherry whitespace-nowrap animate-pulse">
-          Bite! ✨
-        </span>
-      )}
+      <span
+        ref={badgeRef}
+        style={{ display: "none" }}
+        className="absolute -top-3 left-6 text-[9px] font-bold text-wishes-cherry whitespace-nowrap animate-pulse"
+      >
+        Bite! ✨
+      </span>
     </div>
   );
 }

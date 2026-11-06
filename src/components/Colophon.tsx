@@ -34,7 +34,7 @@ export default function Colophon() {
           </div>
           <div className="text-wishes-cream/80">
             <span className="text-wishes-cream/50 block text-[10px] uppercase">Sinh viên thực hiện:</span>
-            <strong className="text-white text-sm">Nguyễn Hồng Thu Phương</strong> (MSSV / Code: <code className="text-wishes-mint font-mono">PHUONGNHT8</code>)
+            <strong className="text-white text-sm">Dương Thị Thảo Quyên</strong> (MSSV / Code: <code className="text-wishes-mint font-mono">QUYENDTT</code>)
           </div>
           <div className="text-wishes-cream/80">
             <span className="text-wishes-cream/50 block text-[10px] uppercase">Chuyên ngành:</span>

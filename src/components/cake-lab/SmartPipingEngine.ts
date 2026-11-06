@@ -754,14 +754,20 @@ export function createTaperedFlutedTubeGeometry(
   return geom;
 }
 
+const rosetteGeometryCache = new Map<string, THREE.BufferGeometry>();
+
 /**
  * Creates a fluted star cream rosette / dollop for single-point taps.
  */
 export function createFlutedRosetteGeometry(
   radius: number = 0.05,
   points: number = 8,
-  rings: number = 10
+  rings: number = 8
 ): THREE.BufferGeometry {
+  const cacheKey = `${radius.toFixed(3)}_${points}_${rings}`;
+  const cached = rosetteGeometryCache.get(cacheKey);
+  if (cached) return cached;
+
   const geom = new THREE.BufferGeometry();
   const numVerticesPerRing = points * 2;
   const positions: number[] = [];
@@ -814,14 +820,19 @@ export function createFlutedRosetteGeometry(
   geom.setIndex(indices);
   geom.computeVertexNormals();
 
+  rosetteGeometryCache.set(cacheKey, geom);
   return geom;
 }
+
+let cachedPipingBumpMap: THREE.CanvasTexture | null = null;
 
 /**
  * Creates a procedural normal bump map for fluted star tip grooves.
  */
 export function createPipingBumpMap(): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
+  if (cachedPipingBumpMap) return cachedPipingBumpMap;
+
   const size = 256;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -852,5 +863,6 @@ export function createPipingBumpMap(): THREE.CanvasTexture | null {
   texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(1, 4);
   texture.needsUpdate = true;
+  cachedPipingBumpMap = texture;
   return texture;
 }

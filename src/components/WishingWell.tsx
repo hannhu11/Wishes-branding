@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef, useMemo } from "react";
+import React, { useState, useRef, useMemo, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Float, Sphere, Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -83,7 +83,34 @@ function CelestialRibbonGalaxy({
       points.push(new THREE.Vector3(x, y, z));
     }
     const curve = new THREE.CatmullRomCurve3(points, true, "centripetal");
-    return new THREE.TubeGeometry(curve, 100, 0.08, 16, true);
+    return new THREE.TubeGeometry(curve, 50, 0.08, 12, true);
+  }, []);
+
+  const stardustCount = 36;
+  const stardustMeshRef = useRef<THREE.InstancedMesh>(null);
+
+  useEffect(() => {
+    if (!stardustMeshRef.current) return;
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < stardustCount; i++) {
+      const angle = (i / stardustCount) * Math.PI * 2;
+      const r = 2.4 + Math.sin(i) * 0.8;
+      dummy.position.set(
+        Math.cos(angle) * r,
+        Math.sin(i * 3) * 1.2,
+        Math.sin(angle) * r
+      );
+      dummy.updateMatrix();
+      stardustMeshRef.current.setMatrixAt(i, dummy.matrix);
+      stardustMeshRef.current.setColorAt(
+        i,
+        new THREE.Color(i % 2 === 0 ? "#FFD166" : "#FFF9E6")
+      );
+    }
+    stardustMeshRef.current.instanceMatrix.needsUpdate = true;
+    if (stardustMeshRef.current.instanceColor) {
+      stardustMeshRef.current.instanceColor.needsUpdate = true;
+    }
   }, []);
 
   useFrame((state) => {
@@ -128,7 +155,7 @@ function CelestialRibbonGalaxy({
           >
             <Float speed={3} rotationIntensity={0.6} floatIntensity={0.4}>
               {/* Outer Glow Halo */}
-              <Sphere args={[isSelected ? 0.22 : 0.14, 24, 24]}>
+              <Sphere args={[isSelected ? 0.22 : 0.14, 20, 20]}>
                 <meshStandardMaterial
                   color={w.starColor}
                   emissive={w.starColor}
@@ -154,24 +181,11 @@ function CelestialRibbonGalaxy({
         );
       })}
 
-      {/* 4. Ambient Stardust Particles */}
-      {Array.from({ length: 45 }).map((_, i) => {
-        const angle = (i / 45) * Math.PI * 2;
-        const r = 2.4 + Math.sin(i) * 0.8;
-        return (
-          <mesh
-            key={i}
-            position={[
-              Math.cos(angle) * r,
-              (Math.sin(i * 3) * 1.2),
-              Math.sin(angle) * r,
-            ]}
-          >
-            <sphereGeometry args={[0.025, 8, 8]} />
-            <meshBasicMaterial color={i % 2 === 0 ? "#FFD166" : "#FFF9E6"} />
-          </mesh>
-        );
-      })}
+      {/* 4. Ambient Stardust Particles (Single Instanced Draw Call) */}
+      <instancedMesh ref={stardustMeshRef} args={[undefined, undefined, stardustCount]}>
+        <sphereGeometry args={[0.025, 8, 8]} />
+        <meshBasicMaterial />
+      </instancedMesh>
     </group>
   );
 }
@@ -181,7 +195,7 @@ function CelestialRibbonGalaxy({
 import { useInView } from "./common/useInView";
 
 export default function WishingWell() {
-  const [sectionRef, isInView] = useInView<HTMLElement>({ rootMargin: "200px 0px" });
+  const [sectionRef, isInView] = useInView<HTMLElement>({ rootMargin: "0px 0px" });
   const [authorName, setAuthorName] = useState("");
   const [wishText, setWishText] = useState("");
   const [wishes, setWishes] = useState<CommunityWish[]>(INITIAL_WISHES);
@@ -365,7 +379,7 @@ export default function WishingWell() {
             <Canvas
               camera={{ position: [0, 1.8, 5.0], fov: 45 }}
               frameloop={isInView ? "always" : "never"}
-              dpr={[1, 1.5]}
+              dpr={[1, 1.15]}
               gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
             >
               <ambientLight intensity={0.9} />

@@ -1,0 +1,567 @@
+"use client";
+
+import React, { useState, useRef, useEffect } from "react";
+import {
+  X,
+  Download,
+  Copy,
+  Check,
+  Sparkles,
+  Camera,
+  Layers,
+  Award,
+  RefreshCw,
+} from "lucide-react";
+import { CapturedAngles } from "./Cake3DScene";
+import { CakeShape } from "./types";
+
+interface StoryCardModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  capturedPhotos: CapturedAngles | null;
+  onRefreshCapture: () => Promise<CapturedAngles | null>;
+  cakeDetails: {
+    shape: CakeShape;
+    size: number;
+    spongeName: string;
+    geleeName: string;
+    mousseName: string;
+    frostingColor: string;
+    currentPantone: string;
+    pipingName: string;
+    customerName: string;
+    wishText: string;
+    price: string;
+    activePresetTitle?: string;
+  };
+}
+
+const SHAPE_NAMES: Record<CakeShape, string> = {
+  round: "Tròn Cổ Điển (Classic Round)",
+  heart: "Trái Tim Wonky (Sweetcore Heart)",
+  rectangle: "Chữ Nhật Baroque (Baroque Rectangle)",
+  "two-tier": "2 Tầng Cung Đình (Royal 2-Tier)",
+  "cat-y2k": "Mèo Ngầu Y2K (Cool Cat)",
+  "puppy-bow": "Cún Tai Cụp Nơ (Puppy Bow)",
+  "bunny-bow": "Thỏ Harajuku (Bunny Bow)",
+  "bear-face": "Gấu Bento Hàn (Bear Face)",
+  "cookie-bear": "Bánh Quy Gấu (Artisanal Bear)",
+  "croissant-bow": "Croissant Thắt Nơ (Bow Croissant)",
+  "cinnamon-roll": "Quế Cuộn Cốm Sao (Cinnamon Roll)",
+  "egg-tart": "Tart Trứng Custard (Egg Tart)",
+  cookie: "Bánh Quy Bơ (Butter Cookie)",
+  croissant: "Bánh Sừng Bò (French Croissant)",
+};
+
+export default function StoryCardModal({
+  isOpen,
+  onClose,
+  capturedPhotos,
+  onRefreshCapture,
+  cakeDetails,
+}: StoryCardModalProps) {
+  const [selectedAngle, setSelectedAngle] = useState<"iso" | "topDown" | "front">("iso");
+  const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [copied, setCopied] = useState<boolean>(false);
+  const cardPreviewRef = useRef<HTMLDivElement>(null);
+
+  if (!isOpen) return null;
+
+  const currentImage =
+    capturedPhotos?.[selectedAngle] ||
+    capturedPhotos?.iso ||
+    capturedPhotos?.front ||
+    null;
+
+  const shapeTitle = SHAPE_NAMES[cakeDetails.shape] || cakeDetails.shape;
+  const dedicatee = cakeDetails.customerName.trim() || "Bồ Công Anh";
+  const wishMessage = cakeDetails.wishText.trim() || "Make a wish, take a bite.";
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await onRefreshCapture();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  /**
+   * Generates a 1080x1920 high-res Instagram Story PNG using an offscreen canvas.
+   */
+  const generateHighResCanvas = async (): Promise<HTMLCanvasElement> => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1920;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas context not available");
+
+    // 1. Background Gradient (Luxury Sweetcore: Cream -> Soft Rose -> Sky Mist)
+    const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1920);
+    bgGrad.addColorStop(0, "#FFFDF9");
+    bgGrad.addColorStop(0.35, "#FFEBF0");
+    bgGrad.addColorStop(0.7, "#F4F0FF");
+    bgGrad.addColorStop(1, "#E8F4F8");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // Decorative Gingham Pattern Subtle Accents at Top and Bottom
+    ctx.fillStyle = "rgba(255, 174, 201, 0.12)";
+    for (let x = 0; x < 1080; x += 36) {
+      for (let y = 0; y < 1920; y += 36) {
+        if ((Math.floor(x / 36) + Math.floor(y / 36)) % 2 === 0) {
+          ctx.fillRect(x, y, 36, 36);
+        }
+      }
+    }
+
+    // 2. Decorative Double Outer Border
+    ctx.strokeStyle = "#4A2E1B";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(40, 40, 1000, 1840);
+
+    ctx.strokeStyle = "rgba(255, 107, 138, 0.4)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(52, 52, 976, 1816);
+
+    // Corner Ornaments
+    const drawCorner = (cx: number, cy: number, rot: number) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.fillStyle = "#FF4D6D";
+      ctx.font = "24px serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("✦", 0, 0);
+      ctx.restore();
+    };
+    drawCorner(52, 52, 0);
+    drawCorner(1028, 52, 0);
+    drawCorner(52, 1868, 0);
+    drawCorner(1028, 1868, 0);
+
+    // 3. Header: Brand Typography & Monogram
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#4A2E1B";
+    ctx.font = "italic 700 68px 'Playfair Display', Georgia, serif";
+    ctx.fillText("Wishes Boutique", 540, 160);
+
+    ctx.fillStyle = "#FF4D6D";
+    ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    ctx.letterSpacing = "6px";
+    ctx.fillText("HAUTE PÂTISSERIE • 3D DIGITAL TWIN", 540, 205);
+    ctx.letterSpacing = "0px";
+
+    ctx.fillStyle = "rgba(74, 46, 27, 0.65)";
+    ctx.font = "italic 400 22px 'Playfair Display', Georgia, serif";
+    ctx.fillText("“ Make a wish, take a bite. ”", 540, 245);
+
+    // Subtle divider
+    ctx.strokeStyle = "rgba(74, 46, 27, 0.2)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(340, 275);
+    ctx.lineTo(740, 275);
+    ctx.stroke();
+
+    // 4. Center 3D Cake Image Frame
+    const frameX = 140;
+    const frameY = 320;
+    const frameW = 800;
+    const frameH = 720;
+
+    // Soft glow shadow behind cake pedestal
+    const pedestalGlow = ctx.createRadialGradient(540, 800, 50, 540, 800, 420);
+    pedestalGlow.addColorStop(0, "rgba(255, 174, 201, 0.45)");
+    pedestalGlow.addColorStop(0.6, "rgba(160, 196, 255, 0.2)");
+    pedestalGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = pedestalGlow;
+    ctx.fillRect(40, 300, 1000, 760);
+
+    // Circular/Pill Frosted Glass Pedestal
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(540, 940, 360, 80, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(74, 46, 27, 0.12)";
+    ctx.fill();
+    ctx.restore();
+
+    // Draw the 3D snapshot
+    if (currentImage) {
+      await new Promise<void>((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          ctx.drawImage(img, frameX, frameY, frameW, frameH);
+          resolve();
+        };
+        img.onerror = () => resolve();
+        img.src = currentImage;
+      });
+    }
+
+    // 5. Cake Specification Badge
+    ctx.fillStyle = "#4A2E1B";
+    ctx.font = "700 36px 'Playfair Display', Georgia, serif";
+    ctx.fillText(`${shapeTitle} • ${cakeDetails.size}cm`, 540, 1100);
+
+    // Pantone Swatch Pill
+    const swatchW = 340;
+    const swatchH = 48;
+    const swatchX = 540 - swatchW / 2;
+    const swatchY = 1130;
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.beginPath();
+    ctx.roundRect(swatchX, swatchY, swatchW, swatchH, 24);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(74, 46, 27, 0.15)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Color dot
+    ctx.fillStyle = cakeDetails.frostingColor;
+    ctx.beginPath();
+    ctx.arc(swatchX + 28, swatchY + 24, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#4A2E1B";
+    ctx.font = "700 18px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      `${cakeDetails.currentPantone} (${cakeDetails.frostingColor.toUpperCase()})`,
+      swatchX + 52,
+      swatchY + 30
+    );
+
+    // 6. Recipe Composition Pills
+    ctx.textAlign = "center";
+    ctx.font = "500 20px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillStyle = "rgba(74, 46, 27, 0.85)";
+    ctx.fillText(
+      `Cốt: ${cakeDetails.spongeName}  •  Nhân: ${cakeDetails.geleeName}`,
+      540,
+      1225
+    );
+    ctx.fillText(
+      `Mousse: ${cakeDetails.mousseName}  •  Kem: ${cakeDetails.pipingName}`,
+      540,
+      1260
+    );
+
+    // 7. Dedication & Wish Calligraphy
+    const dedBoxY = 1310;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+    ctx.beginPath();
+    ctx.roundRect(140, dedBoxY, 800, 220, 24);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 174, 201, 0.5)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = "#FF4D6D";
+    ctx.font = "italic 700 28px 'Playfair Display', Georgia, serif";
+    ctx.fillText(`Thân tặng ${dedicatee}`, 540, dedBoxY + 55);
+
+    ctx.fillStyle = "#4A2E1B";
+    ctx.font = "italic 500 32px 'Playfair Display', Georgia, serif";
+    // Word wrap wish message if long
+    const words = `“ ${wishMessage} ”`.split(" ");
+    let line = "";
+    let lineY = dedBoxY + 115;
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + " ";
+      const metrics = ctx.measureText(testLine);
+      if (metrics.width > 720 && n > 0) {
+        ctx.fillText(line.trim(), 540, lineY);
+        line = words[n] + " ";
+        lineY += 42;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line.trim(), 540, lineY);
+
+    // 8. Seal & Bottom Graduation Credits
+    ctx.fillStyle = "#4A2E1B";
+    ctx.font = "700 16px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.letterSpacing = "2px";
+    ctx.fillText("CERTIFIED ARTISANAL DIGITAL CONFECTIONERY • 100% HANDCRAFTED", 540, 1610);
+    ctx.letterSpacing = "0px";
+
+    // Bottom Gold/Rose Bar
+    const gradBar = ctx.createLinearGradient(140, 0, 940, 0);
+    gradBar.addColorStop(0, "rgba(255, 107, 138, 0)");
+    gradBar.addColorStop(0.5, "rgba(255, 107, 138, 0.7)");
+    gradBar.addColorStop(1, "rgba(255, 107, 138, 0)");
+    ctx.fillStyle = gradBar;
+    ctx.fillRect(140, 1635, 800, 2);
+
+    // Author Credits (DƯƠNG THỊ THẢO QUYÊN)
+    ctx.fillStyle = "#FF4D6D";
+    ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("ĐỒ ÁN TỐT NGHIỆP THIẾT KẾ MỸ THUẬT SỐ • FPT FALL 2026", 540, 1680);
+
+    ctx.fillStyle = "#4A2E1B";
+    ctx.font = "700 26px 'Playfair Display', Georgia, serif";
+    ctx.fillText("Tác giả: DƯƠNG THỊ THẢO QUYÊN • MSSV: QUYENDTT", 540, 1720);
+
+    ctx.fillStyle = "rgba(74, 46, 27, 0.65)";
+    ctx.font = "500 18px monospace";
+    ctx.fillText("GFA26GD60 • WISHES 3D • the-bamboo-diplomat.online", 540, 1760);
+
+    return canvas;
+  };
+
+  const handleDownload = async () => {
+    setIsExporting(true);
+    try {
+      const canvas = await generateHighResCanvas();
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `wishes-story-${cakeDetails.shape}-${Date.now().toString().slice(-4)}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, "image/png");
+    } catch (err) {
+      console.error("Export failed:", err);
+      alert("Không thể xuất ảnh, vui lòng thử lại!");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleCopy = async () => {
+    try {
+      const canvas = await generateHighResCanvas();
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([
+            new ClipboardItem({ "image/png": blob }),
+          ]);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2500);
+        } else {
+          handleDownload();
+        }
+      }, "image/png");
+    } catch (err) {
+      console.warn("Clipboard copy failed, falling back to download:", err);
+      handleDownload();
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-fade-in">
+      <div className="relative w-full max-w-md rounded-[32px] bg-gradient-to-b from-[#FFFDF9] via-white to-wishes-pink/20 p-5 sm:p-6 border-4 border-white shadow-2xl flex flex-col items-center my-auto">
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/80 hover:bg-white text-wishes-chocolate/70 hover:text-wishes-chocolate flex items-center justify-center border border-wishes-chocolate/10 shadow-sm transition"
+          aria-label="Đóng"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        {/* Modal Header Tag */}
+        <div className="flex items-center gap-2 mb-3">
+          <span className="text-[10px] uppercase font-bold tracking-widest text-wishes-cherry bg-wishes-pink/30 px-3 py-1 rounded-full flex items-center gap-1.5 border border-wishes-pink/40">
+            <Sparkles className="w-3 h-3 text-wishes-cherry" />
+            Instagram Story Card • 9:16
+          </span>
+          <button
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="text-[10px] text-wishes-chocolate/70 hover:text-wishes-cherry flex items-center gap-1 bg-white px-2.5 py-1 rounded-full border border-wishes-chocolate/10 shadow-2xs transition"
+            title="Chụp lại góc 3D mới nhất"
+          >
+            <RefreshCw className={`w-3 h-3 ${isRefreshing ? "animate-spin" : ""}`} />
+            <span>Chụp lại</span>
+          </button>
+        </div>
+
+        {/* Angle View Switcher */}
+        <div className="flex items-center gap-1 bg-wishes-cream/80 p-1 rounded-xl border border-wishes-chocolate/10 mb-3 text-[11px] font-bold">
+          <button
+            onClick={() => setSelectedAngle("iso")}
+            className={`px-3 py-1 rounded-lg transition-all flex items-center gap-1 ${
+              selectedAngle === "iso"
+                ? "bg-wishes-cherry text-white shadow-xs"
+                : "text-wishes-chocolate/70 hover:text-wishes-chocolate"
+            }`}
+          >
+            <Camera className="w-3 h-3" />
+            3D Phối Cảnh
+          </button>
+          <button
+            onClick={() => setSelectedAngle("topDown")}
+            className={`px-3 py-1 rounded-lg transition-all flex items-center gap-1 ${
+              selectedAngle === "topDown"
+                ? "bg-wishes-cherry text-white shadow-xs"
+                : "text-wishes-chocolate/70 hover:text-wishes-chocolate"
+            }`}
+          >
+            <Layers className="w-3 h-3" />
+            Mặt Trên
+          </button>
+          <button
+            onClick={() => setSelectedAngle("front")}
+            className={`px-3 py-1 rounded-lg transition-all flex items-center gap-1 ${
+              selectedAngle === "front"
+                ? "bg-wishes-cherry text-white shadow-xs"
+                : "text-wishes-chocolate/70 hover:text-wishes-chocolate"
+            }`}
+          >
+            <Camera className="w-3 h-3" />
+            Trực Diện
+          </button>
+        </div>
+
+        {/* 9:16 Preview Card Container */}
+        <div
+          ref={cardPreviewRef}
+          className="relative w-full aspect-[9/16] max-h-[520px] rounded-2xl bg-gradient-to-b from-[#FFFDF9] via-[#FFEBF0]/70 to-[#E8F4F8]/80 p-4 sm:p-5 flex flex-col justify-between items-center text-center shadow-lg border-2 border-wishes-chocolate/20 overflow-hidden"
+        >
+          {/* Subtle Gingham / Decorative Overlay */}
+          <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[radial-gradient(#4A2E1B_1px,transparent_1px)] [background-size:12px_12px]" />
+
+          {/* Inner Golden Line */}
+          <div className="absolute inset-2 border border-wishes-chocolate/15 rounded-xl pointer-events-none" />
+
+          {/* Top Branding */}
+          <div className="relative z-10 w-full pt-1">
+            <h4 className="text-xl sm:text-2xl font-serif-swash font-bold text-wishes-chocolate leading-tight">
+              Wishes Boutique
+            </h4>
+            <p className="text-[8px] sm:text-[9px] tracking-widest uppercase text-wishes-cherry font-bold">
+              Haute Pâtisserie • 3D Digital Twin
+            </p>
+            <p className="text-[9px] italic font-serif-swash text-wishes-chocolate/70 mt-0.5">
+              Make a wish, take a bite.
+            </p>
+          </div>
+
+          {/* Center 3D Cake Showcase */}
+          <div className="relative z-10 my-auto w-full flex flex-col items-center">
+            <div className="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center">
+              {/* Soft Pedestal Shadow */}
+              <div className="absolute bottom-2 w-36 h-8 rounded-full bg-wishes-chocolate/15 blur-md" />
+              <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-wishes-pink/30 via-white/60 to-wishes-blue/20 blur-sm -z-10" />
+
+              {currentImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={currentImage}
+                  alt="3D Cake Model"
+                  className="w-full h-full object-contain drop-shadow-xl animate-scale-up"
+                />
+              ) : (
+                <div className="flex flex-col items-center justify-center gap-2 p-4 text-center">
+                  <div className="w-10 h-10 rounded-full border-2 border-wishes-cherry border-t-transparent animate-spin" />
+                  <span className="text-[10px] text-wishes-chocolate/70 font-medium">
+                    Đang dựng hình 3D...
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Cake Name & Size */}
+            <div className="mt-1 text-xs sm:text-sm font-bold text-wishes-chocolate line-clamp-1">
+              {shapeTitle} • {cakeDetails.size}cm
+            </div>
+
+            {/* Pantone Pill */}
+            <div className="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/90 border border-wishes-chocolate/10 shadow-2xs">
+              <span
+                className="w-2.5 h-2.5 rounded-full border border-black/10 shrink-0"
+                style={{ backgroundColor: cakeDetails.frostingColor }}
+              />
+              <span className="text-[9px] font-bold text-wishes-chocolate">
+                {cakeDetails.currentPantone}
+              </span>
+            </div>
+
+            {/* Flavor Specs */}
+            <p className="mt-1 text-[9px] text-wishes-chocolate/75 line-clamp-1">
+              {cakeDetails.spongeName} • {cakeDetails.mousseName}
+            </p>
+          </div>
+
+          {/* Bottom Dedication & Author Credit */}
+          <div className="relative z-10 w-full pb-1">
+            <div className="p-2 rounded-xl bg-white/80 border border-wishes-pink/40 shadow-2xs mb-2">
+              <p className="text-[10px] font-serif-swash italic text-wishes-cherry">
+                Thân tặng {dedicatee}
+              </p>
+              <p className="text-[10px] font-sans text-wishes-chocolate/90 font-medium line-clamp-2 mt-0.5">
+                &ldquo;{wishMessage}&rdquo;
+              </p>
+            </div>
+
+            {/* Author Credit */}
+            <div className="pt-1.5 border-t border-wishes-chocolate/15 flex items-center justify-between text-[8px] text-wishes-chocolate/70">
+              <div className="text-left leading-tight">
+                <span className="font-bold text-wishes-chocolate">DƯƠNG THỊ THẢO QUYÊN</span>
+                <span className="block text-[7px] text-wishes-cherry">GFA26GD60 • FPT FALL 2026</span>
+              </div>
+              <div className="text-right leading-tight">
+                <span className="font-bold">WISHES 3D</span>
+                <span className="block text-[7px] text-wishes-chocolate/60">the-bamboo-diplomat.online</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="mt-4 w-full grid grid-cols-2 gap-2">
+          <button
+            onClick={handleCopy}
+            disabled={isExporting}
+            className="py-2.5 px-3 rounded-full border border-wishes-chocolate/20 bg-white hover:bg-wishes-cream text-wishes-chocolate font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5"
+          >
+            {copied ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="text-emerald-700">Đã chép!</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5 text-wishes-chocolate/70" />
+                <span>Sao chép ảnh</span>
+              </>
+            )}
+          </button>
+
+          <button
+            onClick={handleDownload}
+            disabled={isExporting}
+            className="py-2.5 px-3 rounded-full candy-btn text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5 disabled:opacity-50"
+          >
+            {isExporting ? (
+              <>
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                <span>Đang kết xuất...</span>
+              </>
+            ) : (
+              <>
+                <Download className="w-3.5 h-3.5" />
+                <span>Tải High-Res PNG</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

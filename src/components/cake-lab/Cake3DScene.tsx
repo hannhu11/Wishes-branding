@@ -97,6 +97,7 @@ export default function Cake3DScene({
   activeStep = 1,
   onCakeClick,
 }: Cake3DSceneProps) {
+  const { invalidate } = useThree();
   const cakeGroupRef = useRef<THREE.Group>(null);
   const heartGeometry = useWonkyHeartGeometry();
   const rectangleGeometry = useBaroqueRectangleGeometry();
@@ -107,6 +108,29 @@ export default function Cake3DScene({
   const frostingBumpMap = useMemo(() => createFrostingBumpMap(), []);
   const crumbBumpMap = useMemo(() => createCrumbBumpMap(), []);
   const pipingBumpMap = useMemo(() => createPipingBumpMap(), []);
+
+  // Explicitly invalidate Three.js frame whenever any cake customization prop changes
+  useEffect(() => {
+    invalidate();
+  }, [
+    shape,
+    size,
+    sponge,
+    gelee,
+    mousse,
+    finish,
+    frostingColor,
+    pipingStyle,
+    pipingColor,
+    pipingPosition,
+    toppings,
+    accessories,
+    isCutawayMode,
+    drawingState,
+    typography,
+    activeStep,
+    invalidate,
+  ]);
 
   const isCelebrationCake =
     shape === "round" ||

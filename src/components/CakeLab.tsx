@@ -68,6 +68,7 @@ import {
   PIPING_POSITIONS,
 } from "./cake-lab/types";
 import Cake3DScene, { PhotoCaptureHelper, CapturedAngles } from "./cake-lab/Cake3DScene";
+import StoryCardModal from "./cake-lab/StoryCardModal";
 import SmartPipingPad from "./cake-lab/SmartPipingPad";
 import ProposalPresetsDrawer from "./cake-lab/ProposalPresetsDrawer";
 import BakingBlueprintModal from "./cake-lab/BakingBlueprintModal";
@@ -379,7 +380,7 @@ function CameraRig({
   isCutawayMode: boolean;
   controlsRef: React.RefObject<any>;
 }) {
-  const { camera } = useThree();
+  const { camera, invalidate } = useThree();
   const isInteractingRef = useRef(false);
   const isTransitioningRef = useRef(false);
   const targetCamPos = useRef(new THREE.Vector3(0, 1.8, 4.2));
@@ -427,7 +428,8 @@ function CameraRig({
       targetCamPos.current.set(0, 3.4, 1.9);
       targetLookAt.current.set(0, 0.3, 0);
     }
-  }, [activeStep, isCutawayMode]);
+    invalidate();
+  }, [activeStep, isCutawayMode, invalidate]);
 
   useFrame(() => {
     if (!isTransitioningRef.current || isInteractingRef.current) return;
@@ -443,6 +445,7 @@ function CameraRig({
     if (dist < 0.02 || elapsed > 1500) {
       isTransitioningRef.current = false;
     }
+    invalidate();
   });
 
   return null;
@@ -518,12 +521,26 @@ export default function CakeLab() {
   const [showStoryModal, setShowStoryModal] = useState<boolean>(false);
 
   // InView Tiered Performance Hook (pauses WebGL render loop when offscreen)
-  const [sectionRef, isInView] = useInView<HTMLElement>({ rootMargin: "200px" });
+  const [sectionRef, isInView] = useInView<HTMLElement>({ rootMargin: "50px 0px" });
+  const [isAutoRotating, setIsAutoRotating] = useState<boolean>(true);
 
   // 4-Angle Blueprint Photo Capture Reference & State
   const capturePhotosRef = useRef<(() => Promise<CapturedAngles>) | null>(null);
   const [blueprintPhotos, setBlueprintPhotos] = useState<CapturedAngles | null>(null);
   const [isCapturingPhotos, setIsCapturingPhotos] = useState<boolean>(false);
+
+  const handleOpenStoryModal = async () => {
+    handleConfetti();
+    setShowStoryModal(true);
+    if (!blueprintPhotos && capturePhotosRef.current) {
+      try {
+        const photos = await capturePhotosRef.current();
+        setBlueprintPhotos(photos);
+      } catch (err) {
+        console.warn("Auto capture for story card failed:", err);
+      }
+    }
+  };
 
   const handleOpenBlueprintWithPhotos = async () => {
     setIsCapturingPhotos(true);
@@ -754,6 +771,24 @@ export default function CakeLab() {
               </span>
 
               <div className="flex items-center gap-2">
+                {/* Auto-Rotate / Ultra-Smooth Demand Mode Toggle */}
+                <button
+                  onClick={() => setIsAutoRotating(!isAutoRotating)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm ${
+                    !isAutoRotating
+                      ? "bg-emerald-600 text-white shadow-pastel scale-102"
+                      : "bg-white/85 text-wishes-chocolate hover:bg-white"
+                  }`}
+                  title={
+                    isAutoRotating
+                      ? "Đang tự xoay 360°. Bấm để bật Chế Độ Siêu Mượt (Demand Mode: dừng xoay, giảm giật lag 100%, 0% GPU khi nhàn rỗi)"
+                      : "Chế Độ Siêu Mượt (Demand Mode) đang bật. Bấm để bật lại tự động xoay 360°"
+                  }
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-wishes-cherry" />
+                  <span>{isAutoRotating ? "Tự Xoay: BẬT" : "Siêu Mượt: BẬT (0% GPU)"}</span>
+                </button>
+
                 {/* 4-Angle Photo Capture Button */}
                 <button
                   onClick={handleOpenBlueprintWithPhotos}
@@ -870,7 +905,7 @@ export default function CakeLab() {
             <div className="absolute inset-0 z-0">
               <Canvas
                 shadows
-                frameloop={isInView ? "always" : "never"}
+                frameloop={isInView ? (isAutoRotating ? "always" : "demand") : "never"}
                 camera={{ position: [0, 2.3, 4.6], fov: 42 }}
                 gl={{
                   antialias: true,
@@ -878,7 +913,7 @@ export default function CakeLab() {
                   preserveDrawingBuffer: true,
                   powerPreference: "high-performance",
                 }}
-                dpr={typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 1.5) : 1}
+                dpr={typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 1.15) : 1}
               >
                 <ambientLight intensity={0.45} color="#FFF8F0" />
                 <directionalLight
@@ -886,18 +921,22 @@ export default function CakeLab() {
                   intensity={1.65}
                   color="#FFF5EA"
                   castShadow
-                  shadow-mapSize-width={1024}
-                  shadow-mapSize-height={1024}
+                  shadow-mapSize-width={512}
+                  shadow-mapSize-height={512}
+                  shadow-bias={-0.0005}
                 />
                 <pointLight position={[-4, 3, 4]} intensity={0.75} color="#FFE5EC" />
                 <pointLight position={[-3, 3, -4]} intensity={1.4} color="#A0C4FF" />
                 <pointLight position={[3, 2, -4]} intensity={1.4} color="#FFAEC9" />
 
                 <ContactShadows
+                  key={`${shape}-${size}-${isCutawayMode}`}
+                  frames={1}
+                  resolution={512}
                   position={[0, -0.82, 0]}
                   opacity={0.42}
-                  scale={8}
-                  blur={2.2}
+                  scale={7}
+                  blur={2.0}
                   far={4}
                   color="#4A2E1B"
                 />
@@ -939,7 +978,7 @@ export default function CakeLab() {
                   minDistance={2.4}
                   maxDistance={7}
                   maxPolarAngle={Math.PI / 2 + 0.1}
-                  autoRotate={!isCutawayMode && activeStep !== 6}
+                  autoRotate={!isCutawayMode && activeStep !== 6 && isAutoRotating}
                   autoRotateSpeed={0.8}
                 />
               </Canvas>
@@ -2003,7 +2042,7 @@ export default function CakeLab() {
                         onChange={(e) =>
                           setTypography((prev) => ({ ...prev, text: e.target.value }))
                         }
-                        placeholder="Ví dụ: Happy Graduation\nThu Phương"
+                        placeholder="Ví dụ: Happy Graduation\nThảo Quyên"
                         className="w-full text-xs px-3 py-2 rounded-xl border border-wishes-pink/50 bg-white/80 focus:outline-none focus:ring-2 focus:ring-wishes-cherry text-wishes-chocolate font-serif italic"
                       />
                     </div>
@@ -2256,10 +2295,7 @@ export default function CakeLab() {
           {/* Action Export Buttons */}
           <div className="grid grid-cols-3 gap-2">
             <button
-              onClick={() => {
-                setShowStoryModal(true);
-                handleConfetti();
-              }}
+              onClick={handleOpenStoryModal}
               className="py-3 px-2 rounded-2xl candy-btn text-xs font-bold text-center flex flex-col items-center justify-center gap-1 shadow-pastel"
             >
               <Download className="w-4 h-4 text-wishes-cherry" />
@@ -2292,105 +2328,34 @@ export default function CakeLab() {
         </div>
       </div>
 
-      {/* --- MODAL 1: 9:16 INSTAGRAM STORY KEEPSAKE MODAL --- */}
-      {showStoryModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-wishes-cream via-white to-wishes-pink/30 p-6 border-4 border-white shadow-2xl flex flex-col items-center">
-            <button
-              onClick={() => setShowStoryModal(false)}
-              className="absolute top-4 right-4 text-wishes-chocolate/60 hover:text-wishes-chocolate text-xl font-bold"
-            >
-              ✕
-            </button>
-            <span className="text-[10px] uppercase font-bold tracking-widest text-wishes-cherry bg-wishes-pink/40 px-3 py-1 rounded-full mb-3">
-              Instagram Story Card • 9:16
-            </span>
-            <div className="w-full aspect-[9/16] rounded-2xl bg-gradient-to-tr from-wishes-pink/40 via-wishes-blue/30 to-wishes-cream p-6 flex flex-col justify-between items-center text-center shadow-inner border border-white">
-              <div>
-                <h4 className="text-2xl font-serif-swash font-bold text-wishes-chocolate">
-                  WISHES BOUTIQUE
-                </h4>
-                <p className="text-[10px] tracking-widest uppercase text-wishes-cherry font-bold">
-                  Make a wish • Take a bite
-                </p>
-              </div>
-
-              <div className="relative my-4 flex flex-col items-center">
-                <div
-                  className="w-32 h-32 rounded-full border-4 border-white shadow-dreamy flex items-center justify-center text-4xl"
-                  style={{ backgroundColor: frostingColor }}
-                >
-                  {shape === "round"
-                    ? "🎂"
-                    : shape === "heart"
-                    ? "💖"
-                    : shape === "two-tier"
-                    ? "🏰"
-                    : shape === "rectangle"
-                    ? "🍰"
-                    : shape === "cat-y2k"
-                    ? "🐱"
-                    : shape === "puppy-bow"
-                    ? "🐶"
-                    : shape === "cinnamon-roll"
-                    ? "🧁"
-                    : shape === "croissant" || shape === "croissant-bow"
-                    ? "🥐"
-                    : shape === "egg-tart"
-                    ? "🍮"
-                    : "🍪"}
-                </div>
-                <div className="mt-2 text-xs font-bold text-wishes-chocolate">
-                  {shape === "round"
-                    ? "Round Celebration"
-                    : shape === "heart"
-                    ? "Wonky Heart"
-                    : shape === "rectangle"
-                    ? "Baroque Rectangle"
-                    : shape === "two-tier"
-                    ? "Royal 2-Tier Castle"
-                    : shape === "cat-y2k"
-                    ? "Cool Cat Y2K"
-                    : shape === "puppy-bow"
-                    ? "Puppy Bow"
-                    : shape === "cinnamon-roll"
-                    ? "Cinnamon Roll"
-                    : shape === "croissant" || shape === "croissant-bow"
-                    ? "French Croissant"
-                    : shape === "egg-tart"
-                    ? "Custard Egg Tart"
-                    : "Artisanal Cookie"}{" "}
-                  • {size}cm
-                </div>
-                <div className="text-[10px] text-wishes-chocolate/70">{currentPantone}</div>
-              </div>
-
-              <div>
-                <p className="text-xs font-serif-swash italic text-wishes-cherry mb-1">
-                  Thân tặng {customerName || "Bồ Công Anh"}
-                </p>
-                <p className="text-xs font-sans text-wishes-chocolate/85 px-2">
-                  "{typography.text || wishText || "Make a Wish"}"
-                </p>
-                <div className="mt-4 pt-3 border-t border-wishes-chocolate/15 flex items-center justify-between text-[8px] text-wishes-chocolate/60">
-                  <span>GFA26GD60 • WISHES 3D</span>
-                  <span>fpt.edu.vn</span>
-                </div>
-              </div>
-            </div>
-
-            <button
-              onClick={() => {
-                alert("Đã lưu hình ảnh WISHES Card 9:16 độ phân giải cao vào máy của bạn!");
-                setShowStoryModal(false);
-              }}
-              className="mt-4 w-full py-2.5 rounded-full candy-btn text-xs font-bold"
-            >
-              Tải Ảnh Xuống Thiết Bị (High-Res)
-            </button>
-          </div>
-        </div>
-      )}
+      {/* --- MODAL 1: 9:16 INSTAGRAM STORY KEEPSAKE MODAL (PHOTOREALISTIC 3D & HIGH-RES 1080x1920 EXPORT) --- */}
+      <StoryCardModal
+        isOpen={showStoryModal}
+        onClose={() => setShowStoryModal(false)}
+        capturedPhotos={blueprintPhotos}
+        onRefreshCapture={async () => {
+          if (capturePhotosRef.current) {
+            const photos = await capturePhotosRef.current();
+            setBlueprintPhotos(photos);
+            return photos;
+          }
+          return null;
+        }}
+        cakeDetails={{
+          shape,
+          size,
+          spongeName: SPONGE_OPTIONS.find((s) => s.id === sponge)?.name || sponge,
+          geleeName: GELEE_OPTIONS.find((g) => g.id === gelee)?.name || gelee,
+          mousseName: MOUSSE_OPTIONS.find((m) => m.id === mousse)?.name || mousse,
+          frostingColor,
+          currentPantone,
+          pipingName: PIPING_STYLES.find((p) => p.id === pipingStyle)?.name || pipingStyle,
+          customerName,
+          wishText: typography.text || wishText || "Make a Wish",
+          price: bill.formattedGrandTotal,
+          activePresetTitle: PROPOSAL_PRESETS.find((p) => p.id === activePresetId)?.title,
+        }}
+      />
 
       {/* --- MODAL 2: AESTHETIC THERMAL RECEIPT MODAL --- */}
       {showReceiptModal && (

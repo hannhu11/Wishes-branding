@@ -375,7 +375,7 @@ function HouseBox3DMesh({
 import { useInView } from "./common/useInView";
 
 export default function PackagingUnboxing() {
-  const [sectionRef, isInView] = useInView<HTMLElement>({ rootMargin: "200px 0px" });
+  const [sectionRef, isInView] = useInView<HTMLElement>({ rootMargin: "0px 0px" });
   const [unboxingProgress, setUnboxingProgress] = useState<number>(35); // 0 to 100%
   const [isBlueprintMode, setIsBlueprintMode] = useState<boolean>(false);
 
@@ -467,7 +467,7 @@ export default function PackagingUnboxing() {
                 shadows
                 camera={{ position: [0, 2.5, 4.8], fov: 42 }}
                 frameloop={isInView ? "always" : "never"}
-                dpr={[1, 1.5]}
+                dpr={[1, 1.15]}
                 gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
               >
                 <ambientLight intensity={0.75} color="#FFFDF5" />
@@ -476,17 +476,20 @@ export default function PackagingUnboxing() {
                   intensity={1.8}
                   color="#FFF9F0"
                   castShadow
-                  shadow-mapSize-width={1024}
-                  shadow-mapSize-height={1024}
+                  shadow-mapSize-width={512}
+                  shadow-mapSize-height={512}
                 />
                 <pointLight position={[-4, 4, 3]} intensity={0.8} color="#FFE5EC" />
                 <pointLight position={[0, 4, -4]} intensity={1.2} color="#FFAEC9" />
 
                 <ContactShadows
+                  key={Math.round(unboxingProgress / 10)}
+                  frames={1}
+                  resolution={512}
                   position={[0, -1.22, 0]}
                   opacity={0.45}
                   scale={6.5}
-                  blur={2.2}
+                  blur={2.0}
                   far={4}
                   color="#4A2E1B"
                 />

@@ -32,9 +32,9 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "WISHES 🎂 Capstone Project - Digital Art & Design",
-  description: "Boutique Pastry & Digital Experience by Nguyen Hong Thu Phuong (PHUONGNHT8 - GFA26GD60 - Fall 2026 - FPT University). Make a wish. Take a bite.",
+  description: "Boutique Pastry & Digital Experience by Duong Thi Thao Quyen (GFA26GD60 - Fall 2026 - FPT University). Make a wish. Take a bite.",
   keywords: ["Wishes", "Capstone Project", "Digital Art & Design", "FPT University", "Branding", "3D Surrealism", "Three.js", "GSAP"],
-  authors: [{ name: "Nguyen Hong Thu Phuong" }],
+  authors: [{ name: "Duong Thi Thao Quyen" }],
   openGraph: {
     title: "WISHES — Capstone Showcase (Fall 2026)",
     description: "Make a wish. Take a bite. Boutique Pastry Experience in 3D Surrealism.",
@@ -60,7 +60,7 @@ export default function RootLayout({
               name: "WISHES Boutique Pastry",
               image: "/assets/extracted_images/p67_03_art_direction___logo_design.png",
               description:
-                "Boutique Pastry & 3D Interactive Web Experience by Nguyen Hong Thu Phuong (PHUONGNHT8 - GFA26GD60 - FPT University). Make a wish. Take a bite.",
+                "Boutique Pastry & 3D Interactive Web Experience by Duong Thi Thao Quyen (GFA26GD60 - FPT University). Make a wish. Take a bite.",
               address: {
                 "@type": "PostalAddress",
                 streetAddress: "128 Lê Lợi, Phường Bến Thành",
@@ -73,7 +73,7 @@ export default function RootLayout({
               telephone: "090-WISHES",
               author: {
                 "@type": "Person",
-                name: "Nguyễn Hồng Thu Phương",
+                name: "Dương Thị Thảo Quyên",
                 affiliation: "FPT University Ho Chi Minh City",
               },
             }),
