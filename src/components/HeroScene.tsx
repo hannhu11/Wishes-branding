@@ -164,7 +164,7 @@ export default function HeroScene() {
         {/* Subtitle Description */}
         <div className="max-w-2xl mx-auto px-6 py-4 rounded-2xl bg-white/90 backdrop-blur-md border border-white shadow-pastel text-center transition-all">
           <p className="text-sm sm:text-base text-[#23120B] font-medium leading-relaxed font-sans">
-            Không gian trải nghiệm tiệm bánh ngọt nghệ thuật cao cấp (Boutique Pastry) kết hợp 3D Surrealism và nét duyên dáng bất toàn (<span className="italic font-bold text-wishes-cherry">Wonky &amp; Whimsical</span>). Nơi mỗi chiếc bánh là một điều ước được đánh thức.
+            <span className="font-bold text-wishes-cherry">WISHES</span> đại diện cho hành trình tạo nên những khoảnh khắc ngọt ngào và bình yên. Nơi mỗi chiếc bánh mới ra lò đều mang đến sự ấm áp, khơi gợi niềm vui và biến những khoảnh khắc giản dị thường ngày trở thành những kỷ niệm đáng nhớ.
           </p>
         </div>
 

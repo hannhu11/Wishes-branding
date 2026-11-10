@@ -32,7 +32,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://the-bamboo-diplomat.online"),
-  title: "WISHES 🎂 Capstone Project - Digital Art & Design",
+  title: "Wishes",
   description: "Boutique Pastry & Digital Experience by Duong Thi Thao Quyen (GFA26GD60 - Fall 2026 - FPT University). Make a wish. Take a bite.",
   keywords: ["Wishes", "Capstone Project", "Digital Art & Design", "FPT University", "Branding", "3D Surrealism", "Three.js", "GSAP"],
   authors: [{ name: "Duong Thi Thao Quyen" }],
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     apple: "/logo-icon.png?v=2",
   },
   openGraph: {
-    title: "WISHES — Capstone Showcase (Fall 2026)",
+    title: "Wishes",
     description: "Make a wish. Take a bite. Boutique Pastry Experience in 3D Surrealism.",
     type: "website",
     locale: "vi_VN",

@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
-import { Heart, GraduationCap, ShieldCheck } from "lucide-react";
+import { Heart, GraduationCap } from "lucide-react";
 
 export default function Colophon() {
   return (
@@ -26,10 +26,6 @@ export default function Colophon() {
           <p className="text-xs text-wishes-cream/70 leading-relaxed font-sans max-w-sm mt-2">
             Đồ án tốt nghiệp chuyên ngành Thiết kế Mỹ thuật Số (Digital Art & Design). Hệ thống nhận diện thương hiệu và giải pháp trải nghiệm số hóa cho tiệm bánh ngọt nghệ thuật boutique.
           </p>
-          <div className="flex items-center gap-2 text-[11px] text-wishes-cream/50 mt-4">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Xác thực tiêu chuẩn hồ sơ đồ án FPT Fall 2026</span>
-          </div>
         </div>
 
         {/* Academic Details (4 Cols) */}
