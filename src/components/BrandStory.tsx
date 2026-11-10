@@ -1,372 +1,602 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Image from "next/image";
-import { Home, Star, Cake, Sparkles, Heart, Coffee, ShieldCheck, Smile, ArrowRight, Layers, Flame, Droplets } from "lucide-react";
+import Link from "next/link";
+import { Sparkles, ArrowRight, Heart, Coffee, ShieldCheck, Smile, Check, Info, Flame, Droplets, Layers, ChevronRight } from "lucide-react";
+
+interface LayerData {
+  id: string;
+  number: string;
+  name: string;
+  titleEn: string;
+  ingredient: string;
+  crumb: string;
+  color: string;
+  accentBg: string;
+  tag: string;
+  textureNote: string;
+  calloutPos: { top: string; left?: string; right?: string };
+}
+
+const CAKE_LAYERS: LayerData[] = [
+  {
+    id: "cherry-crown",
+    number: "01",
+    name: "Ruby Cherry & Nơ Lụa Xanh Bầu Trời",
+    titleEn: "Crown Jewel & Sky Blue Ribbon",
+    ingredient: "Quả anh đào ngâm rượu Maraschino & nơ satin fondant thủ công",
+    crumb: "Điểm nhấn vương miện mang sắc đỏ ruby rực rỡ và chiếc nơ xanh pastel Wonky — biểu trưng cho món quà được gói ghém bằng cả trái tim.",
+    color: "#ED3995",
+    accentBg: "rgba(237, 57, 149, 0.12)",
+    tag: "Crown Ornament",
+    textureNote: "Giòn mọng • Tinh khiết",
+    calloutPos: { top: "14%", right: "8%" },
+  },
+  {
+    id: "strawberry-sponge",
+    number: "02",
+    name: "Genoise Dâu Rừng Mọng Nước",
+    titleEn: "Wild Strawberry Sponge Alvéolage",
+    ingredient: "Bột mì hữu cơ T55 Pháp & nước cốt dâu tây tươi Đà Lạt",
+    crumb: "Cốt bông lan mềm như nhung với cấu trúc bọt khí micro-alvéolage đều tăm tắp, xốp mịn tan chảy ngay trên đầu lưỡi với hậu vị thanh mát.",
+    color: "#ED3995",
+    accentBg: "rgba(237, 57, 149, 0.08)",
+    tag: "Top Tier • 12mm",
+    textureNote: "Độ ẩm 68% • Cốt hồng nhung",
+    calloutPos: { top: "36%", left: "6%" },
+  },
+  {
+    id: "echire-ganache",
+    number: "03",
+    name: "Ganache Kem Bơ Pháp Whipped Nhung",
+    titleEn: "Échiré Butter Ganache & Secret Stars",
+    ingredient: "100% bơ lạt Échiré AOP & vani Bourbon Madagascar",
+    crumb: "Được đánh bông chậm ở 18°C để đạt độ mượt mà tuyệt đối, điểm xuyết những tinh thể kẹo sao hoàng kim mang lại độ giòn ngọt bất ngờ.",
+    color: "#FAF076",
+    accentBg: "rgba(250, 240, 118, 0.25)",
+    tag: "Core Heart • 14mm",
+    textureNote: "Vị béo thanh • Ít ngọt 12%",
+    calloutPos: { top: "54%", right: "6%" },
+  },
+  {
+    id: "butterfly-sponge",
+    number: "04",
+    name: "Cốt Bọt Biển Hoa Đậu Biếc Kỷ Niệm",
+    titleEn: "Sky Blue Sponge Base Anchor",
+    ingredient: "Chiết xuất thảo mộc hoa đậu biếc tự nhiên & sữa tươi nguyên kem",
+    crumb: "Tầng đế vững chãi mang sắc xanh Sky Blue độc bản của thương hiệu, lưu giữ hương thơm dịu nhẹ và tạo sự cân bằng hoàn hảo cho toàn bộ chiếc bánh.",
+    color: "#5ECAE7",
+    accentBg: "rgba(94, 202, 231, 0.12)",
+    tag: "Base Anchor • 16mm",
+    textureNote: "Đế vững chãi • Mịn màng",
+    calloutPos: { top: "74%", left: "8%" },
+  },
+];
+
+const EMOTIONAL_PILLARS = [
+  {
+    id: "warmth",
+    code: "01",
+    title: "Warmth",
+    subTitle: "Hơi Ấm Gian Bếp",
+    tagline: "Baking: 175°C • 100% Bơ Échiré",
+    desc: "Cảm giác bình yên lan tỏa từ mẻ bánh mới ra lò mỗi 07:30 sáng, xua tan mọi bộn bề thành thị bằng hương thơm bơ Pháp nướng ấm nồng.",
+    icon: Coffee,
+    color: "#ED3995",
+    bgGradient: "linear-gradient(135deg, rgba(237, 57, 149, 0.08) 0%, rgba(255, 255, 255, 0.9) 100%)",
+  },
+  {
+    id: "sweetness",
+    code: "02",
+    title: "Sweetness",
+    subTitle: "Vị Ngọt Thanh Tao",
+    tagline: "Low Sugar 12% • Vani Bourbon",
+    desc: "Công thức kem bơ ít ngọt độc quyền, kết hợp men quả mọng tự nhiên và đường mía hữu cơ, nâng niu vị giác mà không hề ngấy.",
+    icon: Heart,
+    color: "#5ECAE7",
+    bgGradient: "linear-gradient(135deg, rgba(94, 202, 231, 0.08) 0%, rgba(255, 255, 255, 0.9) 100%)",
+  },
+  {
+    id: "comfort",
+    code: "03",
+    title: "Comfort",
+    subTitle: "Chốn Vỗ Về Tâm Hồn",
+    tagline: "Slow Living • Trà Thảo Mộc",
+    desc: "Một góc bàn gỗ sồi mộc mạc bên khung cửa tiệm, nơi bạn thưởng thức chiếc bánh ngọt thơm và cảm nhận sự thư thái trọn vẹn của hiện tại.",
+    icon: ShieldCheck,
+    color: "#CBDB2C",
+    bgGradient: "linear-gradient(135deg, rgba(203, 219, 44, 0.08) 0%, rgba(255, 255, 255, 0.9) 100%)",
+  },
+  {
+    id: "connection",
+    code: "04",
+    title: "Connection",
+    subTitle: "Gắn Kết Trái Tim",
+    tagline: "Hộp Ngôi Nhà • Thiệp Tay",
+    desc: "Chiếc bánh kem sinh nhật được gói ghém tỉ mỉ trong Hộp Ngôi Nhà, kèm tấm thiệp viết tay để bạn trao gửi những điều ước thiêng liêng nhất.",
+    icon: Smile,
+    color: "#75C7A1",
+    bgGradient: "linear-gradient(135deg, rgba(117, 199, 161, 0.08) 0%, rgba(255, 255, 255, 0.9) 100%)",
+  },
+];
 
 export default function BrandStory() {
-  const [activeTab, setActiveTab] = useState<number>(0);
-  const [activeLayer, setActiveLayer] = useState<number>(1);
+  const [selectedLayerIndex, setSelectedLayerIndex] = useState<number>(1);
+  const [activePillar, setActivePillar] = useState<number>(0);
+  const [tilt, setTilt] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [boxTilt, setBoxTilt] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
-  const emotionTabs = [
-    {
-      id: "warmth",
-      title: "Warmth",
-      subtitle: "Hơi Ấm Gian Bếp",
-      desc: "Cảm giác bình yên lan tỏa từ mẻ bánh mới ra lò mỗi 07:30 sáng tại Thảo Điền, xua tan mọi bộn bề thành thị bằng hương thơm bơ Pháp nướng ấm nồng.",
-      icon: Coffee,
-      color: "#ED3995",
-      bgLight: "rgba(237, 57, 149, 0.08)",
-      borderColor: "rgba(237, 57, 149, 0.3)",
-      tag: "Baking: 175°C",
-      metric: "100% Bơ Échiré",
-    },
-    {
-      id: "sweetness",
-      title: "Sweetness",
-      subtitle: "Vị Ngọt Thanh Tao",
-      desc: "Công thức kem bơ ít ngọt độc quyền, kết hợp men quả mọng tươi Đà Lạt và đường mía hữu cơ, nâng niu vị giác mà không hề ngấy.",
-      icon: Heart,
-      color: "#5ECAE7",
-      bgLight: "rgba(94, 202, 231, 0.08)",
-      borderColor: "rgba(94, 202, 231, 0.3)",
-      tag: "Sugar: 12% Low",
-      metric: "Vani Madagascar",
-    },
-    {
-      id: "comfort",
-      title: "Comfort",
-      subtitle: "Chốn Vỗ Về Tâm Hồn",
-      desc: "Một góc bàn gỗ sồi mộc mạc bên khung cửa sổ tiệm bánh, nơi bạn thưởng thức chiếc bánh quy bơ và cảm nhận sự thư thái trọn vẹn của hiện tại.",
-      icon: ShieldCheck,
-      color: "#CBDB2C",
-      bgLight: "rgba(203, 219, 44, 0.08)",
-      borderColor: "rgba(203, 219, 44, 0.4)",
-      tag: "Rest: 100% Peace",
-      metric: "Trà Thảo Mộc",
-    },
-    {
-      id: "connection",
-      title: "Connection",
-      subtitle: "Gắn Kết Trái Tim",
-      desc: "Chiếc bánh kem sinh nhật được thắt nơ lụa tỉ mỉ trong Hộp Ngôi Nhà, kèm tấm thiệp viết tay để bạn trao gửi những điều ước thiêng liêng nhất.",
-      icon: Smile,
-      color: "#75C7A1",
-      bgLight: "rgba(117, 199, 161, 0.08)",
-      borderColor: "rgba(117, 199, 161, 0.35)",
-      tag: "Gift: Handwritten",
-      metric: "Hộp Ngôi Nhà",
-    },
-  ];
+  const activeLayer = CAKE_LAYERS[selectedLayerIndex];
 
-  const cakeLayers = [
-    {
-      index: 0,
-      name: "Tầng 1: Genoise Dâu Rừng Mọng Nước",
-      crumb: "Cốt bánh bông lan màu hồng ngọc dệt từ bột mì T55 Pháp và nước cốt dâu tây tự nhiên. Cấu trúc alvéolage lỗ khí đều tăm tắp, xốp mềm tan chảy ngay khi chạm đầu lưỡi.",
-      color: "#ED3995",
-      badge: "Top Layer • 12mm",
-    },
-    {
-      index: 1,
-      name: "Tầng 2: Ganache Kem Bơ Nhung & Kẹo Sao",
-      crumb: "Lớp ganache trắng mịn làm từ 100% bơ lạt Pháp đánh bông cùng vani nguyên quả, điểm xuyết hạt kẹo sao bí mật mang lại độ giòn bất ngờ.",
-      color: "#FAF076",
-      badge: "Core Heart • 14mm",
-    },
-    {
-      index: 2,
-      name: "Tầng 3: Bọt Biển Xanh Bầu Trời Kỷ Niệm",
-      crumb: "Lớp đế bánh sponge màu Sky Blue chiết xuất hoa đậu biếc tự nhiên, tạo nền tảng vững chãi và giữ trọn độ ẩm lý tưởng 68% sau khi ra lò.",
-      color: "#5ECAE7",
-      badge: "Base Anchor • 16mm",
-    },
-  ];
+  // Mouse tilt tracking for Cake Stage
+  const handleCakeMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 16;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -16;
+    setTilt({ x, y });
+  };
+
+  const handleCakeMouseLeave = () => {
+    setTilt({ x: 0, y: 0 });
+  };
+
+  // Mouse tilt tracking for Packaging Box
+  const handleBoxMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -18;
+    setBoxTilt({ x, y });
+  };
+
+  const handleBoxMouseLeave = () => {
+    setBoxTilt({ x: 0, y: 0 });
+  };
 
   return (
-    <section id="story" className="relative w-full py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
-      {/* ── SECTION HEADER ── */}
-      <div className="text-center max-w-3xl mx-auto mb-16">
-        <div className="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full bg-white/90 border border-wishes-magenta/25 text-wishes-magenta text-[11px] font-black uppercase tracking-widest shadow-sm">
-          <Sparkles className="w-3.5 h-3.5 text-wishes-yellow-gold fill-wishes-yellow-gold" />
-          <span>ARTISANAL CRUMB & PHILOSOPHY • TASTE MAGAZINE</span>
-          <Sparkles className="w-3.5 h-3.5 text-wishes-yellow-gold fill-wishes-yellow-gold" />
-        </div>
-        <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-wishes-brown font-display tracking-tight leading-tight">
-          Nghệ Thuật Bánh Ngọt & Câu Chuyện Vị Giác
-        </h2>
-        <p className="mt-4 text-sm sm:text-base text-wishes-brown/75 font-sans leading-relaxed">
-          Chúng tôi không chỉ nướng bánh — chúng tôi kiến tạo những khoảnh khắc dịu dàng. Mỗi chiếc bánh ra lò là một sự giao thoa hoàn mỹ giữa kỹ thuật Pâtisserie chuẩn Pháp và nét duyên dáng tinh nghịch Wonky & Whimsical.
-        </p>
+    <div id="story" className="relative w-full bg-wishes-cream overflow-hidden">
+      {/* ─────────────────────────────────────────────────────────────
+          KINETIC BACKGROUND WATERMARK TYPOGRAPHY (Spatial Sites style)
+      ───────────────────────────────────────────────────────────── */}
+      <div className="absolute top-10 left-0 right-0 overflow-hidden pointer-events-none select-none z-0 opacity-[0.035] leading-none">
+        <span className="text-[14vw] font-black uppercase tracking-tighter text-wishes-brown block whitespace-nowrap animate-marquee">
+          HAUTE PÂTISSERIE • ARTISANAL CRUMB • MAKE A WISH • TAKE A BITE •
+        </span>
       </div>
 
-      {/* ── 1. EDITORIAL TASTE MASTERCLASS (MACRO CRUMB & 3-TIER SPONGE) ── */}
-      <div className="mb-20 rounded-3xl bg-white/95 border border-wishes-magenta/20 p-6 sm:p-10 shadow-floating">
+      {/* ─────────────────────────────────────────────────────────────
+          CHAPTER 01 // L'ATELIER DU GOÛT — THE INGREDIENT BALLET
+          (Inspired by ROSSO "The Ingredient Ballet" & POUR/PLAY)
+      ───────────────────────────────────────────────────────────── */}
+      <section className="relative w-full py-20 lg:py-32 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto z-10">
+        {/* Editorial Subheader */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6 border-b border-wishes-brown/10 pb-8">
+          <div>
+            <div className="inline-flex items-center gap-2 mb-3 px-3.5 py-1 rounded-full bg-wishes-magenta/10 border border-wishes-magenta/25 text-wishes-magenta text-[11px] font-black tracking-widest uppercase">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>ACT 01 // L&apos;ATELIER DU GOÛT</span>
+            </div>
+            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-wishes-brown font-display tracking-tight leading-tight">
+              Vũ Điệu Tầng Bánh &amp; <br />
+              <span className="text-wishes-magenta italic font-serif">Nguyên Liệu Thượng Hạng</span>
+            </h2>
+          </div>
+          <p className="max-w-md text-xs sm:text-sm text-wishes-brown/75 font-sans leading-relaxed">
+            Mỗi lát bánh WISHES là một bản hòa tấu cấu trúc 3 tầng: từ cốt dâu rừng alvéolage thoáng khí đến lớp ganache bơ Pháp Échiré nguyên chất đánh bông chậm. Di chuột vào các tầng để giải mã vị giác.
+          </p>
+        </div>
+
+        {/* The Spatial Stage: Exploded Cake & Interactive Callouts */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Cột trái: Macro Sponge Crumb Texture Viewer */}
-          <div className="lg:col-span-5 flex flex-col items-center">
-            <div className="relative w-full max-w-sm h-80 rounded-2xl overflow-hidden shadow-magenta border-2 border-white/80 group">
+          {/* CỘT TRÁI (7 cols): SPATIAL 3D STAGE */}
+          <div
+            className="lg:col-span-7 relative h-[480px] sm:h-[580px] rounded-3xl bg-gradient-to-b from-white/90 via-wishes-cream/70 to-white/95 border border-wishes-magenta/15 shadow-floating flex items-center justify-center p-6 overflow-hidden cursor-crosshair group select-none"
+            onMouseMove={handleCakeMouseMove}
+            onMouseLeave={handleCakeMouseLeave}
+            style={{ perspective: "1000px" }}
+          >
+            {/* Subtle background ambient glow */}
+            <div className="absolute inset-0 bg-radial-gradient pointer-events-none opacity-40" />
+            <div
+              className="absolute w-80 h-80 rounded-full blur-3xl pointer-events-none transition-all duration-700"
+              style={{
+                backgroundColor: activeLayer.color,
+                opacity: 0.18,
+                transform: `translate(${tilt.x * 2}px, ${tilt.y * 2}px)`,
+              }}
+            />
+
+            {/* Central Floating Signature Cake (Slide 59) */}
+            <div
+              className="relative w-72 sm:w-96 h-72 sm:h-96 transition-transform duration-300 ease-out z-10"
+              style={{
+                transform: `rotateX(${tilt.y}deg) rotateY(${tilt.x}deg) scale3d(1.02, 1.02, 1.02)`,
+                transformStyle: "preserve-3d",
+              }}
+            >
               <Image
-                src="/assets/extracted_images/p36_01_cake_flavors_and_trends.png"
-                alt="Wishes 3-Tier Sponge Crumb Structure"
+                src="/assets/pastries/hero-signature-cake.png"
+                alt="Wishes Signature Wonky Cake Exploded Anatomy"
                 fill
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                priority
+                className="object-contain drop-shadow-2xl transition-all duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex flex-col justify-end p-5 text-white">
-                <span className="text-[10px] font-black uppercase tracking-widest text-wishes-yellow">
-                  Macro Cross-Section • Alvéolage
-                </span>
-                <h4 className="text-base font-bold">
-                  Mặt Cắt 3 Tầng Cốt Bánh Wishes
-                </h4>
-                <p className="text-xs text-white/80">
-                  Hồng Dâu • Kem Nhung • Xanh Bầu Trời
-                </p>
-              </div>
             </div>
 
-            {/* Quick Metrics Bar */}
-            <div className="w-full max-w-sm mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="p-2.5 rounded-xl bg-wishes-cream border border-wishes-brown/10">
-                <Flame className="w-4 h-4 mx-auto text-wishes-magenta mb-1" />
-                <span className="text-[10px] text-wishes-brown/60 block">Nướng</span>
-                <strong className="text-wishes-brown font-black">175°C</strong>
-              </div>
-              <div className="p-2.5 rounded-xl bg-wishes-cream border border-wishes-brown/10">
-                <Droplets className="w-4 h-4 mx-auto text-wishes-sky mb-1" />
-                <span className="text-[10px] text-wishes-brown/60 block">Độ Ẩm</span>
-                <strong className="text-wishes-brown font-black">68%</strong>
-              </div>
-              <div className="p-2.5 rounded-xl bg-wishes-cream border border-wishes-brown/10">
-                <Layers className="w-4 h-4 mx-auto text-wishes-yellow-gold mb-1" />
-                <span className="text-[10px] text-wishes-brown/60 block">Cốt Bánh</span>
-                <strong className="text-wishes-brown font-black">3 Tầng</strong>
-              </div>
+            {/* Interactive Callout Pins Floating on Stage */}
+            {CAKE_LAYERS.map((layer, idx) => {
+              const isSelected = selectedLayerIndex === idx;
+              return (
+                <div
+                  key={layer.id}
+                  onClick={() => setSelectedLayerIndex(idx)}
+                  className={`absolute z-20 cursor-pointer transition-all duration-300 flex items-center gap-2 group/pin ${
+                    isSelected ? "scale-105" : "hover:scale-105 opacity-80 hover:opacity-100"
+                  }`}
+                  style={{
+                    top: layer.calloutPos.top,
+                    left: layer.calloutPos.left,
+                    right: layer.calloutPos.right,
+                  }}
+                >
+                  {/* Glowing Node Button */}
+                  <div
+                    className={`relative w-8 h-8 rounded-full flex items-center justify-center font-black text-xs transition-all duration-300 shadow-md ${
+                      isSelected
+                        ? "text-white ring-4 ring-white"
+                        : "bg-white text-wishes-brown hover:bg-white"
+                    }`}
+                    style={{
+                      backgroundColor: isSelected ? layer.color : "#FFFFFF",
+                      boxShadow: isSelected ? `0 0 20px ${layer.color}` : "0 4px 12px rgba(0,0,0,0.08)",
+                    }}
+                  >
+                    <span>{layer.number}</span>
+                    {/* Pulsing radar animation for selected */}
+                    {isSelected && (
+                      <span
+                        className="absolute inset-0 rounded-full animate-ping opacity-50"
+                        style={{ backgroundColor: layer.color }}
+                      />
+                    )}
+                  </div>
+
+                  {/* Desktop Floating Tag Pill */}
+                  <div
+                    className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-md border text-xs font-bold transition-all duration-300 ${
+                      isSelected
+                        ? "bg-white/95 text-wishes-brown shadow-lg border-wishes-magenta/40"
+                        : "bg-white/70 text-wishes-brown/70 hover:bg-white/90 border-black/5"
+                    }`}
+                  >
+                    <span
+                      className="w-2 h-2 rounded-full"
+                      style={{ backgroundColor: layer.color }}
+                    />
+                    <span className="font-serif italic">{layer.name.split(":")[0]}</span>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Bottom Floating Stage Legend */}
+            <div className="absolute bottom-4 left-6 right-6 flex items-center justify-between text-[11px] font-bold text-wishes-brown/60 pointer-events-none">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-wishes-magenta animate-pulse" />
+                3D Spatial View • 3 Tầng Khám Phá
+              </span>
+              <span>Chạm / Nhấp vào nút để đổi tầng</span>
             </div>
           </div>
 
-          {/* Cột phải: Interactive Layer Explanation */}
-          <div className="lg:col-span-7 flex flex-col justify-between">
-            <span className="text-xs font-black uppercase tracking-widest text-wishes-magenta block mb-2">
-              ✦ Haute Pâtisserie Anatomy
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-black text-wishes-brown font-display mb-4">
-              Cấu Trúc Tầng Vị Giác Độc Bản
-            </h3>
-            <p className="text-sm text-wishes-brown/75 leading-relaxed mb-6 font-sans">
-              Mỗi lát bánh WISHES là kết quả của 48 giờ lên men tự nhiên và nghệ thuật phối trộn bơ lạt thượng hạng. Nhấp vào từng tầng bên dưới để khám phá bí mật bên trong:
-            </p>
+          {/* CỘT PHẢI (5 cols): EDITORIAL LAYER DETAIL PANEL */}
+          <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
+            {/* Active Layer Dossier */}
+            <div className="p-7 sm:p-9 rounded-3xl bg-white/90 border border-wishes-magenta/20 shadow-card relative overflow-hidden transition-all duration-500">
+              <div
+                className="absolute top-0 right-0 w-36 h-36 rounded-full blur-2xl pointer-events-none transition-all duration-500"
+                style={{ backgroundColor: activeLayer.color, opacity: 0.15 }}
+              />
 
-            {/* 3 Interactive Layer Buttons */}
-            <div className="space-y-3">
-              {cakeLayers.map((layer) => {
-                const isSelected = activeLayer === layer.index;
+              <div className="flex items-center justify-between mb-4">
+                <span
+                  className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-white shadow-sm"
+                  style={{ backgroundColor: activeLayer.color }}
+                >
+                  {activeLayer.tag}
+                </span>
+                <span className="text-xs font-mono font-bold text-wishes-brown/50">
+                  LAYER {activeLayer.number} / 04
+                </span>
+              </div>
+
+              <h3 className="text-2xl sm:text-3xl font-black text-wishes-brown font-display mb-2">
+                {activeLayer.name}
+              </h3>
+              <p className="text-xs font-serif italic text-wishes-magenta mb-4">
+                {activeLayer.titleEn}
+              </p>
+
+              <div className="p-3.5 rounded-xl bg-wishes-cream/80 border border-wishes-brown/10 mb-4 text-xs">
+                <strong className="text-wishes-brown block mb-1 font-bold">Thành phần tinh tuyển:</strong>
+                <span className="text-wishes-brown/80">{activeLayer.ingredient}</span>
+              </div>
+
+              <p className="text-xs sm:text-sm text-wishes-brown/75 leading-relaxed font-sans mb-6">
+                {activeLayer.crumb}
+              </p>
+
+              {/* Culinary Metric Tags */}
+              <div className="grid grid-cols-2 gap-2 text-xs pt-4 border-t border-wishes-brown/10">
+                <div className="flex items-center gap-2 text-wishes-brown/80">
+                  <Flame className="w-4 h-4 text-wishes-magenta shrink-0" />
+                  <span>Nướng chuẩn 175°C</span>
+                </div>
+                <div className="flex items-center gap-2 text-wishes-brown/80">
+                  <Droplets className="w-4 h-4 text-wishes-sky shrink-0" />
+                  <span>{activeLayer.textureNote}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 4 Interactive Layer Selector Pills */}
+            <div className="grid grid-cols-2 gap-2">
+              {CAKE_LAYERS.map((layer, idx) => {
+                const isSelected = selectedLayerIndex === idx;
                 return (
-                  <div
-                    key={layer.index}
-                    onClick={() => setActiveLayer(layer.index)}
-                    className={`p-4 rounded-2xl cursor-pointer transition-all duration-300 border ${
+                  <button
+                    key={layer.id}
+                    onClick={() => setSelectedLayerIndex(idx)}
+                    className={`p-3.5 rounded-2xl text-left transition-all duration-300 border flex items-center justify-between ${
                       isSelected
-                        ? "bg-wishes-cream border-wishes-magenta/40 shadow-sm translate-x-1"
-                        : "bg-white/60 border-wishes-brown/10 hover:bg-white hover:border-wishes-magenta/20"
+                        ? "bg-white border-wishes-magenta shadow-sm -translate-y-0.5"
+                        : "bg-white/50 border-wishes-brown/10 hover:bg-white/80 hover:border-wishes-magenta/30"
                     }`}
                   >
-                    <div className="flex items-center justify-between mb-1.5">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="w-3 h-3 rounded-full"
-                          style={{ backgroundColor: layer.color }}
-                        />
-                        <h5 className="text-sm font-bold text-wishes-brown">
-                          {layer.name}
-                        </h5>
-                      </div>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-wishes-brown/10 text-wishes-brown/70">
-                        {layer.badge}
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: layer.color }}
+                      />
+                      <span className="text-xs font-bold text-wishes-brown truncate max-w-[120px]">
+                        {layer.name.split(":")[0]}
                       </span>
                     </div>
-                    <p className="text-xs text-wishes-brown/70 leading-relaxed font-sans pl-5">
-                      {layer.crumb}
-                    </p>
-                  </div>
+                    <ChevronRight
+                      className={`w-3.5 h-3.5 transition-transform ${
+                        isSelected ? "text-wishes-magenta translate-x-1" : "text-wishes-brown/30"
+                      }`}
+                    />
+                  </button>
                 );
               })}
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* ── 2. THE BRAND TRIAD (THE HOUSE • THE STAR • THE CAKE) ── */}
-      <div className="mb-20">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <span className="text-xs font-black uppercase tracking-widest text-wishes-magenta block mb-1">
-            ✦ Core Brand Identity
-          </span>
-          <h3 className="text-2xl sm:text-4xl font-black text-wishes-brown font-display">
+      {/* ─────────────────────────────────────────────────────────────
+          CHAPTER 02 // THE HOUSE SANCTUARY — PACKAGING ARCHITECTURE
+          (Slide 31 House Gift Box • Inspired by Video 1 Green Oven)
+      ───────────────────────────────────────────────────────────── */}
+      <section className="relative w-full py-20 lg:py-28 px-4 sm:px-6 lg:px-12 bg-gradient-to-b from-wishes-cream via-[#FFF3F8] to-wishes-cream border-y border-wishes-magenta/15">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          {/* CỘT TRÁI (6 cols): BRAND PHILOSOPHY & EMOTIONAL VALUES */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-wishes-magenta/10 border border-wishes-magenta/25 text-wishes-magenta text-[11px] font-black tracking-widest uppercase">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>ACT 02 // THE HOUSE SANCTUARY</span>
+            </div>
+
+            <h2 className="text-3xl sm:text-5xl font-black text-wishes-brown font-display tracking-tight leading-tight">
+              Chiếc Hộp Ngôi Nhà — <br />
+              <span className="text-wishes-magenta italic font-serif">Nơi Cất Giữ Trọn Điều Ước</span>
+            </h2>
+
+            <p className="text-sm sm:text-base text-wishes-brown/75 leading-relaxed font-sans">
+              Không đơn thuần là bao bì bảo quản, <strong>Hộp Ngôi Nhà của WISHES</strong> là một cấu trúc nghệ thuật độc bản được cấp bằng sáng chế. Mỗi chiếc bánh đặt bên trong tựa như một ước nguyện được ấp ủ trong gian bếp ấm cúng, sẵn sàng mở ra để lan tỏa niềm hạnh phúc giản dị mà thiêng liêng.
+            </p>
+
+            {/* 4 Interactive Emotional Pillars Pills (Responsive Slider) */}
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              {EMOTIONAL_PILLARS.map((pillar, idx) => {
+                const isActive = activePillar === idx;
+                const IconComponent = pillar.icon;
+                return (
+                  <div
+                    key={pillar.id}
+                    onClick={() => setActivePillar(idx)}
+                    className={`p-4 rounded-2xl cursor-pointer transition-all duration-300 border ${
+                      isActive
+                        ? "bg-white border-wishes-magenta/50 shadow-md translate-y-[-2px]"
+                        : "bg-white/60 border-wishes-brown/10 hover:bg-white hover:border-wishes-magenta/20"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 mb-1.5">
+                      <div
+                        className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                        style={{ backgroundColor: `${pillar.color}20`, color: pillar.color }}
+                      >
+                        <IconComponent className="w-4 h-4" />
+                      </div>
+                      <span className="text-xs font-black text-wishes-brown uppercase tracking-wider">
+                        {pillar.title}
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-bold text-wishes-brown/70">
+                      {pillar.subTitle}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Active Pillar Story Excerpt */}
+            <div className="p-5 rounded-2xl bg-white border border-wishes-magenta/20 shadow-sm flex items-start gap-3">
+              <div
+                className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5"
+                style={{
+                  backgroundColor: `${EMOTIONAL_PILLARS[activePillar].color}25`,
+                  color: EMOTIONAL_PILLARS[activePillar].color,
+                }}
+              >
+                <Sparkles className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-wishes-magenta block">
+                  {EMOTIONAL_PILLARS[activePillar].tagline}
+                </span>
+                <p className="text-xs sm:text-sm text-wishes-brown/80 font-sans leading-relaxed mt-1">
+                  {EMOTIONAL_PILLARS[activePillar].desc}
+                </p>
+              </div>
+            </div>
+
+            {/* Navigation CTA to /packaging */}
+            <div className="pt-2 flex items-center gap-4">
+              <Link
+                href="/packaging"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-wishes-magenta text-white text-xs font-bold shadow-magenta hover:bg-[#d62880] transition-all hover:scale-105"
+              >
+                <span>Khám Phá Bao Bì 3D Tương Tác</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/cake-lab"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white border border-wishes-magenta/30 text-wishes-brown text-xs font-bold hover:bg-wishes-cream transition-all"
+              >
+                <span>Tùy Biến Bánh 3D</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* CỘT PHẢI (6 cols): 3D PERSPECTIVE HOUSE GIFT BOX */}
+          <div
+            className="lg:col-span-6 relative h-[440px] sm:h-[520px] rounded-3xl bg-gradient-to-br from-white via-white/80 to-[#FFEBF5] border border-wishes-magenta/20 shadow-floating flex items-center justify-center p-8 overflow-hidden cursor-pointer group"
+            onMouseMove={handleBoxMouseMove}
+            onMouseLeave={handleBoxMouseLeave}
+            style={{ perspective: "1000px" }}
+          >
+            {/* Background glowing halo */}
+            <div className="absolute w-72 h-72 rounded-full bg-wishes-magenta/15 blur-3xl pointer-events-none group-hover:scale-125 transition-transform duration-700" />
+
+            {/* The 3D House Box Image (Slide 31) */}
+            <div
+              className="relative w-72 sm:w-88 h-72 sm:h-88 transition-transform duration-300 ease-out z-10"
+              style={{
+                transform: `rotateX(${boxTilt.y}deg) rotateY(${boxTilt.x}deg) scale3d(1.03, 1.03, 1.03)`,
+                transformStyle: "preserve-3d",
+              }}
+            >
+              <Image
+                src="/assets/pastries/house-gift-box.png"
+                alt="Wishes House Gift Box - Slide 31 Genuine Design"
+                fill
+                priority
+                className="object-contain drop-shadow-2xl transition-all duration-500 group-hover:scale-105"
+              />
+            </div>
+
+            {/* Floating Ribbon Accent Badge */}
+            <div className="absolute top-6 left-6 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-wishes-magenta/30 shadow-sm text-[11px] font-black text-wishes-magenta flex items-center gap-1.5 pointer-events-none">
+              <Sparkles className="w-3.5 h-3.5 text-wishes-yellow-gold fill-wishes-yellow-gold" />
+              <span>Hộp Ngôi Nhà • Cấu Trúc Khóa Cài Không Keo</span>
+            </div>
+
+            {/* Bottom 3D CTA prompt */}
+            <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-xs font-bold text-wishes-brown/70 pointer-events-none">
+              <span className="flex items-center gap-1 text-[11px]">
+                <span className="w-2 h-2 rounded-full bg-wishes-sky animate-ping" />
+                Di chuyển chuột để xoay phối cảnh 3D
+              </span>
+              <span className="text-wishes-magenta font-black flex items-center gap-1">
+                Xem phòng mở nắp 3D <ChevronRight className="w-3.5 h-3.5" />
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────────────────────
+          CHAPTER 03 // THE BRAND TRIAD EMBLEMS — BẢN SẮC BIỂU TƯỢNG
+          (The House • The Star • The Cake in Editorial Floating Panels)
+      ───────────────────────────────────────────────────────────── */}
+      <section className="relative w-full py-20 lg:py-28 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
+        <div className="text-center max-w-2xl mx-auto mb-16">
+          <div className="inline-flex items-center gap-2 mb-3 px-3.5 py-1 rounded-full bg-wishes-magenta/10 border border-wishes-magenta/25 text-wishes-magenta text-[11px] font-black tracking-widest uppercase">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>BRAND TRIAD EMBLEMS</span>
+          </div>
+          <h2 className="text-3xl sm:text-5xl font-black text-wishes-brown font-display tracking-tight">
             Tam Giác Biểu Tượng Của WISHES
-          </h3>
+          </h2>
+          <p className="mt-3 text-xs sm:text-sm text-wishes-brown/70 font-sans leading-relaxed">
+            Ba yếu tố cấu thành nên linh hồn thương hiệu: nơi nuôi dưỡng ước mơ, tia sáng hy vọng và chiếc bánh biến điều ước thành hiện thực.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          {/* Card 1: THE HOUSE */}
-          <div className="group relative p-8 rounded-3xl bg-white border border-wishes-magenta/20 shadow-card hover:shadow-magenta transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden">
+        {/* 3 Full-Bleed Editorial Emblem Columns */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {/* Emblem 01: THE HOUSE */}
+          <div className="group relative p-8 sm:p-10 rounded-3xl bg-white border border-wishes-magenta/20 shadow-card hover:shadow-magenta transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-wishes-magenta/10 rounded-bl-full pointer-events-none transition-all duration-500 group-hover:scale-125" />
             <div className="relative z-10">
-              <div className="w-14 h-14 rounded-2xl bg-wishes-magenta/10 border border-wishes-magenta/20 flex items-center justify-center text-wishes-magenta mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
-                <Home className="w-7 h-7" />
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-wishes-magenta block mb-1">
-                Biểu Tượng 01
+              <span className="text-[11px] font-mono font-black text-wishes-magenta tracking-widest uppercase block mb-3">
+                EMBLEM 01 // FOUNDATION
               </span>
-              <h4 className="text-2xl font-black text-wishes-brown font-display mb-3">
+              <h3 className="text-3xl font-black text-wishes-brown font-display mb-4">
                 THE HOUSE
-              </h4>
-              <p className="text-xs sm:text-sm text-wishes-brown/75 leading-relaxed font-sans">
+              </h3>
+              <p className="text-xs sm:text-sm text-wishes-brown/75 leading-relaxed font-sans mb-6">
                 <strong>Nơi điều ước được nuôi dưỡng.</strong> Biểu trưng cho gian bếp ấm cúng, nền tảng bình yên, nơi giữ trọn những hương vị thân thương và mang lại cảm giác an yên mỗi khi trở về nhà.
               </p>
             </div>
-            <div className="relative z-10 mt-6 pt-4 border-t border-wishes-brown/10 flex items-center justify-between text-[11px] font-bold text-wishes-brown/60">
-              <span>Comfort & Stability</span>
+            <div className="relative z-10 pt-4 border-t border-wishes-brown/10 flex items-center justify-between text-xs font-bold text-wishes-brown/60">
+              <span>Comfort &amp; Stability</span>
               <span className="text-wishes-magenta font-black">Ref: House Box</span>
             </div>
           </div>
 
-          {/* Card 2: THE STAR */}
-          <div className="group relative p-8 rounded-3xl bg-white border border-wishes-yellow-gold/30 shadow-card hover:shadow-yellow transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden">
+          {/* Emblem 02: THE STAR */}
+          <div className="group relative p-8 sm:p-10 rounded-3xl bg-white border border-wishes-yellow-gold/30 shadow-card hover:shadow-yellow transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-wishes-yellow/30 rounded-bl-full pointer-events-none transition-all duration-500 group-hover:scale-125" />
             <div className="relative z-10">
-              <div className="w-14 h-14 rounded-2xl bg-wishes-yellow/40 border border-wishes-yellow-gold/30 flex items-center justify-center text-wishes-brown mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
-                <Star className="w-7 h-7 text-wishes-brown fill-wishes-yellow-gold" />
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-[#B88E00] block mb-1">
-                Biểu Tượng 02
+              <span className="text-[11px] font-mono font-black text-[#B88E00] tracking-widest uppercase block mb-3">
+                EMBLEM 02 // HOPE & SPARK
               </span>
-              <h4 className="text-2xl font-black text-wishes-brown font-display mb-3">
+              <h3 className="text-3xl font-black text-wishes-brown font-display mb-4">
                 THE STAR
-              </h4>
-              <p className="text-xs sm:text-sm text-wishes-brown/75 leading-relaxed font-sans">
+              </h3>
+              <p className="text-xs sm:text-sm text-wishes-brown/75 leading-relaxed font-sans mb-6">
                 <strong>Biểu tượng của những điều ta mong cầu.</strong> Tia sáng hy vọng thắp lên niềm vui, những cánh sao mềm mại vươn ra mang hơi ấm vị ngọt lan tỏa và gắn kết mọi tâm hồn bên nhau.
               </p>
             </div>
-            <div className="relative z-10 mt-6 pt-4 border-t border-wishes-brown/10 flex items-center justify-between text-[11px] font-bold text-wishes-brown/60">
-              <span>Spark & Connection</span>
+            <div className="relative z-10 pt-4 border-t border-wishes-brown/10 flex items-center justify-between text-xs font-bold text-wishes-brown/60">
+              <span>Spark &amp; Connection</span>
               <span className="text-[#B88E00] font-black">Ref: Star Sprinkles</span>
             </div>
           </div>
 
-          {/* Card 3: THE CAKE */}
-          <div className="group relative p-8 rounded-3xl bg-white border border-wishes-sky/40 shadow-card hover:shadow-sky transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden">
+          {/* Emblem 03: THE CAKE */}
+          <div className="group relative p-8 sm:p-10 rounded-3xl bg-white border border-wishes-sky/40 shadow-card hover:shadow-sky transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-wishes-sky/15 rounded-bl-full pointer-events-none transition-all duration-500 group-hover:scale-125" />
             <div className="relative z-10">
-              <div className="w-14 h-14 rounded-2xl bg-wishes-sky/15 border border-wishes-sky/30 flex items-center justify-center text-wishes-sky mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
-                <Cake className="w-7 h-7 text-wishes-sky" />
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-wishes-sky block mb-1">
-                Biểu Tượng 03
+              <span className="text-[11px] font-mono font-black text-wishes-sky tracking-widest uppercase block mb-3">
+                EMBLEM 03 // CRAFT & TASTE
               </span>
-              <h4 className="text-2xl font-black text-wishes-brown font-display mb-3">
+              <h3 className="text-3xl font-black text-wishes-brown font-display mb-4">
                 THE CAKE
-              </h4>
-              <p className="text-xs sm:text-sm text-wishes-brown/75 leading-relaxed font-sans">
+              </h3>
+              <p className="text-xs sm:text-sm text-wishes-brown/75 leading-relaxed font-sans mb-6">
                 <strong>Cách Wishes biến điều ước thành vị ngọt.</strong> Bánh nướng thủ công với 100% bơ lạt nguyên chất, công thức kem bơ ít ngọt tinh tế — nâng niu vị giác và tôn vinh tính thẩm mỹ.
               </p>
             </div>
-            <div className="relative z-10 mt-6 pt-4 border-t border-wishes-brown/10 flex items-center justify-between text-[11px] font-bold text-wishes-brown/60">
-              <span>Sweetness & Craft</span>
+            <div className="relative z-10 pt-4 border-t border-wishes-brown/10 flex items-center justify-between text-xs font-bold text-wishes-brown/60">
+              <span>Sweetness &amp; Craft</span>
               <span className="text-wishes-sky font-black">Ref: Custom Cake</span>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* ── 3. INTERACTIVE EMOTION & FLAVOR TABS ── */}
-      <div className="rounded-3xl bg-white p-6 sm:p-10 border border-wishes-magenta/20 shadow-floating">
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <span className="text-xs font-black uppercase tracking-widest text-wishes-magenta block mb-1">
-            ✦ Brand Emotional Values
-          </span>
-          <h3 className="text-2xl sm:text-4xl font-black text-wishes-brown font-display">
-            Bốn Trụ Cột Cảm Xúc Của WISHES
-          </h3>
-          <p className="mt-2 text-xs sm:text-sm text-wishes-brown/70 font-sans">
-            Wishes không đơn thuần nói với bạn rằng “Hãy vui lên”. Chúng tôi muốn nhắn nhủ: “Bạn luôn có quyền năng để tạo nên một điều ước ngọt ngào.”
-          </p>
-        </div>
-
-        {/* 4 Interactive Buttons / Pills */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-          {emotionTabs.map((tab, idx) => {
-            const isCurrent = activeTab === idx;
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(idx)}
-                className={`p-4 rounded-2xl text-left transition-all duration-300 flex flex-col justify-between border ${
-                  isCurrent
-                    ? "bg-wishes-cream border-2 shadow-sm scale-102"
-                    : "bg-white/70 border-wishes-brown/10 hover:bg-white hover:border-wishes-magenta/30"
-                }`}
-                style={{
-                  borderColor: isCurrent ? tab.color : undefined,
-                }}
-              >
-                <div className="flex items-center justify-between w-full mb-3">
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center transition-transform"
-                    style={{ backgroundColor: tab.bgLight }}
-                  >
-                    <Icon className="w-5 h-5" style={{ color: tab.color }} />
-                  </div>
-                  <span
-                    className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full"
-                    style={{ backgroundColor: tab.bgLight, color: tab.color }}
-                  >
-                    0{idx + 1}
-                  </span>
-                </div>
-                <div>
-                  <h5 className="text-sm font-black text-wishes-brown font-display">
-                    {tab.title}
-                  </h5>
-                  <span className="text-[11px] text-wishes-brown/60 block">
-                    {tab.subtitle}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Active Tab Detailed View */}
-        <div
-          className="p-6 sm:p-8 rounded-2xl transition-all duration-500 border"
-          style={{
-            backgroundColor: emotionTabs[activeTab].bgLight,
-            borderColor: emotionTabs[activeTab].borderColor,
-          }}
-        >
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[11px] font-bold text-wishes-brown mb-2 shadow-sm">
-                <Sparkles className="w-3.5 h-3.5" style={{ color: emotionTabs[activeTab].color }} />
-                <span>{emotionTabs[activeTab].tag}</span>
-                <span>•</span>
-                <span>{emotionTabs[activeTab].metric}</span>
-              </div>
-              <h4 className="text-xl sm:text-2xl font-black text-wishes-brown font-display">
-                {emotionTabs[activeTab].title} — {emotionTabs[activeTab].subtitle}
-              </h4>
-              <p className="mt-2 text-sm text-wishes-brown/85 font-sans leading-relaxed max-w-3xl">
-                {emotionTabs[activeTab].desc}
-              </p>
-            </div>
-            <a
-              href="#menu"
-              className="px-5 py-2.5 rounded-full bg-white text-xs font-black text-wishes-brown shadow-sm border border-wishes-brown/15 hover:border-wishes-brown hover:text-wishes-magenta transition-all shrink-0 flex items-center gap-1.5"
-            >
-              <span>Thưởng thức ngay</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
