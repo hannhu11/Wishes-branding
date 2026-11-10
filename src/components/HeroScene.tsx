@@ -3,7 +3,7 @@ import React, { useRef, useMemo, useEffect } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Float, MeshDistortMaterial, Sphere } from "@react-three/drei";
 import * as THREE from "three";
-import { Cake, ArrowDown, Heart, Eye } from "lucide-react";
+import { Cake, ArrowDown } from "lucide-react";
 
 // Floating 3D Pastry Model
 function FloatingPastry() {
@@ -151,11 +151,6 @@ export default function HeroScene() {
 
       {/* Hero Foreground Content */}
       <div className="relative z-10 max-w-5xl mx-auto px-6 text-center flex flex-col items-center">
-        {/* Academic Capstone Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel border border-wishes-pink/70 text-wishes-chocolate text-xs font-bold shadow-pastel">
-          <Heart className="w-3.5 h-3.5 text-wishes-cherry animate-pulse" />
-          <span>FPT Capstone Project 2026 • GFA26GD60 • Dương Thị Thảo Quyên</span>
-        </div>
         <h1 className="sr-only">Wishes Boutique Pastry - Make a wish, take a bite</h1>
 
         {/* 3D Floating Cake Showcase Zone */}
@@ -178,13 +173,7 @@ export default function HeroScene() {
             <span>Phòng Thí Nghiệm Bánh 3D</span>
           </a>
 
-          <a
-            href="#gallery"
-            className="px-6 py-3.5 rounded-full glass-panel border border-wishes-chocolate/20 text-sm font-bold text-wishes-chocolate hover:bg-white/80 active:scale-95 transition-all flex items-center gap-2"
-          >
-            <Eye className="w-4 h-4 text-wishes-chocolate/70" />
-            <span>Triển Lãm Đồ Án</span>
-          </a>
+
         </div>
 
         {/* Scroll indicator */}

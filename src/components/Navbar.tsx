@@ -10,9 +10,7 @@ export default function Navbar() {
     { label: "Về Wishes", href: "#story" },
     { label: "Triết Lý", href: "#philosophy" },
     { label: "3D Cake Lab", href: "#cake-lab" },
-    { label: "Triển Lãm Đồ Án", href: "#gallery" },
     { label: "Bao Bì 3D", href: "#packaging" },
-    { label: "Điều Ước", href: "#wishing-well" },
   ];
 
   return (

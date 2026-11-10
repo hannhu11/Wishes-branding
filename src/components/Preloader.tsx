@@ -173,9 +173,6 @@ export default function Preloader({ onComplete }: PreloaderProps) {
       <div className="relative z-10 max-w-md w-full px-6 flex flex-col items-center text-center">
         {/* Brand Header with Official Logo from LOGOGUILINE.ai */}
         <div className="mb-6 flex flex-col items-center">
-          <span className="text-[10px] sm:text-xs uppercase tracking-widest text-wishes-chocolate/60 font-semibold mb-2">
-            FPT Capstone Project • Fall 2026
-          </span>
           <div className="relative w-48 sm:w-56 h-16 sm:h-20 mb-1">
             <Image
               src="/brand/logo-magenta.svg?v=2"
