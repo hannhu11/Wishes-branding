@@ -38,7 +38,7 @@ export default function Home() {
       {/* 7. Interactive 3D Cake Customizer Lab (Slide 69) */}
       <CakeLab />
 
-      {/* 8. 3D Packaging Unboxing & Dieline Engineering Blueprint */}
+      {/* 8. 3D Packaging Unboxing */}
       <PackagingUnboxing />
 
       {/* 9. Colophon & Academic Graduation Credits */}
