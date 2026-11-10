@@ -1,8 +1,7 @@
 "use client";
 import React, { useState } from "react";
-import Image from "next/image";
+import { ShoppingBag, Star, Sparkles, Check, Heart } from "lucide-react";
 import Link from "next/link";
-import { ShoppingBag, Sparkles, Check, Heart, ArrowRight, Eye } from "lucide-react";
 
 interface Product {
   id: string;
@@ -15,10 +14,8 @@ interface Product {
   desc: string;
   story: string;
   flavorNotes: string[];
-  imageSrc: string;
   color: string;
   bgGradient: string;
-  hasCustomizer?: boolean;
 }
 
 const PRODUCTS: Product[] = [
@@ -30,13 +27,11 @@ const PRODUCTS: Product[] = [
     price: 520000,
     badge: "Bestseller",
     badgeColor: "#ED3995",
-    desc: "Cốt bánh sponge 3 tầng mềm mịn xen kẽ lớp kem bơ tươi dâu rừng Pháp, đính quả anh đào ruby và nơ xanh pastel.",
+    desc: "Cốt bánh sponge mềm mịn xen kẽ lớp kem bơ tươi dâu tây và phủ men gương mượt mà, đính ngôi sao hoàng kim phát sáng.",
     story: "Biến khoảnh khắc sinh nhật thành điều ước thiêng liêng nhất.",
-    flavorNotes: ["Dâu tây Đà Lạt", "Kem bơ Échiré", "Vani Bourbon"],
-    imageSrc: "/assets/pastries/hero-signature-cake.png",
+    flavorNotes: ["Dâu tây Đà Lạt", "Kem bơ Pháp", "Vani Madagascar"],
     color: "#ED3995",
     bgGradient: "linear-gradient(135deg, #FFE4F2 0%, #FFF0F8 100%)",
-    hasCustomizer: true,
   },
   {
     id: "cinnamon-roll",
@@ -46,55 +41,49 @@ const PRODUCTS: Product[] = [
     price: 68000,
     badge: "Mới Ra Lò",
     badgeColor: "#FFA530",
-    desc: "Bột ngàn lớp cuộn quế Ceylon thơm nồng ấm áp, phủ ngập sốt kem phô mai béo ngậy chảy tràn khi vừa ra khỏi lò.",
+    desc: "Bột ngàn lớp cuộn quế thơm nồng ấm áp, phủ ngập sốt kem phô mai béo ngậy chảy tràn khi vừa ra khỏi lò.",
     story: "Ấm áp như cái ôm ngọt ngào ngày mưa.",
     flavorNotes: ["Quế Ceylon", "Kem phô mai Anchor", "Đường mía nâu"],
-    imageSrc: "/assets/pastries/cinnamon-roll-clean.png",
     color: "#FFA530",
     bgGradient: "linear-gradient(135deg, #FFF1E0 0%, #FFF8F0 100%)",
   },
   {
     id: "artisan-cookie",
-    name: "Bánh Quy Bơ Gấu Wishes",
-    nameEn: "Artisan Bear Butter Cookie",
+    name: "Bánh Quy Bơ Hoàng Gia",
+    nameEn: "Artisan House Butter Cookie",
     category: "pastry",
     price: 45000,
     badge: "Signature",
     badgeColor: "#CBDB2C",
-    desc: "Bánh quy gấu nhỏ thủ công giòn tan rụm nướng từ bơ Pháp Échiré, điểm xuyết hạt kẹo sao đường ngọt ngào.",
+    desc: "Bánh quy tạo hình ngôi nhà Wishes giòn tan rụm, thơm lừng bơ Pháp cao cấp và rắc muối biển flakes.",
     story: "Món quà tinh nghịch cho những buổi trà chiều.",
-    flavorNotes: ["Bơ Pháp Échiré", "Bột hạnh nhân", "Vani tự nhiên"],
-    imageSrc: "/assets/pastries/bear-cookie-clean.png",
+    flavorNotes: ["Bơ Elle & Vire", "Muối biển Maldon", "Bột hạnh nhân"],
     color: "#8FA312",
     bgGradient: "linear-gradient(135deg, #F4F8D5 0%, #FCFDF5 100%)",
   },
   {
     id: "brulee-tart",
-    name: "Tart Trứng Nướng Phô Mai Vàng",
-    nameEn: "Caramelized Custard Egg Tart",
+    name: "Tart Trứng Nướng Brûlée",
+    nameEn: "Caramelized Egg Tart",
     category: "pastry",
     price: 55000,
     badge: "Yêu Thích",
     badgeColor: "#FAF076",
-    desc: "Vỏ tart ngàn lớp giòn xốp ôm trọn lớp nhân trứng sữa kem béo ngậy, mặt trên khò caramel cháy xém thơm lừng.",
+    desc: "Vỏ tart ngàn lớp giòn rụm ôm trọn nhân trứng sữa béo ngậy, mặt trên khò caramel cháy xém thơm lừng.",
     story: "Vị ngọt thanh dịu tan ngay đầu lưỡi.",
-    flavorNotes: ["Trứng gà hữu cơ", "Sữa tươi béo", "Caramel giòn"],
-    imageSrc: "/assets/pastries/egg-tart-clean.png",
+    flavorNotes: ["Trứng gà thảo mộc", "Sữa tươi hữu cơ", "Caramel giòn"],
     color: "#B88E00",
     bgGradient: "linear-gradient(135deg, #FFFCE0 0%, #FFFEF5 100%)",
   },
   {
     id: "butter-croissant",
-    name: "Croissant Xoắn Pastel Đa Sắc",
-    nameEn: "Pastel Swirl Butter Croissant",
+    name: "Croissant Ngàn Lớp Truyền Thống",
+    nameEn: "Pure Butter Croissant",
     category: "pastry",
-    price: 65000,
-    badge: "Haute Craft",
-    badgeColor: "#5ECAE7",
-    desc: "Cấu trúc tổ ong alvéolage hoàn mỹ với hàng ngàn lớp bơ cán thủ công xen kẽ vân màu pastel ngọt ngào.",
-    story: "Bữa sáng Parisian sang trọng đầy chất thơ.",
-    flavorNotes: ["100% Bơ Pháp", "Men tự nhiên 48h", "Màu thực vật"],
-    imageSrc: "/assets/pastries/pastel-croissant-clean.png",
+    price: 62000,
+    desc: "Cấu trúc tổ ong hoàn mỹ với 1000 lớp bơ cán thủ công. Vỏ ngoài giòn tan, ruột trong xốp mềm thơm phức.",
+    story: "Bữa sáng Parisian sang trọng ngay tại nhà bạn.",
+    flavorNotes: ["100% Bơ lạt Pháp", "Men tự nhiên 48h"],
     color: "#5ECAE7",
     bgGradient: "linear-gradient(135deg, #E6F7FC 0%, #F5FBFE 100%)",
   },
@@ -109,10 +98,8 @@ const PRODUCTS: Product[] = [
     desc: "Hộp bánh tạo hình Ngôi Nhà độc quyền Wishes chứa 4 vị pastry đặc trưng, thắt nơ ruy-băng lụa thủ công.",
     story: "A Little House For Your Little Wish.",
     flavorNotes: ["Đủ 4 vị bánh", "Hộp quà 3D cao cấp", "Thiệp chúc viết tay"],
-    imageSrc: "/assets/pastries/house-gift-box.png",
     color: "#ED3995",
     bgGradient: "linear-gradient(135deg, #FFEAF5 0%, #FFF5FA 100%)",
-    hasCustomizer: true,
   },
 ];
 
@@ -120,7 +107,6 @@ export default function ProductMenu() {
   const [activeTab, setActiveTab] = useState<"all" | "cake" | "pastry" | "gift">("all");
   const [cartItems, setCartItems] = useState<{ [id: string]: number }>({});
   const [lastAdded, setLastAdded] = useState<string | null>(null);
-  const [cardTilt, setCardTilt] = useState<{ [id: string]: { x: number; y: number } }>({});
 
   const filtered = activeTab === "all" ? PRODUCTS : PRODUCTS.filter((p) => p.category === activeTab);
 
@@ -132,19 +118,8 @@ export default function ProductMenu() {
 
   const totalCount = Object.values(cartItems).reduce((a, b) => a + b, 0);
 
-  const handleCardMouseMove = (id: string, e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 14;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -14;
-    setCardTilt((prev) => ({ ...prev, [id]: { x, y } }));
-  };
-
-  const handleCardMouseLeave = (id: string) => {
-    setCardTilt((prev) => ({ ...prev, [id]: { x: 0, y: 0 } }));
-  };
-
   return (
-    <section id="menu" className="relative py-24 px-4 sm:px-6 lg:px-12 bg-wishes-cream overflow-hidden">
+    <section id="menu" className="relative py-24 px-4 sm:px-6 lg:px-8 bg-wishes-cream overflow-hidden">
       {/* Toast Notification */}
       {lastAdded && (
         <div className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-full bg-wishes-magenta text-white text-xs font-bold shadow-magenta flex items-center gap-2 animate-bounceSoft">
@@ -212,136 +187,111 @@ export default function ProductMenu() {
           </div>
         </div>
 
-        {/* Products Grid with 3D Perspective Hover Tilt */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filtered.map((product) => {
-            const tilt = cardTilt[product.id] || { x: 0, y: 0 };
-            return (
+        {/* Products Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+          {filtered.map((product) => (
+            <div
+              key={product.id}
+              className="product-card flex flex-col justify-between border border-white/90 hover:border-wishes-magenta/30 group"
+            >
+              {/* Product Visual Area */}
               <div
-                key={product.id}
-                onMouseMove={(e) => handleCardMouseMove(product.id, e)}
-                onMouseLeave={() => handleCardMouseLeave(product.id)}
-                style={{ perspective: "1000px" }}
-                className="group"
+                className="relative h-56 p-6 flex flex-col justify-between rounded-t-3xl overflow-hidden transition-all duration-300"
+                style={{ background: product.bgGradient }}
               >
-                <div
-                  className="rounded-3xl bg-white border border-wishes-magenta/15 shadow-card hover:shadow-floating transition-all duration-300 flex flex-col justify-between overflow-hidden h-full"
-                  style={{
-                    transform: `rotateX(${tilt.y}deg) rotateY(${tilt.x}deg) scale3d(${
-                      tilt.x !== 0 ? 1.02 : 1
-                    }, ${tilt.x !== 0 ? 1.02 : 1}, 1)`,
-                    transformStyle: "preserve-3d",
-                  }}
-                >
-                  {/* Product Visual Stage with Authentic Pastry PNG */}
-                  <div
-                    className="relative h-64 p-6 flex flex-col justify-between overflow-hidden"
-                    style={{ background: product.bgGradient }}
+                {/* Badge & Favorite */}
+                <div className="flex items-center justify-between z-10">
+                  {product.badge ? (
+                    <span
+                      className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-white shadow-sm"
+                      style={{ background: product.badgeColor || product.color }}
+                    >
+                      {product.badge}
+                    </span>
+                  ) : <div />}
+                  <button
+                    className="p-2 rounded-full bg-white/80 hover:bg-white text-wishes-brown/50 hover:text-wishes-magenta transition-colors"
+                    aria-label="Yêu thích"
                   >
-                    {/* Badge & Favorite */}
-                    <div className="flex items-center justify-between z-10">
-                      {product.badge ? (
-                        <span
-                          className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-white shadow-sm"
-                          style={{ background: product.badgeColor || product.color }}
-                        >
-                          {product.badge}
-                        </span>
-                      ) : <div />}
-                      <button
-                        className="p-2 rounded-full bg-white/80 hover:bg-white text-wishes-brown/50 hover:text-wishes-magenta transition-colors"
-                        aria-label="Yêu thích"
-                      >
-                        <Heart className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    <Heart className="w-3.5 h-3.5" />
+                  </button>
+                </div>
 
-                    {/* Authentic Pastry Graphic with 3D Float */}
-                    <div className="my-auto relative w-full h-40 flex items-center justify-center z-10 transition-transform duration-500 group-hover:scale-110">
-                      <Image
-                        src={product.imageSrc}
-                        alt={product.name}
-                        fill
-                        className="object-contain drop-shadow-xl"
-                      />
-                    </div>
-
-                    {/* Subtitle en */}
-                    <div className="z-10 text-center">
-                      <span className="text-[11px] font-bold uppercase tracking-wider opacity-60 text-wishes-brown">
-                        {product.nameEn}
-                      </span>
-                    </div>
-
-                    {/* Awning stripes accent */}
-                    <div className="absolute bottom-0 left-0 right-0 h-1.5 awning-stripes opacity-40" />
+                {/* Whimsical Graphic Centerpiece */}
+                <div className="my-auto text-center z-10 transition-transform duration-300 group-hover:scale-105">
+                  <div className="w-20 h-20 mx-auto rounded-2xl bg-white/90 shadow-md flex items-center justify-center border border-white">
+                    <Star className="w-10 h-10" style={{ color: product.color }} />
                   </div>
+                  <span className="mt-3 block text-xs font-semibold uppercase tracking-wider opacity-60 text-wishes-brown">
+                    {product.nameEn}
+                  </span>
+                </div>
 
-                  {/* Product Info & Actions */}
-                  <div className="p-6 bg-white flex-1 flex flex-col justify-between">
-                    <div>
-                      <h3 className="text-lg font-black text-wishes-brown group-hover:text-wishes-magenta transition-colors font-display">
-                        {product.name}
-                      </h3>
-                      <p className="mt-1.5 text-xs text-wishes-brown/70 leading-relaxed font-sans line-clamp-2">
-                        {product.desc}
-                      </p>
+                {/* Gingham Tablecloth Bottom Accent */}
+                <div className="absolute bottom-0 left-0 right-0 h-2 awning-stripes opacity-40" />
+              </div>
 
-                      {/* Flavor Tags */}
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {product.flavorNotes.map((note, i) => (
-                          <span
-                            key={i}
-                            className="px-2 py-0.5 rounded-md bg-wishes-cream text-[10px] font-bold text-wishes-brown/65"
-                          >
-                            {note}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+              {/* Product Info & Purchase Action */}
+              <div className="p-6 bg-white rounded-b-3xl flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 className="text-lg font-black text-wishes-brown group-hover:text-wishes-magenta transition-colors font-display">
+                    {product.name}
+                  </h3>
+                  <p className="mt-1.5 text-xs text-wishes-brown/70 leading-relaxed font-sans line-clamp-2">
+                    {product.desc}
+                  </p>
 
-                    {/* Price & Add to Cart / 3D Customizer Actions */}
-                    <div className="mt-6 pt-4 border-t border-wishes-brown/10 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <span className="text-[10px] text-wishes-brown/50 block font-bold uppercase">
-                            Giá niêm yết
-                          </span>
-                          <span className="text-base font-black text-wishes-brown font-display">
-                            {product.price.toLocaleString("vi-VN")} ₫
-                          </span>
-                        </div>
-                        <button
-                          onClick={() => handleAddToCart(product.id, product.name)}
-                          className="px-4 py-2 rounded-full bg-wishes-magenta text-white text-xs font-bold shadow-magenta hover:bg-[#d62880] transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5"
-                        >
-                          <ShoppingBag className="w-3.5 h-3.5" />
-                          <span>Thêm Vào Giỏ</span>
-                        </button>
-                      </div>
-
-                      {/* Quick 3D Experience Link if applicable */}
-                      {product.hasCustomizer && (
-                        <div className="pt-2 border-t border-dashed border-wishes-brown/10 flex items-center justify-between text-[11px] font-bold">
-                          <span className="text-wishes-magenta flex items-center gap-1">
-                            <Sparkles className="w-3 h-3" />
-                            Hỗ trợ phối cảnh 3D
-                          </span>
-                          <Link
-                            href={product.category === "cake" ? "/cake-lab" : "/packaging"}
-                            className="text-wishes-brown hover:text-wishes-magenta transition-colors flex items-center gap-0.5 font-bold"
-                          >
-                            <span>Mở phòng 3D</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </Link>
-                        </div>
-                      )}
-                    </div>
+                  {/* Flavor Tags */}
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {product.flavorNotes.map((note, i) => (
+                      <span
+                        key={i}
+                        className="px-2 py-0.5 rounded-md bg-wishes-cream text-[10px] font-bold text-wishes-brown/65"
+                      >
+                        {note}
+                      </span>
+                    ))}
                   </div>
                 </div>
+
+                {/* Price & Add to Cart Button */}
+                <div className="mt-6 pt-4 border-t border-wishes-brown/10 flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] text-wishes-brown/50 block font-bold uppercase">Giá niêm yết</span>
+                    <span className="text-lg font-black text-wishes-brown font-display">
+                      {product.price.toLocaleString("vi-VN")}₫
+                    </span>
+                  </div>
+
+                  <button
+                    onClick={() => handleAddToCart(product.id, product.name)}
+                    className="px-4 py-2.5 rounded-full candy-btn text-xs font-bold flex items-center gap-1.5 shadow-magenta active:scale-95"
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                    <span>Chọn Mua</span>
+                  </button>
+                </div>
               </div>
-            );
-          })}
+            </div>
+          ))}
+        </div>
+
+        {/* Custom Order Callout */}
+        <div className="mt-16 p-8 rounded-3xl bg-gradient-to-r from-wishes-magenta/10 via-wishes-sky/15 to-wishes-yellow/20 border border-wishes-magenta/20 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="text-center sm:text-left">
+            <h4 className="text-xl font-black text-wishes-brown font-display">
+              Bạn Cần Chiếc Bánh Riêng Cho Điều Ước Của Mình?
+            </h4>
+            <p className="mt-1 text-xs sm:text-sm text-wishes-brown/70 max-w-xl">
+              Tự tay thiết kế từng tầng bánh, chọn vị kem bơ và trang trí nến hoàng kim trong Phòng Thí Nghiệm Bánh 3D tương tác.
+            </p>
+          </div>
+          <Link
+            href="/cake-lab"
+            className="px-6 py-3.5 rounded-full candy-btn text-xs font-black shrink-0 shadow-magenta"
+          >
+            Vào Phòng Thí Nghiệm 3D Ngay →
+          </Link>
         </div>
       </div>
     </section>

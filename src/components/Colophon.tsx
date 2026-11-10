@@ -44,42 +44,15 @@ export default function Colophon() {
               <Phone className="w-3.5 h-3.5 text-wishes-magenta" />
               <span>Hotline đặt bánh: <strong>1900 6868</strong></span>
             </p>
-            <div className="flex flex-wrap items-center gap-4 mt-2 text-white">
-              <a
-                href="https://facebook.com/wishes.pastry"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-wishes-magenta transition-colors cursor-pointer group"
-              >
-                <img
-                  src="/assets/icons/facebook_wishes_brand.png"
-                  alt="Wishes Facebook"
-                  className="w-4 h-4 rounded-full shadow-sm group-hover:scale-110 transition-transform"
-                />
-                <span className="text-xs">Facebook / wishes.pastry</span>
-              </a>
-              <a
-                href="https://instagram.com/wishes.pastry"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-wishes-magenta transition-colors cursor-pointer group"
-              >
-                <img
-                  src="/assets/icons/instagram_wishes_brand.png"
-                  alt="Wishes Instagram"
-                  className="w-4 h-4 rounded-full shadow-sm group-hover:scale-110 transition-transform"
-                />
-                <span className="text-xs">@wishes.pastry</span>
-              </a>
-              <a
-                href="https://wishesvn.store"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-wishes-sky transition-colors cursor-pointer group"
-              >
-                <Globe className="w-3.5 h-3.5 text-wishes-sky group-hover:scale-110 transition-transform" />
-                <span className="text-xs font-semibold text-wishes-yellow">wishesvn.store</span>
-              </a>
+            <div className="flex items-center gap-4 mt-2 text-white">
+              <span className="inline-flex items-center gap-1.5 hover:text-wishes-magenta transition-colors cursor-pointer">
+                <Instagram className="w-3.5 h-3.5 text-wishes-magenta" />
+                <span>@wishes.pastry</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 hover:text-wishes-sky transition-colors cursor-pointer">
+                <Globe className="w-3.5 h-3.5 text-wishes-sky" />
+                <span>wishes.com</span>
+              </span>
             </div>
           </div>
 
