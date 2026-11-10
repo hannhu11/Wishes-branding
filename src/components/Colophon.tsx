@@ -51,7 +51,7 @@ export default function Colophon() {
               </span>
               <span className="inline-flex items-center gap-1.5 hover:text-wishes-sky transition-colors cursor-pointer">
                 <Globe className="w-3.5 h-3.5 text-wishes-sky" />
-                <a href="https://wishesvn.store" target="_blank" rel="noreferrer" className="hover:text-wishes-yellow transition-colors font-semibold">wishesvn.store</a>
+                <span>wishes.com</span>
               </span>
             </div>
           </div>
