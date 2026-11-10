@@ -451,6 +451,16 @@ export default function BrandStory() {
               </div>
             </div>
 
+            {/* Authentic Brand Philosophy (Slide 59) */}
+            <div className="p-5 rounded-2xl bg-gradient-to-r from-wishes-magenta/5 via-wishes-yellow/10 to-wishes-sky/5 border border-wishes-magenta/20">
+              <p className="text-xs font-serif italic text-wishes-magenta font-bold mb-1">
+                &ldquo;Wishes don&apos;t simply express: &lsquo;Be happy.&rsquo; Instead, they convey: &lsquo;You still have the power to make a wish.&rsquo;&rdquo;
+              </p>
+              <p className="text-[11px] text-wishes-brown/75 font-sans leading-relaxed">
+                Dù đã lớn, mỗi người vẫn luôn giữ những mong ước giản dị: một buổi sinh nhật ấm áp, một cuộc hạnh ngộ bất ngờ, hay một lát bánh ngọt lành khiến ngày bình thường bỗng hóa nhiệm màu.
+              </p>
+            </div>
+
             {/* Navigation CTA to /packaging */}
             <div className="pt-2 flex items-center gap-4">
               <Link
