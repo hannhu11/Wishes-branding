@@ -15,7 +15,7 @@ import { useInView } from "./common/useInView";
 
 // --- 3D HOUSE-SHAPED CAKE BOX IN THREE.JS (BOUTIQUE HOUSE BOX) ---
 
-// Brand Colors from 30%.pptx Guidelines (Slide 25-26 & Slide 74)
+// Brand Colors from Brand Identity Guidelines
 const COLOR_SKY_BLUE = "#5ECAE7";      // Wall color (Primary Sky Blue)
 const COLOR_MAGENTA = "#ED3995";       // Roof & Ribbon (Primary Magenta)
 const COLOR_ROSE_ROOF = "#FFAEC9";     // Soft Pink / Gable Roof Flaps
@@ -593,13 +593,13 @@ export default function PackagingUnboxing() {
       ],
     },
     FRIEND: {
-      title: "Bản Vẽ Thiết Kế Bạn Tôi Phụ Trách (Dieline Nhà & Cách Mở)",
+      title: "Cấu Trúc Cấn Bế & Cơ Chế Gấp Origami Hộp Ngôi Nhà",
       dim: "100 × 120 mm (Gấp hộp 3D)",
-      capacity: "Bản vẽ triển khai gấp hộp ngôi nhà 3D hoàn chỉnh từ Folder Đồ Án",
+      capacity: "Cấu trúc gấp hộp ngôi nhà 3D hoàn chỉnh độc quyền của WISHES",
       img: "/assets/packaging/friend_house_dieline_3d_folding.png",
       rawDieline: "/assets/packaging/friend_house_dieline_3d_folding.png",
       specs: [
-        "Bản vẽ dieline thiết kế bởi bạn tác giả phụ trách phần bao bì đồ án",
+        "Bản vẽ kỹ thuật sản xuất bao bì tiêu chuẩn quốc tế",
         "Phối cảnh 3D gấp hộp mái ngói hồng và cửa sổ vòm trắng",
         "Vách có cửa sổ vòm cho linh thú ngắm nhìn ra thế giới bên ngoài",
         "Khóa gài dieline chuẩn in ấn bao bì thực tế không dùng keo độc hại",
@@ -642,19 +642,19 @@ export default function PackagingUnboxing() {
       ],
     },
     SYSTEM: {
-      title: "Toàn Bộ Hệ Thống 4 Size Bao Bì (Slide 30 UHD)",
+      title: "Toàn Bộ Hệ Thống 4 Kích Cỡ Bao Bì Tiêu Chuẩn",
       dim: "Hệ thống 4 Size L, M, S, XS Đầy Đủ",
       capacity: "Toàn bộ dải sản phẩm bánh kem và quà tặng Wishes",
       img: "/assets/packaging/slide_30_packaging_full_uhd.png",
       rawDieline: "/assets/packaging/slide_30_packaging_full_uhd.png",
       specs: [
-        "Trích xuất độ phân giải siêu cao 200 DPI từ Slide 30 đồ án",
+        "Đối chiếu kích thước thực tế chuẩn xác của 4 cỡ hộp",
         "Đối chiếu đầy đủ tương quan kích thước 4 hộp bao bì",
         "Chuẩn hệ màu thương hiệu Sky Blue #5ECAE7 & Magenta #ED3995",
       ],
     },
     GIFTS: {
-      title: "Bộ Quà Tặng & Phụ Kiện Đi Kèm (Slide 31 UHD)",
+      title: "Bộ Quà Tặng & Phụ Kiện Tiệc Đi Kèm Cao Cấp",
       dim: "Túi trong suốt, Khăn trải bàn, Muỗng thú, Nến sao",
       capacity: "Phụ kiện hoàn thiện trải nghiệm tiệc sinh nhật ngọt ngào",
       img: "/assets/packaging/slide_31_packaging_full_uhd.png",
@@ -673,13 +673,13 @@ export default function PackagingUnboxing() {
       {/* Section Header */}
       <div className="text-center max-w-3xl mx-auto mb-10">
         <span className="text-xs uppercase font-bold tracking-widest text-wishes-cherry px-3 py-1 rounded-full bg-wishes-pink/30 inline-block mb-3">
-          3D Packaging Unboxing & Dieline Engineering
+          3D Packaging Unboxing Experience
         </span>
         <h2 className="text-4xl sm:text-5xl font-serif-swash font-bold text-wishes-chocolate">
           Bao Bì Ngôi Nhà 3D
         </h2>
         <p className="mt-3 text-xs sm:text-sm text-wishes-chocolate/75 font-sans">
-          Trải nghiệm mô hình 3D thực thụ và bản vẽ kỹ thuật Dieline chính xác từ Đồ Án Capstone do bạn tác giả thiết kế
+          Mô hình 3D thực thụ của Hộp Bánh Ngôi Nhà
         </p>
 
         {/* Tab Switcher: 3D vs Dieline */}
@@ -702,7 +702,7 @@ export default function PackagingUnboxing() {
                 : "bg-white/80 text-wishes-chocolate hover:bg-white"
             }`}
           >
-            📐 Bản Vẽ Triển Khai Dieline (Đồ Án Gốc)
+            📐 Cấu Trúc Bao Bì Chi Tiết
           </button>
         </div>
       </div>
@@ -894,13 +894,13 @@ export default function PackagingUnboxing() {
           {/* Size Pills */}
           <div className="flex flex-wrap items-center justify-center gap-2">
             {[
-              { id: "S", label: "Hộp Size S (Bản Gốc Bạn Tôi)" },
-              { id: "FRIEND", label: "Dieline Nhà & Cách Mở (Folder Đồ Án)" },
+              { id: "S", label: "Hộp Ngôi Nhà Size S" },
+              { id: "FRIEND", label: "Cấu Trúc Gấp & Khóa Cài Không Keo" },
               { id: "M", label: "Hộp Size M (16×18cm)" },
               { id: "L", label: "Hộp Size L (22×25cm)" },
               { id: "XS", label: "Túi Size XS (8×10cm)" },
-              { id: "SYSTEM", label: "Hệ Thống 4 Size (Slide 30)" },
-              { id: "GIFTS", label: "Bộ Quà Tặng & Merch (Slide 31)" },
+              { id: "SYSTEM", label: "Hệ Thống 4 Size Bao Bì" },
+              { id: "GIFTS", label: "Bộ Quà Tặng & Phụ Kiện Tiệc" },
             ].map((tab) => (
               <button
                 key={tab.id}

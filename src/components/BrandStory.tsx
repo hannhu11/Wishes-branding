@@ -205,7 +205,7 @@ export default function BrandStory() {
               }}
             />
 
-            {/* Central Floating Signature Cake (Slide 59) */}
+            {/* Central Floating Signature Cake */}
             <div
               className="relative w-72 sm:w-96 h-72 sm:h-96 transition-transform duration-300 ease-out z-10"
               style={{
@@ -376,7 +376,7 @@ export default function BrandStory() {
 
       {/* ─────────────────────────────────────────────────────────────
           CHAPTER 02 // THE HOUSE SANCTUARY — PACKAGING ARCHITECTURE
-          (Slide 31 House Gift Box • Inspired by Video 1 Green Oven)
+          (House Sanctuary • Artisan Packaging Architecture)
       ───────────────────────────────────────────────────────────── */}
       <section className="relative w-full py-20 lg:py-28 px-4 sm:px-6 lg:px-12 bg-gradient-to-b from-wishes-cream via-[#FFF3F8] to-wishes-cream border-y border-wishes-magenta/15">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -451,7 +451,7 @@ export default function BrandStory() {
               </div>
             </div>
 
-            {/* Authentic Brand Philosophy (Slide 59) */}
+            {/* Authentic Brand Philosophy */}
             <div className="p-5 rounded-2xl bg-gradient-to-r from-wishes-magenta/5 via-wishes-yellow/10 to-wishes-sky/5 border border-wishes-magenta/20">
               <p className="text-xs font-serif italic text-wishes-magenta font-bold mb-1">
                 &ldquo;Wishes don&apos;t simply express: &lsquo;Be happy.&rsquo; Instead, they convey: &lsquo;You still have the power to make a wish.&rsquo;&rdquo;
@@ -489,7 +489,7 @@ export default function BrandStory() {
             {/* Background glowing halo */}
             <div className="absolute w-72 h-72 rounded-full bg-wishes-magenta/15 blur-3xl pointer-events-none group-hover:scale-125 transition-transform duration-700" />
 
-            {/* The 3D House Box Image (Slide 31) */}
+            {/* The 3D House Box Image */}
             <div
               className="relative w-72 sm:w-88 h-72 sm:h-88 transition-transform duration-300 ease-out z-10"
               style={{
@@ -499,7 +499,7 @@ export default function BrandStory() {
             >
               <Image
                 src="/assets/pastries/house-gift-box.png"
-                alt="Wishes House Gift Box - Slide 31 Genuine Design"
+                alt="Wishes House Gift Box - Hộp Quà Ngôi Nhà Thủ Công"
                 fill
                 priority
                 className="object-contain drop-shadow-2xl transition-all duration-500 group-hover:scale-105"
