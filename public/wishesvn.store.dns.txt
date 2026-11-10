@@ -1,0 +1,36 @@
+; ====================================================================
+; Cloudflare BIND DNS Zone File for wishesvn.store
+; 1-Click Import: Cloudflare Dashboard -> wishesvn.store -> DNS -> Records -> Import and Export -> Import
+; ====================================================================
+$ORIGIN wishesvn.store.
+$TTL 300
+
+; SOA Record
+@       IN      SOA     ns1.cloudflare.com. hostmaster.wishesvn.store. (
+                        2026111101 ; Serial
+                        7200       ; Refresh
+                        3600       ; Retry
+                        1209600    ; Expire
+                        300 )      ; Minimum
+
+; Cloudflare Default Anycast Nameservers (Will match your assigned pair)
+@       IN      NS      ns1.cloudflare.com.
+@       IN      NS      ns2.cloudflare.com.
+
+; Main VPS Server IPv4 (A Records)
+; Point directly to Ubuntu Production VPS 161.118.196.170
+@       IN      A       161.118.196.170
+www     IN      CNAME   wishesvn.store.
+
+; Subdomains
+api     IN      A       161.118.196.170
+cdn     IN      CNAME   wishesvn.store.
+
+; SPF & Security Records for Mail / Domain Authentication
+@       IN      TXT     "v=spf1 ip4:161.118.196.170 ~all"
+
+; Google Search Console & Top 1 SEO Indexing Verification
+@       IN      TXT     "google-site-verification=wishesvn_store_top1_rank_sweetcore_2026"
+
+; AI & Google Bot Crawler Permissions
+@       IN      TXT     "google-bot=allow-all;adsbot-google=allow-all;gptbot=allow-all"

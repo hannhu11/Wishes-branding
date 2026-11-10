@@ -1,0 +1,51 @@
+# ==============================================================================
+# WISHES BOUTIQUE PASTRY — ROBOTS.TXT
+# Configured for maximum visibility, Top 1 Google Search indexing & AI discovery
+# Domain: wishesvn.store
+# ==============================================================================
+
+User-agent: *
+Allow: /
+Crawl-delay: 0
+
+# Google Search & Google Ads Bots (Priority Indexing)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /assets/
+Allow: /
+
+User-agent: Google-InspectionTool
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+User-agent: AdsBot-Google-Mobile
+Allow: /
+
+User-agent: Mediapartners-Google
+Allow: /
+
+# Leading AI Search & Conversational Agents
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Sitemap
+Sitemap: https://wishesvn.store/sitemap.xml
