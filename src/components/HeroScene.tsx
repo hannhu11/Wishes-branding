@@ -17,7 +17,7 @@ function FloatingPastry() {
   });
 
   return (
-    <group ref={cakeGroup} position={[0, -0.2, 0]}>
+    <group ref={cakeGroup} position={[0, 0.25, 0]} scale={0.88}>
       {/* Base Cake Sponge */}
       <mesh position={[0, -0.6, 0]}>
         <cylinderGeometry args={[1.8, 1.8, 0.7, 32]} />
@@ -162,7 +162,7 @@ export default function HeroScene() {
         </div>
 
         {/* Call to Action Buttons */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
           <a
             href="#cake-lab"
             className="px-7 py-3.5 rounded-full candy-btn text-sm font-bold flex items-center gap-2 shadow-pastel hover:scale-105 active:scale-95 transition-transform"
@@ -183,7 +183,7 @@ export default function HeroScene() {
         {/* Scroll indicator */}
         <a
           href="#story"
-          className="mt-14 inline-flex flex-col items-center gap-1.5 text-xs text-wishes-chocolate/60 hover:text-wishes-chocolate transition-colors animate-bounce"
+          className="mt-8 inline-flex flex-col items-center gap-1.5 text-xs text-wishes-chocolate/60 hover:text-wishes-chocolate transition-colors animate-bounce"
         >
           <span>Khám phá hành trình</span>
           <ArrowDown className="w-4 h-4 text-wishes-cherry" />
