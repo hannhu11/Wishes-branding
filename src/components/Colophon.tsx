@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
-import { Heart, GraduationCap } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 
 export default function Colophon() {
   return (
@@ -65,9 +65,6 @@ export default function Colophon() {
 
       <div className="max-w-7xl mx-auto mt-12 pt-6 border-t border-wishes-cream/15 flex flex-col sm:flex-row items-center justify-between text-[11px] text-wishes-cream/50 gap-4">
         <span>© 2026 Wishes Pastry Showcase. All rights reserved.</span>
-        <span className="flex items-center gap-1.5">
-          Designed with <Heart className="w-3.5 h-3.5 text-wishes-cherry fill-wishes-cherry inline" /> for FPT Capstone Project
-        </span>
       </div>
     </footer>
   );
