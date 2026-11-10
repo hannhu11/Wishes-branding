@@ -42,9 +42,6 @@ export default function Navbar() {
                 className="object-contain object-left"
               />
             </div>
-            <span className="text-[9px] px-2 py-0.5 rounded-full bg-wishes-mint/70 text-wishes-chocolate font-bold uppercase tracking-wider hidden lg:inline-block">
-              Boutique
-            </span>
           </a>
 
           {/* Desktop Navigation Links */}

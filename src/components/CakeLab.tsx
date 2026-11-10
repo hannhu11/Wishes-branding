@@ -776,7 +776,7 @@ export default function CakeLab() {
       <div className="text-center max-w-3xl mx-auto mb-10">
         <span className="text-xs uppercase font-bold tracking-widest text-wishes-cherry px-3 py-1 rounded-full bg-wishes-pink/30 inline-flex items-center gap-1.5 mb-3">
           <Cake className="w-3.5 h-3.5" />
-          <span>Haute Pâtisserie 3D Creative Studio V3</span>
+          <span>3D Creative Studio</span>
         </span>
         <h2 className="text-4xl sm:text-5xl font-serif-swash font-bold text-wishes-chocolate">
           3D Cake Customizer & Blueprint
