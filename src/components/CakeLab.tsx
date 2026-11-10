@@ -796,8 +796,8 @@ export default function CakeLab() {
             <BookOpen className="w-4 h-4 text-wishes-cherry" />
             <span>
               {showPresetsDrawer
-                ? "Đóng Thư Viện Proposal"
-                : `Thư Viện ${PROPOSAL_PRESETS.length} Mẫu Đề Cương (Curated Lookbook)`}
+                ? "Đóng Thư Viện Mẫu Bánh"
+                : `Thư Viện ${PROPOSAL_PRESETS.length} Mẫu Bánh (Curated Lookbook)`}
             </span>
           </button>
         </div>

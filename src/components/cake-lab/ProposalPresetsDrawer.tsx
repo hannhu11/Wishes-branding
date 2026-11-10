@@ -25,7 +25,7 @@ export default function ProposalPresetsDrawer({
         <div className="flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-wishes-cherry" />
           <span className="text-xs font-bold text-wishes-chocolate">
-            Thư Viện Mẫu Bánh Đề Cương Proposal (Slide 58 – 64)
+            Thư Viện Mẫu Bánh
           </span>
         </div>
 
