@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
-import { Sun, ChefHat, Heart, Palette, Compass, CheckCircle2 } from "lucide-react";
+import { Sun, ChefHat, Heart, Palette, Compass } from "lucide-react";
 
 export default function BrandStory() {
   const coreValues = [
@@ -109,10 +109,6 @@ export default function BrandStory() {
                 <p className="text-xs text-wishes-chocolate/75 leading-relaxed font-sans">
                   {val.desc}
                 </p>
-              </div>
-              <div className="mt-4 pt-4 border-t border-wishes-chocolate/10 flex items-center gap-1.5 text-[10px] font-bold text-wishes-chocolate/60 uppercase">
-                <CheckCircle2 className="w-3.5 h-3.5 text-wishes-cherry" />
-                <span>Tiêu chuẩn đồ án FPT</span>
               </div>
             </div>
           ))}
