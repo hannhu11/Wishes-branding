@@ -1,6 +1,6 @@
 "use client";
 import React, { useRef, useMemo, useEffect } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Float, MeshDistortMaterial, Sphere } from "@react-three/drei";
 import * as THREE from "three";
 import { Cake, ArrowDown, Heart, Eye } from "lucide-react";
@@ -8,58 +8,65 @@ import { Cake, ArrowDown, Heart, Eye } from "lucide-react";
 // Floating 3D Pastry Model
 function FloatingPastry() {
   const cakeGroup = useRef<THREE.Group>(null);
+  const { width } = useThree((state) => state.viewport);
+  const isMobile = width < 3.6;
 
   useFrame((state) => {
     if (!cakeGroup.current) return;
     const t = state.clock.getElapsedTime();
     cakeGroup.current.rotation.y = t * 0.35;
-    cakeGroup.current.position.y = Math.sin(t * 0.9) * 0.18;
+    cakeGroup.current.position.y = Math.sin(t * 0.9) * (isMobile ? 0.05 : 0.08);
   });
 
+  const scale = isMobile ? 0.40 : 0.52;
+  const posY = isMobile ? 0.46 : 0.38;
+
   return (
-    <group ref={cakeGroup} position={[0, 0.25, 0]} scale={0.88}>
-      {/* Base Cake Sponge */}
-      <mesh position={[0, -0.6, 0]}>
-        <cylinderGeometry args={[1.8, 1.8, 0.7, 32]} />
-        <meshStandardMaterial color="#FFF9E6" roughness={0.35} metalness={0.05} />
-      </mesh>
+    <group position={[0, posY, 0]} scale={scale}>
+      <group ref={cakeGroup}>
+        {/* Base Cake Sponge */}
+        <mesh position={[0, -0.6, 0]}>
+          <cylinderGeometry args={[1.8, 1.8, 0.7, 32]} />
+          <meshStandardMaterial color="#FFF9E6" roughness={0.35} metalness={0.05} />
+        </mesh>
 
-      {/* Middle Icing Cream (Pastel Pink with Distort Material) */}
-      <mesh position={[0, -0.15, 0]}>
-        <cylinderGeometry args={[1.5, 1.5, 0.6, 32]} />
-        <MeshDistortMaterial
-          color="#FFAEC9"
-          speed={1.5}
-          distort={0.08}
-          roughness={0.25}
-          metalness={0.02}
-        />
-      </mesh>
+        {/* Middle Icing Cream (Pastel Pink with Distort Material) */}
+        <mesh position={[0, -0.15, 0]}>
+          <cylinderGeometry args={[1.5, 1.5, 0.6, 32]} />
+          <MeshDistortMaterial
+            color="#FFAEC9"
+            speed={1.5}
+            distort={0.08}
+            roughness={0.25}
+            metalness={0.02}
+          />
+        </mesh>
 
-      {/* Top Tier (Baby Blue Cream) */}
-      <mesh position={[0, 0.25, 0]}>
-        <cylinderGeometry args={[1.1, 1.1, 0.45, 32]} />
-        <meshStandardMaterial color="#BDE0FE" roughness={0.2} metalness={0.05} />
-      </mesh>
+        {/* Top Tier (Baby Blue Cream) */}
+        <mesh position={[0, 0.25, 0]}>
+          <cylinderGeometry args={[1.1, 1.1, 0.45, 32]} />
+          <meshStandardMaterial color="#BDE0FE" roughness={0.2} metalness={0.05} />
+        </mesh>
 
-      {/* Glossy Cherry on Top */}
-      <Float speed={2.5} rotationIntensity={0.6} floatIntensity={0.6}>
-        <group position={[0, 0.75, 0]}>
-          <Sphere args={[0.26, 24, 24]}>
-            <meshPhysicalMaterial
-              color="#FF1A4B"
-              roughness={0.08}
-              clearcoat={1.0}
-              clearcoatRoughness={0.05}
-            />
-          </Sphere>
-          {/* Stem */}
-          <mesh position={[0.08, 0.22, 0]} rotation={[0, 0, -0.35]}>
-            <cylinderGeometry args={[0.018, 0.018, 0.35, 8]} />
-            <meshStandardMaterial color="#3D5A40" roughness={0.5} />
-          </mesh>
-        </group>
-      </Float>
+        {/* Glossy Cherry on Top */}
+        <Float speed={2.5} rotationIntensity={0.6} floatIntensity={0.6}>
+          <group position={[0, 0.75, 0]}>
+            <Sphere args={[0.26, 24, 24]}>
+              <meshPhysicalMaterial
+                color="#FF1A4B"
+                roughness={0.08}
+                clearcoat={1.0}
+                clearcoatRoughness={0.05}
+              />
+            </Sphere>
+            {/* Stem */}
+            <mesh position={[0.08, 0.22, 0]} rotation={[0, 0, -0.35]}>
+              <cylinderGeometry args={[0.018, 0.018, 0.35, 8]} />
+              <meshStandardMaterial color="#3D5A40" roughness={0.5} />
+            </mesh>
+          </group>
+        </Float>
+      </group>
     </group>
   );
 }
@@ -124,7 +131,7 @@ export default function HeroScene() {
       {/* 3D WebGL Background Canvas */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <Canvas
-          camera={{ position: [0, 1.2, 4.8], fov: 42 }}
+          camera={{ position: [0, 1.0, 4.8], fov: 40 }}
           frameloop={isInView ? "always" : "never"}
           dpr={[1, 1.15]}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
@@ -152,7 +159,7 @@ export default function HeroScene() {
         <h1 className="sr-only">Wishes Boutique Pastry - Make a wish, take a bite</h1>
 
         {/* 3D Floating Cake Showcase Zone */}
-        <div className="w-full h-44 sm:h-56 md:h-64 pointer-events-none" aria-hidden="true" />
+        <div className="w-full h-56 sm:h-64 md:h-72 pointer-events-none" aria-hidden="true" />
 
         {/* Subtitle Description */}
         <div className="max-w-2xl mx-auto px-6 py-4 rounded-2xl bg-white/90 backdrop-blur-md border border-white shadow-pastel text-center transition-all">
