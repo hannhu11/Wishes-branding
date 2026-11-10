@@ -87,7 +87,7 @@ export default function CustomCursor() {
         style={{ display: "none" }}
         className="absolute -top-3 left-6 text-[9px] font-bold text-wishes-cherry whitespace-nowrap animate-pulse"
       >
-        Bite! ✨
+        Bite! ✦
       </span>
     </div>
   );

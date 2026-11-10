@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import { Volume2, VolumeX, Sparkles } from "lucide-react";
+import { Volume2, VolumeX, Music } from "lucide-react";
 
 export default function AudioPlayer() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -73,7 +73,7 @@ export default function AudioPlayer() {
         <>
           <Volume2 className="w-4 h-4 text-wishes-cherry animate-pulse" />
           <span className="hidden sm:inline">Lofi Chimes: Bật</span>
-          <Sparkles className="w-3 h-3 text-wishes-pink animate-spinSlow" />
+          <Music className="w-3 h-3 text-wishes-pink animate-pulse" />
         </>
       ) : (
         <>

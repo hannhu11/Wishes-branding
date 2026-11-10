@@ -4,7 +4,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Float, Sphere, Html } from "@react-three/drei";
 import * as THREE from "three";
 import confetti from "canvas-confetti";
-import { Sparkles, Send, Heart, Star, MessageCircle, Music, Volume2, Globe } from "lucide-react";
+import { Send, Heart, Star, MessageCircle, Music, Volume2, Globe } from "lucide-react";
 
 interface CommunityWish {
   id: string;
@@ -173,7 +173,7 @@ function CelestialRibbonGalaxy({
                       : "bg-white/80 text-wishes-chocolate hover:bg-white hover:scale-110"
                   }`}
                 >
-                  ✨ {w.author}
+                  ✦ {w.author}
                 </div>
               </Html>
             </Float>
@@ -195,7 +195,7 @@ function CelestialRibbonGalaxy({
 import { useInView } from "./common/useInView";
 
 export default function WishingWell() {
-  const [sectionRef, isInView] = useInView<HTMLElement>({ rootMargin: "0px 0px" });
+  const [sectionRef, isInView, hasEntered] = useInView<HTMLElement>({ rootMargin: "300px 0px" });
   const [authorName, setAuthorName] = useState("");
   const [wishText, setWishText] = useState("");
   const [wishes, setWishes] = useState<CommunityWish[]>(INITIAL_WISHES);
@@ -313,7 +313,7 @@ export default function WishingWell() {
           {/* Submission Input Form */}
           <div className="p-6 sm:p-8 rounded-3xl glass-panel border border-white/80 shadow-pastel">
             <div className="flex items-center gap-2 mb-4">
-              <Sparkles className="w-5 h-5 text-wishes-cherry" />
+              <Star className="w-5 h-5 text-wishes-cherry fill-wishes-cherry/20" />
               <h3 className="text-xl font-serif-swash font-bold text-wishes-chocolate">
                 Gửi Điều Ước Lên Ngân Hà
               </h3>
@@ -370,40 +370,49 @@ export default function WishingWell() {
               <span>3D Ribbon Galaxy • Xoay Trái Phải Khám Phá</span>
             </span>
             <span className="px-3 py-1 rounded-full bg-white/80 text-[10px] font-bold text-wishes-cherry shadow-sm">
-              ✨ {wishes.length} Vì Sao Đang Chiếu Sáng
+              ✦ {wishes.length} Vì Sao Đang Chiếu Sáng
             </span>
           </div>
 
-          {/* 3D Galaxy Canvas */}
+          {/* 3D Galaxy Canvas - Lazily Mounted for Zero Load Lag */}
           <div className="absolute inset-0 z-0">
-            <Canvas
-              camera={{ position: [0, 1.8, 5.0], fov: 45 }}
-              frameloop={isInView ? "always" : "never"}
-              dpr={[1, 1.15]}
-              gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-            >
-              <ambientLight intensity={0.9} />
-              <pointLight position={[0, 4, 3]} intensity={2.2} color="#FFF9E6" />
-              <pointLight position={[-4, -2, -3]} intensity={2.5} color="#FFAEC9" />
-              <pointLight position={[4, 2, -3]} intensity={2.0} color="#A0C4FF" />
+            {hasEntered ? (
+              <Canvas
+                camera={{ position: [0, 1.8, 5.0], fov: 45 }}
+                frameloop={isInView ? "always" : "never"}
+                dpr={[1, 1.15]}
+                gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+              >
+                <ambientLight intensity={0.9} />
+                <pointLight position={[0, 4, 3]} intensity={2.2} color="#FFF9E6" />
+                <pointLight position={[-4, -2, -3]} intensity={2.5} color="#FFAEC9" />
+                <pointLight position={[4, 2, -3]} intensity={2.0} color="#A0C4FF" />
 
-              <CelestialRibbonGalaxy
-                wishes={wishes}
-                selectedWishId={selectedWish?.id || null}
-                onSelectWish={(w) => {
-                  setSelectedWish(w);
-                  playCrystalChime();
-                }}
-              />
+                <CelestialRibbonGalaxy
+                  wishes={wishes}
+                  selectedWishId={selectedWish?.id || null}
+                  onSelectWish={(w) => {
+                    setSelectedWish(w);
+                    playCrystalChime();
+                  }}
+                />
 
-              <OrbitControls
-                enableZoom={true}
-                minDistance={3.0}
-                maxDistance={7.5}
-                autoRotate={true}
-                autoRotateSpeed={0.5}
-              />
-            </Canvas>
+                <OrbitControls
+                  enableZoom={true}
+                  enableDamping={true}
+                  dampingFactor={0.06}
+                  minDistance={3.0}
+                  maxDistance={7.5}
+                  autoRotate={true}
+                  autoRotateSpeed={0.5}
+                />
+              </Canvas>
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center text-wishes-chocolate/50">
+                <div className="w-10 h-10 border-2 border-wishes-pink border-t-wishes-cherry rounded-full animate-spin mb-3" />
+                <p className="text-xs font-serif-swash">Khởi tạo Tinh Cầu Điều Ước...</p>
+              </div>
+            )}
           </div>
 
           {/* Bottom Prompt */}

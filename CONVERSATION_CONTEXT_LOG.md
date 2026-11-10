@@ -2,10 +2,10 @@
 ### Mã Phiên Làm Việc (Conversation ID): `b1b38d20-6dce-4528-b460-0ebc14ed5b63`
 ### Dự Án: **WISHES — Boutique Pastry & Digital Experience**
 **Đồ án tốt nghiệp ngành Thiết kế Mỹ thuật Số (Digital Art & Design) — Khóa Fall 2026, FPT University**  
-* **Sinh viên thực hiện:** Nguyễn Hồng Thu Phương (`PHUONGNHT8` - Mã đồ án: `GFA26GD60`)  
+* **Sinh viên thực hiện:** Dương Thị Thảo Quyên (`QUYENDTT` - Mã đồ án: `GFA26GD60`)  
 * **Slogan / Định vị:** *"MAKE A WISH. TAKE A BITE"*  
 * **Kho mã nguồn GitHub (Private):** `https://github.com/hannhu11/Wishes-branding.git` (Branch: `main`)  
-* **Tài liệu gốc nền tảng:** `GFA26GD60_PHUONGNHT8_Wishes__Proposal0.pdf` (100 trang đề cương đồ án)
+* **Tài liệu gốc nền tảng:** `GFA26GD60_QUYENDTT_Wishes__Proposal0.pdf` (100 trang đề cương đồ án)
 
 ---
 
@@ -19,7 +19,7 @@
 | **3** | **`README.md`** | `c:\Users\ADMIN\Downloads\NEN FILE PDF\README.md` | Tài liệu kỹ thuật tổng quan, catalog 189 ảnh trích xuất từ PDF, hướng dẫn chạy máy chủ và Master Prompts. |
 | **4** | **`assets_manifest.json`** | `c:\Users\ADMIN\Downloads\NEN FILE PDF\assets_manifest.json` | Danh mục chỉ mục 161 ảnh raw và 28 slide trình bày độ phân giải cao đã bóc tách từ file đề cương. |
 | **5** | **Mã nguồn 3D Cake Lab (`src/components/CakeLab.tsx` & thư mục `cake-lab/`)** | `c:\Users\ADMIN\Downloads\NEN FILE PDF\src\components\` | Toàn bộ mã nguồn Three.js, React Three Fiber, thuật toán làm mịn nét vẽ Chaikin, mặt cắt 3D giải phẫu bánh. |
-| **6** | **Tệp Đề Cương PDF Gốc** *(Tùy chọn)* | `c:\Users\ADMIN\Downloads\NEN FILE PDF\GFA26GD60_PHUONGNHT8_Wishes__Proposal0.pdf` | File gốc 100 trang để Gemini đối chiếu màu sắc, slide 58-60 (menu bánh), slide 69 (mockup web), slide 74 (bao bì). |
+| **6** | **Tệp Đề Cương PDF Gốc** *(Tùy chọn)* | `c:\Users\ADMIN\Downloads\NEN FILE PDF\GFA26GD60_QUYENDTT_Wishes__Proposal0.pdf` | File gốc 100 trang để Gemini đối chiếu màu sắc, slide 58-60 (menu bánh), slide 69 (mockup web), slide 74 (bao bì). |
 | **7** | **Ảnh Chụp Màn Hình Giao Diện Web (`http://localhost:3000`)** | Do bạn tự chụp | Ảnh chụp thực tế của 3D Cake Lab, Bao bì 3D, Giếng điều ước để Gemini phân tích điểm nhìn thị giác và góp ý trực quan. |
 | **8** | **Tệp Log Gốc (`conversation_transcript_b1b38d20.jsonl`)** | `c:\Users\ADMIN\Downloads\NEN FILE PDF\conversation_transcript_b1b38d20.jsonl` | Nhật ký máy nguyên bản 660KB chứa đầy đủ các tool call và chi tiết từng bước trao đổi. |
 
@@ -119,7 +119,7 @@ c:\Users\ADMIN\Downloads\NEN FILE PDF\
 *(Bạn chỉ cần copy toàn bộ đoạn khung dưới đây và dán vào Gemini App cùng với các tệp đính kèm và ảnh chụp màn hình)*
 
 ```markdown
-Chào Argon / Gemini! Tôi đang phát triển một website giới thiệu đồ án tốt nghiệp ngành Thiết kế Mỹ thuật Số (Digital Art & Design) tại FPT University, mã đồ án GFA26GD60 của sinh viên Nguyễn Hồng Thu Phương, tên thương hiệu là "WISHES" (Boutique Pastry & Digital Experience - Slogan: "MAKE A WISH. TAKE A BITE").
+Chào Argon / Gemini! Tôi đang phát triển một website giới thiệu đồ án tốt nghiệp ngành Thiết kế Mỹ thuật Số (Digital Art & Design) tại FPT University, mã đồ án GFA26GD60 của sinh viên Dương Thị Thảo Quyên, tên thương hiệu là "WISHES" (Boutique Pastry & Digital Experience - Slogan: "MAKE A WISH. TAKE A BITE").
 
 Tôi gửi kèm cho bạn các tệp tài liệu:
 1. `PROJECT_MEMORY.md`: Bộ não ghi nhớ toàn bộ tiêu chuẩn thương hiệu, 8 dòng bánh, quy chuẩn 3D và vật liệu.

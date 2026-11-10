@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Image from "next/image";
-import { Sparkles, BookOpen, Check, ArrowRight, Tag } from "lucide-react";
+import { BookOpen, Check, ArrowRight, Tag } from "lucide-react";
 import { ProposalPreset, PROPOSAL_PRESETS } from "./types";
 
 interface PresetsDrawerProps {

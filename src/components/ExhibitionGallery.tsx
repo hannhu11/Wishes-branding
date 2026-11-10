@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import Image from "next/image";
-import { Sparkles, Eye, X, Layers, ExternalLink } from "lucide-react";
+import { Eye, X, Layers, ExternalLink } from "lucide-react";
 
 interface GalleryItem {
   id: string;
@@ -25,12 +25,12 @@ const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "g2",
-    title: "Wordmark 'Wishz' 3D Candy Puff",
+    title: "Quy Chuẩn Logo & Bảng Màu Thương Hiệu (Brand Versions)",
     category: "identity",
     categoryLabel: "Brand Identity",
-    image: "/assets/extracted_images/p67_03_art_direction___logo_design.png",
-    pageRef: "Trang 67",
-    description: "Hệ thống Logo Wordmark mang hiệu ứng chữ nổi 3D ngọt ngào, viền bóng pastel và ngôi sao lấp lánh.",
+    image: "/assets/guidelines/logo_versions_palette.png",
+    pageRef: "Guideline Trang 1",
+    description: "Các phiên bản logo chính thức (White Card, Brand Magenta #ED3895, Dark Slate), quy chuẩn tỷ lệ và slogan 'Make a wish, take a bite'.",
   },
   {
     id: "g3",
@@ -43,12 +43,12 @@ const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "g4",
-    title: "Huy Hiệu Men Kim Loại (Enamel Pins)",
-    category: "merchandise",
-    categoryLabel: "Merchandise",
-    image: "/assets/extracted_images/p83_01_merchandise___enamel_pins_and_.png",
-    pageRef: "Trang 83",
-    description: "Bộ sưu tập huy hiệu men bóng tráng kim loại hình bánh kem, linh vật Wishes và trái tim cách điệu.",
+    title: "Ý Nghĩa Biểu Tượng House & Star (Logo Meaning)",
+    category: "identity",
+    categoryLabel: "Brand Identity",
+    image: "/assets/guidelines/logo_meaning_symbolism.png",
+    pageRef: "Guideline Trang 3",
+    description: "Ngôi nhà biểu trưng cho Comfort & Stability ấm cúng; Ngôi sao biểu trưng cho Warmth, Spark & Connection lan tỏa vị ngọt ngào.",
   },
   {
     id: "g5",
@@ -79,12 +79,12 @@ const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "g8",
-    title: "Hệ Thống Logo & Typography Bản Vẽ Lưới",
+    title: "Bản Vẽ Lưới Cấu Trúc Logo (Logo Construction)",
     category: "identity",
     categoryLabel: "Brand Identity",
-    image: "/assets/rendered_pages/slide_p67_art_direction___logo_design.png",
-    pageRef: "Slide 67",
-    description: "Quy chuẩn tỷ lệ đồ họa, lưới phác thảo uốn lượn trái tim và các biến thể ngôi sao lấp lánh của biểu trưng Wishes.",
+    image: "/assets/guidelines/logo_construction_grid.png",
+    pageRef: "Guideline Trang 0",
+    description: "Hệ thống tỷ lệ đồ họa 11x, 2x, 3x, 0.5x, 7.5x phác thảo cấu trúc hình học chuẩn xác của biểu trưng Wishes.",
   },
 ];
 

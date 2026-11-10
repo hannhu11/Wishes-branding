@@ -31,15 +31,24 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://the-bamboo-diplomat.online"),
   title: "WISHES 🎂 Capstone Project - Digital Art & Design",
   description: "Boutique Pastry & Digital Experience by Duong Thi Thao Quyen (GFA26GD60 - Fall 2026 - FPT University). Make a wish. Take a bite.",
   keywords: ["Wishes", "Capstone Project", "Digital Art & Design", "FPT University", "Branding", "3D Surrealism", "Three.js", "GSAP"],
   authors: [{ name: "Duong Thi Thao Quyen" }],
+  icons: {
+    icon: [
+      { url: "/brand/logo-icon-magenta.svg?v=2", type: "image/svg+xml" },
+      { url: "/favicon.ico?v=2", sizes: "any" },
+    ],
+    apple: "/logo-icon.png?v=2",
+  },
   openGraph: {
     title: "WISHES — Capstone Showcase (Fall 2026)",
     description: "Make a wish. Take a bite. Boutique Pastry Experience in 3D Surrealism.",
     type: "website",
     locale: "vi_VN",
+    images: ["/brand/logo-magenta.png?v=2"],
   },
 };
 
@@ -51,6 +60,7 @@ export default function RootLayout({
   return (
     <html lang="vi" className={`${playfair.variable} ${fredoka.variable} ${jakarta.variable} scroll-smooth`}>
       <head>
+        <link rel="icon" href="/brand/logo-icon-magenta.svg?v=2" type="image/svg+xml" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -58,7 +68,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Bakery",
               name: "WISHES Boutique Pastry",
-              image: "/assets/extracted_images/p67_03_art_direction___logo_design.png",
+              image: "/brand/logo-magenta.png",
               description:
                 "Boutique Pastry & 3D Interactive Web Experience by Duong Thi Thao Quyen (GFA26GD60 - FPT University). Make a wish. Take a bite.",
               address: {

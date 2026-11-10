@@ -3,7 +3,7 @@ import React, { useRef, useMemo, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, MeshDistortMaterial, Sphere } from "@react-three/drei";
 import * as THREE from "three";
-import { Sparkles, ArrowDown, Heart, Eye } from "lucide-react";
+import { Cake, ArrowDown, Heart, Eye } from "lucide-react";
 
 // Floating 3D Pastry Model
 function FloatingPastry() {
@@ -51,7 +51,6 @@ function FloatingPastry() {
               roughness={0.08}
               clearcoat={1.0}
               clearcoatRoughness={0.05}
-              transmission={0.1}
             />
           </Sphere>
           {/* Stem */}
@@ -64,6 +63,8 @@ function FloatingPastry() {
     </group>
   );
 }
+
+import { useInView } from "./common/useInView";
 
 // Pastel Floating Sprinkles Particles Cloud
 function SprinklesParticles({ count = 60 }) {
@@ -79,39 +80,32 @@ function SprinklesParticles({ count = 60 }) {
         (Math.random() - 0.5) * 6,
       ],
       rot: [Math.random() * Math.PI, Math.random() * Math.PI, 0],
-      speed: 0.3 + Math.random() * 0.4,
       color: new THREE.Color(colors[Math.floor(Math.random() * colors.length)]),
     }));
   }, [count]);
 
-  // Set colors once on mount to avoid re-uploading buffer to GPU every single frame
+  // Set colors and initial transform matrices once on mount (eliminates 60 matrix uploads per frame)
   useEffect(() => {
     if (!meshRef.current) return;
     particles.forEach((p, i) => {
+      dummy.position.set(p.pos[0], p.pos[1], p.pos[2]);
+      dummy.rotation.set(p.rot[0], p.rot[1], 0);
+      dummy.updateMatrix();
+      meshRef.current?.setMatrixAt(i, dummy.matrix);
       meshRef.current?.setColorAt(i, p.color);
     });
+    meshRef.current.instanceMatrix.needsUpdate = true;
     if (meshRef.current.instanceColor) {
       meshRef.current.instanceColor.needsUpdate = true;
     }
-  }, [particles]);
+  }, [particles, dummy]);
 
   useFrame((state) => {
     if (!meshRef.current) return;
     const t = state.clock.getElapsedTime();
-
-    particles.forEach((p, i) => {
-      dummy.position.set(
-        p.pos[0],
-        p.pos[1] + Math.sin(t * p.speed + i) * 0.15,
-        p.pos[2]
-      );
-      dummy.rotation.x = p.rot[0] + t * 0.1;
-      dummy.rotation.y = p.rot[1] + t * 0.15;
-      dummy.updateMatrix();
-      meshRef.current?.setMatrixAt(i, dummy.matrix);
-    });
-
-    meshRef.current.instanceMatrix.needsUpdate = true;
+    // Smooth group motion without CPU buffer thrashing
+    meshRef.current.rotation.y = t * 0.08;
+    meshRef.current.position.y = Math.sin(t * 0.5) * 0.12;
   });
 
   return (
@@ -122,13 +116,11 @@ function SprinklesParticles({ count = 60 }) {
   );
 }
 
-import { useInView } from "./common/useInView";
-
 export default function HeroScene() {
-  const [sectionRef, isInView] = useInView<HTMLElement>({ rootMargin: "0px 0px" });
+  const [sectionRef, isInView] = useInView<HTMLElement>({ rootMargin: "0px 0px" }, true);
 
   return (
-    <section ref={sectionRef} className="relative w-full min-h-screen flex items-center justify-center pt-20 pb-16 overflow-hidden">
+    <section ref={sectionRef} className="relative w-full min-h-screen flex items-center justify-center pt-24 pb-16 overflow-hidden">
       {/* 3D WebGL Background Canvas */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <Canvas
@@ -153,25 +145,21 @@ export default function HeroScene() {
       {/* Hero Foreground Content */}
       <div className="relative z-10 max-w-5xl mx-auto px-6 text-center flex flex-col items-center">
         {/* Academic Capstone Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel border border-wishes-pink/70 text-wishes-chocolate text-xs font-bold shadow-pastel mb-6">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel border border-wishes-pink/70 text-wishes-chocolate text-xs font-bold shadow-pastel">
           <Heart className="w-3.5 h-3.5 text-wishes-cherry animate-pulse" />
           <span>FPT Capstone Project 2026 • GFA26GD60 • Dương Thị Thảo Quyên</span>
         </div>
+        <h1 className="sr-only">Wishes Boutique Pastry - Make a wish, take a bite</h1>
 
-        {/* Cinematic Main Title */}
-        <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-serif-swash font-bold text-wishes-chocolate tracking-tight drop-shadow-sm leading-none">
-          Wishes
-        </h1>
-
-        {/* Tagline & Slogan */}
-        <p className="mt-4 text-base sm:text-xl md:text-2xl font-display-bubbly text-wishes-chocolate/85 tracking-widest uppercase">
-          MAKE A WISH. TAKE A BITE.
-        </p>
+        {/* 3D Floating Cake Showcase Zone */}
+        <div className="w-full h-44 sm:h-56 md:h-64 pointer-events-none" aria-hidden="true" />
 
         {/* Subtitle Description */}
-        <p className="mt-4 max-w-2xl text-xs sm:text-sm md:text-base text-wishes-chocolate/75 leading-relaxed font-sans">
-          Không gian trải nghiệm tiệm bánh ngọt nghệ thuật cao cấp (Boutique Pastry) kết hợp 3D Surrealism và nét duyên dáng bất toàn (*Wonky & Whimsical*). Nơi mỗi chiếc bánh là một điều ước được đánh thức.
-        </p>
+        <div className="max-w-2xl mx-auto px-6 py-4 rounded-2xl bg-white/90 backdrop-blur-md border border-white shadow-pastel text-center transition-all">
+          <p className="text-sm sm:text-base text-[#23120B] font-medium leading-relaxed font-sans">
+            Không gian trải nghiệm tiệm bánh ngọt nghệ thuật cao cấp (Boutique Pastry) kết hợp 3D Surrealism và nét duyên dáng bất toàn (<span className="italic font-bold text-wishes-cherry">Wonky &amp; Whimsical</span>). Nơi mỗi chiếc bánh là một điều ước được đánh thức.
+          </p>
+        </div>
 
         {/* Call to Action Buttons */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -179,7 +167,7 @@ export default function HeroScene() {
             href="#cake-lab"
             className="px-7 py-3.5 rounded-full candy-btn text-sm font-bold flex items-center gap-2 shadow-pastel hover:scale-105 active:scale-95 transition-transform"
           >
-            <Sparkles className="w-4 h-4 text-wishes-cherry" />
+            <Cake className="w-4 h-4 text-wishes-cherry" />
             <span>Phòng Thí Nghiệm Bánh 3D</span>
           </a>
 

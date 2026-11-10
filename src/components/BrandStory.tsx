@@ -1,14 +1,14 @@
 "use client";
 import React from "react";
 import Image from "next/image";
-import { Sparkles, Heart, Compass, CheckCircle2 } from "lucide-react";
+import { Sun, ChefHat, Heart, Palette, Compass, CheckCircle2 } from "lucide-react";
 
 export default function BrandStory() {
   const coreValues = [
-    { title: "Freshness", desc: "Bánh nướng mới mỗi ngày giữ trọn hương vị, độ ẩm và kết cấu mềm mịn." },
-    { title: "Craftsmanship", desc: "Nghệ thuật làm bánh thủ công tinh xảo, chú trọng từng đường nét và lớp kem trang trí." },
-    { title: "Delight", desc: "Kiến tạo những khoảnh khắc hạnh phúc giản dị, đáng nhớ và lan tỏa niềm vui." },
-    { title: "Creativity", desc: "Khám phá hương vị và hình khối bất đối xứng ngộ nghĩnh (Embracing Imperfection)." },
+    { title: "Freshness", desc: "Bánh nướng mới mỗi ngày giữ trọn hương vị, độ ẩm và kết cấu mềm mịn.", icon: Sun },
+    { title: "Craftsmanship", desc: "Nghệ thuật làm bánh thủ công tinh xảo, chú trọng từng đường nét và lớp kem trang trí.", icon: ChefHat },
+    { title: "Delight", desc: "Kiến tạo những khoảnh khắc hạnh phúc giản dị, đáng nhớ và lan tỏa niềm vui.", icon: Heart },
+    { title: "Creativity", desc: "Khám phá hương vị và hình khối bất đối xứng ngộ nghĩnh (Embracing Imperfection).", icon: Palette },
   ];
 
   return (
@@ -101,7 +101,7 @@ export default function BrandStory() {
             >
               <div>
                 <div className="w-10 h-10 rounded-2xl bg-wishes-pink/30 flex items-center justify-center mb-4 text-wishes-cherry">
-                  <Sparkles className="w-5 h-5" />
+                  <val.icon className="w-5 h-5" />
                 </div>
                 <h4 className="text-lg font-serif-swash font-bold text-wishes-chocolate mb-2">
                   {val.title}

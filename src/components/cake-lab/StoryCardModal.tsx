@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import NextImage from "next/image";
 import {
   X,
   Download,
   Copy,
   Check,
-  Sparkles,
   Camera,
   Layers,
   Award,
@@ -142,28 +142,39 @@ export default function StoryCardModal({
     drawCorner(52, 1868, 0);
     drawCorner(1028, 1868, 0);
 
-    // 3. Header: Brand Typography & Monogram
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#4A2E1B";
-    ctx.font = "italic 700 68px 'Playfair Display', Georgia, serif";
-    ctx.fillText("Wishes Boutique", 540, 160);
+    // 3. Header: Brand Typography & Official Logo from LOGOGUILINE.ai
+    try {
+      await new Promise<void>((resolve) => {
+        const logoImg = new Image();
+        logoImg.crossOrigin = "anonymous";
+        logoImg.onload = () => {
+          // Logo width 360, height ~130, centered at 540
+          ctx.drawImage(logoImg, 540 - 180, 85, 360, 130);
+          resolve();
+        };
+        logoImg.onerror = () => resolve();
+        logoImg.src = "/brand/logo-magenta.png?v=2";
+      });
+    } catch {
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#4A2E1B";
+      ctx.font = "italic 700 68px 'Playfair Display', Georgia, serif";
+      ctx.fillText("Wishes Boutique", 540, 160);
+    }
 
+    ctx.textAlign = "center";
     ctx.fillStyle = "#FF4D6D";
     ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
     ctx.letterSpacing = "6px";
-    ctx.fillText("HAUTE PÂTISSERIE • 3D DIGITAL TWIN", 540, 205);
+    ctx.fillText("HAUTE PÂTISSERIE • 3D DIGITAL TWIN", 540, 240);
     ctx.letterSpacing = "0px";
-
-    ctx.fillStyle = "rgba(74, 46, 27, 0.65)";
-    ctx.font = "italic 400 22px 'Playfair Display', Georgia, serif";
-    ctx.fillText("“ Make a wish, take a bite. ”", 540, 245);
 
     // Subtle divider
     ctx.strokeStyle = "rgba(74, 46, 27, 0.2)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(340, 275);
-    ctx.lineTo(740, 275);
+    ctx.moveTo(340, 270);
+    ctx.lineTo(740, 270);
     ctx.stroke();
 
     // 4. Center 3D Cake Image Frame
@@ -309,7 +320,7 @@ export default function StoryCardModal({
 
     ctx.fillStyle = "#4A2E1B";
     ctx.font = "700 26px 'Playfair Display', Georgia, serif";
-    ctx.fillText("Tác giả: DƯƠNG THỊ THẢO QUYÊN • MSSV: QUYENDTT", 540, 1720);
+    ctx.fillText("Tác giả: DƯƠNG THỊ THẢO QUYÊN", 540, 1720);
 
     ctx.fillStyle = "rgba(74, 46, 27, 0.65)";
     ctx.font = "500 18px monospace";
@@ -377,7 +388,7 @@ export default function StoryCardModal({
         {/* Modal Header Tag */}
         <div className="flex items-center gap-2 mb-3">
           <span className="text-[10px] uppercase font-bold tracking-widest text-wishes-cherry bg-wishes-pink/30 px-3 py-1 rounded-full flex items-center gap-1.5 border border-wishes-pink/40">
-            <Sparkles className="w-3 h-3 text-wishes-cherry" />
+            <Camera className="w-3 h-3 text-wishes-cherry" />
             Instagram Story Card • 9:16
           </span>
           <button
@@ -439,16 +450,18 @@ export default function StoryCardModal({
           {/* Inner Golden Line */}
           <div className="absolute inset-2 border border-wishes-chocolate/15 rounded-xl pointer-events-none" />
 
-          {/* Top Branding */}
-          <div className="relative z-10 w-full pt-1">
-            <h4 className="text-xl sm:text-2xl font-serif-swash font-bold text-wishes-chocolate leading-tight">
-              Wishes Boutique
-            </h4>
+          {/* Top Branding with Official Logo */}
+          <div className="relative z-10 w-full pt-1 flex flex-col items-center">
+            <div className="relative w-36 h-11 mb-1">
+              <NextImage
+                src="/brand/logo-magenta.svg?v=2"
+                alt="Wishes Boutique"
+                fill
+                className="object-contain"
+              />
+            </div>
             <p className="text-[8px] sm:text-[9px] tracking-widest uppercase text-wishes-cherry font-bold">
               Haute Pâtisserie • 3D Digital Twin
-            </p>
-            <p className="text-[9px] italic font-serif-swash text-wishes-chocolate/70 mt-0.5">
-              Make a wish, take a bite.
             </p>
           </div>
 

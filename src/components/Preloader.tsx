@@ -1,7 +1,8 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 import confetti from "canvas-confetti";
-import { Sparkles, Mic, Heart, ArrowRight } from "lucide-react";
+import { Wind, Mic, Heart, ArrowRight } from "lucide-react";
 
 interface PreloaderProps {
   onComplete: () => void;
@@ -170,16 +171,23 @@ export default function Preloader({ onComplete }: PreloaderProps) {
       </button>
 
       <div className="relative z-10 max-w-md w-full px-6 flex flex-col items-center text-center">
-        {/* Brand Header */}
+        {/* Brand Header with Official Logo from LOGOGUILINE.ai */}
         <div className="mb-6 flex flex-col items-center">
-          <span className="text-xs uppercase tracking-widest text-wishes-chocolate/60 font-semibold mb-1">
+          <span className="text-[10px] sm:text-xs uppercase tracking-widest text-wishes-chocolate/60 font-semibold mb-2">
             FPT Capstone Project • Fall 2026
           </span>
-          <h1 className="text-4xl sm:text-5xl font-serif-swash font-bold text-wishes-chocolate tracking-tight">
-            Wishes
-          </h1>
-          <p className="text-xs text-wishes-chocolate/70 font-medium tracking-wider uppercase mt-1">
-            MAKE A WISH. TAKE A BITE
+          <div className="relative w-48 sm:w-56 h-16 sm:h-20 mb-1">
+            <Image
+              src="/brand/logo-magenta.svg?v=2"
+              alt="Wishes Boutique Pastry"
+              fill
+              priority
+              className="object-contain"
+            />
+          </div>
+          <h1 className="sr-only">Wishes Boutique Pastry - Make a wish, take a bite</h1>
+          <p className="text-[10px] sm:text-xs text-wishes-cherry font-bold tracking-widest uppercase mt-1">
+            MAKE A WISH. TAKE A BITE.
           </p>
         </div>
 
@@ -197,7 +205,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
             ) : (
               <div className="w-8 h-10 mb-1 flex items-center justify-center">
                 <div className="w-1.5 h-6 bg-gray-400/50 rounded-full blur-[1px] animate-pulse" />
-                <Sparkles className="w-5 h-5 text-wishes-pink animate-spinSlow absolute -top-2" />
+                <Wind className="w-5 h-5 text-wishes-pink animate-pulse absolute -top-2" />
               </div>
             )}
 

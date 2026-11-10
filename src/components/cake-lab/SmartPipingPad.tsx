@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect, useMemo } from "react";
 import {
   PenTool,
   Trash2,
-  Sparkles,
+  Gauge,
   Check,
   Undo2,
   Maximize2,
@@ -198,10 +198,10 @@ export default function SmartPipingPad({
         if (result.detectedShape !== "handwriting") {
           const shapeNames: Record<string, string> = {
             heart: "💖 AI đã nắn thành Trái Tim Wonky",
-            star: "✨ AI đã nắn thành Ngôi Sao Y2K",
+            star: "✦ AI đã nắn thành Ngôi Sao Y2K",
             flower: "🌸 AI đã nắn thành Bông Hoa Kem",
           };
-          setAiNotice(shapeNames[result.detectedShape] || "✨ AI đã làm mượt nét kem");
+          setAiNotice(shapeNames[result.detectedShape] || "✦ AI đã làm mượt nét kem");
           setTimeout(() => setAiNotice(null), 3000);
         }
       }
@@ -232,7 +232,7 @@ export default function SmartPipingPad({
         };
       }),
     }));
-    setAiNotice("✨ Đã tinh chỉnh toàn bộ nét vẽ thành khối kem mượt mà!");
+    setAiNotice("✦ Đã tinh chỉnh toàn bộ nét vẽ thành khối kem mượt mà!");
     setTimeout(() => setAiNotice(null), 3000);
   };
 
@@ -327,7 +327,7 @@ export default function SmartPipingPad({
               ? "🧸"
               : acc.type === "macaron"
               ? "🍪"
-              : "✨";
+              : "✦";
 
           let leftPct = 50;
           let topPct = 50;
@@ -403,7 +403,7 @@ export default function SmartPipingPad({
       <div className="flex items-center justify-between">
         <div>
           <span className="text-xs font-bold text-wishes-chocolate flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-wishes-cherry" />
+            <Wand2 className="w-4 h-4 text-wishes-cherry" />
             <span>Bút Vẽ Kem Khổ Lớn & AI Tự Làm Đẹp</span>
           </span>
           <p className="text-[11px] text-wishes-chocolate/70">
@@ -473,8 +473,8 @@ export default function SmartPipingPad({
           disabled={drawingState.strokes.length === 0}
           className="px-3 py-1.5 rounded-xl bg-wishes-pink/30 hover:bg-wishes-pink/50 text-wishes-cherry text-xs font-bold transition-all disabled:opacity-40 flex items-center gap-1"
         >
-          <Sparkles className="w-3 h-3" />
-          <span>✨ Tinh Chỉnh AI</span>
+          <Wand2 className="w-3 h-3" />
+          <span>✦ Tinh Chỉnh AI</span>
         </button>
       </div>
 
@@ -504,7 +504,7 @@ export default function SmartPipingPad({
       <div className="p-3 rounded-2xl bg-white/85 border border-wishes-pink/40 shadow-xs space-y-1.5">
         <div className="flex items-center justify-between text-[11px] font-bold">
           <span className="text-wishes-chocolate flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-wishes-cherry" />
+            <Gauge className="w-3.5 h-3.5 text-wishes-cherry" />
             <span>Dung Lượng Kem Viết Chữ (Feasibility Meter):</span>
           </span>
           <span

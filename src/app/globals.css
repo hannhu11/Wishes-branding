@@ -54,22 +54,25 @@ html, body {
   font-weight: 700;
 }
 
-/* Glassmorphism Pastel Panel */
+/* Glassmorphism Pastel Panel (Optimized to 8px for 60fps compositing) */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 10px 30px -5px rgba(255, 174, 201, 0.25);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 20px -4px rgba(255, 174, 201, 0.2);
+  transform: translateZ(0);
 }
 
 .glass-panel-dark {
-  background: rgba(74, 46, 27, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(74, 46, 27, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: #FFF9E6;
+  transform: translateZ(0);
 }
+
 
 /* Candy Button Glow */
 .candy-btn {
@@ -77,7 +80,8 @@ html, body {
   color: #4A2E1B;
   font-weight: 700;
   box-shadow: 0 4px 15px rgba(255, 141, 161, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.6);
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translateZ(0);
 }
 .candy-btn:hover {
   transform: translateY(-2px) scale(1.03);

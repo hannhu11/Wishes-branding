@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   Compass,
   Award,
-  Sparkles,
   Type,
   Package,
   Heart,

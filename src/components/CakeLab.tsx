@@ -5,7 +5,6 @@ import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import { OrbitControls, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
 import {
-  Sparkles,
   Heart,
   Circle,
   Download,
@@ -39,6 +38,13 @@ import {
   X,
   Camera,
   ArrowRight,
+  Cat,
+  Dog,
+  Rabbit,
+  Cookie,
+  Croissant,
+  Crown,
+  RotateCw,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useInView } from "./common/useInView";
@@ -72,6 +78,56 @@ import StoryCardModal from "./cake-lab/StoryCardModal";
 import SmartPipingPad from "./cake-lab/SmartPipingPad";
 import ProposalPresetsDrawer from "./cake-lab/ProposalPresetsDrawer";
 import BakingBlueprintModal from "./cake-lab/BakingBlueprintModal";
+
+const BearFaceIcon = ({ className }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <circle cx="12" cy="14" r="7" />
+    <circle cx="7" cy="8.5" r="2.5" />
+    <circle cx="17" cy="8.5" r="2.5" />
+    <circle cx="10" cy="13" r="1" fill="currentColor" />
+    <circle cx="14" cy="13" r="1" fill="currentColor" />
+    <ellipse cx="12" cy="15.5" rx="1.5" ry="1" />
+  </svg>
+);
+
+const CinnamonRollIcon = ({ className }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7c2.8 0 5 2.2 5 5s-1.8 4-4 4-3-1.4-3-3 1.2-2 2-2" />
+  </svg>
+);
+
+const EggTartIcon = ({ className }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <ellipse cx="12" cy="14" rx="9" ry="6" />
+    <ellipse cx="12" cy="12" rx="6" ry="3.5" fill="currentColor" fillOpacity="0.2" />
+    <path d="M3 14c0 3 4 6 9 6s9-3 9-6" />
+  </svg>
+);
 
 /**
  * Line item for live breakdown popover
@@ -349,7 +405,7 @@ export function calculateItemizedBill({
     const itemTotal = acc.count * (acc.unitPrice || catalogEntry?.unitPrice || 15000);
     lineItems.push({
       id: acc.id,
-      name: `${catalogEntry?.icon || "✨"} ${catalogEntry?.name || acc.type}`,
+      name: `${catalogEntry?.icon || "✦"} ${catalogEntry?.name || acc.type}`,
       category: "accessory",
       unitPrice: acc.unitPrice,
       count: acc.count,
@@ -520,9 +576,8 @@ export default function CakeLab() {
   const [showReceiptModal, setShowReceiptModal] = useState<boolean>(false);
   const [showStoryModal, setShowStoryModal] = useState<boolean>(false);
 
-  // InView Tiered Performance Hook (pauses WebGL render loop when offscreen)
-  const [sectionRef, isInView] = useInView<HTMLElement>({ rootMargin: "50px 0px" });
-  const [isAutoRotating, setIsAutoRotating] = useState<boolean>(true);
+  // InView Tiered Performance Hook (lazily mounts WebGL and pauses loop when offscreen)
+  const [sectionRef, isInView, hasEntered] = useInView<HTMLElement>({ rootMargin: "300px 0px" });
 
   // 4-Angle Blueprint Photo Capture Reference & State
   const capturePhotosRef = useRef<(() => Promise<CapturedAngles>) | null>(null);
@@ -711,7 +766,7 @@ export default function CakeLab() {
     { num: 2, title: "2. Nhân & Cắt", short: "Mặt Cắt", icon: LayersIcon },
     { num: 3, title: "3. Áo Kem", short: "Áo Kem", icon: Palette },
     { num: 4, title: "4. Viền Ren", short: "Viền Kem", icon: ChefHat },
-    { num: 5, title: "5. Phụ Kiện", short: "Phụ Kiện", icon: Sparkles },
+    { num: 5, title: "5. Phụ Kiện", short: "Phụ Kiện", icon: Crown },
     { num: 6, title: "6. Chữ & Bút", short: "Chữ & Bút", icon: PenTool },
   ];
 
@@ -720,7 +775,7 @@ export default function CakeLab() {
       {/* Section Header */}
       <div className="text-center max-w-3xl mx-auto mb-10">
         <span className="text-xs uppercase font-bold tracking-widest text-wishes-cherry px-3 py-1 rounded-full bg-wishes-pink/30 inline-flex items-center gap-1.5 mb-3">
-          <Sparkles className="w-3.5 h-3.5" />
+          <Cake className="w-3.5 h-3.5" />
           <span>Haute Pâtisserie 3D Creative Studio V3</span>
         </span>
         <h2 className="text-4xl sm:text-5xl font-serif-swash font-bold text-wishes-chocolate">
@@ -771,24 +826,6 @@ export default function CakeLab() {
               </span>
 
               <div className="flex items-center gap-2">
-                {/* Auto-Rotate / Ultra-Smooth Demand Mode Toggle */}
-                <button
-                  onClick={() => setIsAutoRotating(!isAutoRotating)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm ${
-                    !isAutoRotating
-                      ? "bg-emerald-600 text-white shadow-pastel scale-102"
-                      : "bg-white/85 text-wishes-chocolate hover:bg-white"
-                  }`}
-                  title={
-                    isAutoRotating
-                      ? "Đang tự xoay 360°. Bấm để bật Chế Độ Siêu Mượt (Demand Mode: dừng xoay, giảm giật lag 100%, 0% GPU khi nhàn rỗi)"
-                      : "Chế Độ Siêu Mượt (Demand Mode) đang bật. Bấm để bật lại tự động xoay 360°"
-                  }
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-wishes-cherry" />
-                  <span>{isAutoRotating ? "Tự Xoay: BẬT" : "Siêu Mượt: BẬT (0% GPU)"}</span>
-                </button>
-
                 {/* 4-Angle Photo Capture Button */}
                 <button
                   onClick={handleOpenBlueprintWithPhotos}
@@ -901,87 +938,96 @@ export default function CakeLab() {
               )}
             </div>
 
-            {/* Three.js Canvas */}
+            {/* Three.js Canvas - Lazily Mounted to eliminate initial page load WebGL stalls */}
             <div className="absolute inset-0 z-0">
-              <Canvas
-                shadows
-                frameloop={isInView ? (isAutoRotating ? "always" : "demand") : "never"}
-                camera={{ position: [0, 2.3, 4.6], fov: 42 }}
-                gl={{
-                  antialias: true,
-                  alpha: true,
-                  preserveDrawingBuffer: true,
-                  powerPreference: "high-performance",
-                }}
-                dpr={typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 1.15) : 1}
-              >
-                <ambientLight intensity={0.45} color="#FFF8F0" />
-                <directionalLight
-                  position={[4, 7, 5]}
-                  intensity={1.65}
-                  color="#FFF5EA"
-                  castShadow
-                  shadow-mapSize-width={512}
-                  shadow-mapSize-height={512}
-                  shadow-bias={-0.0005}
-                />
-                <pointLight position={[-4, 3, 4]} intensity={0.75} color="#FFE5EC" />
-                <pointLight position={[-3, 3, -4]} intensity={1.4} color="#A0C4FF" />
-                <pointLight position={[3, 2, -4]} intensity={1.4} color="#FFAEC9" />
-
-                <ContactShadows
-                  key={`${shape}-${size}-${isCutawayMode}`}
-                  frames={1}
-                  resolution={512}
-                  position={[0, -0.82, 0]}
-                  opacity={0.42}
-                  scale={7}
-                  blur={2.0}
-                  far={4}
-                  color="#4A2E1B"
-                />
-
-                <Cake3DScene
-                  shape={shape}
-                  size={size}
-                  sponge={sponge}
-                  gelee={gelee}
-                  mousse={mousse}
-                  finish={finish}
-                  frostingColor={frostingColor}
-                  pipingStyle={pipingStyle}
-                  pipingColor={pipingColor}
-                  pipingPosition={pipingPosition}
-                  accessories={accessories}
-                  isCutawayMode={isCutawayMode}
-                  drawingState={drawingState}
-                  typography={typography}
-                  activeStep={activeStep}
-                  onCakeClick={handleCakeSurfaceClick}
-                />
-
-                <PhotoCaptureHelper
-                  onRegisterCapture={(fn) => {
-                    capturePhotosRef.current = fn;
+              {hasEntered ? (
+                <Canvas
+                  shadows
+                  frameloop={isInView ? "always" : "never"}
+                  camera={{ position: [0, 2.3, 4.6], fov: 42 }}
+                  gl={{
+                    antialias: true,
+                    alpha: true,
+                    preserveDrawingBuffer: true,
+                    powerPreference: "high-performance",
                   }}
-                />
+                  dpr={typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 1.15) : 1}
+                >
+                  <ambientLight intensity={0.45} color="#FFF8F0" />
+                  <directionalLight
+                    position={[4, 7, 5]}
+                    intensity={1.65}
+                    color="#FFF5EA"
+                    castShadow
+                    shadow-mapSize-width={512}
+                    shadow-mapSize-height={512}
+                    shadow-bias={-0.0005}
+                  />
+                  <pointLight position={[-4, 3, 4]} intensity={0.75} color="#FFE5EC" />
+                  <pointLight position={[-3, 3, -4]} intensity={1.4} color="#A0C4FF" />
+                  <pointLight position={[3, 2, -4]} intensity={1.4} color="#FFAEC9" />
 
-                <CameraRig
-                  activeStep={activeStep}
-                  isCutawayMode={isCutawayMode}
-                  controlsRef={controlsRef}
-                />
+                  <ContactShadows
+                    key={`${shape}-${size}-${isCutawayMode}`}
+                    frames={1}
+                    resolution={512}
+                    position={[0, -0.82, 0]}
+                    opacity={0.42}
+                    scale={7}
+                    blur={2.0}
+                    far={4}
+                    color="#4A2E1B"
+                  />
 
-                <OrbitControls
-                  ref={controlsRef}
-                  enableZoom={true}
-                  minDistance={2.4}
-                  maxDistance={7}
-                  maxPolarAngle={Math.PI / 2 + 0.1}
-                  autoRotate={!isCutawayMode && activeStep !== 6 && isAutoRotating}
-                  autoRotateSpeed={0.8}
-                />
-              </Canvas>
+                  <Cake3DScene
+                    shape={shape}
+                    size={size}
+                    sponge={sponge}
+                    gelee={gelee}
+                    mousse={mousse}
+                    finish={finish}
+                    frostingColor={frostingColor}
+                    pipingStyle={pipingStyle}
+                    pipingColor={pipingColor}
+                    pipingPosition={pipingPosition}
+                    accessories={accessories}
+                    isCutawayMode={isCutawayMode}
+                    drawingState={drawingState}
+                    typography={typography}
+                    activeStep={activeStep}
+                    onCakeClick={handleCakeSurfaceClick}
+                  />
+
+                  <PhotoCaptureHelper
+                    onRegisterCapture={(fn) => {
+                      capturePhotosRef.current = fn;
+                    }}
+                  />
+
+                  <CameraRig
+                    activeStep={activeStep}
+                    isCutawayMode={isCutawayMode}
+                    controlsRef={controlsRef}
+                  />
+
+                  <OrbitControls
+                    ref={controlsRef}
+                    enableZoom={true}
+                    enableDamping={true}
+                    dampingFactor={0.06}
+                    minDistance={2.4}
+                    maxDistance={7}
+                    maxPolarAngle={Math.PI / 2 + 0.1}
+                    autoRotate={!isCutawayMode && activeStep !== 6}
+                    autoRotateSpeed={0.8}
+                  />
+                </Canvas>
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center text-wishes-chocolate/50">
+                  <div className="w-10 h-10 border-2 border-wishes-pink border-t-wishes-cherry rounded-full animate-spin mb-3" />
+                  <p className="text-xs font-serif-swash">Khởi tạo 3D Studio...</p>
+                </div>
+              )}
             </div>
 
             {/* Bottom Specs Indicator */}
@@ -1029,7 +1075,7 @@ export default function CakeLab() {
           {/* 3D Interaction Navigation Hint Bar */}
           <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl glass-panel border border-white/70 text-[11px] text-wishes-chocolate/70 shadow-sm">
             <span className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-wishes-cherry" />
+              <RotateCw className="w-3.5 h-3.5 text-wishes-cherry" />
               <span>Chạm & kéo để xoay 360° • Cuộn chuột để phóng to / thu nhỏ</span>
             </span>
             <span className="font-mono text-[10px] text-wishes-chocolate/50 font-semibold hidden sm:inline">
@@ -1104,7 +1150,7 @@ export default function CakeLab() {
                 <div className="p-3 rounded-2xl bg-gradient-to-r from-wishes-pink/20 to-wishes-cream/40 border border-wishes-pink/40 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-wishes-chocolate flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-wishes-cherry" />
+                      <BookOpen className="w-3.5 h-3.5 text-wishes-cherry" />
                       <span>Mẫu Thiết Kế Đẹp 1-Chạm (Curated Lookbook)</span>
                     </span>
                     <button
@@ -1190,16 +1236,16 @@ export default function CakeLab() {
                           { id: "heart" as CakeShape, name: "Trái Tim Wonky", sub: "Y2K Sweetcore", icon: Heart },
                           { id: "rectangle" as CakeShape, name: "Chữ Nhật Baroque", sub: "150 × 200mm", icon: Boxes },
                           { id: "two-tier" as CakeShape, name: "2 Tầng Cung Đình", sub: "Đế 20 + Ngọn 12", icon: Cake },
-                          { id: "cat-y2k" as CakeShape, name: "Mèo Ngầu Y2K", sub: "Kính Mát Sao Cam", icon: Sparkles },
-                          { id: "puppy-bow" as CakeShape, name: "Cún Tai Cụp Nơ", sub: "Nơ Lụa Xanh Baby", icon: Sparkles },
-                          { id: "bunny-bow" as CakeShape, name: "Thỏ Harajuku", sub: "Tai Dài Đính Nơ", icon: Sparkles },
-                          { id: "bear-face" as CakeShape, name: "Gấu Bento Hàn", sub: "Mặt Tròn Nón Tiệc", icon: Sparkles },
+                          { id: "cat-y2k" as CakeShape, name: "Mèo Ngầu Y2K", sub: "Kính Mát Sao Cam", icon: Cat },
+                          { id: "puppy-bow" as CakeShape, name: "Cún Tai Cụp Nơ", sub: "Nơ Lụa Xanh Baby", icon: Dog },
+                          { id: "bunny-bow" as CakeShape, name: "Thỏ Harajuku", sub: "Tai Dài Đính Nơ", icon: Rabbit },
+                          { id: "bear-face" as CakeShape, name: "Gấu Bento Hàn", sub: "Mặt Tròn Nón Tiệc", icon: BearFaceIcon },
                         ]
                       : [
-                          { id: "cookie-bear" as CakeShape, name: "Bánh Quy Gấu", sub: "Slide 42 & 62", icon: Sparkles },
-                          { id: "croissant-bow" as CakeShape, name: "Croissant Thắt Nơ", sub: "Slide 45 & 64", icon: Sparkles },
-                          { id: "cinnamon-roll" as CakeShape, name: "Quế Cuộn Cốm Sao", sub: "Slide 40 & 61", icon: Sparkles },
-                          { id: "egg-tart" as CakeShape, name: "Tart Trứng Custard", sub: "Slide 43 & 63", icon: Sparkles },
+                          { id: "cookie-bear" as CakeShape, name: "Bánh Quy Gấu", sub: "Slide 42 & 62", icon: Cookie },
+                          { id: "croissant-bow" as CakeShape, name: "Croissant Thắt Nơ", sub: "Slide 45 & 64", icon: Croissant },
+                          { id: "cinnamon-roll" as CakeShape, name: "Quế Cuộn Cốm Sao", sub: "Slide 40 & 61", icon: CinnamonRollIcon },
+                          { id: "egg-tart" as CakeShape, name: "Tart Trứng Custard", sub: "Slide 43 & 63", icon: EggTartIcon },
                         ]
                     ).map((s) => {
                       const Icon = s.icon;
@@ -1563,7 +1609,7 @@ export default function CakeLab() {
                   <div className="mt-3 p-3 rounded-2xl bg-white/80 border border-wishes-pink/40 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-wishes-chocolate flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-wishes-cherry" />
+                        <Palette className="w-3.5 h-3.5 text-wishes-cherry" />
                         <span>Tự Chỉnh Màu Tự Do (Custom Color Studio)</span>
                       </span>
                       <span className="text-[10px] font-mono font-bold text-wishes-cherry">

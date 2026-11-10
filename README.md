@@ -1,6 +1,6 @@
 # 🎂 WISHES — CAPSTONE PROJECT SHOWCASE WEBSITE
 ### Đồ Án Tốt Nghiệp Ngành Thiết Kế Mỹ Thuật Số (Digital Art & Design)
-**Sinh viên thực hiện:** Nguyễn Hồng Thu Phương (PHUONGNHT8)  
+**Sinh viên thực hiện:** Dương Thị Thảo Quyên (QUYENDTT)  
 **Mã đồ án:** `GFA26GD60` | Fall 2026 | FPT University  
 **Slogan / Tagline:** *"MAKE A WISH. TAKE A BITE"*  
 **Phong cách nghệ thuật:** 3D Surrealism • Whimsical Pastry • Harajuku Sweetcore • Editorial Elegance  
@@ -22,7 +22,7 @@
 ---
 
 ## 1. TỔNG QUAN ĐỒ ÁN & BRAND STRATEGY
-*(Toàn bộ thông tin được tổng hợp trực tiếp từ hồ sơ gốc `GFA26GD60_PHUONGNHT8_Wishes__Proposal0.pdf`)*
+*(Toàn bộ thông tin được tổng hợp trực tiếp từ hồ sơ gốc `GFA26GD60_QUYENDTT_Wishes__Proposal0.pdf`)*
 
 * **Tên thương hiệu:** **WISHES**
 * **Mô hình kinh doanh:** Boutique Pastry — cửa hàng bánh ngọt cao cấp mang tính trải nghiệm, kết hợp giữa không gian Pop-up store vật lý và nền tảng đặt hàng trực tuyến số hóa.
@@ -254,7 +254,7 @@ Trải nghiệm bao bì được thiết kế 2 tầng tương tác điện ản
 
 #### 07. Colophon & Academic Credits
 * Thông tin bảo vệ đồ án tốt nghiệp:
-  * **Sinh viên:** Nguyễn Hồng Thu Phương (PHUONGNHT8)
+  * **Sinh viên:** Dương Thị Thảo Quyên (QUYENDTT)
   * **Chuyên ngành:** Thiết kế Mỹ thuật Số (Digital Art & Design) — FPT University (Fall 2026)
   * **Mã hội đồng / Lớp:** GFA26GD60
 
@@ -269,7 +269,7 @@ Trải nghiệm bao bì được thiết kế 2 tầng tương tác điện ản
 
 You are a World-Class Creative Technologist and Lead Frontend Engineer (Awwwards Site of the Year Winner).
 Your mission is to engineer the showcase website for the Graduation Capstone Project in Digital Art & Design:
-"WISHES" by student Nguyen Hong Thu Phuong (PHUONGNHT8 - Capstone Code: GFA26GD60 - Fall 2026 - FPT University).
+"WISHES" by student Duong Thi Thao Quyen (QUYENDTT - Capstone Code: GFA26GD60 - Fall 2026 - FPT University).
 
 Core Philosophy: **VISUAL BEAUTY & ARTISTIC EXCELLENCE RANKED #1** (Maximum aesthetic fidelity, dreamy pastel post-processing, 60fps organic animations).
 Target Environment: Dedicated ARM Ampere A1 Server (4 OCPU, 24 GB RAM, 200 GB Storage) — ample headroom for high-res assets, SSR, and rich WebGL runtimes.
@@ -324,7 +324,7 @@ Core Architectural & UX Deliverables:
    - Tương tác nhấp vào tinh cầu 3D để phóng to đọc lời chúc, kèm âm hưởng chuông pha lê ngân vang qua Web Audio API synthesis.
    - Nghi thức gửi điều ước phóng tinh cầu sao và nổ pháo hoa ngũ sắc lấp lánh.
 7. ACADEMIC COLOPHON & CREDITS:
-   - Clear academic graduation credits for student Nguyen Hong Thu Phuong (PHUONGNHT8 - GFA26GD60 - Fall 2026 - FPT University).
+   - Clear academic graduation credits for student Duong Thi Thao Quyen (QUYENDTT - GFA26GD60 - Fall 2026 - FPT University).
 ````
 
 ---
@@ -439,7 +439,7 @@ export function useSmoothScroll() {
 
 ## 8. HƯỚNG DẪN DÀNH CHO CÁC HỆ THỐNG AI KHÁC (NOTE FOR AGENTS)
 * Tệp tin này đóng vai trò là **Single Source of Truth** (nguồn chân lý độc nhất) cho dự án *Wishes*.
-* Bất kỳ AI trợ lý nào tham gia vào dự án tiếp theo hãy đọc trực tiếp `README.md`, `PROJECT_MEMORY.md`, và tệp `assets_manifest.json` để xác định chính xác đường dẫn ảnh, bảng màu, typography và ngữ cảnh đồ án tốt nghiệp của sinh viên Nguyễn Hồng Thu Phương mà không cần hỏi lại các thông số nền tảng.
+* Bất kỳ AI trợ lý nào tham gia vào dự án tiếp theo hãy đọc trực tiếp `README.md`, `PROJECT_MEMORY.md`, và tệp `assets_manifest.json` để xác định chính xác đường dẫn ảnh, bảng màu, typography và ngữ cảnh đồ án tốt nghiệp của sinh viên Dương Thị Thảo Quyên mà không cần hỏi lại các thông số nền tảng.
 * Toàn bộ tài nguyên ảnh trong thư mục `public/assets/` đều đã được kiểm tra tính toàn vẹn (integrity) và liên kết tương thích 100% với đề cương đồ án.
 
 ---

@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
-import { Heart, Sparkles, GraduationCap, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import { Heart, GraduationCap, ShieldCheck } from "lucide-react";
 
 export default function Colophon() {
   return (
@@ -9,11 +10,16 @@ export default function Colophon() {
       <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-wishes-pink via-wishes-blue to-wishes-mint" />
 
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
-        {/* Brand & Tagline (5 Cols) */}
+        {/* Brand & Tagline (5 Cols) with Official Logo from LOGOGUILINE.ai */}
         <div className="md:col-span-5 flex flex-col gap-3">
-          <span className="text-3xl font-serif-swash font-bold text-white tracking-tight">
-            Wishes
-          </span>
+          <div className="relative w-52 h-16">
+            <Image
+              src="/brand/logo-white.svg?v=2"
+              alt="Wishes Boutique Pastry"
+              fill
+              className="object-contain object-left"
+            />
+          </div>
           <p className="text-xs uppercase font-display-bubbly tracking-widest text-wishes-pink">
             MAKE A WISH. TAKE A BITE.
           </p>
@@ -34,7 +40,7 @@ export default function Colophon() {
           </div>
           <div className="text-wishes-cream/80">
             <span className="text-wishes-cream/50 block text-[10px] uppercase">Sinh viên thực hiện:</span>
-            <strong className="text-white text-sm">Dương Thị Thảo Quyên</strong> (MSSV / Code: <code className="text-wishes-mint font-mono">QUYENDTT</code>)
+            <strong className="text-white text-sm">Dương Thị Thảo Quyên</strong>
           </div>
           <div className="text-wishes-cream/80">
             <span className="text-wishes-cream/50 block text-[10px] uppercase">Chuyên ngành:</span>

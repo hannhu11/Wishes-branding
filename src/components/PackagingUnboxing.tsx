@@ -4,7 +4,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Float, Html, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
 import {
-  Sparkles,
+  Gem,
   Box,
   Layers,
   Sliders,
@@ -375,7 +375,7 @@ function HouseBox3DMesh({
 import { useInView } from "./common/useInView";
 
 export default function PackagingUnboxing() {
-  const [sectionRef, isInView] = useInView<HTMLElement>({ rootMargin: "0px 0px" });
+  const [sectionRef, isInView, hasEntered] = useInView<HTMLElement>({ rootMargin: "300px 0px" });
   const [unboxingProgress, setUnboxingProgress] = useState<number>(35); // 0 to 100%
   const [isBlueprintMode, setIsBlueprintMode] = useState<boolean>(false);
 
@@ -463,46 +463,54 @@ export default function PackagingUnboxing() {
 
             {/* Three.js Canvas Container */}
             <div className="absolute inset-0 z-0">
-              <Canvas
-                shadows
-                camera={{ position: [0, 2.5, 4.8], fov: 42 }}
-                frameloop={isInView ? "always" : "never"}
-                dpr={[1, 1.15]}
-                gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-              >
-                <ambientLight intensity={0.75} color="#FFFDF5" />
-                <directionalLight
-                  position={[4, 8, 5]}
-                  intensity={1.8}
-                  color="#FFF9F0"
-                  castShadow
-                  shadow-mapSize-width={512}
-                  shadow-mapSize-height={512}
-                />
-                <pointLight position={[-4, 4, 3]} intensity={0.8} color="#FFE5EC" />
-                <pointLight position={[0, 4, -4]} intensity={1.2} color="#FFAEC9" />
+              {hasEntered ? (
+                <Canvas
+                  shadows
+                  camera={{ position: [0, 2.5, 4.8], fov: 42 }}
+                  frameloop={isInView ? "always" : "never"}
+                  dpr={[1, 1.15]}
+                  gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+                >
+                  <ambientLight intensity={0.75} color="#FFFDF5" />
+                  <directionalLight
+                    position={[4, 8, 5]}
+                    intensity={1.8}
+                    color="#FFF9F0"
+                    castShadow
+                    shadow-mapSize-width={512}
+                    shadow-mapSize-height={512}
+                  />
+                  <pointLight position={[-4, 4, 3]} intensity={0.8} color="#FFE5EC" />
+                  <pointLight position={[0, 4, -4]} intensity={1.2} color="#FFAEC9" />
 
-                <ContactShadows
-                  key={Math.round(unboxingProgress / 10)}
-                  frames={1}
-                  resolution={512}
-                  position={[0, -1.22, 0]}
-                  opacity={0.45}
-                  scale={6.5}
-                  blur={2.0}
-                  far={4}
-                  color="#4A2E1B"
-                />
+                  <ContactShadows
+                    frames={1}
+                    resolution={512}
+                    position={[0, -1.22, 0]}
+                    opacity={0.45}
+                    scale={6.5}
+                    blur={2.0}
+                    far={4}
+                    color="#4A2E1B"
+                  />
 
-                <HouseBox3DMesh progress={unboxingProgress} />
+                  <HouseBox3DMesh progress={unboxingProgress} />
 
-                <OrbitControls
-                  enableZoom={true}
-                  minDistance={3.2}
-                  maxDistance={7}
-                  maxPolarAngle={Math.PI / 2 + 0.1}
-                />
-              </Canvas>
+                  <OrbitControls
+                    enableZoom={true}
+                    enableDamping={true}
+                    dampingFactor={0.06}
+                    minDistance={3.2}
+                    maxDistance={7}
+                    maxPolarAngle={Math.PI / 2 + 0.1}
+                  />
+                </Canvas>
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center text-wishes-chocolate/50">
+                  <div className="w-10 h-10 border-2 border-wishes-pink border-t-wishes-cherry rounded-full animate-spin mb-3" />
+                  <p className="text-xs font-serif-swash">Khởi tạo 3D Bao Bì...</p>
+                </div>
+              )}
             </div>
 
             {/* Bottom Spec Tag */}
@@ -512,7 +520,7 @@ export default function PackagingUnboxing() {
                 <span>220 × 220 × 250 mm | Giấy Ivory 350gsm</span>
               </div>
               <div className="px-3 py-1 rounded-full bg-white/80 text-[10px] font-bold text-amber-700 shadow-sm flex items-center gap-1.5">
-                <span>✨ Ép Kim Nhũ Vàng 24K</span>
+                <span>✦ Ép Kim Nhũ Vàng 24K</span>
               </div>
             </div>
           </div>
@@ -666,7 +674,7 @@ export default function PackagingUnboxing() {
                     : "bg-white/50 border-black/10 text-black/40"
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Gem className="w-3.5 h-3.5" />
                 <span>Vùng Ép Kim Vàng</span>
               </button>
             </div>

@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
-import { Sparkles, Menu, X, Cake } from "lucide-react";
+import Image from "next/image";
+import { Menu, X, Cake } from "lucide-react";
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -19,10 +20,10 @@ export default function Navbar() {
       {/* Marquee ticker header (Recreating Slide 69) */}
       <div className="w-full bg-wishes-pink text-wishes-chocolate text-[11px] font-semibold py-1 px-4 overflow-hidden whitespace-nowrap border-b border-wishes-chocolate/10 shadow-sm flex items-center justify-between">
         <div className="animate-marquee inline-block">
-          <span>✨ MAKE A WISH. TAKE A BITE ✨ ĐỒ ÁN TỐT NGHIỆP THIẾT KẾ MỸ THUẬT SỐ • FPT FALL 2026 • GFA26GD60 • DƯƠNG THỊ THẢO QUYÊN ✨ BOUTIQUE PASTRY EXPERIENCE</span>
+          <span>✦ MAKE A WISH. TAKE A BITE ✦ ĐỒ ÁN TỐT NGHIỆP THIẾT KẾ MỸ THUẬT SỐ • FPT FALL 2026 • GFA26GD60 • DƯƠNG THỊ THẢO QUYÊN ✦ BOUTIQUE PASTRY EXPERIENCE</span>
         </div>
         <div className="hidden md:flex items-center gap-1.5 text-[10px] uppercase font-bold text-wishes-chocolate/80">
-          <Sparkles className="w-3 h-3 text-wishes-cherry" />
+          <span className="text-wishes-cherry font-black text-xs">✦</span>
           <span>Surreal Sweetcore</span>
         </div>
       </div>
@@ -30,12 +31,18 @@ export default function Navbar() {
       {/* Main Navigation Bar */}
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-2">
         <div className="flex items-center justify-between h-14 px-5 rounded-full glass-panel shadow-pastel border border-white/60">
-          {/* Brand Logo */}
-          <a href="#" className="flex items-center gap-2 group">
-            <span className="text-2xl font-serif-swash font-bold text-wishes-chocolate group-hover:text-wishes-cherry transition-colors">
-              Wishes
-            </span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-wishes-mint/70 text-wishes-chocolate font-bold uppercase tracking-wider hidden sm:inline-block">
+          {/* Brand Logo from LOGOGUILINE.ai */}
+          <a href="#" className="flex items-center gap-2 group py-1" aria-label="Wishes Boutique Pastry">
+            <div className="relative h-7 w-24 sm:h-8 sm:w-28 transition-transform group-hover:scale-105">
+              <Image
+                src="/brand/logo-magenta.svg?v=2"
+                alt="Wishes Boutique Pastry Logo"
+                fill
+                priority
+                className="object-contain object-left"
+              />
+            </div>
+            <span className="text-[9px] px-2 py-0.5 rounded-full bg-wishes-mint/70 text-wishes-chocolate font-bold uppercase tracking-wider hidden lg:inline-block">
               Boutique
             </span>
           </a>
@@ -53,8 +60,8 @@ export default function Navbar() {
             ))}
           </div>
 
-          {/* Action CTA */}
-          <div className="hidden sm:flex items-center gap-3">
+          {/* Action CTAs */}
+          <div className="hidden sm:flex items-center gap-2.5">
             <a
               href="#cake-lab"
               className="px-4 py-2 rounded-full candy-btn text-xs font-bold flex items-center gap-1.5 shadow-pastel hover:scale-105 active:scale-95 transition-transform"
