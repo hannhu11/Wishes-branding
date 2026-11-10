@@ -20,7 +20,7 @@ export default function Navbar() {
       {/* Marquee ticker header (Recreating Slide 69) */}
       <div className="w-full bg-wishes-pink text-wishes-chocolate text-[11px] font-semibold py-1 px-4 overflow-hidden whitespace-nowrap border-b border-wishes-chocolate/10 shadow-sm flex items-center justify-between">
         <div className="animate-marquee inline-block">
-          <span>✦ MAKE A WISH. TAKE A BITE ✦ ĐỒ ÁN TỐT NGHIỆP THIẾT KẾ MỸ THUẬT SỐ • FPT FALL 2026 • GFA26GD60 • DƯƠNG THỊ THẢO QUYÊN ✦ BOUTIQUE PASTRY EXPERIENCE</span>
+          <span>✦ MAKE A WISH. TAKE A BITE ✦ BOUTIQUE PASTRY EXPERIENCE</span>
         </div>
         <div className="hidden md:flex items-center gap-1.5 text-[10px] uppercase font-bold text-wishes-chocolate/80">
           <span className="text-wishes-cherry font-black text-xs">✦</span>
