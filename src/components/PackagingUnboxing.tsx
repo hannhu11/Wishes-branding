@@ -519,9 +519,6 @@ export default function PackagingUnboxing() {
                 <Ruler className="w-3 h-3 text-wishes-cherry" />
                 <span>220 × 220 × 250 mm | Giấy Ivory 350gsm</span>
               </div>
-              <div className="px-3 py-1 rounded-full bg-white/80 text-[10px] font-bold text-amber-700 shadow-sm flex items-center gap-1.5">
-                <span>✦ Ép Kim Nhũ Vàng 24K</span>
-              </div>
             </div>
           </div>
 
