@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import { Cake, Package, ArrowRight, Sparkles, Box } from "lucide-react";
+import { Cake, Package, ArrowRight, Star, Box } from "lucide-react";
 
 export default function LabPackagingCTA() {
   return (
@@ -13,9 +13,9 @@ export default function LabPackagingCTA() {
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full bg-wishes-yellow border border-wishes-brown/15 text-wishes-brown text-[11px] font-black uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-wishes-magenta" />
+            <Star className="w-3.5 h-3.5 text-wishes-magenta fill-wishes-magenta" />
             <span>Trải Nghiệm 3D Độc Quyền • Chapter 04</span>
-            <Sparkles className="w-3.5 h-3.5 text-wishes-magenta" />
+            <Star className="w-3.5 h-3.5 text-wishes-magenta fill-wishes-magenta" />
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-wishes-brown font-display tracking-tight">
             Chạm Vào Thế Giới WISHES 3D
@@ -46,9 +46,9 @@ export default function LabPackagingCTA() {
 
               {/* Key Features Pill */}
               <div className="mt-6 flex flex-wrap gap-2 text-xs font-bold text-wishes-brown/80">
-                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">✦ Đổi 3 Tầng Bánh</span>
-                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">✦ Smart Piping Pad</span>
-                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">✦ Thổi Nến Microphone</span>
+                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">★ Đổi 3 Tầng Bánh</span>
+                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">★ Smart Piping Pad</span>
+                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">★ Thổi Nến Microphone</span>
               </div>
             </div>
 
@@ -85,9 +85,9 @@ export default function LabPackagingCTA() {
 
               {/* Key Features Pill */}
               <div className="mt-6 flex flex-wrap gap-2 text-xs font-bold text-wishes-brown/80">
-                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">✦ Mở Nắp 3 Giai Đoạn</span>
-                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">✦ Xoay Đa Chiều 360°</span>
-                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">✦ Kích Thước L / S / XS</span>
+                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">★ Mở Nắp 3 Giai Đoạn</span>
+                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">★ Xoay Đa Chiều 360°</span>
+                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">★ Kích Thước L / S / XS</span>
               </div>
             </div>
 

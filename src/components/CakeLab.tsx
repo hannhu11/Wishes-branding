@@ -405,7 +405,7 @@ export function calculateItemizedBill({
     const itemTotal = acc.count * (acc.unitPrice || catalogEntry?.unitPrice || 15000);
     lineItems.push({
       id: acc.id,
-      name: `${catalogEntry?.icon || "✦"} ${catalogEntry?.name || acc.type}`,
+      name: `${catalogEntry?.icon || "★"} ${catalogEntry?.name || acc.type}`,
       category: "accessory",
       unitPrice: acc.unitPrice,
       count: acc.count,

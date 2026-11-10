@@ -27,8 +27,8 @@ export default function Navbar() {
       {/* Top Marquee Ticker */}
       <div className="w-full bg-wishes-magenta text-white text-[11px] font-bold py-1.5 px-4 overflow-hidden whitespace-nowrap flex items-center justify-between border-b border-black/5 shadow-sm">
         <div className="marquee-track flex items-center">
-          <span className="pr-12">✦ WISHES HAUTE PÂTISSERIE • FRESHLY BAKED DAILY IN THAO DIEN • MAKE A WISH, TAKE A BITE ✦ BOUTIQUE CAKE & PASTRY ✦ HOTLINE: 1900 6868 ✦</span>
-          <span className="pr-12">✦ WISHES HAUTE PÂTISSERIE • FRESHLY BAKED DAILY IN THAO DIEN • MAKE A WISH, TAKE A BITE ✦ BOUTIQUE CAKE & PASTRY ✦ HOTLINE: 1900 6868 ✦</span>
+          <span className="pr-12">★ WISHES HAUTE PÂTISSERIE • FRESHLY BAKED DAILY IN THAO DIEN • MAKE A WISH, TAKE A BITE • BOUTIQUE CAKE & PASTRY • HOTLINE: 1900 6868 ★</span>
+          <span className="pr-12">★ WISHES HAUTE PÂTISSERIE • FRESHLY BAKED DAILY IN THAO DIEN • MAKE A WISH, TAKE A BITE • BOUTIQUE CAKE & PASTRY • HOTLINE: 1900 6868 ★</span>
         </div>
         <div className="hidden md:flex items-center gap-1.5 text-[10px] uppercase font-black text-white/95 ml-4 shrink-0">
           <span className="text-wishes-yellow font-black text-xs">★</span>

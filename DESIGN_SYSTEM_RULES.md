@@ -15,14 +15,15 @@ Wishes là thương hiệu tiệm bánh ngọt nghệ thuật cao cấp kết h�
 
 ## 2. HỆ THỐNG MÀU SẮC (COLOR FOUNDATION TOKENS)
 
-### 2.1. Màu Cốt Lõi (Core Brand Colors)
-| Token Name | Hex Code | Pantone Match | Ứng Dụng |
+### 2.1. Màu Cốt Lõi (Core Brand Colors — Slide 25-26 & Figma Edu gGeC9mV7QGEvSgRrwEAzpm)
+| Token Name | Hex Code | Pantone Match | Ứng Dụng & Ý Nghĩa Thị Giác |
 | :--- | :--- | :--- | :--- |
-| `wishes-pink` | `#FFAEC9` | **Pantone 189 C** | Màu nhận diện chính, nền nút bấm candy, thẻ tương tác |
-| `wishes-cream` | `#FFFDF5` | **Pantone 7499 C** | Màu nền canvas tổng thể, tạo cảm giác ấm áp và vị bơ |
-| `wishes-chocolate` | `#4A2E1B` | **Pantone 4695 C** | Màu văn bản chính, viền tem cổ điển, tạo độ tương phản cao |
-| `wishes-cherry` | `#E6194B` | **Pantone 1925 C** | Điểm nhấn kêu gọi hành động (CTA), icon quả cherry mọng nước |
-| `wishes-blue` | `#A0C4FF` | **Pantone 2915 C** | Màu nhấn Y2K Sweetcore, phụ kiện nơ lụa baby blue |
+| `wishes-magenta` | `#ED3995` | **Pantone Rhodamine Red C** | Màu nhận diện chủ đạo, nút bấm candy gradient, huy hiệu tương tác |
+| `wishes-sky` | `#5ECAE7` | **Pantone 298 C** | Màu nhấn Y2K Sweetcore, viền thứ cấp, hào quang phủ sáng 3D |
+| `wishes-cream` | `#FFF9F5` | **Pantone 7506 CP** | Màu nền canvas tổng thể, tạo cảm giác ấm áp của bột bánh nướng |
+| `wishes-brown` | `#544013` | **Pantone 4625 C** | Màu văn bản chính, đường viền thanh lịch, tương phản chuẩn WCAG AAA |
+| `wishes-yellow` | `#FAF076` | **Pantone 100 C** | Màu nhấn ánh sáng nến ước nguyện, ngôi sao Sweetcore hoàng kim |
+| `wishes-mint` | `#75C7A1` | **Pantone 345 C** | Điểm nhấn thảo mộc tươi mát, tem nhãn sinh thái |
 
 ### 2.2. Bảng Màu Bề Mặt & Hoàn Thiện (Frosting & Finish Palette)
 - **Rustic Buttercream:** `#FFF8E7` (Kem bơ mộc, phản quang dịu nhẹ, roughness 0.38)
@@ -85,7 +86,7 @@ Wishes là thương hiệu tiệm bánh ngọt nghệ thuật cao cấp kết h�
 ## 5. BỘ QUY CHUẨN XUẤT ẢNH INSTAGRAM STORY 9:16 (STORY CARD PIPELINE)
 - **Kích Thước Xuất Chuẩn:** `1080px × 1920px` (Tỉ lệ vàng 9:16 cho Instagram Stories, Facebook Reels, Zalo Diary).
 - **Cấu Trúc Bố Cục Thẻ:**
-  1. **Khung Viền Kép Hoàng Gia:** Viền đôi màu chocolate `#4A2E1B` và chỉ vàng ánh kim, góc điểm xuyết hoa sao ✦.
+  1. **Khung Viền Kép Hoàng Gia:** Viền đôi màu chocolate `#544013` và chỉ vàng ánh kim, góc điểm xuyết hoa sao Sweetcore ★.
   2. **Tiêu Đề Thương Hiệu:** `Wishes Boutique` font Playfair swash, khẩu hiệu `Haute Pâtisserie • 3D Digital Twin`.
   3. **Tâm Điểm Mô Hình 3D:** Khung ảnh 3D thật được chụp trực tiếp từ engine WebGL ở 3 góc (Isometric 3D phối cảnh, Top-down bản vẽ mặt trên, Front trực diện), đặt trên đệm hào quang mờ.
   4. **Thông Số Bánh & Chip Pantone:** Tên bánh, đường kính cm, bảng mã màu Pantone và hệ màu RGB/HEX.
@@ -109,6 +110,43 @@ Mỗi mẫu đề cương phải đáp ứng đầy đủ:
 - Cấu trúc 4 tầng vị giác (Sponge, Gelee, Mousse, Finish).
 - Topping & phụ kiện điêu khắc cụ thể.
 - Lời bình giám tuyển mỹ thuật (Curator Critique) phân tích cấu trúc hình học và cảm quan thẩm mỹ.
+
+## 7. HỒ SƠ ĐỐI CHIẾU FIGMA EDU & MINH CHỨNG THIẾT KẾ ĐỒ ÁN (GRADUATION DESIGN EVIDENCE)
+
+> **Dành cho Hội đồng Chấm Đồ Án Tốt Nghiệp Thiết Kế Mỹ Thuật Số (Digital Art & Design — FPT University)**
+
+### 7.1. Định Danh & Liên Kết Hồ Sơ Figma Chính Thức
+- **Figma Design File URL:** [https://www.figma.com/design/gGeC9mV7QGEvSgRrwEAzpm](https://www.figma.com/design/gGeC9mV7QGEvSgRrwEAzpm)
+- **Figma File Key:** `gGeC9mV7QGEvSgRrwEAzpm`
+- **Tài khoản thiết kế:** Dương Thị Thảo Quyên (`QUYENDTT` • Đồ án `GFA26GD60`)
+- **Gói bản quyền giáo dục:** Figma for Education (Figma Edu Professional)
+
+### 7.2. Bảng Đối Chiếu 1:1 Design Tokens (Figma Variables ↔ Code Tokens)
+| Token Figma | Mã Hex | Tailwind Class | CSS Variable | Công Năng Trong Dự Án |
+| :--- | :--- | :--- | :--- | :--- |
+| `Brand/Primary` | `#ED3995` | `bg-wishes-magenta` / `text-wishes-magenta` | `--magenta` | Nhận diện cốt lõi, nút bấm candy gradient, đường dẫn chính |
+| `Brand/Secondary` | `#5ECAE7` | `bg-wishes-sky` / `text-wishes-sky` | `--sky` | Màu nhấn Y2K Sweetcore, nơ lụa, hào quang sáng 3D |
+| `Surface/Canvas` | `#FFF9F5` | `bg-wishes-cream` | `--cream` | Nền canvas tổng thể mang sắc vị bơ Échiré ấm cúng |
+| `Typography/Text` | `#544013` | `text-wishes-brown` / `border-wishes-brown` | `--brown` | Văn bản chính, đường viền thanh lịch, tương phản chuẩn WCAG AAA |
+| `Accent/Yellow` | `#FAF076` | `bg-wishes-yellow` / `text-wishes-yellow` | `--yellow` | Ngôi sao Sweetcore 5 cánh, ngọn lửa nến sinh nhật |
+| `Accent/Mint` | `#75C7A1` | `bg-wishes-mint` / `text-wishes-mint` | `--mint` | Điểm xuyết thảo mộc tươi mới, tem dán tự nhiên |
+
+### 7.3. Phân Cấp Kiến Trúc Atomic Design (Figma Components ↔ Code Hierarchy)
+1. **Atoms (Nguyên Tử):**
+   - **Màu sắc:** Bảng 6 biến màu thương hiệu đồng bộ giữa Figma Styles và Tailwind Config.
+   - **Kiểu chữ:** Cấu trúc 3 font (`Playfair Display Swash` - Display; `Fredoka`/`Comfortaa` - Slogan; `Plus Jakarta Sans` - Body).
+   - **Hệ Icon Bản Quyền:** Loại bỏ hoàn toàn ký tự rác `✦` và Lucide generic `Sparkles`, thay thế bằng **Ngôi Sao Sweetcore 5 Cánh (★)** từ Slide 25–26, quả cherry ruby bóng bẩy, nơ lụa thủ công và các icon bánh artisanal (`Cake`, `Package`, `Star`).
+2. **Molecules (Phân Tử):**
+   - **Top Ticker Marquee:** Dải băng chạy chữ tiệm bánh Pop-up phân cách bằng hoa sao Sweetcore ★.
+   - **Feature Badges:** Huy hiệu thẩm mỹ Lambeth piping với viền kem kép bo tròn.
+   - **Smart Piping Controls:** Bút vẽ kem 3D với thuật toán làm mượt Chaikin và tem bắt kem 1-chạm.
+3. **Organisms (Sinh Thể):**
+   - **Hero Stage:** Chiếc bánh Signature Wonky bồng bềnh lơ lửng kèm 6 loại bánh thật xoay parallax 3D.
+   - **Brand Story (Acts 01–03):** Vũ điệu tầng bánh giải mã 4 lớp ruột và Hộp Ngôi Nhà tương tác 3D.
+   - **Artisan Menu:** Danh mục 8 dòng sản phẩm với giá bán, thành phần và liên kết mở phòng 3D.
+   - **3D Cake Lab & 3D Packaging:** Hai trung tâm kỹ thuật số tương tác WebGL 60 FPS độc bản.
+4. **Templates & Pages:**
+   - Single Page Application kết hợp Dynamic 3D Routes được xây dựng chuẩn mực trên Next.js 14 App Router.
 
 ---
 

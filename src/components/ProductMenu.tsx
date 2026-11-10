@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingBag, Sparkles, Check, Heart, ArrowRight, Eye } from "lucide-react";
+import { ShoppingBag, Star, Check, Heart, ArrowRight, Eye } from "lucide-react";
 
 interface Product {
   id: string;
@@ -161,9 +161,9 @@ export default function ProductMenu() {
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full bg-wishes-magenta/10 border border-wishes-magenta/20 text-wishes-magenta text-[11px] font-black uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-wishes-magenta" />
+            <Star className="w-3.5 h-3.5 text-wishes-magenta fill-wishes-magenta" />
             <span>Thực Đơn Nghệ Thuật • Chapter 03</span>
-            <Sparkles className="w-3.5 h-3.5 text-wishes-magenta" />
+            <Star className="w-3.5 h-3.5 text-wishes-magenta fill-wishes-magenta" />
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-wishes-brown font-display tracking-tight">
             Take A Bite, Taste The Magic
@@ -324,7 +324,7 @@ export default function ProductMenu() {
                       {product.hasCustomizer && (
                         <div className="pt-2 border-t border-dashed border-wishes-brown/10 flex items-center justify-between text-[11px] font-bold">
                           <span className="text-wishes-magenta flex items-center gap-1">
-                            <Sparkles className="w-3 h-3" />
+                            <Eye className="w-3 h-3" />
                             Hỗ trợ phối cảnh 3D
                           </span>
                           <Link

@@ -2,7 +2,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Phone, Instagram, Globe, Sparkles } from "lucide-react";
+import { MapPin, Phone, Instagram, Globe, Star } from "lucide-react";
 
 export default function Colophon() {
   return (
@@ -51,7 +51,7 @@ export default function Colophon() {
               </span>
               <span className="inline-flex items-center gap-1.5 hover:text-wishes-sky transition-colors cursor-pointer">
                 <Globe className="w-3.5 h-3.5 text-wishes-sky" />
-                <span>wishes.com</span>
+                <a href="https://wishesvn.store" target="_blank" rel="noreferrer" className="hover:text-wishes-yellow transition-colors font-semibold">wishesvn.store</a>
               </span>
             </div>
           </div>
@@ -59,7 +59,7 @@ export default function Colophon() {
           {/* Boutique Service & Quality Commitments */}
           <div className="flex flex-col gap-2 text-xs text-wishes-cream/80">
             <h4 className="text-sm font-black text-white font-display uppercase tracking-wider mb-1 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-wishes-yellow" />
+              <Star className="w-4 h-4 text-wishes-yellow fill-wishes-yellow" />
               <span>Cam Kết Chất Lượng Thượng Hạng</span>
             </h4>
             <p className="text-white font-bold">

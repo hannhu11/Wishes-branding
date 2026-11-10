@@ -198,10 +198,10 @@ export default function SmartPipingPad({
         if (result.detectedShape !== "handwriting") {
           const shapeNames: Record<string, string> = {
             heart: "💖 AI đã nắn thành Trái Tim Wonky",
-            star: "✦ AI đã nắn thành Ngôi Sao Y2K",
+            star: "★ AI đã nắn thành Ngôi Sao Sweetcore",
             flower: "🌸 AI đã nắn thành Bông Hoa Kem",
           };
-          setAiNotice(shapeNames[result.detectedShape] || "✦ AI đã làm mượt nét kem");
+          setAiNotice(shapeNames[result.detectedShape] || "★ AI đã làm mượt nét kem");
           setTimeout(() => setAiNotice(null), 3000);
         }
       }
@@ -232,7 +232,7 @@ export default function SmartPipingPad({
         };
       }),
     }));
-    setAiNotice("✦ Đã tinh chỉnh toàn bộ nét vẽ thành khối kem mượt mà!");
+    setAiNotice("★ Đã tinh chỉnh toàn bộ nét vẽ thành khối kem mượt mà!");
     setTimeout(() => setAiNotice(null), 3000);
   };
 
@@ -327,7 +327,7 @@ export default function SmartPipingPad({
               ? "🧸"
               : acc.type === "macaron"
               ? "🍪"
-              : "✦";
+              : "★";
 
           let leftPct = 50;
           let topPct = 50;
@@ -474,7 +474,7 @@ export default function SmartPipingPad({
           className="px-3 py-1.5 rounded-xl bg-wishes-pink/30 hover:bg-wishes-pink/50 text-wishes-cherry text-xs font-bold transition-all disabled:opacity-40 flex items-center gap-1"
         >
           <Wand2 className="w-3 h-3" />
-          <span>✦ Tinh Chỉnh AI</span>
+          <span>Tinh Chỉnh AI</span>
         </button>
       </div>
 

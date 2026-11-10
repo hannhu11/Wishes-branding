@@ -185,7 +185,7 @@ export const ACCESSORY_CATALOG: AccessoryCatalogEntry[] = [
     type: "sugar-pearls",
     name: "Kẹo Cốm Ngôi Sao & Ngọc Trai",
     sub: "Hạt đường ngọc trai 2mm & sao pastel",
-    icon: "✦",
+    icon: "★",
     unitPrice: 15000,
     priceFormatted: "15.000đ / set",
     allowedCounts: [1],
@@ -426,7 +426,7 @@ export const COLOR_HARMONY_SUGGESTIONS: Record<string, ColorHarmonySuggestion[]>
   "#FFAEC9": [
     { vibe: "💖 Sweet Coquette (Ngọt Ngào)", pipingColor: "#FFFDF5", pipingName: "Trắng Mascarpone", textColor: "#4A2E1B", textName: "Cacao Đậm" },
     { vibe: "🌸 Pastel Dream (Mộng Mơ)", pipingColor: "#A0C4FF", pipingName: "Xanh Baby Sky", textColor: "#C71585", textName: "Ruby Cherry" },
-    { vibe: "✦ Golden Princess (Hoàng Gia)", pipingColor: "#FFF9E6", pipingName: "Kem Bơ Vani", textColor: "#DAA520", textName: "Vàng Gold" },
+    { vibe: "👑 Golden Princess (Hoàng Gia)", pipingColor: "#FFF9E6", pipingName: "Kem Bơ Vani", textColor: "#DAA520", textName: "Vàng Gold" },
   ],
   "#A0C4FF": [
     { vibe: "🌊 Sky Cloud (Mây Trời)", pipingColor: "#FFFDF5", pipingName: "Trắng Tuyết", textColor: "#203A63", textName: "Xanh Navy Sâu" },
@@ -436,7 +436,7 @@ export const COLOR_HARMONY_SUGGESTIONS: Record<string, ColorHarmonySuggestion[]>
   "#BEE3DB": [
     { vibe: "🌿 Fresh Garden (Thảo Mộc)", pipingColor: "#FFFDF5", pipingName: "Trắng Tinh Khôi", textColor: "#2D5A43", textName: "Xanh Rừng Sâu" },
     { vibe: "🧁 Macaron Pistachio", pipingColor: "#FFD1BA", pipingName: "Cam Đào Nhạt", textColor: "#4A2E1B", textName: "Cacao Đậm" },
-    { vibe: "✦ Mint Velvet (Thanh Lịch)", pipingColor: "#FFAEC9", pipingName: "Hồng Phấn", textColor: "#233D35", textName: "Xanh Bạc Hà Sâu" },
+    { vibe: "🌿 Mint Velvet (Thanh Lịch)", pipingColor: "#FFAEC9", pipingName: "Hồng Phấn", textColor: "#233D35", textName: "Xanh Bạc Hà Sâu" },
   ],
   "#FFF9E6": [
     { vibe: "👑 Royal Lambeth (Cổ Điển)", pipingColor: "#FFAEC9", pipingName: "Hồng Phấn", textColor: "#4A2E1B", textName: "Cacao Đậm" },
@@ -456,7 +456,7 @@ export const COLOR_HARMONY_SUGGESTIONS: Record<string, ColorHarmonySuggestion[]>
   "#3D2314": [
     { vibe: "🍫 Haute Dark Choco (Đẳng Cấp)", pipingColor: "#FFF9E6", pipingName: "Kem Vani Pháp", textColor: "#DAA520", textName: "Vàng Gold 24K" },
     { vibe: "🍓 Forest Cherry (Rừng Đen)", pipingColor: "#FFAEC9", pipingName: "Hồng Dâu", textColor: "#FFFDF5", textName: "Trắng Bột Đường" },
-    { vibe: "✦ Mirror Luxury (Tráng Gương)", pipingColor: "#FFFDF5", pipingName: "Trắng Tuyết", textColor: "#FFFFFF", textName: "Trắng Sáng Nổi" },
+    { vibe: "✨ Mirror Luxury (Tráng Gương)", pipingColor: "#FFFDF5", pipingName: "Trắng Tuyết", textColor: "#FFFFFF", textName: "Trắng Sáng Nổi" },
   ],
   "#C71585": [
     { vibe: "🌹 Crimson Romance (Tình Ca)", pipingColor: "#FFFDF5", pipingName: "Trắng Sữa", textColor: "#4A0028", textName: "Đỏ Rượu Vang" },
@@ -465,7 +465,7 @@ export const COLOR_HARMONY_SUGGESTIONS: Record<string, ColorHarmonySuggestion[]>
   ],
   "#FF1493": [
     { vibe: "🎀 Electric Barbie (Gen Z Neon)", pipingColor: "#FFFFFF", pipingName: "Trắng Tuyết", textColor: "#4A2E1B", textName: "Cacao Đậm" },
-    { vibe: "✦ Cyber Pop (Trẻ Trung)", pipingColor: "#70EEFF", pipingName: "Cyber Cyan", textColor: "#FFFFFF", textName: "Trắng Sáng" },
+    { vibe: "⚡ Cyber Pop (Trẻ Trung)", pipingColor: "#70EEFF", pipingName: "Cyber Cyan", textColor: "#FFFFFF", textName: "Trắng Sáng" },
     { vibe: "💖 Sweetcore Idol", pipingColor: "#FFAEC9", pipingName: "Hồng Baby", textColor: "#5A002C", textName: "Mận Đậm" },
   ],
   "#70EEFF": [
@@ -480,7 +480,7 @@ export const COLOR_HARMONY_SUGGESTIONS: Record<string, ColorHarmonySuggestion[]>
   ],
   "#FF9F68": [
     { vibe: "🍑 Juicy Tangerine (Đào Cam)", pipingColor: "#FFFDF5", pipingName: "Trắng Mascarpone", textColor: "#5C1D06", textName: "Nâu Đỏ" },
-    { vibe: "✦ Sunset Glow (Hoàng Hôn)", pipingColor: "#FFAEC9", pipingName: "Hồng Phấn", textColor: "#FFFFFF", textName: "Trắng Sáng" },
+    { vibe: "🌅 Sunset Glow (Hoàng Hôn)", pipingColor: "#FFAEC9", pipingName: "Hồng Phấn", textColor: "#FFFFFF", textName: "Trắng Sáng" },
     { vibe: "🍯 Honey Caramel", pipingColor: "#FFF9E6", pipingName: "Kem Vani", textColor: "#4A2810", textName: "Caramel Đậm" },
   ],
   "#FFFFFF": [
@@ -717,7 +717,7 @@ export const PIPING_STYLES = [
     id: "minimal" as PipingStyle,
     name: "Thành Trơn Tối Giản (Minimalist Smooth)",
     sub: "Mặt phẳng sắc cạnh tinh tế, không bắt hoa viền",
-    icon: "✦",
+    icon: "⚪",
   },
 ];
 

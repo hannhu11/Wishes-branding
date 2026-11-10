@@ -2,7 +2,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Cake, ArrowDown, ShoppingBag, Star, Package, Sparkles } from "lucide-react";
+import { Cake, ArrowDown, ShoppingBag, Star, Package } from "lucide-react";
 import { useInView } from "./common/useInView";
 
 // ── FLOATING AUTHENTIC BOUTIQUE PASTRIES (NOT RAW VEGETABLES / SMOOTHIE JUICE) ──
@@ -114,18 +114,26 @@ export default function HeroScene() {
 
   // Smooth lerp damping for organic 60 FPS motion (Spatial Sites technique)
   useEffect(() => {
+    if (!isInView) return;
     const updateLerp = () => {
-      setMousePos((prev) => ({
-        x: prev.x + (targetPos.x - prev.x) * 0.06,
-        y: prev.y + (targetPos.y - prev.y) * 0.06,
-      }));
+      setMousePos((prev) => {
+        const dx = targetPos.x - prev.x;
+        const dy = targetPos.y - prev.y;
+        if (Math.abs(dx) < 0.0003 && Math.abs(dy) < 0.0003) {
+          return prev;
+        }
+        return {
+          x: prev.x + dx * 0.06,
+          y: prev.y + dy * 0.06,
+        };
+      });
       reqIdRef.current = requestAnimationFrame(updateLerp);
     };
     reqIdRef.current = requestAnimationFrame(updateLerp);
     return () => {
       if (reqIdRef.current) cancelAnimationFrame(reqIdRef.current);
     };
-  }, [targetPos]);
+  }, [targetPos, isInView]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -220,7 +228,7 @@ export default function HeroScene() {
       <div className="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center">
         {/* Luxury Commercial Boutique Badge */}
         <div className="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full bg-white/95 border border-wishes-magenta/25 text-wishes-magenta shadow-sm backdrop-blur-md animate-bounceSoft">
-          <Sparkles className="w-3.5 h-3.5 text-wishes-yellow-gold fill-wishes-yellow-gold" />
+          <Star className="w-3.5 h-3.5 text-wishes-yellow-gold fill-wishes-yellow-gold" />
           <span className="text-[11px] font-black uppercase tracking-widest text-wishes-brown font-sans">
             HAUTE PÂTISSERIE • BOUTIQUE CAKE STUDIO
           </span>
@@ -241,9 +249,9 @@ export default function HeroScene() {
           </h1>
 
           <p className="mt-1.5 text-xs sm:text-sm font-black uppercase tracking-widest text-[#B88E00] flex items-center justify-center gap-2">
-            <span>✦</span>
+            <span className="text-wishes-yellow-gold">★</span>
             <span>Tiệm Bánh Ngọt Nghệ Thuật Pháp • 28 Thảo Điền, TP. Thủ Đức</span>
-            <span>✦</span>
+            <span className="text-wishes-yellow-gold">★</span>
           </p>
         </div>
 

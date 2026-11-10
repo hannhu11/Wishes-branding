@@ -130,11 +130,11 @@ export default function StoryCardModal({
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(rot);
-      ctx.fillStyle = "#FF4D6D";
-      ctx.font = "24px serif";
+      ctx.fillStyle = "#ED3995";
+      ctx.font = "22px serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("✦", 0, 0);
+      ctx.fillText("★", 0, 0);
       ctx.restore();
     };
     drawCorner(52, 52, 0);

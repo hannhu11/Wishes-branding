@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import confetti from "canvas-confetti";
-import { Sparkles, ArrowRight, Heart, Wind } from "lucide-react";
+import { Star, ArrowRight, Heart, Wind } from "lucide-react";
 
 interface PreloaderProps {
   onComplete: () => void;
@@ -109,10 +109,10 @@ export default function Preloader({ onComplete }: PreloaderProps) {
           className="relative my-2 cursor-pointer group flex flex-col items-center transition-transform hover:scale-105"
           title="Chạm để thắp sáng điều ước!"
         >
-          {/* Sparkle Flame */}
+          {/* Wishing Star Flame */}
           <div className="relative w-10 h-12 flex items-center justify-center">
             <div className="absolute w-6 h-8 rounded-full bg-gradient-to-t from-yellow-300 via-pink-400 to-wishes-magenta blur-[2px] animate-pulse" />
-            <Sparkles className="w-6 h-6 text-wishes-yellow-gold fill-wishes-yellow-gold relative z-10 animate-bounce" />
+            <Star className="w-6 h-6 text-wishes-yellow-gold fill-wishes-yellow-gold relative z-10 animate-bounce" />
           </div>
 
           {/* Candle / Stem */}
@@ -122,7 +122,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
 
           <span className="mt-3 text-[11px] font-bold text-wishes-brown/60 group-hover:text-wishes-magenta transition-colors flex items-center gap-1">
             <span>Chạm để gửi điều ước</span>
-            <Sparkles className="w-3 h-3 text-wishes-yellow-gold" />
+            <Star className="w-3 h-3 text-wishes-yellow-gold fill-wishes-yellow-gold" />
           </span>
         </div>
 

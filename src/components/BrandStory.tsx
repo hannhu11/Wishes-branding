@@ -2,7 +2,7 @@
 import React, { useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Sparkles, ArrowRight, Heart, Coffee, ShieldCheck, Smile, Check, Info, Flame, Droplets, Layers, ChevronRight } from "lucide-react";
+import { Star, Package, ArrowRight, Heart, Coffee, ShieldCheck, Smile, Check, Info, Flame, Droplets, Layers, ChevronRight } from "lucide-react";
 
 interface LayerData {
   id: string;
@@ -128,15 +128,20 @@ export default function BrandStory() {
 
   const activeLayer = CAKE_LAYERS[selectedLayerIndex];
 
+  const cakeRaf = useRef<number | null>(null);
+  const boxRaf = useRef<number | null>(null);
+
   // Mouse tilt tracking for Cake Stage
   const handleCakeMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width - 0.5) * 16;
     const y = ((e.clientY - rect.top) / rect.height - 0.5) * -16;
-    setTilt({ x, y });
+    if (cakeRaf.current) cancelAnimationFrame(cakeRaf.current);
+    cakeRaf.current = requestAnimationFrame(() => setTilt({ x, y }));
   };
 
   const handleCakeMouseLeave = () => {
+    if (cakeRaf.current) cancelAnimationFrame(cakeRaf.current);
     setTilt({ x: 0, y: 0 });
   };
 
@@ -145,10 +150,12 @@ export default function BrandStory() {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
     const y = ((e.clientY - rect.top) / rect.height - 0.5) * -18;
-    setBoxTilt({ x, y });
+    if (boxRaf.current) cancelAnimationFrame(boxRaf.current);
+    boxRaf.current = requestAnimationFrame(() => setBoxTilt({ x, y }));
   };
 
   const handleBoxMouseLeave = () => {
+    if (boxRaf.current) cancelAnimationFrame(boxRaf.current);
     setBoxTilt({ x: 0, y: 0 });
   };
 
@@ -172,7 +179,7 @@ export default function BrandStory() {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6 border-b border-wishes-brown/10 pb-8">
           <div>
             <div className="inline-flex items-center gap-2 mb-3 px-3.5 py-1 rounded-full bg-wishes-magenta/10 border border-wishes-magenta/25 text-wishes-magenta text-[11px] font-black tracking-widest uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
+              <Star className="w-3.5 h-3.5 fill-current" />
               <span>ACT 01 // L&apos;ATELIER DU GOÛT</span>
             </div>
             <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-wishes-brown font-display tracking-tight leading-tight">
@@ -383,7 +390,7 @@ export default function BrandStory() {
           {/* CỘT TRÁI (6 cols): BRAND PHILOSOPHY & EMOTIONAL VALUES */}
           <div className="lg:col-span-6 space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-wishes-magenta/10 border border-wishes-magenta/25 text-wishes-magenta text-[11px] font-black tracking-widest uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
+              <Package className="w-3.5 h-3.5" />
               <span>ACT 02 // THE HOUSE SANCTUARY</span>
             </div>
 
@@ -439,7 +446,7 @@ export default function BrandStory() {
                   color: EMOTIONAL_PILLARS[activePillar].color,
                 }}
               >
-                <Sparkles className="w-4 h-4" />
+                <Heart className="w-4 h-4 fill-current" />
               </div>
               <div>
                 <span className="text-[10px] font-black uppercase tracking-widest text-wishes-magenta block">
@@ -498,7 +505,7 @@ export default function BrandStory() {
 
             {/* Floating Ribbon Accent Badge */}
             <div className="absolute top-6 left-6 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-wishes-magenta/30 shadow-sm text-[11px] font-black text-wishes-magenta flex items-center gap-1.5 pointer-events-none">
-              <Sparkles className="w-3.5 h-3.5 text-wishes-yellow-gold fill-wishes-yellow-gold" />
+              <Star className="w-3.5 h-3.5 text-wishes-yellow-gold fill-wishes-yellow-gold" />
               <span>Hộp Ngôi Nhà • Cấu Trúc Khóa Cài Không Keo</span>
             </div>
 
@@ -523,7 +530,7 @@ export default function BrandStory() {
       <section className="relative w-full py-20 lg:py-28 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 mb-3 px-3.5 py-1 rounded-full bg-wishes-magenta/10 border border-wishes-magenta/25 text-wishes-magenta text-[11px] font-black tracking-widest uppercase">
-            <Sparkles className="w-3.5 h-3.5" />
+            <Star className="w-3.5 h-3.5 fill-current" />
             <span>BRAND TRIAD EMBLEMS</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-black text-wishes-brown font-display tracking-tight">
