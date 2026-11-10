@@ -50,10 +50,10 @@ export default function CustomCursor() {
           if (dotRef.current) {
             if (hovering) {
               dotRef.current.className =
-                "rounded-full border transition-all duration-150 w-12 h-12 bg-wishes-pink/30 scale-110 border-wishes-cherry shadow-pastel";
+                "rounded-full border transition-all duration-200 w-11 h-11 bg-wishes-magenta/25 scale-110 border-wishes-magenta shadow-magenta backdrop-blur-[2px] flex items-center justify-center";
             } else {
               dotRef.current.className =
-                "rounded-full border transition-all duration-150 w-6 h-6 bg-wishes-blue/20 scale-100 border-wishes-pink";
+                "rounded-full border transition-all duration-200 w-6 h-6 bg-wishes-yellow/40 scale-100 border-wishes-magenta/60 shadow-sm flex items-center justify-center";
             }
           }
           if (badgeRef.current) {
@@ -80,14 +80,16 @@ export default function CustomCursor() {
     >
       <div
         ref={dotRef}
-        className="rounded-full border transition-all duration-150 w-6 h-6 bg-wishes-blue/20 scale-100 border-wishes-pink"
-      />
+        className="rounded-full border transition-all duration-200 w-6 h-6 bg-wishes-yellow/40 scale-100 border-wishes-magenta/60 shadow-sm flex items-center justify-center"
+      >
+        <span className="text-[10px] text-wishes-magenta font-black leading-none select-none">★</span>
+      </div>
       <span
         ref={badgeRef}
         style={{ display: "none" }}
-        className="absolute -top-3 left-6 text-[9px] font-bold text-wishes-cherry whitespace-nowrap animate-pulse"
+        className="absolute -top-3.5 left-7 px-2 py-0.5 rounded-full bg-wishes-magenta text-white text-[9px] font-black uppercase tracking-wider whitespace-nowrap shadow-sm"
       >
-        Bite! ✦
+        Make a Wish! ★
       </span>
     </div>
   );

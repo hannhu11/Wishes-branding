@@ -132,10 +132,10 @@ export default function BakingBlueprintModal({
     if (toppings.cherry) accessoryLines.push("1× Quả Cherry đỏ bóng cuống cong");
     if (toppings.strawberry) accessoryLines.push("4× Dâu tây tươi đọng sương");
     if (toppings.sprinkles) accessoryLines.push("Kẹo cốm ngọc trai pastel rải đều");
-    if (toppings.ribbonBow) accessoryLines.push("1× Nơ lụa satin xanh baby (Slide 84)");
+    if (toppings.ribbonBow) accessoryLines.push("1× Nơ lụa satin xanh baby (Signature Pastry)");
     if (toppings.spiralCandle) accessoryLines.push("1× Nến xoắn ốc pastel");
-    if (toppings.crown) accessoryLines.push("1× Vương miện giấy sinh nhật hoàng gia (Slide 85)");
-    if (toppings.enamelPin) accessoryLines.push("1× Huy hiệu kim loại mạ vàng Enamel Pin (Slide 83)");
+    if (toppings.crown) accessoryLines.push("1× Vương miện giấy sinh nhật hoàng gia (Signature Pastry)");
+    if (toppings.enamelPin) accessoryLines.push("1× Huy hiệu kim loại mạ vàng Enamel Pin (Signature Pastry)");
   }
 
   const pipingPositionLabel =
@@ -160,21 +160,21 @@ export default function BakingBlueprintModal({
       : shape === "two-tier"
       ? "Hoàng Gia 2 Tầng Lệch (Royal 2-Tier Castle)"
       : shape === "cat-y2k"
-      ? "Mèo Y2K Đeo Kính (Y2K Kitty Glasses Cake - Slide 58)"
+      ? "Mèo Y2K Đeo Kính (Y2K Kitty Glasses Cake - Signature Pastry)"
       : shape === "puppy-bow"
-      ? "Cún Puppy Nơ Xanh (Harajuku Ribbon Puppy - Slide 59)"
+      ? "Cún Puppy Nơ Xanh (Harajuku Ribbon Puppy - Signature Pastry)"
       : shape === "bunny-bow"
       ? "Thỏ Harajuku Tai Dài Đính Nơ (Harajuku Bunny Bow Cake)"
       : shape === "bear-face"
       ? "Gấu Bento Hàn Quốc Mặt Tròn (Korean Bento Bear Cake)"
       : shape === "cookie" || shape === "cookie-bear"
-      ? "Bánh Quy Gấu Mềm Đắp Chăn (Artisanal Cookie Bear - Slide 42/62)"
+      ? "Bánh Quy Gấu Mềm Đắp Chăn (Artisanal Cookie Bear - Signature Pastry/62)"
       : shape === "croissant" || shape === "croissant-bow"
-      ? "Croissant Bơ Pháp Thắt Nơ Lụa (French Butter Croissant - Slide 45/64)"
+      ? "Croissant Bơ Pháp Thắt Nơ Lụa (French Butter Croissant - Signature Pastry/64)"
       : shape === "cinnamon-roll"
-      ? "Cinnamon Roll Quế Chảy (Signature Cinnamon Glaze - Slide 40/61)"
+      ? "Cinnamon Roll Quế Chảy (Signature Cinnamon Glaze - Signature Pastry/61)"
       : shape === "egg-tart"
-      ? "Tart Trứng Custard Bồ Đào Nha (Pastéis de Nata - Slide 43/63)"
+      ? "Tart Trứng Custard Bồ Đào Nha (Pastéis de Nata - Signature Pastry/63)"
       : String(shape).toUpperCase();
 
   const finishLabel =

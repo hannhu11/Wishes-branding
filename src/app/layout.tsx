@@ -24,7 +24,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#FFAEC9",
+  themeColor: "#ED3995",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -32,23 +32,23 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://the-bamboo-diplomat.online"),
-  title: "Wishes",
-  description: "Boutique Pastry & Digital Experience by Duong Thi Thao Quyen (GFA26GD60 - Fall 2026 - FPT University). Make a wish. Take a bite.",
-  keywords: ["Wishes", "Capstone Project", "Digital Art & Design", "FPT University", "Branding", "3D Surrealism", "Three.js", "GSAP"],
-  authors: [{ name: "Duong Thi Thao Quyen" }],
+  title: "WISHES — Tiệm Bánh Ngọt Thủ Công Haute Pâtisserie",
+  description: "WISHES Boutique Pastry — Tiệm bánh ngọt nghệ thuật Pháp tại 28 Thảo Điền, TP. Thủ Đức. Make a wish. Take a bite.",
+  keywords: ["Wishes", "Boutique Pastry", "Bánh Kem Sinh Nhật", "Tiệm Bánh Thảo Điền", "Bánh Pháp Thủ Công", "3D Cake Customizer"],
+  authors: [{ name: "Wishes Haute Pâtisserie" }],
   icons: {
     icon: [
-      { url: "/brand/logo-icon-magenta.svg?v=2", type: "image/svg+xml" },
-      { url: "/favicon.ico?v=2", sizes: "any" },
+      { url: "/brand/logo-icon-magenta.svg?v=3", type: "image/svg+xml" },
+      { url: "/favicon.ico?v=3", sizes: "any" },
     ],
-    apple: "/logo-icon.png?v=2",
+    apple: "/logo-icon.png?v=3",
   },
   openGraph: {
-    title: "Wishes",
+    title: "Wishes — Boutique Pastry E-Commerce",
     description: "Make a wish. Take a bite. Boutique Pastry Experience in 3D Surrealism.",
     type: "website",
     locale: "vi_VN",
-    images: ["/brand/logo-magenta.png?v=2"],
+    images: ["/brand/logo-magenta.svg?v=3"],
   },
 };
 
@@ -60,7 +60,7 @@ export default function RootLayout({
   return (
     <html lang="vi" className={`${playfair.variable} ${fredoka.variable} ${jakarta.variable} scroll-smooth`}>
       <head>
-        <link rel="icon" href="/brand/logo-icon-magenta.svg?v=2" type="image/svg+xml" />
+        <link rel="icon" href="/brand/logo-icon-magenta.svg?v=3" type="image/svg+xml" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -68,29 +68,28 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Bakery",
               name: "WISHES Boutique Pastry",
-              image: "/brand/logo-magenta.png",
+              image: "/brand/logo-magenta.svg",
               description:
-                "Boutique Pastry & 3D Interactive Web Experience by Duong Thi Thao Quyen (GFA26GD60 - FPT University). Make a wish. Take a bite.",
+                "WISHES Boutique Pastry — Tiệm bánh ngọt Pháp thủ công và tùy biến bánh 3D cao cấp tại Thảo Điền, Sài Gòn. Make a wish. Take a bite.",
               address: {
                 "@type": "PostalAddress",
-                streetAddress: "128 Lê Lợi, Phường Bến Thành",
-                addressLocality: "Quận 1",
+                streetAddress: "28 Đường Thảo Điền, Phường An Khánh",
+                addressLocality: "TP. Thủ Đức",
                 addressRegion: "Hồ Chí Minh",
                 addressCountry: "VN",
               },
-              priceRange: "35.000đ - 650.000đ",
+              priceRange: "45.000đ - 520.000đ",
               servesCuisine: "Haute Pâtisserie Parisienne, Artisan Cakes, Viennoiserie",
-              telephone: "090-WISHES",
-              author: {
-                "@type": "Person",
-                name: "Dương Thị Thảo Quyên",
-                affiliation: "FPT University Ho Chi Minh City",
+              telephone: "1900 6868",
+              brand: {
+                "@type": "Brand",
+                name: "WISHES Haute Pâtisserie",
               },
             }),
           }}
         />
       </head>
-      <body className="bg-wishes-cream text-wishes-chocolate min-h-screen selection:bg-wishes-pink selection:text-wishes-chocolate bg-noise">
+      <body className="bg-wishes-cream text-wishes-brown min-h-screen selection:bg-wishes-magenta/20 selection:text-wishes-magenta bg-noise">
         {children}
       </body>
     </html>

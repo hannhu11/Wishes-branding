@@ -313,18 +313,18 @@ export default function StoryCardModal({
     ctx.fillStyle = gradBar;
     ctx.fillRect(140, 1635, 800, 2);
 
-    // Author Credits (DƯƠNG THỊ THẢO QUYÊN)
+    // Author Credits (WISHES BOUTIQUE PASTRY)
     ctx.fillStyle = "#FF4D6D";
     ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("ĐỒ ÁN TỐT NGHIỆP THIẾT KẾ MỸ THUẬT SỐ • FPT FALL 2026", 540, 1680);
+    ctx.fillText("WISHES HAUTE PÂTISSERIE • SÀI GÒN", 540, 1680);
 
     ctx.fillStyle = "#4A2E1B";
     ctx.font = "700 26px 'Playfair Display', Georgia, serif";
-    ctx.fillText("Tác giả: DƯƠNG THỊ THẢO QUYÊN", 540, 1720);
+    ctx.fillText("28 Thảo Điền, TP. Thủ Đức • Hotline 1900 6868", 540, 1720);
 
     ctx.fillStyle = "rgba(74, 46, 27, 0.65)";
     ctx.font = "500 18px monospace";
-    ctx.fillText("GFA26GD60 • WISHES 3D • the-bamboo-diplomat.online", 540, 1760);
+    ctx.fillText("WSH-2026 • WISHES 3D • the-bamboo-diplomat.online", 540, 1760);
 
     return canvas;
   };
@@ -525,8 +525,8 @@ export default function StoryCardModal({
             {/* Author Credit */}
             <div className="pt-1.5 border-t border-wishes-chocolate/15 flex items-center justify-between text-[8px] text-wishes-chocolate/70">
               <div className="text-left leading-tight">
-                <span className="font-bold text-wishes-chocolate">DƯƠNG THỊ THẢO QUYÊN</span>
-                <span className="block text-[7px] text-wishes-cherry">GFA26GD60 • FPT FALL 2026</span>
+                <span className="font-bold text-wishes-chocolate">WISHES BOUTIQUE PASTRY</span>
+                <span className="block text-[7px] text-wishes-cherry">SIGNATURE COLLECTION • THẢO ĐIỀN</span>
               </div>
               <div className="text-right leading-tight">
                 <span className="font-bold">WISHES 3D</span>

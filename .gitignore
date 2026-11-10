@@ -89,9 +89,21 @@ optimize_assets.py
 
 # Large Original PDF Source & Duplicate Raw Assets (Keep only public/assets for web)
 *.pdf
-assets/
+/assets/
+!public/assets/
 
 
-.temp_screenshots/
-docs/audit/
+# Root temporary files and test mockups
 .agents/
+docs/audit/
+/*.tar.gz
+/*.pptx
+/*.ai
+/*.docx
+/*.py
+/*.jpg
+/*.png
+/extracted_slide_assets/
+/scratch/
+/the-bamboo-diplomat.conf
+/đồ án/

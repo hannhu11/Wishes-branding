@@ -251,7 +251,7 @@ export function calculateItemizedBill({
   } else if (shape === "cat-y2k") {
     lineItems.push({
       id: "shape-cat",
-      name: "Điêu Khắc Tạo Hình Mèo Y2K 3D (Slide 58)",
+      name: "Điêu Khắc Tạo Hình Mèo Y2K 3D ",
       category: "shape",
       unitPrice: 65000,
       count: 1,
@@ -260,7 +260,7 @@ export function calculateItemizedBill({
   } else if (shape === "puppy-bow") {
     lineItems.push({
       id: "shape-puppy",
-      name: "Điêu Khắc Tạo Hình Cún Đính Nơ 3D (Slide 59)",
+      name: "Điêu Khắc Tạo Hình Cún Đính Nơ 3D ",
       category: "shape",
       unitPrice: 65000,
       count: 1,
@@ -287,7 +287,7 @@ export function calculateItemizedBill({
   } else if (shape === "cookie-bear") {
     lineItems.push({
       id: "shape-cookie-bear",
-      name: "Tạo Hình Gấu Đắp Chăn Bánh Quy (Slide 42)",
+      name: "Tạo Hình Gấu Đắp Chăn Bánh Quy ",
       category: "shape",
       unitPrice: 25000,
       count: 1,
@@ -346,7 +346,7 @@ export function calculateItemizedBill({
   } else if (finish === "airbrush-stars") {
     lineItems.push({
       id: "finish-airbrush",
-      name: "Xịt Sơn Ngôi Sao Airbrush Y2K (Slide 58-59)",
+      name: "Xịt Sơn Ngôi Sao Airbrush Y2K ",
       category: "finish",
       unitPrice: 25000,
       count: 1,
@@ -1242,10 +1242,10 @@ export default function CakeLab() {
                           { id: "bear-face" as CakeShape, name: "Gấu Bento Hàn", sub: "Mặt Tròn Nón Tiệc", icon: BearFaceIcon },
                         ]
                       : [
-                          { id: "cookie-bear" as CakeShape, name: "Bánh Quy Gấu", sub: "Slide 42 & 62", icon: Cookie },
-                          { id: "croissant-bow" as CakeShape, name: "Croissant Thắt Nơ", sub: "Slide 45 & 64", icon: Croissant },
-                          { id: "cinnamon-roll" as CakeShape, name: "Quế Cuộn Cốm Sao", sub: "Slide 40 & 61", icon: CinnamonRollIcon },
-                          { id: "egg-tart" as CakeShape, name: "Tart Trứng Custard", sub: "Slide 43 & 63", icon: EggTartIcon },
+                          { id: "cookie-bear" as CakeShape, name: "Bánh Quy Gấu", sub: "Signature Cookie", icon: Cookie },
+                          { id: "croissant-bow" as CakeShape, name: "Croissant Thắt Nơ", sub: "Artisan Pastry", icon: Croissant },
+                          { id: "cinnamon-roll" as CakeShape, name: "Quế Cuộn Cốm Sao", sub: "Daily Baked", icon: CinnamonRollIcon },
+                          { id: "egg-tart" as CakeShape, name: "Tart Trứng Custard", sub: "Crème Brûlée", icon: EggTartIcon },
                         ]
                     ).map((s) => {
                       const Icon = s.icon;
@@ -1368,7 +1368,7 @@ export default function CakeLab() {
                     <div className="space-y-0.5">
                       <div className="font-bold">Smart Pâtissier Guardrail: Gia Cố Kết Cấu</div>
                       <p className="text-[10px] text-amber-800/80 leading-relaxed">
-                        Tự động kích hoạt <strong>4 Trụ dowel gỗ Ø6mm</strong> chống sụt lún khi giao nhận (SOP Slide 38).
+                        Tự động kích hoạt <strong>4 Trụ dowel gỗ Ø6mm</strong> chống sụt lún khi giao nhận (Quy chuẩn SOP).
                       </p>
                     </div>
                   </div>
@@ -2088,7 +2088,7 @@ export default function CakeLab() {
                         onChange={(e) =>
                           setTypography((prev) => ({ ...prev, text: e.target.value }))
                         }
-                        placeholder="Ví dụ: Happy Graduation\nThảo Quyên"
+                        placeholder="Ví dụ: Happy Graduation\nWishes Bakery"
                         className="w-full text-xs px-3 py-2 rounded-xl border border-wishes-pink/50 bg-white/80 focus:outline-none focus:ring-2 focus:ring-wishes-cherry text-wishes-chocolate font-serif italic"
                       />
                     </div>

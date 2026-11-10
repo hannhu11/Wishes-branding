@@ -1,76 +1,92 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Menu, X, Cake } from "lucide-react";
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const navLinks = [
-    { label: "Về Wishes", href: "#story" },
-    { label: "Triết Lý", href: "#philosophy" },
-    { label: "3D Cake Lab", href: "#cake-lab" },
-    { label: "Bao Bì 3D", href: "#packaging" },
+    { label: "Về Wishes", href: "/#story" },
+    { label: "Triết Lý", href: "/#philosophy" },
+    { label: "Thực Đơn", href: "/#menu" },
+    { label: "3D Cake Lab", href: "/cake-lab" },
+    { label: "Bao Bì 3D", href: "/packaging" },
   ];
 
   return (
     <header className="fixed top-0 left-0 right-0 z-40">
-      {/* Marquee ticker header (Recreating Slide 69) */}
-      <div className="w-full bg-wishes-pink text-wishes-chocolate text-[11px] font-semibold py-1 px-4 overflow-hidden whitespace-nowrap border-b border-wishes-chocolate/10 shadow-sm flex items-center justify-between">
-        <div className="animate-marquee inline-block">
-          <span>✦ MAKE A WISH. TAKE A BITE ✦ BOUTIQUE PASTRY EXPERIENCE</span>
+      {/* Top Marquee Ticker */}
+      <div className="w-full bg-wishes-magenta text-white text-[11px] font-bold py-1.5 px-4 overflow-hidden whitespace-nowrap flex items-center justify-between border-b border-black/5 shadow-sm">
+        <div className="marquee-track flex items-center">
+          <span className="pr-12">✦ WISHES HAUTE PÂTISSERIE • FRESHLY BAKED DAILY IN THAO DIEN • MAKE A WISH, TAKE A BITE ✦ BOUTIQUE CAKE & PASTRY ✦ HOTLINE: 1900 6868 ✦</span>
+          <span className="pr-12">✦ WISHES HAUTE PÂTISSERIE • FRESHLY BAKED DAILY IN THAO DIEN • MAKE A WISH, TAKE A BITE ✦ BOUTIQUE CAKE & PASTRY ✦ HOTLINE: 1900 6868 ✦</span>
         </div>
-        <div className="hidden md:flex items-center gap-1.5 text-[10px] uppercase font-bold text-wishes-chocolate/80">
-          <span className="text-wishes-cherry font-black text-xs">✦</span>
-          <span>Surreal Sweetcore</span>
+        <div className="hidden md:flex items-center gap-1.5 text-[10px] uppercase font-black text-white/95 ml-4 shrink-0">
+          <span className="text-wishes-yellow font-black text-xs">★</span>
+          <span>SURREAL SWEETCORE</span>
         </div>
       </div>
 
       {/* Main Navigation Bar */}
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-2">
-        <div className="flex items-center justify-between h-14 px-5 rounded-full glass-panel shadow-pastel border border-white/60">
-          {/* Brand Logo from LOGOGUILINE.ai */}
-          <a href="#" className="flex items-center gap-2 group py-1" aria-label="Wishes Boutique Pastry">
-            <div className="relative h-7 w-24 sm:h-8 sm:w-28 transition-transform group-hover:scale-105">
+        <div
+          className={`flex items-center justify-between h-14 px-5 rounded-full transition-all duration-300 ${
+            scrolled
+              ? "glass-panel shadow-magenta border border-wishes-magenta/20 bg-white/90"
+              : "bg-white/80 backdrop-blur-md border border-white/80 shadow-sm"
+          }`}
+        >
+          {/* Brand Logo from LOGOGUILINE */}
+          <Link href="/" className="flex items-center gap-2 group py-1" aria-label="Wishes Boutique Pastry">
+            <div className="relative h-7 w-28 sm:h-8 sm:w-32 transition-transform group-hover:scale-105">
               <Image
-                src="/brand/logo-magenta.svg?v=2"
+                src="/brand/logo-magenta.svg?v=3"
                 alt="Wishes Boutique Pastry Logo"
                 fill
                 priority
                 className="object-contain object-left"
               />
             </div>
-          </a>
+          </Link>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center gap-6 text-xs font-semibold text-wishes-chocolate/85">
+          <div className="hidden md:flex items-center gap-7 text-xs font-bold text-wishes-brown/85">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
-                className="hover:text-wishes-cherry transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-wishes-cherry hover:after:w-full after:transition-all"
+                className="hover:text-wishes-magenta transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-wishes-magenta hover:after:w-full after:transition-all after:duration-200"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </div>
 
-          {/* Action CTAs */}
+          {/* CTA Button */}
           <div className="hidden sm:flex items-center gap-2.5">
-            <a
-              href="#cake-lab"
-              className="px-4 py-2 rounded-full candy-btn text-xs font-bold flex items-center gap-1.5 shadow-pastel hover:scale-105 active:scale-95 transition-transform"
+            <Link
+              href="/cake-lab"
+              className="px-4 py-2 rounded-full candy-btn text-xs font-black flex items-center gap-1.5 shadow-magenta hover:scale-105 active:scale-95 transition-transform"
             >
-              <Cake className="w-3.5 h-3.5 text-wishes-cherry" />
+              <Cake className="w-3.5 h-3.5 text-white" />
               <span>Tạo Bánh 3D</span>
-            </a>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 rounded-full hover:bg-white/50 text-wishes-chocolate"
-            aria-label="Toggle mobile menu"
+            className="md:hidden p-2 rounded-full hover:bg-wishes-magenta/10 text-wishes-brown transition-colors"
+            aria-label="Mở danh mục"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -78,24 +94,24 @@ export default function Navbar() {
 
         {/* Mobile Dropdown Menu */}
         {mobileOpen && (
-          <div className="md:hidden mt-2 p-4 rounded-2xl glass-panel shadow-dreamy border border-white/80 flex flex-col gap-3 text-sm font-semibold text-wishes-chocolate animate-fade-in">
+          <div className="md:hidden mt-2 p-4 rounded-3xl glass-panel shadow-dreamy border border-white/80 flex flex-col gap-2.5 text-sm font-bold text-wishes-brown animate-fade-in">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-2 rounded-lg hover:bg-white/60 transition-colors"
+                className="px-3.5 py-2 rounded-xl hover:bg-wishes-magenta/10 hover:text-wishes-magenta transition-colors"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
-            <a
-              href="#cake-lab"
+            <Link
+              href="/cake-lab"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 py-2.5 rounded-full candy-btn text-center text-xs font-bold"
+              className="mt-2 py-3 rounded-full candy-btn text-center text-xs font-black"
             >
               Tạo Bánh 3D Ngay
-            </a>
+            </Link>
           </div>
         )}
       </nav>

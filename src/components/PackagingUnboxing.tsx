@@ -10,7 +10,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-// --- 3D HOUSE-SHAPED CAKE BOX IN THREE.JS (SLIDE 74 PROPOSAL) ---
+// --- 3D HOUSE-SHAPED CAKE BOX IN THREE.JS (BOUTIQUE HOUSE BOX) ---
 
 function HouseBox3DMesh({
   progress, // 0 to 100
@@ -127,7 +127,7 @@ function HouseBox3DMesh({
           <meshStandardMaterial color="#FFAEC9" roughness={0.35} />
         </mesh>
 
-        {/* Boutique Awning Striped Eaves (Slide 74 Style) */}
+        {/* Boutique Awning Striped Eaves (Wishes Style) */}
         <mesh position={[0, 0.98, 0.05]} castShadow>
           <boxGeometry args={[1.45, 0.08, 0.1]} />
           <meshStandardMaterial color="#FFFFFF" roughness={0.4} />
@@ -173,7 +173,7 @@ function HouseBox3DMesh({
           <boxGeometry args={[1.22, 0.05, 2.0]} />
           <meshPhysicalMaterial color="#FFAEC9" roughness={0.35} clearcoat={0.15} />
         </mesh>
-        {/* Arched Die-Cut Carry Handle Half Tab (Slide 74) */}
+        {/* Arched Die-Cut Carry Handle Half Tab  */}
         <mesh position={[1.05, 0.72, 0]} rotation={[0, 0, 0]} castShadow>
           <boxGeometry args={[0.08, 0.32, 0.8]} />
           <meshStandardMaterial color="#FFAEC9" roughness={0.35} />
@@ -187,7 +187,7 @@ function HouseBox3DMesh({
           <boxGeometry args={[1.22, 0.05, 2.0]} />
           <meshPhysicalMaterial color="#FFAEC9" roughness={0.35} clearcoat={0.15} />
         </mesh>
-        {/* Arched Die-Cut Carry Handle Half Tab (Slide 74) */}
+        {/* Arched Die-Cut Carry Handle Half Tab  */}
         <mesh position={[-1.05, 0.72, 0]} rotation={[0, 0, 0]} castShadow>
           <boxGeometry args={[0.08, 0.32, 0.8]} />
           <meshStandardMaterial color="#FFAEC9" roughness={0.35} />

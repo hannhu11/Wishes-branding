@@ -1336,7 +1336,7 @@ export function useBaroqueRectangleGeometry() {
 
 // --- DAILY BAKED GOODS & SCULPTED PASTRIES (PROPOSAL SLIDES 40-45 & 58-64) ---
 
-// 1. Signature Cinnamon Roll (Slide 40 & 61)
+// 1. Signature Cinnamon Roll (Daily Baked)
 // Flat horizontal brioche bun with oozing glossy vanilla cream cheese glaze and pastel star sprinkles
 export function CinnamonRollMesh() {
   return (
@@ -1394,7 +1394,7 @@ export function CinnamonRollMesh() {
         );
       })}
 
-      {/* Pastel Star Confetti (Slide 40 Reference) */}
+      {/* Pastel Star Confetti (Signature Pastry) */}
       {[
         { x: -0.3, z: -0.2, c: "#FFAEC9" },
         { x: 0.35, z: 0.15, c: "#A0C4FF" },
@@ -1413,7 +1413,7 @@ export function CinnamonRollMesh() {
   );
 }
 
-// 2. French Butter Croissant (Slide 45 & 64)
+// 2. French Butter Croissant (Artisan Pastry)
 // Lies horizontally, golden flaky laminated pastry with central waist ribbon
 export function FrenchCroissantMesh() {
   return (
@@ -1494,7 +1494,7 @@ export function FrenchCroissantMesh() {
         </mesh>
       ))}
 
-      {/* Signature Coquette Pastel Blue Satin Ribbon Bow (Slide 45 Wishes Proposal) */}
+      {/* Signature Coquette Pastel Blue Satin Ribbon Bow (Signature Pastry Proposal) */}
       <SatinRibbonBow position={[0, 0.44, 0.12]} scale={1.05} color="#A0C4FF" />
 
       {/* Subtle dusting of powdered sugar sparkles */}
@@ -1512,7 +1512,7 @@ export function FrenchCroissantMesh() {
   );
 }
 
-// 3. Portuguese Custard Egg Tart (Pastéis de Nata - Slide 43 & 63)
+// 3. Portuguese Custard Egg Tart (Pastéis de Nata - Crème Brûlée)
 export function CustardEggTartMesh() {
   return (
     <group position={[0, -0.2, 0]}>
@@ -1562,7 +1562,7 @@ export function CustardEggTartMesh() {
   );
 }
 
-// 4. Artisanal Soft Cookie & Sleepy Bear Blanket (Slide 42 & 62)
+// 4. Artisanal Soft Cookie & Sleepy Bear Blanket (Signature Cookie)
 export function ArtisanalCookieMesh({ color = "#FFAEC9" }: { color?: string }) {
   return (
     <group position={[0, -0.12, 0]}>
@@ -1623,7 +1623,7 @@ export function ArtisanalCookieMesh({ color = "#FFAEC9" }: { color?: string }) {
   );
 }
 
-// 5. Mèo Ngầu Y2K (Slide 58 FU CAKE)
+// 5. Mèo Ngầu Y2K (Signature Pastry CAKE)
 export function CatY2KMesh({
   frostingColor = "#FFAEC9",
   pipingColor = "#FFFDF5",
@@ -1661,7 +1661,7 @@ export function CatY2KMesh({
         </group>
       ))}
 
-      {/* Airbrushed Star Spots across forehead & body (Slide 58) */}
+      {/* Airbrushed Star Spots across forehead & body  */}
       {[
         { x: -0.65, y: 0.35, z: 1.15, c: "#FF6B35", s: 0.05 },
         { x: 0.72, y: 0.32, z: 1.1, c: "#FFAEC9", s: 0.045 },
@@ -1675,7 +1675,7 @@ export function CatY2KMesh({
         </mesh>
       ))}
 
-      {/* Y2K Star Sunglasses across front face (Slide 58 FU CAKE) */}
+      {/* Y2K Star Sunglasses across front face (Signature Pastry CAKE) */}
       <group position={[0, 0.24, 1.45]}>
         {/* Left Star Sunglasses Frame & Lens */}
         <group position={[-0.38, 0, 0]} rotation={[0, 0, 0.08]}>
@@ -1769,7 +1769,7 @@ export function CatY2KMesh({
   );
 }
 
-// 6. Cún Tai Dài Đính Nơ (Slide 59 FU CAKE)
+// 6. Cún Tai Dài Đính Nơ (Signature Pastry CAKE)
 export function PuppyBowMesh({
   frostingColor = "#FFF9E6",
   pipingColor = "#A0C4FF",
@@ -1804,7 +1804,7 @@ export function PuppyBowMesh({
               <meshPhysicalMaterial color={frostingColor} roughness={0.35} />
             </mesh>
           ))}
-          {/* Baby Blue Satin Ribbon Bow at top of ear (Slide 59) */}
+          {/* Baby Blue Satin Ribbon Bow at top of ear  */}
           <SatinRibbonBow position={[0, 0.44, 0.15]} scale={0.78} color="#A0C4FF" />
         </group>
       ))}
@@ -1868,7 +1868,7 @@ export function PuppyBowMesh({
         </mesh>
       </group>
 
-      {/* Front Paws with Ruby Cherry (Slide 59) */}
+      {/* Front Paws with Ruby Cherry  */}
       <group position={[0, -0.32, 1.42]}>
         {/* Left Paw */}
         <mesh position={[-0.25, 0, 0]} castShadow>
