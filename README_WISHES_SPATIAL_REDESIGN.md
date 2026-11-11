@@ -1,7 +1,7 @@
 # HƯỚNG DẪN THIẾT KẾ & TÀI LIỆU TOÀN DIỆN: WISHES SPATIAL BOUTIQUE PASTRY
 ## DỰ ÁN TỐT NGHIỆP MỸ THUẬT SỐ (DIGITAL ART & DESIGN) • FPT UNIVERSITY
 **Thương hiệu:** WISHES — Make A Wish. Take A Bite.  
-**Website Trực Tiếp:** [https://the-bamboo-diplomat.online](https://the-bamboo-diplomat.online)  
+**Website Trực Tiếp:** [https://wishesvn.store](https://wishesvn.store)  
 **Tác giả Đồ án:** Dương Thị Thảo Quyên • GFA26GD60 • Đồ án Tốt nghiệp Mỹ thuật số  
 **Hệ thống thiết kế:** Kết hợp Canva Pro, Figma Edu, Three.js 3D, GSAP Motion & Spatial Web Architecture.
 
@@ -132,5 +132,5 @@ Website được xây dựng theo hành trình chuyển đổi cảm xúc 5 bư�
   ```
 - **Hạ tầng VPS & Live URL:**
   - Nền tảng: Next.js 14 Static Export tối ưu hóa cao độ, phục vụ qua Nginx trên VPS IP `161.118.196.170`.
-  - Chứng chỉ SSL: HTTPS bảo mật đầy đủ tại `https://the-bamboo-diplomat.online`.
-  - Lệnh deploy 1 chạm khi có thay đổi: `python scratch/deploy_optimized.py`.
+  - Chứng chỉ SSL: HTTPS bảo mật đầy đủ tại `https://wishesvn.store`.
+  - Lệnh deploy 1 chạm khi có thay đổi: `python scratch/deploy_wishesvn.py`.

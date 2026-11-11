@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Star, Package, ArrowRight, Heart, Coffee, ShieldCheck, Smile, Check, Info, Flame, Droplets, Layers, ChevronRight } from "lucide-react";
@@ -130,6 +130,13 @@ export default function BrandStory() {
 
   const cakeRaf = useRef<number | null>(null);
   const boxRaf = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (cakeRaf.current) cancelAnimationFrame(cakeRaf.current);
+      if (boxRaf.current) cancelAnimationFrame(boxRaf.current);
+    };
+  }, []);
 
   // Mouse tilt tracking for Cake Stage
   const handleCakeMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {

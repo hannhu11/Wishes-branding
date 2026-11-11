@@ -232,13 +232,16 @@ export const PIPING_STAMPS: PipingStampDefinition[] = [
   },
   {
     id: "stamp-star",
-    name: "Sao Y2K Lấp Lánh",
+    name: "Ngôi Sao Sweetcore (5 Cánh)",
     icon: "★",
     generateStrokes: (center, s = 0.14) => {
       const pts: DrawPoint[] = [];
-      for (let i = 0; i <= 8; i++) {
-        const angle = -Math.PI / 2 + (i / 8) * Math.PI * 2;
-        const r = i % 2 === 0 ? s : s * 0.28;
+      const pointsCount = 5;
+      const rOuter = s;
+      const rInner = s * 0.42;
+      for (let i = 0; i <= pointsCount * 2; i++) {
+        const angle = -Math.PI / 2 + (i / (pointsCount * 2)) * Math.PI * 2;
+        const r = i % 2 === 0 ? rOuter : rInner;
         pts.push({
           x: center.x + Math.cos(angle) * r,
           y: center.y + Math.sin(angle) * r,

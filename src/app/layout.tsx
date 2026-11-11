@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://the-bamboo-diplomat.online"),
+  metadataBase: new URL("https://wishesvn.store"),
   title: "WISHES — Tiệm Bánh Ngọt Thủ Công Haute Pâtisserie",
   description: "WISHES Boutique Pastry — Tiệm bánh ngọt nghệ thuật Pháp tại 28 Thảo Điền, TP. Thủ Đức. Make a wish. Take a bite.",
   keywords: ["Wishes", "Boutique Pastry", "Bánh Kem Sinh Nhật", "Tiệm Bánh Thảo Điền", "Bánh Pháp Thủ Công", "3D Cake Customizer"],

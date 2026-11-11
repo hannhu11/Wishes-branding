@@ -2,7 +2,7 @@
 > **Haute Pâtisserie & 3D Digital Twin Ecosystem**
 > **Tác giả:** Dương Thị Thảo Quyên
 > **Đồ Án Tốt Nghiệp Thiết Kế Mỹ Thuật Số • FPT University Fall 2026 • Khóa GFA26GD60**
-> **Production Live URL:** `https://the-bamboo-diplomat.online`
+> **Production Live URL:** `https://wishesvn.store` (VPS: `161.118.196.170`)
 
 ---
 

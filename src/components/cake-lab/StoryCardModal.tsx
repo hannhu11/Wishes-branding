@@ -117,11 +117,11 @@ export default function StoryCardModal({
     }
 
     // 2. Decorative Double Outer Border
-    ctx.strokeStyle = "#4A2E1B";
+    ctx.strokeStyle = "#544013";
     ctx.lineWidth = 3;
     ctx.strokeRect(40, 40, 1000, 1840);
 
-    ctx.strokeStyle = "rgba(255, 107, 138, 0.4)";
+    ctx.strokeStyle = "#FAF076";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(52, 52, 976, 1816);
 
@@ -157,20 +157,20 @@ export default function StoryCardModal({
       });
     } catch {
       ctx.textAlign = "center";
-      ctx.fillStyle = "#4A2E1B";
+      ctx.fillStyle = "#544013";
       ctx.font = "italic 700 68px 'Playfair Display', Georgia, serif";
       ctx.fillText("Wishes Boutique", 540, 160);
     }
 
     ctx.textAlign = "center";
-    ctx.fillStyle = "#FF4D6D";
+    ctx.fillStyle = "#ED3995";
     ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
     ctx.letterSpacing = "6px";
     ctx.fillText("HAUTE PÂTISSERIE • 3D DIGITAL TWIN", 540, 240);
     ctx.letterSpacing = "0px";
 
     // Subtle divider
-    ctx.strokeStyle = "rgba(74, 46, 27, 0.2)";
+    ctx.strokeStyle = "rgba(84, 64, 19, 0.2)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(340, 270);
@@ -185,8 +185,8 @@ export default function StoryCardModal({
 
     // Soft glow shadow behind cake pedestal
     const pedestalGlow = ctx.createRadialGradient(540, 800, 50, 540, 800, 420);
-    pedestalGlow.addColorStop(0, "rgba(255, 174, 201, 0.45)");
-    pedestalGlow.addColorStop(0.6, "rgba(160, 196, 255, 0.2)");
+    pedestalGlow.addColorStop(0, "rgba(237, 57, 149, 0.35)");
+    pedestalGlow.addColorStop(0.6, "rgba(94, 202, 231, 0.2)");
     pedestalGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
     ctx.fillStyle = pedestalGlow;
     ctx.fillRect(40, 300, 1000, 760);
@@ -195,7 +195,7 @@ export default function StoryCardModal({
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(540, 940, 360, 80, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(74, 46, 27, 0.12)";
+    ctx.fillStyle = "rgba(84, 64, 19, 0.12)";
     ctx.fill();
     ctx.restore();
 
@@ -214,7 +214,7 @@ export default function StoryCardModal({
     }
 
     // 5. Cake Specification Badge
-    ctx.fillStyle = "#4A2E1B";
+    ctx.fillStyle = "#544013";
     ctx.font = "700 36px 'Playfair Display', Georgia, serif";
     ctx.fillText(`${shapeTitle} • ${cakeDetails.size}cm`, 540, 1100);
 
@@ -228,7 +228,7 @@ export default function StoryCardModal({
     ctx.beginPath();
     ctx.roundRect(swatchX, swatchY, swatchW, swatchH, 24);
     ctx.fill();
-    ctx.strokeStyle = "rgba(74, 46, 27, 0.15)";
+    ctx.strokeStyle = "rgba(84, 64, 19, 0.15)";
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -241,7 +241,7 @@ export default function StoryCardModal({
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = "#4A2E1B";
+    ctx.fillStyle = "#544013";
     ctx.font = "700 18px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(
@@ -253,7 +253,7 @@ export default function StoryCardModal({
     // 6. Recipe Composition Pills
     ctx.textAlign = "center";
     ctx.font = "500 20px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillStyle = "rgba(74, 46, 27, 0.85)";
+    ctx.fillStyle = "rgba(84, 64, 19, 0.85)";
     ctx.fillText(
       `Cốt: ${cakeDetails.spongeName}  •  Nhân: ${cakeDetails.geleeName}`,
       540,
@@ -271,15 +271,15 @@ export default function StoryCardModal({
     ctx.beginPath();
     ctx.roundRect(140, dedBoxY, 800, 220, 24);
     ctx.fill();
-    ctx.strokeStyle = "rgba(255, 174, 201, 0.5)";
+    ctx.strokeStyle = "rgba(237, 57, 149, 0.4)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = "#FF4D6D";
+    ctx.fillStyle = "#ED3995";
     ctx.font = "italic 700 28px 'Playfair Display', Georgia, serif";
     ctx.fillText(`Thân tặng ${dedicatee}`, 540, dedBoxY + 55);
 
-    ctx.fillStyle = "#4A2E1B";
+    ctx.fillStyle = "#544013";
     ctx.font = "italic 500 32px 'Playfair Display', Georgia, serif";
     // Word wrap wish message if long
     const words = `“ ${wishMessage} ”`.split(" ");
@@ -299,7 +299,7 @@ export default function StoryCardModal({
     ctx.fillText(line.trim(), 540, lineY);
 
     // 8. Seal & Bottom Graduation Credits
-    ctx.fillStyle = "#4A2E1B";
+    ctx.fillStyle = "#544013";
     ctx.font = "700 16px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.letterSpacing = "2px";
     ctx.fillText("CERTIFIED ARTISANAL DIGITAL CONFECTIONERY • 100% HANDCRAFTED", 540, 1610);
@@ -307,24 +307,24 @@ export default function StoryCardModal({
 
     // Bottom Gold/Rose Bar
     const gradBar = ctx.createLinearGradient(140, 0, 940, 0);
-    gradBar.addColorStop(0, "rgba(255, 107, 138, 0)");
-    gradBar.addColorStop(0.5, "rgba(255, 107, 138, 0.7)");
-    gradBar.addColorStop(1, "rgba(255, 107, 138, 0)");
+    gradBar.addColorStop(0, "rgba(237, 57, 149, 0)");
+    gradBar.addColorStop(0.5, "rgba(250, 240, 118, 0.9)");
+    gradBar.addColorStop(1, "rgba(237, 57, 149, 0)");
     ctx.fillStyle = gradBar;
     ctx.fillRect(140, 1635, 800, 2);
 
     // Author Credits (WISHES BOUTIQUE PASTRY)
-    ctx.fillStyle = "#FF4D6D";
+    ctx.fillStyle = "#ED3995";
     ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.fillText("WISHES HAUTE PÂTISSERIE • SÀI GÒN", 540, 1680);
 
-    ctx.fillStyle = "#4A2E1B";
+    ctx.fillStyle = "#544013";
     ctx.font = "700 26px 'Playfair Display', Georgia, serif";
     ctx.fillText("28 Thảo Điền, TP. Thủ Đức • Hotline 1900 6868", 540, 1720);
 
-    ctx.fillStyle = "rgba(74, 46, 27, 0.65)";
+    ctx.fillStyle = "rgba(84, 64, 19, 0.65)";
     ctx.font = "500 18px monospace";
-    ctx.fillText("WSH-2026 • WISHES 3D • the-bamboo-diplomat.online", 540, 1760);
+    ctx.fillText("WSH-2026 • WISHES 3D • wishesvn.store", 540, 1760);
 
     return canvas;
   };
@@ -530,7 +530,7 @@ export default function StoryCardModal({
               </div>
               <div className="text-right leading-tight">
                 <span className="font-bold">WISHES 3D</span>
-                <span className="block text-[7px] text-wishes-chocolate/60">the-bamboo-diplomat.online</span>
+                <span className="block text-[7px] text-wishes-chocolate/60">wishesvn.store</span>
               </div>
             </div>
           </div>

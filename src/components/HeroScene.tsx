@@ -116,10 +116,12 @@ export default function HeroScene() {
   useEffect(() => {
     if (!isInView) return;
     const updateLerp = () => {
+      let isSettled = false;
       setMousePos((prev) => {
         const dx = targetPos.x - prev.x;
         const dy = targetPos.y - prev.y;
         if (Math.abs(dx) < 0.0003 && Math.abs(dy) < 0.0003) {
+          isSettled = true;
           return prev;
         }
         return {
@@ -127,7 +129,9 @@ export default function HeroScene() {
           y: prev.y + dy * 0.06,
         };
       });
-      reqIdRef.current = requestAnimationFrame(updateLerp);
+      if (!isSettled) {
+        reqIdRef.current = requestAnimationFrame(updateLerp);
+      }
     };
     reqIdRef.current = requestAnimationFrame(updateLerp);
     return () => {

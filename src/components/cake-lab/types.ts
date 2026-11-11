@@ -456,7 +456,7 @@ export const COLOR_HARMONY_SUGGESTIONS: Record<string, ColorHarmonySuggestion[]>
   "#3D2314": [
     { vibe: "🍫 Haute Dark Choco (Đẳng Cấp)", pipingColor: "#FFF9E6", pipingName: "Kem Vani Pháp", textColor: "#DAA520", textName: "Vàng Gold 24K" },
     { vibe: "🍓 Forest Cherry (Rừng Đen)", pipingColor: "#FFAEC9", pipingName: "Hồng Dâu", textColor: "#FFFDF5", textName: "Trắng Bột Đường" },
-    { vibe: "✨ Mirror Luxury (Tráng Gương)", pipingColor: "#FFFDF5", pipingName: "Trắng Tuyết", textColor: "#FFFFFF", textName: "Trắng Sáng Nổi" },
+    { vibe: "🪞 Mirror Luxury (Tráng Gương)", pipingColor: "#FFFDF5", pipingName: "Trắng Tuyết", textColor: "#FFFFFF", textName: "Trắng Sáng Nổi" },
   ],
   "#C71585": [
     { vibe: "🌹 Crimson Romance (Tình Ca)", pipingColor: "#FFFDF5", pipingName: "Trắng Sữa", textColor: "#4A0028", textName: "Đỏ Rượu Vang" },
