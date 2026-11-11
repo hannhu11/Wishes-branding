@@ -54,7 +54,7 @@ const config: Config = {
       },
       fontFamily: {
         serif: ["var(--font-serif)", "Playfair Display", "Georgia", "serif"],
-        display: ["var(--font-display)", "Fredoka", "Comfortaa", "sans-serif"],
+        display: ["var(--font-display)", "Montserrat", "sans-serif"],
         sans: ["var(--font-sans)", "Plus Jakarta Sans", "Inter", "sans-serif"],
       },
       boxShadow: {

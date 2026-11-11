@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Fredoka, Plus_Jakarta_Sans } from "next/font/google";
+import { Playfair_Display, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const playfair = Playfair_Display({
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   variable: "--font-serif",
   display: "swap",
   style: ["normal", "italic"],
 });
 
-const fredoka = Fredoka({
-  subsets: ["latin"],
+const montserrat = Montserrat({
+  subsets: ["latin", "vietnamese"],
   variable: "--font-display",
   display: "swap",
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700", "800", "900"],
 });
 
 const jakarta = Plus_Jakarta_Sans({
@@ -58,7 +58,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className={`${playfair.variable} ${fredoka.variable} ${jakarta.variable} scroll-smooth`}>
+    <html lang="vi" className={`${playfair.variable} ${montserrat.variable} ${jakarta.variable} scroll-smooth`}>
       <head>
         <link rel="icon" href="/brand/logo-icon-magenta.svg?v=3" type="image/svg+xml" />
         <script

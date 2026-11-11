@@ -76,8 +76,32 @@ html, body {
   font-style: italic;
 }
 .font-display-bubbly {
-  font-family: var(--font-display), 'Comfortaa', cursive;
+  font-family: var(--font-display), 'Montserrat', sans-serif;
   font-weight: 700;
+}
+
+/* ═══════════════════════════════════════════════════════
+   BROWN TYPOGRAPHY (User specification: Montserrat Bold)
+   Ensures 100% flawless Vietnamese diacritics / zero telex bugs
+   ═══════════════════════════════════════════════════════ */
+.text-wishes-brown,
+[class*="text-wishes-brown"] {
+  font-family: var(--font-display), 'Montserrat', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+h1.text-wishes-brown,
+h2.text-wishes-brown,
+h3.text-wishes-brown,
+h4.text-wishes-brown,
+h5.text-wishes-brown,
+h6.text-wishes-brown,
+.font-display.text-wishes-brown,
+[class*="text-wishes-brown"].font-bold,
+[class*="text-wishes-brown"].font-black,
+[class*="text-wishes-brown"].font-display {
+  font-family: var(--font-display), 'Montserrat', sans-serif !important;
+  font-weight: 700 !important;
 }
 
 /* ═══════════════════════════════════════════════════════
