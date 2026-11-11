@@ -41,7 +41,7 @@ export default function LabPackagingCTA() {
                 Phòng Thí Nghiệm Bánh 3D
               </h3>
               <p className="text-sm text-wishes-brown/70 leading-relaxed font-sans">
-                Trở thành nghệ nhân pastry: Thử nghiệm phối tầng bánh sponge, đổi màu kem bơ thời thượng (#ED3995, #5ECAE7), vẽ đường viền piping và thắp sáng nến sinh nhật trong không gian Three.js 60 FPS.
+                Tự tay sáng tạo chiếc bánh kem trong mơ: Tự do phối tầng bánh yêu thích, chọn sắc màu kem bơ ngọt ngào, điểm xuyết từng đường viền trang trí tinh xảo và thắp sáng ngọn nến ước nguyện của riêng bạn.
               </p>
 
               {/* Key Features Pill */}
@@ -80,7 +80,7 @@ export default function LabPackagingCTA() {
                 Bao Bì Hộp Bánh Ngôi Nhà 3D
               </h3>
               <p className="text-sm text-wishes-brown/70 leading-relaxed font-sans">
-                Trải nghiệm mở nắp điện ảnh 3 giai đoạn của mẫu Hộp Bánh Ngôi Nhà độc quyền. Xoay 360°, chiêm ngưỡng chi tiết cấn bế tinh xảo, quai xách ruy-băng lụa và 3 kích cỡ chuẩn (Size L, S, XS).
+                Khám phá trải nghiệm mở hộp diệu kỳ với mẫu Hộp Bánh Ngôi Nhà độc quyền. Tự do xoay 360° chiêm ngưỡng từng đường nét thiết kế trang nhã, quai xách ruy-băng lụa mềm mại cùng 3 kích cỡ hoàn hảo cho món quà của bạn.
               </p>
 
               {/* Key Features Pill */}
