@@ -27,7 +27,19 @@ Dưới đây là bằng chứng số học (Digital Audit Trail) đã được 
 
 Toàn bộ các Artboard và Vector Node trên canvas Figma `gGeC9mV7QGEvSgRrwEAzpm` (gồm 17 nodes chính) đã được phân lớp và đối chiếu 1:1 với các Component mã nguồn thực tế:
 
-### 1.1. Danh Mục 7 Artboard Giao Diện Thực Tế 1:1 Đối Chiếu Trực Tiếp Với Live Website (100% Visual Parity)
+### 1.1. Danh Mục 5 Artboard EDITABLE Gốc Chỉnh Sửa Từng Chữ (100% Native Figma Text & Vector Layers)
+
+Hội đồng và giảng viên có thể dùng công cụ **Type Tool (T)** double-click trực tiếp vào từng dòng chữ để chỉnh sửa nội dung, thay đổi kích thước và đối chiếu mã font **Montserrat Bold** và **Playfair Display**:
+
+| Figma Node ID | Tên Artboard / Frame | Kích Thước (W × H) | Cấu Trúc Lớp (Figma Layers) | Khả Năng Chỉnh Sửa Trực Tiếp (Direct Inspection) |
+| :--- | :--- | :--- | :--- | :--- |
+| `17:2` | **01_EDITABLE_Hero_Scene_1440** | 1440 × 900 px | 52 Vector & Text Nodes (`17:3` → `17:53`) | Sửa từng chữ: Header Nav (Bộ Sưu Tập, Atelier Vị Giác, 3D Cake Lab, Hotline `1900 8888`), Nút Giỏ Hàng, Tiêu đề HAUTE PÂTISSERIE, 3 thẻ số liệu 100% / 48h / 42+ món và thẻ thổi nến. |
+| `17:54` | **02_EDITABLE_Brand_Story_Atelier_1440** | 1440 × 960 px | 63 Vector & Text Nodes (`17:55` → `17:116`) | Sửa từng chữ: Tiêu đề **"Vũ Điệu Tầng Bánh &"** (Montserrat Bold chuẩn 100% telex), **"Nguyên Liệu Thượng Hạng"** (Playfair Display), 4 thẻ tầng bánh (Ruby Cherry, Genoise Dâu Rừng, Ganache Bơ Échiré, Cốt Bọt Biển Hoa Đậu Biếc) với từng đoạn văn và badge độc lập. |
+| `17:117` | **03_EDITABLE_Product_Menu_1440** | 1440 × 1150 px | 74 Vector & Text Nodes (`17:118` → `17:190`) | Sửa từng chữ: Tiêu đề Lookbook 42 món, 4 nút Tab bộ lọc danh mục, 6 thẻ bánh signature (Fraisier, Opéra, Saint-Honoré, Yuzu, Berry Coquette, Mille-Feuille) với tên, giá tiền (420.000đ, 380.000đ,...) và nút "Chọn Bánh". |
+| `17:191` | **04_EDITABLE_3D_Cake_Lab_CTA_1440** | 1440 × 780 px | 43 Vector & Text Nodes (`17:192` → `17:233`) | Sửa từng chữ: Tiêu đề không gian 3D, 2 card dịch vụ Cake Lab & Packaging Unboxing với danh sách tính năng và nút CTA chuyển trang. |
+| `17:234` | **05_EDITABLE_Colophon_Footer_1440** | 1440 × 550 px | 17 Vector & Text Nodes (`17:235` → `17:250`) | Sửa từng chữ: Logo Knockout White, địa chỉ 28 Thảo Điền, giờ mở cửa, thông tin liên hệ và bản quyền tác giả sinh viên Hàn Như. |
+
+### 1.2. Danh Mục 7 Artboard Giao Diện Thực Tế 1:1 Đối Chiếu Trực Tiếp Với Live Website (100% Visual Parity)
 
 | Figma Node ID | Tên Artboard / Frame | Kích Thước Render | Tương Ứng Trên Web Live (`https://wishesvn.store`) | Minh Chứng Tác Quyền & Đối Chiếu Thị Giác 1:1 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -65,6 +77,16 @@ Toàn bộ các Artboard và Vector Node trên canvas Figma `gGeC9mV7QGEvSgRrwEA
 | `6:102` | `FRAME` | **logo_construction_grid** | 3508 × 2481 px | `public/assets/guidelines/logo_construction_grid.png` | Lưới cấu trúc hình học tỉ lệ vàng (Golden Ratio Grid 1:1.618), các cung tròn tiếp tuyến và góc nghiêng chuẩn xác 45°/90° của biểu tượng. |
 | `6:103` | `FRAME` | **logo_meaning_symbolism** | 3508 × 2481 px | `src/components/BrandStory.tsx` | Tam giác triết lý thiết kế (The Brand Triad): **Ngôi Nhà (Atelier) • Ngôi Sao (Ước Nguyện) • Bánh Kem (Nghệ Thuật)** kết tinh thành biểu tượng. |
 | `6:104` | `FRAME` | **logo_versions_palette** | 3508 × 2481 px | `src/components/Navbar.tsx` | Ma trận biến thể màu sắc, khoảng cách an toàn tối thiểu (Clearspace = X = chiều cao mái nhà) và quy tắc chống biến dạng logo. |
+
+### 1.4. Quy Trình Sử Dụng Plugin HTML.TO.DESIGN (H2D) Nhập Trực Tiếp Từ Live URL
+
+Nếu Hội Đồng yêu cầu sinh viên thao tác live tạo khung Auto-Layout tự động từ website thực tế:
+1. Trong Figma, mở thanh công cụ **Plugins** (phím tắt `Ctrl + /` hoặc click icon Components/Plugins trên thanh tiêu đề).
+2. Tìm kiếm plugin: **`html.to.design`** (plugin chuyển đổi HTML sang Figma Auto-Layout phổ biến nhất thế giới).
+3. Trong ô nhập URL, dán địa chỉ website chính thức:
+   `https://wishesvn.store`
+4. Chọn kích thước màn hình: **Desktop 1440px** (hoặc chọn thêm Mobile 390px nếu muốn đối soát Responsive).
+5. Nhấn nút **Import**: Plugin sẽ tự động phân tích DOM, tải toàn bộ hình ảnh, styles, và tạo thành các khung **Auto-Layout nguyên bản** với 100% layer chữ và vector có thể chỉnh sửa trực tiếp.
 
 ---
 
