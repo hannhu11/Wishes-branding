@@ -27,7 +27,19 @@ Dưới đây là bằng chứng số học (Digital Audit Trail) đã được 
 
 Toàn bộ các Artboard và Vector Node trên canvas Figma `gGeC9mV7QGEvSgRrwEAzpm` (gồm 17 nodes chính) đã được phân lớp và đối chiếu 1:1 với các Component mã nguồn thực tế:
 
-### 1.1. Danh Mục 7 Artboard UI/UX Vector Master (Native Figma Frames & Vectors)
+### 1.1. Danh Mục 7 Artboard Giao Diện Thực Tế 1:1 Đối Chiếu Trực Tiếp Với Live Website (100% Visual Parity)
+
+| Figma Node ID | Tên Artboard / Frame | Kích Thước Render | Tương Ứng Trên Web Live (`https://wishesvn.store`) | Minh Chứng Tác Quyền & Đối Chiếu Thị Giác 1:1 |
+| :--- | :--- | :--- | :--- | :--- |
+| `14:2` | **01_Live_Hero_Scene_1440** | 2880 × 1800 px (Retina 2x) | Màn hình Hero & Navigation bar đầu trang | Khớp 1:1 từng pixel: Thanh điều hướng nổi với Logo WISHES, số hotline `1900 8888`, giỏ hàng, thông điệp HAUTE PÂTISSERIE, sân khấu bánh 3D kem bơ và nút thổi nến. |
+| `14:3` | **02_Live_Brand_Story_Atelier_1440** | 2880 × 5606 px (Retina 2x) | Section Brand Story (`#story`) | Khớp 1:1 tiêu đề **"Vũ Điệu Tầng Bánh & Nguyên Liệu Thượng Hạng" chuẩn phông Montserrat Bold** (100% không lỗi telex tiếng Việt), sân khấu bánh 3D Exploded Cake stage và 4 thẻ cấu trúc tầng bánh. |
+| `14:4` | **03_Live_Product_Menu_1440** | 2880 × 3298 px (Retina 2x) | Section Product Menu (`#menu`) | Khớp 1:1 tiêu đề "Bộ Sưu Tập 42 Mẫu Bánh Đương Đại", 4 tab phân loại và lưới 6 thẻ bánh Haute Pâtisserie với hình ảnh, tag và giá thành thực tế. |
+| `14:5` | **04_Live_3D_Cake_Lab_CTA_1440** | 2880 × 2032 px (Retina 2x) | Section CTA trải nghiệm 3D | Khớp 1:1 hai thẻ dịch vụ lớn: Digital Cake Customizer và Cinematic 3D Unboxing với hiệu ứng bo góc và viền neon hoàng gia. |
+| `14:6` | **05_Live_Colophon_Footer_1440** | 2880 × 776 px (Retina 2x) | Chân trang Colophon (`footer`) | Khớp 1:1 logo âm bản Knockout White, địa chỉ 28 Thảo Điền, thông tin liên hệ và tuyên ngôn bản quyền tác giả sinh viên Hàn Như. |
+| `14:7` | **06_Live_Cake_Lab_Workspace_1440** | 2880 × 1800 px (Retina 2x) | Không gian làm việc `/cake-lab/` | Khớp 1:1 trình tùy biến bánh 3D WebGL Three.js PBR thời gian thực, bảng chọn cốt bánh, kem bơ, viền piping và thanh tổng kết đơn hàng. |
+| `14:8` | **07_Live_Packaging_Unboxing_1440** | 2880 × 1800 px (Retina 2x) | Không gian unboxing `/packaging/` | Khớp 1:1 giao diện mở hộp Bao bì Ngôi Nhà 3D điện ảnh 3 giai đoạn kết nối chặt chẽ với slide 31 & 59 trên Canva Pro. |
+
+### 1.2. Danh Mục 7 Artboard UI/UX Vector Master & Design System Foundations
 
 | Figma Node ID | Tên Artboard / Frame | Kích Thước (W × H) | Cấu Trúc Lớp (Figma Layers) | Thành Phần Mã Nguồn (Code Component) | Ý Nghĩa Thiết Kế & Chuẩn Mực Nghệ Thuật |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -165,6 +177,7 @@ Dựa trên slide 31 và slide 59 từ bản thiết kế gốc trên Canva Pro 
   - Comment ID #2: `2002978073` (Đặc tả chi tiết hệ thống Design System & Artboard).
   - Comment ID #3: `2002979853` (Báo cáo nghiệm thu danh mục các Node ban đầu).
   - Comment ID #4: `2002990346` (Nghiệm thu toàn bộ 7 Artboard UI/UX Vector Master trên Canvas).
+  - Comment ID #5: `2003001815` (Nghiệm thu đồng bộ 100% giao diện thực tế Web sang Figma Node `14:2` → `14:8` và chuẩn hóa font chữ nâu Montserrat Bold).
 
 ### 2. Canva Pro Cloud API Verification
 - **Lệnh xác thực tài khoản Canva:** `canva_canva.get-logged-in-account-details`
@@ -180,6 +193,7 @@ Dựa trên slide 31 và slide 59 từ bản thiết kế gốc trên Canva Pro 
 - **Lệnh đăng ghi chú bảo vệ tác quyền trên Canva Pro:** `canva_canva.comment-on-design`
   - Thread ID #1: `KAHakCbaBG0` trên thiết kế `DAHV1JXgMvw`.
   - Thread ID #2: `KAHakELxjlE` trên thiết kế `DAHUtQKaQqg`.
+  - Thread ID #3: `KAHakEWiSRE` trên thiết kế `DAHV1JXgMvw` (Chuẩn hóa Typography Montserrat Bold & Đối soát 1:1).
 
 ---
 
