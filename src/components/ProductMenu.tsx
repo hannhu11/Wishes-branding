@@ -315,7 +315,7 @@ export default function ProductMenu() {
               <span>
                 {showAll
                   ? "Thu gọn danh mục (Hiển thị 12 mẫu tiêu biểu)"
-                  : `Xem Trọn Bộ ${PROPOSAL_PRESETS.length} Tuyệt Tác Độc Bản (100% Ảnh Riêng)`}
+                  : `Xem Trọn Bộ ${PROPOSAL_PRESETS.length} Mẫu Bánh Nghệ Thuật`}
               </span>
               <ArrowRight className={`w-4 h-4 transition-transform ${showAll ? "-rotate-90" : ""}`} />
             </button>

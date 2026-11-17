@@ -2,7 +2,8 @@
 import React, { Suspense, useState, useMemo, useRef, useEffect } from "react";
 import Image from "next/image";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
-import { OrbitControls, ContactShadows } from "@react-three/drei";
+import { OrbitControls, ContactShadows, Environment } from "@react-three/drei";
+import { WishesStarIcon } from "@/components/icons/WishesIcons";
 import * as THREE from "three";
 import {
   Heart,
@@ -408,7 +409,7 @@ export function calculateItemizedBill({
     const itemTotal = acc.count * (acc.unitPrice || catalogEntry?.unitPrice || 15000);
     lineItems.push({
       id: acc.id,
-      name: `${catalogEntry?.icon || "⭐"} ${catalogEntry?.name || acc.type}`,
+      name: catalogEntry?.name || acc.type,
       category: "accessory",
       unitPrice: acc.unitPrice,
       count: acc.count,
@@ -471,21 +472,24 @@ function CameraRig({
     isTransitioningRef.current = true;
     transitionStartRef.current = performance.now();
 
-    if (activeStep === 1) {
-      targetCamPos.current.set(0, 1.8, 4.2);
-      targetLookAt.current.set(0, 0, 0);
+    if (isCutawayMode) {
+      targetCamPos.current.set(2.85, 1.45, 3.95);
+      targetLookAt.current.set(0.2, -0.05, 0);
+    } else if (activeStep === 1) {
+      targetCamPos.current.set(0, 1.9, 4.7);
+      targetLookAt.current.set(0, -0.1, 0);
     } else if (activeStep === 2) {
-      targetCamPos.current.set(2.6, 0.7, 2.8);
-      targetLookAt.current.set(0, 0, 0);
+      targetCamPos.current.set(2.85, 1.45, 3.95);
+      targetLookAt.current.set(0.2, -0.05, 0);
     } else if (activeStep === 3 || activeStep === 4) {
-      targetCamPos.current.set(0, 2.1, 3.7);
-      targetLookAt.current.set(0, 0.1, 0);
+      targetCamPos.current.set(0, 2.1, 4.1);
+      targetLookAt.current.set(0, 0.0, 0);
     } else if (activeStep === 5) {
-      targetCamPos.current.set(0, 2.4, 3.6);
-      targetLookAt.current.set(0, 0.2, 0);
+      targetCamPos.current.set(0, 2.4, 4.0);
+      targetLookAt.current.set(0, 0.1, 0);
     } else if (activeStep === 6) {
-      targetCamPos.current.set(0, 3.4, 1.9);
-      targetLookAt.current.set(0, 0.3, 0);
+      targetCamPos.current.set(0, 3.4, 2.2);
+      targetLookAt.current.set(0, 0.2, 0);
     }
     invalidate();
   }, [activeStep, isCutawayMode, invalidate]);
@@ -687,7 +691,37 @@ export default function CakeLab() {
   };
 
   const handleAddCustomCakeToCart = () => {
-    const shapeLabel = shape === "round" ? "Tròn" : shape === "heart" ? "Trái Tim" : "Vuông";
+    const activeHunyuan = activeHunyuanModelId
+      ? HUNYUAN_3D_MODELS.find((m) => m.id === activeHunyuanModelId)
+      : null;
+
+    if (activeHunyuan) {
+      addItem({
+        id: `hunyuan-3d-${activeHunyuan.id}-${Date.now()}`,
+        name: activeHunyuan.label,
+        nameEn: activeHunyuan.category,
+        category: "cake",
+        price: activeHunyuan.price,
+        imageSrc: activeHunyuan.image,
+        flavorNotes: ["Bơ Pháp Échiré AOP", "Thiết kế chuẩn mẫu 3D Wishes"],
+      }, 1, activeHunyuan.category);
+      openCart();
+      return;
+    }
+
+    const shapeLabel =
+      shape === "round"
+        ? "Tròn"
+        : shape === "heart"
+        ? "Trái Tim"
+        : shape === "rectangle"
+        ? "Chữ Nhật"
+        : shape === "two-tier"
+        ? "2 Tầng"
+        : shape;
+    const presetImage =
+      PROPOSAL_PRESETS.find((p) => p.id === activePresetId)?.image ||
+      "/assets/lookbook-v2/cake_01.png";
     const customSummary = `${shapeLabel} ${size}cm • Cốt ${sponge} • Phủ ${finish}${typography?.text ? ` • Chữ: "${typography.text}"` : ""}`;
     addItem({
       id: `custom-cake-${Date.now()}`,
@@ -695,7 +729,7 @@ export default function CakeLab() {
       nameEn: "Bespoke 3D Designed Celebration Cake",
       category: "custom",
       price: bill.grandTotal || 450000,
-      imageSrc: "/assets/pastries/hero-signature-cake.png",
+      imageSrc: presetImage,
       flavorNotes: [sponge, gelee, mousse],
     }, 1, customSummary);
     openCart();
@@ -862,37 +896,40 @@ export default function CakeLab() {
         </div>
       )}
 
-      {/* Neural Hunyuan 3D PBR (.glb) Studio Selector Bar */}
-      <div className="mb-8 p-3.5 rounded-3xl bg-white/90 border border-[#544013]/12 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="px-2.5 py-1 rounded-full bg-[#ED3995] text-white text-[10px] font-black uppercase tracking-wider">
-            HUNYUAN 3D PBR
-          </span>
-          <span className="text-xs font-bold text-[#544013]">
-            Chuyển Đổi Chế Độ Vật Liệu 3D:
+      {/* Studio Mode Switcher: 6-Step Customizer vs 8 Signature 3D Sculptures */}
+      <div className="mb-8 p-4 rounded-3xl bg-white/95 border border-[#544013]/12 shadow-xs flex flex-col gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <WishesStarIcon size={16} className="text-[#ED3995]" />
+            <span className="text-xs font-black uppercase tracking-wider text-[#544013]">
+              Chế Độ Phòng Chế Tác 3D Wishes
+            </span>
+          </div>
+          <span className="text-[11px] text-[#544013]/65">
+            Chọn tự thiết kế từng lớp bánh hoặc xoay ngắm 360° bộ sưu tập bánh điêu khắc độc bản
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setActiveHunyuanModelId(null)}
-            className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all ${
+            className={`px-3.5 py-2 rounded-full text-[11px] font-black whitespace-nowrap transition-all ${
               activeHunyuanModelId === null
-                ? "bg-[#544013] text-[#FFF9F5]"
-                : "bg-[#FFF9F5] text-[#544013]/75 hover:text-[#ED3995]"
+                ? "bg-[#544013] text-[#FFF9F5] shadow-xs"
+                : "bg-[#FFF9F5] text-[#544013]/80 border border-[#544013]/10 hover:text-[#ED3995]"
             }`}
           >
-            Tùy Biến Đa Tầng (Customizer)
+            Tùy Biến Bánh 6 Bước
           </button>
           {HUNYUAN_3D_MODELS.map((m) => (
             <button
               key={m.id}
               type="button"
               onClick={() => setActiveHunyuanModelId(m.id)}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all ${
+              className={`px-3.5 py-2 rounded-full text-[11px] font-bold whitespace-nowrap transition-all ${
                 activeHunyuanModelId === m.id
                   ? "bg-[#ED3995] text-white shadow-xs"
-                  : "bg-[#FFF9F5] text-[#544013]/75 hover:text-[#ED3995]"
+                  : "bg-[#FFF9F5] text-[#544013]/80 border border-[#544013]/10 hover:text-[#ED3995]"
               }`}
             >
               {m.label}
@@ -905,42 +942,58 @@ export default function CakeLab() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: 3D WebGL Canvas & Stage Indicators (7 Cols) */}
         <div className="lg:col-span-7 lg:sticky lg:top-24 flex flex-col gap-4">
-          <div className="relative w-full aspect-square sm:aspect-[4/3] min-h-[440px] sm:min-h-[500px] lg:min-h-[560px] rounded-3xl glass-panel shadow-dreamy border border-white/80 overflow-hidden flex flex-col justify-between p-4 touch-none select-none">
+          <div className="relative w-full aspect-square sm:aspect-[4/3] min-h-[440px] sm:min-h-[500px] lg:min-h-[560px] rounded-3xl bg-gradient-to-b from-[#FFFDF9] via-[#FFF9F5] to-[#F7EAE0] shadow-dreamy border border-[#544013]/12 overflow-hidden flex flex-col justify-between p-4 touch-none select-none">
             {/* Top Canvas Bar */}
-            <div className="flex items-center justify-between z-10">
-              <span className="px-3 py-1.5 rounded-full bg-white/85 text-[10px] font-bold text-wishes-chocolate tracking-wider flex items-center gap-1.5 shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                <span>360° Real-time WebGL Studio</span>
+            <div className="flex items-center justify-between gap-2 z-10">
+              <span className="px-3 py-1.5 rounded-full bg-white/90 border border-[#544013]/10 text-[10px] font-bold text-wishes-chocolate tracking-wider flex items-center gap-1.5 shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <span>360° Studio Bánh 3D</span>
               </span>
 
-              <div className="flex items-center gap-2">
-                {/* 4-Angle Photo Capture Button */}
-                <button
-                  onClick={handleOpenBlueprintWithPhotos}
-                  disabled={isCapturingPhotos}
-                  className="px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm bg-white/85 text-wishes-chocolate hover:bg-white disabled:opacity-60"
-                  title="Chụp 4 góc kỹ thuật tự động cho thợ làm bánh"
-                >
-                  <Camera className="w-3.5 h-3.5 text-wishes-cherry" />
-                  <span>{isCapturingPhotos ? "Đang chụp..." : "Chụp Hồ Sơ 4 Góc"}</span>
-                </button>
+              {!activeHunyuanModelId && (
+                <div className="flex items-center gap-2">
+                  {/* 4-Angle Photo Capture Button */}
+                  <button
+                    onClick={handleOpenBlueprintWithPhotos}
+                    disabled={isCapturingPhotos}
+                    className="px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs bg-white/90 border border-[#544013]/10 text-wishes-chocolate hover:bg-white disabled:opacity-60"
+                    title="Chụp 4 góc kỹ thuật tự động cho thợ làm bánh"
+                  >
+                    <Camera className="w-3.5 h-3.5 text-wishes-cherry" />
+                    <span className="hidden sm:inline">
+                      {isCapturingPhotos ? "Đang chụp..." : "Chụp Hồ Sơ 4 Góc"}
+                    </span>
+                  </button>
 
-                {/* Cutaway Blueprint Mode Toggle */}
-                <button
-                  onClick={() => setIsCutawayMode(!isCutawayMode)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm ${
-                    isCutawayMode
-                      ? "bg-wishes-cherry text-white shadow-pastel scale-105"
-                      : "bg-white/85 text-wishes-chocolate hover:bg-white"
-                  }`}
-                >
-                  <Scissors className="w-3.5 h-3.5" />
-                  <span>{isCutawayMode ? "Đóng Mặt Cắt (Full 3D)" : "Bóc Tách Cốt Bánh (3D Cutaway)"}</span>
-                </button>
-              </div>
+                  {/* Cutaway Blueprint Mode Toggle */}
+                  <button
+                    onClick={() => setIsCutawayMode(!isCutawayMode)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs ${
+                      isCutawayMode
+                        ? "bg-wishes-cherry text-white shadow-pastel"
+                        : "bg-white/90 border border-[#544013]/10 text-wishes-chocolate hover:bg-white"
+                    }`}
+                  >
+                    <Scissors className="w-3.5 h-3.5" />
+                    <span>{isCutawayMode ? "Đóng Mặt Cắt" : "Bóc Tách Cốt Bánh"}</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Dynamic Live Price & Serving Pill Badge with Interactive Popover Toggle */}
+            {activeHunyuanModelId ? (
+              (() => {
+                const activeHunyuan = HUNYUAN_3D_MODELS.find((m) => m.id === activeHunyuanModelId);
+                return activeHunyuan ? (
+                  <div className="absolute top-14 left-4 z-20 px-3.5 py-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-[#ED3995]/30 shadow-xs flex items-center gap-2">
+                    <span className="text-xs font-black text-[#ED3995]">{activeHunyuan.priceFormatted}</span>
+                    <span className="text-[10px] text-stone-300 font-bold">|</span>
+                    <span className="text-[10px] font-bold text-[#544013]">{activeHunyuan.category}</span>
+                  </div>
+                ) : null;
+              })()
+            ) : (
             <div className="absolute top-14 left-4 z-20 flex flex-col gap-1">
               <button
                 onClick={() => setShowPriceBreakdown(!showPriceBreakdown)}
@@ -1025,46 +1078,53 @@ export default function CakeLab() {
                 </div>
               )}
             </div>
+            )}
 
-            {/* Three.js Canvas - Lazily Mounted to eliminate initial page load WebGL stalls */}
+            {/* Three.js Canvas - Lazily Mounted with Studio HDRI Lighting & Grounded Shadows */}
             <div className="absolute inset-0 z-0">
               {hasEntered ? (
                 <Canvas
                   shadows
                   frameloop={isInView ? "always" : "never"}
-                  camera={{ position: [0, 2.3, 4.6], fov: 42 }}
+                  camera={{ position: [0, 2.2, 4.7], fov: 40 }}
                   gl={{
                     antialias: true,
                     alpha: true,
                     preserveDrawingBuffer: true,
                     powerPreference: "high-performance",
+                    toneMapping: THREE.ACESFilmicToneMapping,
+                    toneMappingExposure: 0.94,
                   }}
-                  dpr={typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 1.15) : 1}
+                  dpr={typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 1.35) : 1}
                 >
-                  <ambientLight intensity={0.45} color="#FFF8F0" />
+                  <ambientLight intensity={0.35} color="#FFF8F0" />
                   <directionalLight
                     position={[4, 7, 5]}
-                    intensity={1.65}
+                    intensity={1.15}
                     color="#FFF5EA"
                     castShadow
-                    shadow-mapSize-width={512}
-                    shadow-mapSize-height={512}
-                    shadow-bias={-0.0005}
+                    shadow-mapSize-width={1024}
+                    shadow-mapSize-height={1024}
+                    shadow-bias={-0.0004}
                   />
-                  <pointLight position={[-4, 3, 4]} intensity={0.75} color="#FFE5EC" />
-                  <pointLight position={[-3, 3, -4]} intensity={1.4} color="#A0C4FF" />
-                  <pointLight position={[3, 2, -4]} intensity={1.4} color="#FFAEC9" />
+                  <pointLight position={[-4, 3, 4]} intensity={0.45} color="#FFE5EC" />
+                  <pointLight position={[-3, 3, -4]} intensity={0.75} color="#A0C4FF" />
+                  <pointLight position={[3, 2, -4]} intensity={0.75} color="#FFAEC9" />
+
+                  <Suspense fallback={null}>
+                    <Environment preset="studio" />
+                  </Suspense>
 
                   <ContactShadows
-                    key={`${shape}-${size}-${isCutawayMode}`}
+                    key={`${shape}-${size}-${isCutawayMode}-${activeHunyuanModelId || "custom"}`}
                     frames={1}
                     resolution={512}
-                    position={[0, -0.82, 0]}
-                    opacity={0.42}
-                    scale={7}
-                    blur={2.0}
+                    position={[0, -1.06, 0]}
+                    opacity={0.35}
+                    scale={7.5}
+                    blur={2.2}
                     far={4}
-                    color="#4A2E1B"
+                    color="#544013"
                   />
 
                   {activeHunyuanModelId ? (
@@ -1186,8 +1246,76 @@ export default function CakeLab() {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: 6-STEP ARTISAN CREATIVE STUDIO CONTROLLER (5 Cols) */}
+        {/* RIGHT COLUMN: SIGNATURE 3D SCULPTURE DOSSIER OR 6-STEP STUDIO CONTROLLER (5 Cols) */}
         <div className="lg:col-span-5 flex flex-col gap-5">
+          {activeHunyuanModelId ? (
+            (() => {
+              const activeModel = HUNYUAN_3D_MODELS.find((m) => m.id === activeHunyuanModelId);
+              if (!activeModel) return null;
+              const matchingPreset = PROPOSAL_PRESETS.find((p) => p.id === activeModel.presetId);
+              return (
+                <div className="p-6 rounded-3xl bg-white border border-[#544013]/12 shadow-pastel space-y-5">
+                  <div className="flex items-start gap-4">
+                    <div className="relative w-24 h-24 rounded-2xl overflow-hidden shrink-0 border border-[#544013]/10 bg-[#FFF9F5]">
+                      <Image
+                        src={activeModel.image}
+                        alt={activeModel.label}
+                        fill
+                        sizes="96px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#ED3995]">
+                        <WishesStarIcon size={12} />
+                        <span>{activeModel.category}</span>
+                      </span>
+                      <h3 className="text-xl font-black font-display text-[#544013] mt-1">
+                        {activeModel.label}
+                      </h3>
+                      <p className="text-base font-black text-[#ED3995] mt-1">
+                        {activeModel.priceFormatted}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-[#544013]/80 leading-relaxed border-t border-[#544013]/10 pt-4">
+                    {activeModel.description}
+                  </p>
+
+                  {matchingPreset && (
+                    <div className="p-3.5 rounded-2xl bg-[#FFF9F5] border border-[#544013]/10 space-y-1.5 text-xs">
+                      <p className="font-bold text-[#544013]">Cấu Trúc Vị Giác Gợi Ý:</p>
+                      <p className="text-[#544013]/75">{matchingPreset.curatorCritique}</p>
+                    </div>
+                  )}
+
+                  <div className="space-y-2.5 pt-2">
+                    <button
+                      type="button"
+                      onClick={handleAddCustomCakeToCart}
+                      className="w-full py-3.5 px-4 rounded-full bg-[#ED3995] hover:bg-[#d62880] text-white text-xs font-black shadow-magenta flex items-center justify-center gap-2 transition-all"
+                    >
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>ĐẶT MẪU BÁNH NÀY VÀO GIỎ HÀNG ({activeModel.priceFormatted})</span>
+                    </button>
+
+                    {matchingPreset && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectPreset(matchingPreset)}
+                        className="w-full py-3 px-4 rounded-full bg-white hover:bg-[#544013] text-[#544013] hover:text-white border border-[#544013]/15 text-xs font-bold flex items-center justify-center gap-2 transition-all"
+                      >
+                        <Sliders className="w-3.5 h-3.5" />
+                        <span>Chuyển Sang Xưởng Tùy Biến 6 Bước Từ Mẫu Này</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })()
+          ) : (
+            <>
           {/* 6-Step Stepper Header */}
           <div className="p-2.5 rounded-2xl glass-panel border border-white/80 shadow-sm flex items-center justify-between gap-1">
             {STEPS.map((step) => {
@@ -1969,8 +2097,14 @@ export default function CakeLab() {
                               : "bg-white/60 border-wishes-pink/20 hover:bg-white text-wishes-chocolate"
                           }`}
                         >
-                          <div className="flex items-start gap-1.5 min-w-0">
-                            <span className="text-base flex-shrink-0">{cat.icon}</span>
+                          <div className="flex items-start gap-2 min-w-0">
+                            <span
+                              className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                                isActive ? "bg-wishes-cherry/15 text-wishes-cherry" : "bg-[#FFF9F5] text-[#544013]/50"
+                              }`}
+                            >
+                              <WishesStarIcon size={11} />
+                            </span>
                             <div className="min-w-0">
                               <div className="truncate text-wishes-chocolate">{cat.name}</div>
                               <div className="text-[9.5px] font-mono text-wishes-cherry">
@@ -2002,7 +2136,7 @@ export default function CakeLab() {
                           >
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-wishes-chocolate flex items-center gap-1.5">
-                                <span>{catalog?.icon}</span>
+                                <WishesStarIcon size={12} className="text-wishes-cherry shrink-0" />
                                 <span>{catalog?.name}</span>
                               </span>
                               <div className="flex items-center gap-2">
@@ -2482,6 +2616,8 @@ export default function CakeLab() {
               <span>{isCapturingPhotos ? "Đang Chụp..." : "Bản Vẽ Cho Thợ Bánh"}</span>
             </button>
           </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -2527,7 +2663,7 @@ export default function CakeLab() {
             <div className="text-center pb-4 border-b border-dashed border-wishes-chocolate/30">
               <h4 className="text-lg font-serif-swash font-bold">WISHES PASTRY</h4>
               <p className="text-[10px] text-wishes-chocolate/70">
-                128 Le Loi, Dist 1, HCMC • 090-WISHES
+                28 Thảo Điền, P. An Khánh, TP. Thủ Đức • 1900 6868
               </p>
               <p className="text-[9px] text-wishes-chocolate/50 mt-1">
                 ORDER #{Date.now().toString().slice(-6)}

@@ -952,11 +952,16 @@ export default function PackagingUnboxing() {
         {/* Left 8 Cols: 3D Kinematic Stage */}
         <div className="lg:col-span-8 rounded-[32px] bg-white border border-wishes-brown/10 overflow-hidden relative">
           <div className="h-[480px] sm:h-[560px] w-full relative bg-gradient-to-b from-[#FFF9F5] via-[#FFFFFF] to-[#F4FBFE]">
-            <Canvas shadows camera={{ position: [2.8, 2.2, 3.4], fov: 38 }} dpr={[1, 2]}>
-              <ambientLight intensity={0.85} />
+            <Canvas
+              shadows
+              camera={{ position: [2.8, 2.2, 3.4], fov: 38 }}
+              dpr={[1, 2]}
+              gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.94 }}
+            >
+              <ambientLight intensity={0.55} />
               <directionalLight
                 position={[5, 8, 5]}
-                intensity={1.35}
+                intensity={1.1}
                 castShadow
                 shadow-mapSize-width={1024}
                 shadow-mapSize-height={1024}

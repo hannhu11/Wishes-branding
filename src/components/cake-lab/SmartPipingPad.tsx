@@ -198,10 +198,10 @@ export default function SmartPipingPad({
         if (result.detectedShape !== "handwriting") {
           const shapeNames: Record<string, string> = {
             heart: "Wishes Studio: Đã nắn thành Trái Tim Wonky",
-            star: "⭐ Wishes Studio: Đã nắn thành Ngôi Sao Sweetcore",
+            star: "Wishes Studio: Đã nắn thành Ngôi Sao Sweetcore",
             flower: "Wishes Studio: Đã nắn thành Bông Hoa Kem",
           };
-          setAiNotice(shapeNames[result.detectedShape] || "⭐ Wishes Studio: Đã làm mượt nét kem");
+          setAiNotice(shapeNames[result.detectedShape] || "Wishes Studio: Đã làm mượt nét kem");
           setTimeout(() => setAiNotice(null), 3000);
         }
       }
@@ -232,7 +232,7 @@ export default function SmartPipingPad({
         };
       }),
     }));
-    setAiNotice("⭐ Wishes Studio: Đã tinh chỉnh toàn bộ nét vẽ thành khối kem mượt mà!");
+    setAiNotice("Wishes Studio: Đã tinh chỉnh toàn bộ nét vẽ thành khối kem mượt mà!");
     setTimeout(() => setAiNotice(null), 3000);
   };
 
@@ -327,7 +327,7 @@ export default function SmartPipingPad({
               ? "BR"
               : acc.type === "macaron"
               ? "MC"
-              : "⭐";
+              : "★";
 
           let leftPct = 50;
           let topPct = 50;

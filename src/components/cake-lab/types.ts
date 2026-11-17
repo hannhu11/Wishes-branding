@@ -431,7 +431,7 @@ export const COLOR_HARMONY_SUGGESTIONS: Record<string, ColorHarmonySuggestion[]>
   "#A0C4FF": [
     { vibe: "Sky Cloud (Mây Trời)", pipingColor: "#FFFDF5", pipingName: "Trắng Tuyết", textColor: "#203A63", textName: "Xanh Navy Sâu" },
     { vibe: "Baby Love (Y2K Pastel)", pipingColor: "#FFAEC9", pipingName: "Hồng Baby", textColor: "#4A2E1B", textName: "Socola Nâu" },
-    { vibe: "⭐ Starry Night (Bắc Âu)", pipingColor: "#FFF9E6", pipingName: "Kem Bơ Vani", textColor: "#DAA520", textName: "Vàng Ánh Kim" },
+    { vibe: "Starry Night (Bắc Âu)", pipingColor: "#FFF9E6", pipingName: "Kem Bơ Vani", textColor: "#DAA520", textName: "Vàng Ánh Kim" },
   ],
   "#BEE3DB": [
     { vibe: "Fresh Garden (Thảo Mộc)", pipingColor: "#FFFDF5", pipingName: "Trắng Tinh Khôi", textColor: "#2D5A43", textName: "Xanh Rừng Sâu" },

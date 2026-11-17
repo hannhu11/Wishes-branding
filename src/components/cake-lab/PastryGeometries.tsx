@@ -2175,11 +2175,11 @@ export function FullCrossSectionCutaway({
     shape === "cookie-bear";
 
   // Clean non-overlapping architectural HUD badge positions
-  const labelL5Pos: [number, number, number] = [1.88, 0.54, 0.25];
-  const labelL4Pos: [number, number, number] = [1.88, 0.27, 0.25];
-  const labelL3Pos: [number, number, number] = [1.88, 0.00, 0.25];
-  const labelL2Pos: [number, number, number] = [1.88, -0.27, 0.25];
-  const labelL1Pos: [number, number, number] = [1.88, -0.54, 0.25];
+  const labelL5Pos: [number, number, number] = [1.56, 0.52, 0.2];
+  const labelL4Pos: [number, number, number] = [1.56, 0.25, 0.2];
+  const labelL3Pos: [number, number, number] = [1.56, -0.02, 0.2];
+  const labelL2Pos: [number, number, number] = [1.56, -0.28, 0.2];
+  const labelL1Pos: [number, number, number] = [1.56, -0.52, 0.2];
 
   // Leader line anchor coordinates on the visible cut face
   const cutFaceAnchors = useMemo(() => {
@@ -2202,8 +2202,39 @@ export function FullCrossSectionCutaway({
     };
   }, [shape]);
 
-  // Half-heart geometries for shape-accurate heart cutaway
-  const { heartL1, heartL2, heartL3, heartL4, heartL5, heartFloatingSlice } = useMemo(() => {
+  // Watertight 270° Sector ExtrudeGeometry for solid round radial cutaway + 5-layer 45° slice
+  const { roundSectorShapes, roundSliceShapes, heartL1, heartL2, heartL3, heartL4, heartL5, heartR1, heartR2, heartR3, heartR4, heartR5 } = useMemo(() => {
+    const makeSector = (r: number, startAngle: number, endAngle: number, height: number) => {
+      const s = new THREE.Shape();
+      s.moveTo(0, 0);
+      s.absarc(0, 0, r, startAngle, endAngle, false);
+      s.lineTo(0, 0);
+      const g = new THREE.ExtrudeGeometry(s, { depth: height, bevelEnabled: false, curveSegments: 48 });
+      g.rotateX(-Math.PI / 2);
+      return g;
+    };
+
+    const roundBodyStart = Math.PI * 0.5;
+    const roundBodyEnd = Math.PI * 2.0; // 270° solid body leaving front-right 90° open
+    const sliceStart = 0;
+    const sliceEnd = Math.PI * 0.38;
+
+    const roundSectorShapes = {
+      l1: makeSector(1.48, roundBodyStart, roundBodyEnd, 0.1),
+      l2: makeSector(1.48, roundBodyStart, roundBodyEnd, 0.26),
+      l3: makeSector(1.48, roundBodyStart, roundBodyEnd, 0.12),
+      l4: makeSector(1.48, roundBodyStart, roundBodyEnd, 0.26),
+      l5: makeSector(1.5, roundBodyStart, roundBodyEnd, 0.24),
+    };
+
+    const roundSliceShapes = {
+      l1: makeSector(1.44, sliceStart, sliceEnd, 0.1),
+      l2: makeSector(1.44, sliceStart, sliceEnd, 0.26),
+      l3: makeSector(1.44, sliceStart, sliceEnd, 0.12),
+      l4: makeSector(1.44, sliceStart, sliceEnd, 0.26),
+      l5: makeSector(1.46, sliceStart, sliceEnd, 0.24),
+    };
+
     const shapeL = new THREE.Shape();
     shapeL.moveTo(0, -0.65);
     shapeL.bezierCurveTo(-0.55, -0.25, -1.25, 0.15, -1.25, 0.55);
@@ -2223,27 +2254,51 @@ export function FullCrossSectionCutaway({
     };
 
     return {
-      heartL1: makeExtrusion(shapeL, 0.10),
+      roundSectorShapes,
+      roundSliceShapes,
+      heartL1: makeExtrusion(shapeL, 0.1),
       heartL2: makeExtrusion(shapeL, 0.26),
       heartL3: makeExtrusion(shapeL, 0.12),
       heartL4: makeExtrusion(shapeL, 0.26),
       heartL5: makeExtrusion(shapeL, 0.24),
-      heartFloatingSlice: makeExtrusion(shapeR, 0.98),
+      heartR1: makeExtrusion(shapeR, 0.1),
+      heartR2: makeExtrusion(shapeR, 0.26),
+      heartR3: makeExtrusion(shapeR, 0.12),
+      heartR4: makeExtrusion(shapeR, 0.26),
+      heartR5: makeExtrusion(shapeR, 0.24),
     };
   }, []);
 
   return (
-    <group scale={groupScale} position={[0, -0.2, 0]}>
+    <group scale={groupScale} position={[0, -0.1, 0]}>
+      {/* Grounded Gold Cake Board & Porcelain Pedestal */}
+      <mesh position={[0, -0.52, 0]} receiveShadow castShadow>
+        <cylinderGeometry args={[1.64, 1.68, 0.04, 64]} />
+        <meshStandardMaterial color="#E5C158" metalness={0.55} roughness={0.28} />
+      </mesh>
+      <mesh position={[0, -0.58, 0]} receiveShadow castShadow>
+        <cylinderGeometry args={[1.76, 1.72, 0.08, 64]} />
+        <meshPhysicalMaterial color="#FFFDF9" roughness={0.16} clearcoat={0.8} />
+      </mesh>
+      <mesh position={[0, -0.78, 0]} castShadow>
+        <cylinderGeometry args={[0.42, 0.58, 0.34, 32]} />
+        <meshPhysicalMaterial color="#FFFDF9" roughness={0.2} clearcoat={0.65} />
+      </mesh>
+      <mesh position={[0, -0.96, 0]} receiveShadow>
+        <cylinderGeometry args={[0.78, 0.86, 0.06, 48]} />
+        <meshPhysicalMaterial color="#F7EFE6" roughness={0.24} clearcoat={0.5} />
+      </mesh>
+
       {/* 3D Leader Lines connecting cut faces to callout badges */}
-      <LeaderLine from={cutFaceAnchors.l5} to={labelL5Pos} color="#FF3366" />
-      <LeaderLine from={cutFaceAnchors.l4} to={labelL4Pos} color="#A0C4FF" />
+      <LeaderLine from={cutFaceAnchors.l5} to={labelL5Pos} color="#ED3995" />
+      <LeaderLine from={cutFaceAnchors.l4} to={labelL4Pos} color="#5ECAE7" />
       {(gelee !== "none" || isDaily) && (
-        <LeaderLine from={cutFaceAnchors.l3} to={labelL3Pos} color="#E6194B" />
+        <LeaderLine from={cutFaceAnchors.l3} to={labelL3Pos} color="#D91E5B" />
       )}
-      <LeaderLine from={cutFaceAnchors.l2} to={labelL2Pos} color="#DAA520" />
+      <LeaderLine from={cutFaceAnchors.l2} to={labelL2Pos} color="#C59B27" />
       <LeaderLine from={cutFaceAnchors.l1} to={labelL1Pos} color="#B07D4F" />
 
-      {/* Render Shape-Aware Cutaway Mesh */}
+      {/* Render Shape-Aware Solid Watertight Cutaway Mesh */}
       {shape === "rectangle" ? (
         // RECTANGULAR BAROQUE ACCURATE 3/4 L-SHAPED CUTAWAY (Front-Right Quadrant Open)
         <group>
@@ -2275,8 +2330,7 @@ export function FullCrossSectionCutaway({
             <meshPhysicalMaterial color={frostingColor} roughness={0.3} />
           </mesh>
 
-          {/* 5 INTERNAL LAYERS: Each composed of Back-Half + Front-Left Quadrant */}
-          {/* L1: Base Crunch */}
+          {/* 5 INTERNAL LAYERS */}
           <mesh position={[0, -0.45, -0.55]} castShadow>
             <boxGeometry args={[3.0, 0.1, 1.1]} />
             <meshStandardMaterial color="#B07D4F" roughness={0.9} />
@@ -2286,7 +2340,6 @@ export function FullCrossSectionCutaway({
             <meshStandardMaterial color="#B07D4F" roughness={0.9} />
           </mesh>
 
-          {/* L2: Sponge */}
           <mesh position={[0, -0.27, -0.55]} castShadow>
             <boxGeometry args={[3.0, 0.26, 1.1]} />
             <meshPhysicalMaterial
@@ -2306,7 +2359,6 @@ export function FullCrossSectionCutaway({
             />
           </mesh>
 
-          {/* L3: Compote Gelée */}
           {gelee !== "none" && (
             <>
               <mesh position={[0, -0.08, -0.55]} castShadow>
@@ -2328,7 +2380,6 @@ export function FullCrossSectionCutaway({
             </>
           )}
 
-          {/* L4: Mousse */}
           <mesh position={[0, 0.11, -0.55]} castShadow>
             <boxGeometry args={[3.0, 0.26, 1.1]} />
             <meshStandardMaterial color={mousseObj?.color || "#FFFDF5"} roughness={0.4} />
@@ -2338,7 +2389,6 @@ export function FullCrossSectionCutaway({
             <meshStandardMaterial color={mousseObj?.color || "#FFFDF5"} roughness={0.4} />
           </mesh>
 
-          {/* L5: Top Layer */}
           <mesh position={[0, 0.38, -0.55]} castShadow>
             <boxGeometry args={[3.0, 0.24, 1.1]} />
             <meshPhysicalMaterial color={frostingColor} roughness={0.3} />
@@ -2348,33 +2398,33 @@ export function FullCrossSectionCutaway({
             <meshPhysicalMaterial color={frostingColor} roughness={0.3} />
           </mesh>
 
-          {/* Extracted Floating Cutaway Slice in Front-Right */}
-          <group position={[0.75, 0.18, 0.75]}>
+          {/* Extracted Cutaway Slice Seated on Gold Board */}
+          <group position={[0.78, 0, 0.65]}>
             <mesh position={[0, -0.45, 0]} castShadow>
-              <boxGeometry args={[1.3, 0.1, 0.9]} />
+              <boxGeometry args={[1.25, 0.1, 0.88]} />
               <meshStandardMaterial color="#B07D4F" roughness={0.9} />
             </mesh>
             <mesh position={[0, -0.27, 0]} castShadow>
-              <boxGeometry args={[1.3, 0.26, 0.9]} />
+              <boxGeometry args={[1.25, 0.26, 0.88]} />
               <meshPhysicalMaterial color={spongeObj?.color || "#F7E7B4"} roughness={0.88} />
             </mesh>
             {gelee !== "none" && (
               <mesh position={[0, -0.08, 0]} castShadow>
-                <boxGeometry args={[1.3, 0.12, 0.9]} />
+                <boxGeometry args={[1.25, 0.12, 0.88]} />
                 <meshPhysicalMaterial color={geleeObj?.color || "#B8002E"} roughness={0.1} />
               </mesh>
             )}
             <mesh position={[0, 0.11, 0]} castShadow>
-              <boxGeometry args={[1.3, 0.26, 0.9]} />
+              <boxGeometry args={[1.25, 0.26, 0.88]} />
               <meshStandardMaterial color={mousseObj?.color || "#FFFDF5"} roughness={0.4} />
             </mesh>
             <mesh position={[0, 0.38, 0]} castShadow>
-              <boxGeometry args={[1.3, 0.24, 0.9]} />
+              <boxGeometry args={[1.25, 0.24, 0.88]} />
               <meshPhysicalMaterial color={frostingColor} roughness={0.3} />
             </mesh>
           </group>
 
-          {/* 4 Wooden Dowels Ø6mm with Front-Right dowel exposed in cutaway */}
+          {/* 4 Wooden Dowels Ø6mm */}
           <group>
             {[
               [0.55, 0, 0.45],
@@ -2388,28 +2438,27 @@ export function FullCrossSectionCutaway({
               </mesh>
             ))}
             <Html position={[0.55, -0.58, 0.45]} center>
-              <div className="bg-amber-900/95 backdrop-blur-md text-amber-100 px-2 py-0.5 rounded-lg border border-amber-400 shadow-md text-[8.5px] font-bold whitespace-nowrap animate-pulse">
-                4x Trụ Dowel Gỗ Ø6mm (Gia Cố Kết Cấu)
+              <div className="bg-[#544013]/95 backdrop-blur-md text-[#FFF9F5] px-2.5 py-0.5 rounded-lg border border-[#FAF076]/50 shadow-md text-[8.5px] font-bold whitespace-nowrap">
+                4x Trụ Dowel Gỗ Ø6mm
               </div>
             </Html>
           </group>
         </group>
       ) : shape === "heart" ? (
-        // HEART SHAPE-ACCURATE CUTAWAY (Left Lobe Intact, Right Sliced & Floating)
+        // HEART SHAPE-ACCURATE CUTAWAY (Left Lobe Intact + Right Lobe Grounded on Side)
         <group>
-          {/* Left Lobe 5 Layers along X=0 sagittal cut face */}
-          <mesh geometry={heartL5} position={[0, 0.50, 0]} castShadow receiveShadow>
-            <meshPhysicalMaterial color={frostingColor} roughness={0.3} />
+          <mesh geometry={heartL5} position={[0, 0.26, 0]} castShadow receiveShadow>
+            <meshPhysicalMaterial color={frostingColor} roughness={0.3} clearcoat={0.2} />
           </mesh>
-          <mesh geometry={heartL4} position={[0, 0.26, 0]} castShadow receiveShadow>
+          <mesh geometry={heartL4} position={[0, 0.0, 0]} castShadow receiveShadow>
             <meshStandardMaterial color={mousseObj?.color || "#FFFDF5"} roughness={0.4} />
           </mesh>
           {gelee !== "none" && (
-            <mesh geometry={heartL3} position={[0, 0.0, 0]} castShadow receiveShadow>
+            <mesh geometry={heartL3} position={[0, -0.12, 0]} castShadow receiveShadow>
               <meshPhysicalMaterial color={geleeObj?.color || "#B8002E"} roughness={0.1} transmission={0.4} />
             </mesh>
           )}
-          <mesh geometry={heartL2} position={[0, -0.12, 0]} castShadow receiveShadow>
+          <mesh geometry={heartL2} position={[0, -0.38, 0]} castShadow receiveShadow>
             <meshPhysicalMaterial
               color={spongeObj?.color || "#F7E7B4"}
               roughness={0.88}
@@ -2417,18 +2466,37 @@ export function FullCrossSectionCutaway({
               bumpScale={0.035}
             />
           </mesh>
-          <mesh geometry={heartL1} position={[0, -0.38, 0]} castShadow receiveShadow>
+          <mesh geometry={heartL1} position={[0, -0.48, 0]} castShadow receiveShadow>
             <meshStandardMaterial color="#B07D4F" roughness={0.9} />
           </mesh>
 
-          {/* Extracted Floating Right Lobe */}
-          <group position={[0.65, 0.68, 0.25]}>
-            <mesh geometry={heartFloatingSlice} castShadow receiveShadow>
-              <meshPhysicalMaterial color={frostingColor} roughness={0.3} transmission={0.06} />
+          {/* Pulled-out Right Half on Cake Board (5 solid layers!) */}
+          <group position={[0.42, 0, 0.32]} rotation={[0, -0.22, 0]}>
+            <mesh geometry={heartR5} position={[0, 0.26, 0]} castShadow receiveShadow>
+              <meshPhysicalMaterial color={frostingColor} roughness={0.3} clearcoat={0.2} />
+            </mesh>
+            <mesh geometry={heartR4} position={[0, 0.0, 0]} castShadow receiveShadow>
+              <meshStandardMaterial color={mousseObj?.color || "#FFFDF5"} roughness={0.4} />
+            </mesh>
+            {gelee !== "none" && (
+              <mesh geometry={heartR3} position={[0, -0.12, 0]} castShadow receiveShadow>
+                <meshPhysicalMaterial color={geleeObj?.color || "#B8002E"} roughness={0.1} transmission={0.4} />
+              </mesh>
+            )}
+            <mesh geometry={heartR2} position={[0, -0.38, 0]} castShadow receiveShadow>
+              <meshPhysicalMaterial
+                color={spongeObj?.color || "#F7E7B4"}
+                roughness={0.88}
+                bumpMap={crumbBumpMap || undefined}
+                bumpScale={0.035}
+              />
+            </mesh>
+            <mesh geometry={heartR1} position={[0, -0.48, 0]} castShadow receiveShadow>
+              <meshStandardMaterial color="#B07D4F" roughness={0.9} />
             </mesh>
           </group>
 
-          {/* 4 Wooden Dowels in Heart Structure */}
+          {/* 4 Wooden Dowels */}
           <group>
             {[
               [0, 0, 0.15],
@@ -2441,41 +2509,21 @@ export function FullCrossSectionCutaway({
                 <meshStandardMaterial color="#D2A679" roughness={0.65} metalness={0.05} />
               </mesh>
             ))}
-            <Html position={[0, -0.58, 0.15]} center>
-              <div className="bg-amber-900/95 backdrop-blur-md text-amber-100 px-2 py-0.5 rounded-lg border border-amber-400 shadow-md text-[8.5px] font-bold whitespace-nowrap animate-pulse">
-                4x Trụ Dowel Gỗ Ø6mm (Gia Cố Trái Tim)
-              </div>
-            </Html>
           </group>
         </group>
       ) : (
-        // ROUND / TIERED RADIAL CUTAWAY
+        // SOLID WATERTIGHT 270° RADIAL CUTAWAY + 5-LAYER SLICE ON BOARD
         <group>
-          {/* 3/4 Outer Frosting Shell */}
-          <mesh position={[0, 0, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[1.5, 1.5, 1.0, 64, 1, false, 0, Math.PI * 1.5]} />
-            <meshPhysicalMaterial
-              color={frostingColor}
-              roughness={finish === "mirror-glaze" ? 0.04 : finish === "velvet-spray" ? 0.85 : 0.32}
-              metalness={0.01}
-              clearcoat={finish === "mirror-glaze" ? 1.0 : 0.15}
-              bumpMap={finish === "rustic-buttercream" ? (frostingBumpMap || undefined) : undefined}
-              bumpScale={0.018}
-            />
-          </mesh>
-
-          {/* Layer 1: Base Crust */}
-          <mesh position={[0, -0.44, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[1.46, 1.46, 0.1, 64, 1, false, 0, Math.PI * 1.5]} />
+          {/* Layer 1: Base Crust (y: -0.49 to -0.39) */}
+          <mesh geometry={roundSectorShapes.l1} position={[0, -0.49, 0]} castShadow receiveShadow>
             <meshStandardMaterial
-              color={shape === "croissant" ? "#D48B38" : shape === "egg-tart" ? "#C68B59" : "#B07D4F"}
+              color={shape === "croissant" || shape === "croissant-bow" ? "#D48B38" : shape === "egg-tart" ? "#C68B59" : "#B07D4F"}
               roughness={0.9}
             />
           </mesh>
 
-          {/* Layer 2: Main Sponge / Pastry Core */}
-          <mesh position={[0, -0.26, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[1.46, 1.46, 0.26, 64, 1, false, 0, Math.PI * 1.5]} />
+          {/* Layer 2: Main Sponge / Pastry Core (y: -0.39 to -0.13) */}
+          <mesh geometry={roundSectorShapes.l2} position={[0, -0.39, 0]} castShadow receiveShadow>
             <meshPhysicalMaterial
               color={
                 shape === "cinnamon-roll"
@@ -2494,10 +2542,9 @@ export function FullCrossSectionCutaway({
             />
           </mesh>
 
-          {/* Layer 3: Compote / Swirl */}
+          {/* Layer 3: Compote / Swirl (y: -0.13 to -0.01) */}
           {(gelee !== "none" || isDaily) && (
-            <mesh position={[0, -0.07, 0]} castShadow receiveShadow>
-              <cylinderGeometry args={[1.46, 1.46, 0.12, 64, 1, false, 0, Math.PI * 1.5]} />
+            <mesh geometry={roundSectorShapes.l3} position={[0, -0.13, 0]} castShadow receiveShadow>
               <meshPhysicalMaterial
                 color={
                   shape === "cinnamon-roll"
@@ -2511,16 +2558,15 @@ export function FullCrossSectionCutaway({
                     : geleeObj?.color || "#B8002E"
                 }
                 roughness={0.1}
-                transmission={isDaily ? 0.05 : 0.4}
+                transmission={isDaily ? 0.05 : 0.42}
                 thickness={0.5}
-                clearcoat={0.8}
+                clearcoat={0.85}
               />
             </mesh>
           )}
 
-          {/* Layer 4: Mousse / Custard */}
-          <mesh position={[0, 0.12, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[1.46, 1.46, 0.26, 64, 1, false, 0, Math.PI * 1.5]} />
+          {/* Layer 4: Mousse / Custard (y: -0.01 to 0.25) */}
+          <mesh geometry={roundSectorShapes.l4} position={[0, -0.01, 0]} castShadow receiveShadow>
             <meshStandardMaterial
               color={
                 shape === "cinnamon-roll"
@@ -2533,25 +2579,53 @@ export function FullCrossSectionCutaway({
                   ? "#3D2314"
                   : mousseObj?.color || "#FFFDF5"
               }
-              roughness={0.4}
+              roughness={0.38}
             />
           </mesh>
 
-          {/* Layer 5: Top Cream / Glaze Coating */}
-          <mesh position={[0, 0.38, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[1.46, 1.46, 0.24, 64, 1, false, 0, Math.PI * 1.5]} />
-            <meshPhysicalMaterial color={frostingColor} roughness={0.3} transmission={0.05} />
+          {/* Layer 5: Outer Buttercream / Glaze Crown (y: 0.25 to 0.49) */}
+          <mesh geometry={roundSectorShapes.l5} position={[0, 0.25, 0]} castShadow receiveShadow>
+            <meshPhysicalMaterial
+              color={frostingColor}
+              roughness={finish === "mirror-glaze" ? 0.04 : finish === "velvet-spray" ? 0.85 : 0.32}
+              clearcoat={finish === "mirror-glaze" ? 1.0 : 0.18}
+              bumpMap={finish === "rustic-buttercream" ? (frostingBumpMap || undefined) : undefined}
+              bumpScale={0.018}
+            />
           </mesh>
 
-          {/* Extracted Floating Cut Wedge */}
-          <group position={[0.65, 0.18, 0.65]} rotation={[0, Math.PI * 0.25, 0]}>
-            <mesh castShadow receiveShadow>
-              <cylinderGeometry args={[1.48, 1.48, 1.0, 32, 1, false, 0, Math.PI * 0.45]} />
-              <meshPhysicalMaterial color={frostingColor} roughness={0.3} transmission={0.08} />
+          {/* Extracted 5-Layer Wedge Slice Pulled Out onto the Porcelain Stand Edge */}
+          <group position={[0.42, 0, 0.48]} rotation={[0, -0.18, 0]}>
+            <mesh geometry={roundSliceShapes.l1} position={[0, -0.49, 0]} castShadow receiveShadow>
+              <meshStandardMaterial color="#B07D4F" roughness={0.9} />
+            </mesh>
+            <mesh geometry={roundSliceShapes.l2} position={[0, -0.39, 0]} castShadow receiveShadow>
+              <meshPhysicalMaterial
+                color={spongeObj?.color || "#F7E7B4"}
+                roughness={0.88}
+                bumpMap={crumbBumpMap || undefined}
+                bumpScale={0.035}
+              />
+            </mesh>
+            {(gelee !== "none" || isDaily) && (
+              <mesh geometry={roundSliceShapes.l3} position={[0, -0.13, 0]} castShadow receiveShadow>
+                <meshPhysicalMaterial
+                  color={geleeObj?.color || "#B8002E"}
+                  roughness={0.1}
+                  transmission={0.4}
+                  clearcoat={0.85}
+                />
+              </mesh>
+            )}
+            <mesh geometry={roundSliceShapes.l4} position={[0, -0.01, 0]} castShadow receiveShadow>
+              <meshStandardMaterial color={mousseObj?.color || "#FFFDF5"} roughness={0.38} />
+            </mesh>
+            <mesh geometry={roundSliceShapes.l5} position={[0, 0.25, 0]} castShadow receiveShadow>
+              <meshPhysicalMaterial color={frostingColor} roughness={0.32} clearcoat={0.2} />
             </mesh>
           </group>
 
-          {/* 4 Central Support Dowels Ø6mm */}
+          {/* 4 Central Support Dowels Ø6mm for large/2-tier cakes */}
           {(size >= 20 || shape === "two-tier") && (
             <group>
               {[
@@ -2566,8 +2640,8 @@ export function FullCrossSectionCutaway({
                 </mesh>
               ))}
               <Html position={[0.65, 0.0, 0.65]} center>
-                <div className="bg-amber-900/95 backdrop-blur-md text-amber-100 px-2.5 py-1 rounded-lg border border-amber-400 shadow-md text-[9px] font-bold whitespace-nowrap animate-pulse">
-                  4x Trụ Dowel Gỗ Ø6mm + Đế Lót (Gia Cố Kết Cấu)
+                <div className="bg-[#544013]/95 backdrop-blur-md text-[#FFF9F5] px-2.5 py-1 rounded-lg border border-[#FAF076]/50 shadow-md text-[9px] font-bold whitespace-nowrap">
+                  4x Trụ Dowel Gỗ Ø6mm (Gia Cố Kết Cấu)
                 </div>
               </Html>
             </group>
@@ -2575,9 +2649,9 @@ export function FullCrossSectionCutaway({
         </group>
       )}
 
-      {/* Non-Overlapping Staggered Callout Badges */}
+      {/* Clean Architectural Callout Badges (no jarring pulse) */}
       <Html position={labelL5Pos} center>
-        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-wishes-pink shadow-md text-[9px] font-bold text-wishes-chocolate whitespace-nowrap animate-pulse">
+        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-[#ED3995]/30 shadow-sm text-[9px] font-bold text-[#544013] whitespace-nowrap">
           {shape === "cinnamon-roll"
             ? "L5: Warm Vanilla Icing Glaze (12mm)"
             : shape === "croissant" || shape === "croissant-bow"
@@ -2591,7 +2665,7 @@ export function FullCrossSectionCutaway({
       </Html>
 
       <Html position={labelL4Pos} center>
-        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-wishes-pink shadow-md text-[9px] font-bold text-wishes-cherry whitespace-nowrap">
+        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-[#5ECAE7]/40 shadow-sm text-[9px] font-bold text-[#544013] whitespace-nowrap">
           {shape === "cinnamon-roll"
             ? "L4: Mascarpone Cream Cheese (25mm)"
             : shape === "croissant" || shape === "croissant-bow"
@@ -2606,7 +2680,7 @@ export function FullCrossSectionCutaway({
 
       {(gelee !== "none" || isDaily) && (
         <Html position={labelL3Pos} center>
-          <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-red-300 shadow-md text-[9px] font-bold text-red-700 whitespace-nowrap">
+          <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-[#D91E5B]/30 shadow-sm text-[9px] font-bold text-[#D91E5B] whitespace-nowrap">
             {shape === "cinnamon-roll"
               ? "L3: Valrhona Cinnamon Swirl (12mm)"
               : shape === "croissant" || shape === "croissant-bow"
@@ -2621,7 +2695,7 @@ export function FullCrossSectionCutaway({
       )}
 
       <Html position={labelL2Pos} center>
-        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-yellow-300 shadow-md text-[9px] font-bold text-amber-900 whitespace-nowrap">
+        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-[#C59B27]/40 shadow-sm text-[9px] font-bold text-[#544013] whitespace-nowrap">
           {shape === "cinnamon-roll"
             ? "L2: Fluffy Cardamom Brioche (35mm)"
             : shape === "croissant" || shape === "croissant-bow"
@@ -2635,7 +2709,7 @@ export function FullCrossSectionCutaway({
       </Html>
 
       <Html position={labelL1Pos} center>
-        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-amber-500 shadow-md text-[9px] font-bold text-amber-950 whitespace-nowrap">
+        <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-[#544013]/25 shadow-sm text-[9px] font-bold text-[#544013] whitespace-nowrap">
           {shape === "croissant" || shape === "croissant-bow" || shape === "egg-tart"
             ? "L1: Crisp Flaky Butter Base (10mm)"
             : "L1: Feuilletine Crunch Base (10mm)"}

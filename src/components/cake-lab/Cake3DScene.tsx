@@ -334,13 +334,12 @@ export default function Cake3DScene({
       });
   }, [drawingState.strokes, surfaceRadius, surfaceY]);
 
-  // Subtle floating idle motion
-  useFrame((state) => {
+  // Keep cake physically grounded on pedestal (no mid-air hovering or crooked tilt)
+  useFrame(() => {
     if (!cakeGroupRef.current || isCutawayMode) return;
-    const t = state.clock.getElapsedTime();
-    cakeGroupRef.current.position.y = -0.2 + Math.sin(t * 1.2) * 0.025;
-    cakeGroupRef.current.rotation.x = 0.018 + Math.sin(t * 0.8) * 0.002;
-    cakeGroupRef.current.rotation.z = -0.015 + Math.cos(t * 0.7) * 0.002;
+    cakeGroupRef.current.position.y = -0.1;
+    cakeGroupRef.current.rotation.x = 0;
+    cakeGroupRef.current.rotation.z = 0;
   });
 
   // Backward compatibility: If no accessories in array but old toppings boolean is present
@@ -574,15 +573,44 @@ export default function Cake3DScene({
     <group
       ref={cakeGroupRef}
       scale={groupScale}
-      position={[0, -0.2, 0]}
-      rotation={[0.018, 0, -0.015]}
+      position={[0, -0.1, 0]}
+      rotation={[0, 0, 0]}
       onClick={(e) => {
-        if (onCakeClick) {
+        if (onCakeClick && cakeGroupRef.current) {
           e.stopPropagation();
-          onCakeClick([e.point.x, surfaceY, e.point.z]);
+          const localPt = cakeGroupRef.current.worldToLocal(e.point.clone());
+          const maxR = surfaceRadius * 0.85;
+          const dist = Math.hypot(localPt.x, localPt.z);
+          const clampRatio = dist > maxR && dist > 0 ? maxR / dist : 1;
+          onCakeClick([localPt.x * clampRatio, surfaceY, localPt.z * clampRatio]);
         }
       }}
     >
+      {/* Grounded Gold Cake Board & Porcelain Pedestal */}
+      <mesh
+        position={[0, isCelebrationCake ? -0.52 : -0.34, 0]}
+        receiveShadow
+        castShadow
+      >
+        <cylinderGeometry args={[1.64, 1.68, 0.04, 64]} />
+        <meshStandardMaterial color="#E5C158" metalness={0.55} roughness={0.28} />
+      </mesh>
+      <mesh
+        position={[0, isCelebrationCake ? -0.58 : -0.4, 0]}
+        receiveShadow
+        castShadow
+      >
+        <cylinderGeometry args={[1.76, 1.72, 0.08, 64]} />
+        <meshPhysicalMaterial color="#FFFDF9" roughness={0.16} clearcoat={0.8} />
+      </mesh>
+      <mesh position={[0, isCelebrationCake ? -0.78 : -0.6, 0]} castShadow>
+        <cylinderGeometry args={[0.42, 0.58, 0.34, 32]} />
+        <meshPhysicalMaterial color="#FFFDF9" roughness={0.2} clearcoat={0.65} />
+      </mesh>
+      <mesh position={[0, isCelebrationCake ? -0.96 : -0.78, 0]} receiveShadow>
+        <cylinderGeometry args={[0.78, 0.86, 0.06, 48]} />
+        <meshPhysicalMaterial color="#F7EFE6" roughness={0.24} clearcoat={0.5} />
+      </mesh>
       {/* 1. MAIN PASTRY BODIES (10 DISTINCT SHAPES) */}
 
       {shape === "round" && (

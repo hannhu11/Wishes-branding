@@ -56,7 +56,7 @@ export default function Navbar() {
             {tickerPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
           </button>
           <WishesStarIcon size={12} className="text-[#FAF076]" />
-          <span>ANIMAL PARTY V2</span>
+          <span>THE LITTLE TOY HOUSE</span>
         </div>
       </div>
 
