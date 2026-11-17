@@ -98,16 +98,16 @@ export default function Colophon() {
             © 2026 WISHES Boutique Pastry • Graduation Capstone GFA26GD60 (V2 Spatial Toyhouse Edition)
           </p>
           <div className="flex flex-wrap items-center gap-5">
-            <Link href="/" className="hover:text-[#FFF9F5] transition-colors">
+            <Link href="/" prefetch={false} className="hover:text-[#FFF9F5] transition-colors">
               Trang Chủ
             </Link>
-            <Link href="/#menu" className="hover:text-[#FFF9F5] transition-colors">
+            <Link href="/#menu" prefetch={false} className="hover:text-[#FFF9F5] transition-colors">
               42 Lookbook
             </Link>
-            <Link href="/cake-lab" className="hover:text-[#FFF9F5] transition-colors">
+            <Link href="/cake-lab" prefetch={false} className="hover:text-[#FFF9F5] transition-colors">
               3D Cake Lab
             </Link>
-            <Link href="/packaging" className="hover:text-[#FFF9F5] transition-colors">
+            <Link href="/packaging" prefetch={false} className="hover:text-[#FFF9F5] transition-colors">
               Bao Bì 3D
             </Link>
             <a href="/v1/" className="text-[#FAF076]/75 hover:text-[#FAF076] transition-colors">

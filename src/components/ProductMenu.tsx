@@ -279,6 +279,7 @@ export default function ProductMenu() {
                     <div className="flex items-center gap-1.5">
                       <Link
                         href={`/cake-lab/?preset=${encodeURIComponent(preset.id)}`}
+                        prefetch={false}
                         className="p-2 rounded-full bg-[#FFF9F5] hover:bg-[#5ECAE7] text-[#544013] hover:text-white border border-[#544013]/12 hover:border-[#5ECAE7] transition-colors"
                         title="Tùy biến mẫu này trong Phòng 3D Cake Lab"
                         aria-label={`Tùy biến 3D ${preset.title}`}

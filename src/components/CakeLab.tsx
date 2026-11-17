@@ -872,7 +872,7 @@ export default function CakeLab() {
             Chuyển Đổi Chế Độ Vật Liệu 3D:
           </span>
         </div>
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setActiveHunyuanModelId(null)}

@@ -32,8 +32,8 @@ const MASCOT_MODELS = [
     role: "The Cool Trendsetter",
     color: "#ED3995",
     url: "/models/v2/mascot-cat-y2k.glb",
-    pos: [-1.65, 0.15, 0.25] as [number, number, number],
-    rotY: 0.38,
+    pos: [-1.18, 0.15, 0.22] as [number, number, number],
+    rotY: 0.34,
   },
   {
     id: "puppy",
@@ -41,8 +41,8 @@ const MASCOT_MODELS = [
     role: "The Loyal Bestie",
     color: "#5ECAE7",
     url: "/models/v2/mascot-puppy-bow.glb",
-    pos: [-0.55, 0.15, 0.65] as [number, number, number],
-    rotY: 0.14,
+    pos: [-0.38, 0.15, 0.56] as [number, number, number],
+    rotY: 0.12,
   },
   {
     id: "bunny",
@@ -50,8 +50,8 @@ const MASCOT_MODELS = [
     role: "The Sweet Dreamer",
     color: "#E188B7",
     url: "/models/v2/mascot-bunny-cream.glb",
-    pos: [0.58, 0.15, 0.62] as [number, number, number],
-    rotY: -0.16,
+    pos: [0.42, 0.15, 0.54] as [number, number, number],
+    rotY: -0.14,
   },
   {
     id: "bear",
@@ -59,8 +59,8 @@ const MASCOT_MODELS = [
     role: "The Cozy Hugger",
     color: "#CBDB2C",
     url: "/models/v2/mascot-bear-blanket.glb",
-    pos: [1.65, 0.15, 0.22] as [number, number, number],
-    rotY: -0.38,
+    pos: [1.18, 0.15, 0.2] as [number, number, number],
+    rotY: -0.34,
   },
 ];
 
@@ -444,6 +444,7 @@ export default function ToyhouseScrollytelling() {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef<number>(0);
   const [activeChapter, setActiveChapter] = useState<number>(1);
+  const [railVisible, setRailVisible] = useState<boolean>(true);
   const [chapter1Weight, setChapter1Weight] = useState<number>(1);
   const [selectedMascot, setSelectedMascot] = useState<string>("cat");
   const [candleLit, setCandleLit] = useState<boolean>(true);
@@ -465,6 +466,11 @@ export default function ToyhouseScrollytelling() {
           start: "top top",
           end: "bottom bottom",
           scrub: 0.6,
+          onToggle: (self) => {
+            setRailVisible(self.isActive);
+          },
+          onLeave: () => setRailVisible(false),
+          onEnterBack: () => setRailVisible(true),
           onUpdate: (self) => {
             const p = self.progress;
             scrollProgressRef.current = p;
@@ -569,7 +575,9 @@ export default function ToyhouseScrollytelling() {
       {/* Right-Edge Minimalist Architectural Chapter Rail (01 - 04) */}
       <aside
         aria-label="Điều hướng chương"
-        className="hidden xl:flex fixed right-7 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-3"
+        className={`hidden xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-2.5 p-2.5 rounded-2xl bg-[#FFF9F5]/85 backdrop-blur-xs border border-[#544013]/10 transition-opacity duration-300 ${
+          railVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
       >
         {chapters.map((ch, idx) => {
           const isAct = activeChapter === idx + 1;
@@ -611,7 +619,7 @@ export default function ToyhouseScrollytelling() {
           <Canvas
             shadows
             dpr={[1, 1.75]}
-            camera={{ position: [0, 1.15, 5.4], fov: 36 }}
+            camera={{ position: [0, 1.15, 5.85], fov: 36 }}
             gl={{ antialias: true, alpha: true }}
           >
             <ambientLight intensity={0.95} color="#FFF9F5" />
@@ -737,6 +745,7 @@ export default function ToyhouseScrollytelling() {
 
               <Link
                 href="/cake-lab"
+                prefetch={false}
                 className="px-6 py-3.5 rounded-full bg-white hover:bg-[#5ECAE7] text-[#544013] hover:text-white border border-[#544013]/15 hover:border-[#5ECAE7] text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-all"
               >
                 <WishesCakeIcon size={16} />
@@ -1001,6 +1010,7 @@ export default function ToyhouseScrollytelling() {
             <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Link
                 href="/cake-lab"
+                prefetch={false}
                 className="group p-5 rounded-3xl bg-white border border-[#544013]/12 hover:border-[#ED3995] transition-all shadow-xs hover:shadow-md flex flex-col justify-between"
               >
                 <div>
@@ -1025,6 +1035,7 @@ export default function ToyhouseScrollytelling() {
 
               <Link
                 href="/packaging"
+                prefetch={false}
                 className="group p-5 rounded-3xl bg-white border border-[#544013]/12 hover:border-[#5ECAE7] transition-all shadow-xs hover:shadow-md flex flex-col justify-between"
               >
                 <div>

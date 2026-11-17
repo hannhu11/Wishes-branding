@@ -88,6 +88,7 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch={false}
                 className="hover:text-[#ED3995] transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-[#ED3995] hover:after:w-full after:transition-all after:duration-200"
               >
                 {link.label}
@@ -99,6 +100,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             <Link
               href="/packaging"
+              prefetch={false}
               className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#5ECAE7]/50 bg-[#5ECAE7]/10 hover:bg-[#5ECAE7] text-[#544013] hover:text-white text-[11px] font-bold transition-all"
               title="Khám phá Hộp Ngôi Nhà 3D"
             >
@@ -124,6 +126,7 @@ export default function Navbar() {
             <div className="hidden sm:flex items-center">
               <Link
                 href="/cake-lab"
+                prefetch={false}
                 className="px-4 py-2 rounded-full bg-[#ED3995] hover:bg-[#d62880] text-white text-xs font-bold flex items-center gap-1.5 shadow-[0_6px_20px_rgba(237,57,149,0.3)] transition-all hover:-translate-y-0.5"
               >
                 <WishesCakeIcon size={15} className="text-white" />
