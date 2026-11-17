@@ -2174,35 +2174,35 @@ export function FullCrossSectionCutaway({
     shape === "cookie" ||
     shape === "cookie-bear";
 
-  // Clean non-overlapping architectural HUD badge positions
-  const labelL5Pos: [number, number, number] = [1.56, 0.52, 0.2];
-  const labelL4Pos: [number, number, number] = [1.56, 0.25, 0.2];
-  const labelL3Pos: [number, number, number] = [1.56, -0.02, 0.2];
-  const labelL2Pos: [number, number, number] = [1.56, -0.28, 0.2];
-  const labelL1Pos: [number, number, number] = [1.56, -0.52, 0.2];
+  // Clean non-overlapping architectural HUD badge positions (framed cleanly inside viewport)
+  const labelL5Pos: [number, number, number] = [1.66, 0.56, 0.15];
+  const labelL4Pos: [number, number, number] = [1.66, 0.28, 0.15];
+  const labelL3Pos: [number, number, number] = [1.66, 0.0, 0.15];
+  const labelL2Pos: [number, number, number] = [1.66, -0.28, 0.15];
+  const labelL1Pos: [number, number, number] = [1.66, -0.56, 0.15];
 
-  // Leader line anchor coordinates on the visible cut face
+  // Leader line anchor coordinates on the visible front-facing cut face
   const cutFaceAnchors = useMemo(() => {
     if (shape === "heart") {
       return {
-        l5: [0.01, 0.38, 0.25] as [number, number, number],
-        l4: [0.01, 0.13, 0.25] as [number, number, number],
-        l3: [0.01, -0.06, 0.25] as [number, number, number],
-        l2: [0.01, -0.25, 0.25] as [number, number, number],
-        l1: [0.01, -0.43, 0.25] as [number, number, number],
+        l5: [0.02, 0.38, 0.12] as [number, number, number],
+        l4: [0.02, 0.13, 0.12] as [number, number, number],
+        l3: [0.02, -0.06, 0.12] as [number, number, number],
+        l2: [0.02, -0.25, 0.12] as [number, number, number],
+        l1: [0.02, -0.43, 0.12] as [number, number, number],
       };
     }
-    // Rectangle or radial round cut face
+    // Rectangle or radial round cut face (+x cut face visible from [2.85, 1.45, 3.95])
     return {
-      l5: [0.72, 0.38, 0.01] as [number, number, number],
-      l4: [0.72, 0.11, 0.01] as [number, number, number],
-      l3: [0.72, -0.08, 0.01] as [number, number, number],
-      l2: [0.72, -0.27, 0.01] as [number, number, number],
-      l1: [0.72, -0.45, 0.01] as [number, number, number],
+      l5: [0.88, 0.37, 0.01] as [number, number, number],
+      l4: [0.88, 0.12, 0.01] as [number, number, number],
+      l3: [0.88, -0.07, 0.01] as [number, number, number],
+      l2: [0.88, -0.26, 0.01] as [number, number, number],
+      l1: [0.88, -0.44, 0.01] as [number, number, number],
     };
   }, [shape]);
 
-  // Watertight 270° Sector ExtrudeGeometry for solid round radial cutaway + 5-layer 45° slice
+  // Watertight 270° Sector ExtrudeGeometry for solid round radial cutaway (front-right +x/+z quadrant open)
   const { roundSectorShapes, roundSliceShapes, heartL1, heartL2, heartL3, heartL4, heartL5, heartR1, heartR2, heartR3, heartR4, heartR5 } = useMemo(() => {
     const makeSector = (r: number, startAngle: number, endAngle: number, height: number) => {
       const s = new THREE.Shape();
@@ -2214,10 +2214,10 @@ export function FullCrossSectionCutaway({
       return g;
     };
 
-    const roundBodyStart = Math.PI * 0.5;
-    const roundBodyEnd = Math.PI * 2.0; // 270° solid body leaving front-right 90° open
-    const sliceStart = 0;
-    const sliceEnd = Math.PI * 0.38;
+    const roundBodyStart = 0;
+    const roundBodyEnd = Math.PI * 1.5; // 270° solid body leaving front-right (+x,+z) quadrant [1.5π, 2π] open!
+    const sliceStart = Math.PI * 1.58;
+    const sliceEnd = Math.PI * 1.92;
 
     const roundSectorShapes = {
       l1: makeSector(1.48, roundBodyStart, roundBodyEnd, 0.1),
@@ -2228,11 +2228,11 @@ export function FullCrossSectionCutaway({
     };
 
     const roundSliceShapes = {
-      l1: makeSector(1.44, sliceStart, sliceEnd, 0.1),
-      l2: makeSector(1.44, sliceStart, sliceEnd, 0.26),
-      l3: makeSector(1.44, sliceStart, sliceEnd, 0.12),
-      l4: makeSector(1.44, sliceStart, sliceEnd, 0.26),
-      l5: makeSector(1.46, sliceStart, sliceEnd, 0.24),
+      l1: makeSector(1.26, sliceStart, sliceEnd, 0.1),
+      l2: makeSector(1.26, sliceStart, sliceEnd, 0.26),
+      l3: makeSector(1.26, sliceStart, sliceEnd, 0.12),
+      l4: makeSector(1.26, sliceStart, sliceEnd, 0.26),
+      l5: makeSector(1.28, sliceStart, sliceEnd, 0.24),
     };
 
     const shapeL = new THREE.Shape();
@@ -2398,54 +2398,56 @@ export function FullCrossSectionCutaway({
             <meshPhysicalMaterial color={frostingColor} roughness={0.3} />
           </mesh>
 
-          {/* Extracted Cutaway Slice Seated on Gold Board */}
-          <group position={[0.78, 0, 0.65]}>
+          {/* Extracted Cutaway Slice Seated Cleanly on Gold Board */}
+          <group position={[0.68, 0, 0.54]}>
             <mesh position={[0, -0.45, 0]} castShadow>
-              <boxGeometry args={[1.25, 0.1, 0.88]} />
+              <boxGeometry args={[1.08, 0.1, 0.78]} />
               <meshStandardMaterial color="#B07D4F" roughness={0.9} />
             </mesh>
             <mesh position={[0, -0.27, 0]} castShadow>
-              <boxGeometry args={[1.25, 0.26, 0.88]} />
+              <boxGeometry args={[1.08, 0.26, 0.78]} />
               <meshPhysicalMaterial color={spongeObj?.color || "#F7E7B4"} roughness={0.88} />
             </mesh>
             {gelee !== "none" && (
               <mesh position={[0, -0.08, 0]} castShadow>
-                <boxGeometry args={[1.25, 0.12, 0.88]} />
+                <boxGeometry args={[1.08, 0.12, 0.78]} />
                 <meshPhysicalMaterial color={geleeObj?.color || "#B8002E"} roughness={0.1} />
               </mesh>
             )}
             <mesh position={[0, 0.11, 0]} castShadow>
-              <boxGeometry args={[1.25, 0.26, 0.88]} />
+              <boxGeometry args={[1.08, 0.26, 0.78]} />
               <meshStandardMaterial color={mousseObj?.color || "#FFFDF5"} roughness={0.4} />
             </mesh>
             <mesh position={[0, 0.38, 0]} castShadow>
-              <boxGeometry args={[1.25, 0.24, 0.88]} />
+              <boxGeometry args={[1.08, 0.24, 0.78]} />
               <meshPhysicalMaterial color={frostingColor} roughness={0.3} />
             </mesh>
           </group>
 
-          {/* 4 Wooden Dowels Ø6mm */}
+          {/* 4 Wooden Dowels Ø6mm (only on >=20cm structural cakes) */}
+          {size >= 20 && (
           <group>
             {[
-              [0.55, 0, 0.45],
               [-0.55, 0, 0.45],
               [-0.55, 0, -0.45],
               [0.55, 0, -0.45],
+              [-0.1, 0, -0.15],
             ].map((pos, idx) => (
               <mesh key={`rect-dowel-${idx}`} position={pos as [number, number, number]} castShadow>
                 <cylinderGeometry args={[0.045, 0.045, 0.92, 16]} />
                 <meshStandardMaterial color="#D2A679" roughness={0.65} />
               </mesh>
             ))}
-            <Html position={[0.55, -0.58, 0.45]} center>
+            <Html position={[-0.55, -0.58, 0.45]} center>
               <div className="bg-[#544013]/95 backdrop-blur-md text-[#FFF9F5] px-2.5 py-0.5 rounded-lg border border-[#FAF076]/50 shadow-md text-[8.5px] font-bold whitespace-nowrap">
                 4x Trụ Dowel Gỗ Ø6mm
               </div>
             </Html>
           </group>
+          )}
         </group>
       ) : shape === "heart" ? (
-        // HEART SHAPE-ACCURATE CUTAWAY (Left Lobe Intact + Right Lobe Grounded on Side)
+        // HEART SHAPE-ACCURATE CUTAWAY (Left Lobe Intact + Right Lobe Grounded Inside Board)
         <group>
           <mesh geometry={heartL5} position={[0, 0.26, 0]} castShadow receiveShadow>
             <meshPhysicalMaterial color={frostingColor} roughness={0.3} clearcoat={0.2} />
@@ -2470,8 +2472,8 @@ export function FullCrossSectionCutaway({
             <meshStandardMaterial color="#B07D4F" roughness={0.9} />
           </mesh>
 
-          {/* Pulled-out Right Half on Cake Board (5 solid layers!) */}
-          <group position={[0.42, 0, 0.32]} rotation={[0, -0.22, 0]}>
+          {/* Pulled-out Right Half Seated Cleanly on Gold Cake Board (5 solid layers!) */}
+          <group position={[0.26, 0, 0.22]} scale={[0.92, 1, 0.92]} rotation={[0, -0.16, 0]}>
             <mesh geometry={heartR5} position={[0, 0.26, 0]} castShadow receiveShadow>
               <meshPhysicalMaterial color={frostingColor} roughness={0.3} clearcoat={0.2} />
             </mesh>
@@ -2496,13 +2498,14 @@ export function FullCrossSectionCutaway({
             </mesh>
           </group>
 
-          {/* 4 Wooden Dowels */}
+          {/* 4 Wooden Dowels (only when >= 20cm) */}
+          {size >= 20 && (
           <group>
             {[
-              [0, 0, 0.15],
-              [-0.45, 0, 0.45],
-              [-0.45, 0, -0.15],
-              [0.45, 0, 0.45],
+              [-0.52, 0, 0.15],
+              [-0.45, 0, -0.25],
+              [-0.25, 0, 0.25],
+              [-0.68, 0, -0.05],
             ].map((pos, idx) => (
               <mesh key={`heart-dowel-${idx}`} position={pos as [number, number, number]} castShadow>
                 <cylinderGeometry args={[0.045, 0.045, 0.92, 16]} />
@@ -2510,6 +2513,7 @@ export function FullCrossSectionCutaway({
               </mesh>
             ))}
           </group>
+          )}
         </group>
       ) : (
         // SOLID WATERTIGHT 270° RADIAL CUTAWAY + 5-LAYER SLICE ON BOARD
@@ -2594,8 +2598,8 @@ export function FullCrossSectionCutaway({
             />
           </mesh>
 
-          {/* Extracted 5-Layer Wedge Slice Pulled Out onto the Porcelain Stand Edge */}
-          <group position={[0.42, 0, 0.48]} rotation={[0, -0.18, 0]}>
+          {/* Extracted 5-Layer Wedge Slice Pulled Out Cleanly Inside Gold Board */}
+          <group position={[0.24, 0, 0.24]} rotation={[0, -0.06, 0]}>
             <mesh geometry={roundSliceShapes.l1} position={[0, -0.49, 0]} castShadow receiveShadow>
               <meshStandardMaterial color="#B07D4F" roughness={0.9} />
             </mesh>

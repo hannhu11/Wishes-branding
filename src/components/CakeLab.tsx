@@ -473,14 +473,14 @@ function CameraRig({
     transitionStartRef.current = performance.now();
 
     if (isCutawayMode) {
-      targetCamPos.current.set(2.85, 1.45, 3.95);
-      targetLookAt.current.set(0.2, -0.05, 0);
+      targetCamPos.current.set(3.55, 1.68, 4.85);
+      targetLookAt.current.set(0.55, -0.05, 0);
     } else if (activeStep === 1) {
       targetCamPos.current.set(0, 1.9, 4.7);
       targetLookAt.current.set(0, -0.1, 0);
     } else if (activeStep === 2) {
-      targetCamPos.current.set(2.85, 1.45, 3.95);
-      targetLookAt.current.set(0.2, -0.05, 0);
+      targetCamPos.current.set(3.55, 1.68, 4.85);
+      targetLookAt.current.set(0.55, -0.05, 0);
     } else if (activeStep === 3 || activeStep === 4) {
       targetCamPos.current.set(0, 2.1, 4.1);
       targetLookAt.current.set(0, 0.0, 0);
@@ -1093,11 +1093,11 @@ export default function CakeLab() {
                     preserveDrawingBuffer: true,
                     powerPreference: "high-performance",
                     toneMapping: THREE.ACESFilmicToneMapping,
-                    toneMappingExposure: 0.94,
+                    toneMappingExposure: 0.88,
                   }}
                   dpr={typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 1.35) : 1}
                 >
-                  <ambientLight intensity={0.35} color="#FFF8F0" />
+                  <ambientLight intensity={0.28} color="#FFF8F0" />
                   <directionalLight
                     position={[4, 7, 5]}
                     intensity={1.15}
@@ -1194,43 +1194,62 @@ export default function CakeLab() {
 
             {/* Bottom Specs Indicator */}
             <div className="flex items-center justify-between z-10">
-              <div className="px-3 py-1 rounded-full bg-white/85 text-[10px] font-bold text-wishes-chocolate shadow-sm flex items-center gap-2">
-                <Ruler className="w-3 h-3 text-wishes-cherry" />
-                <span>
-                  Ø {size * 10}mm × Cao 110mm |{" "}
-                  {shape === "round"
-                    ? "Tròn Cổ Điển"
-                    : shape === "heart"
-                    ? "Trái Tim Wonky"
-                    : shape === "rectangle"
-                    ? "Chữ Nhật Baroque"
-                    : shape === "two-tier"
-                    ? "2 Tầng Cung Đình"
-                    : shape === "cat-y2k"
-                    ? "Mèo Ngầu Y2K"
-                    : shape === "puppy-bow"
-                    ? "Cún Tai Dài Đính Nơ"
-                    : shape === "bunny-bow"
-                    ? "Thỏ Tai Dài Harajuku"
-                    : shape === "bear-face"
-                    ? "Gấu Bento Hàn Quốc"
-                    : shape === "cinnamon-roll"
-                    ? "Quế Cuộn Kem Chảy"
-                    : shape === "croissant" || shape === "croissant-bow"
-                    ? "Croissant Bơ Pháp"
-                    : shape === "egg-tart"
-                    ? "Tart Trứng Custard"
-                    : "Bánh Quy Gấu"}
-                </span>
-              </div>
+              {activeHunyuanModelId ? (
+                (() => {
+                  const activeHunyuan = HUNYUAN_3D_MODELS.find((m) => m.id === activeHunyuanModelId);
+                  return (
+                    <>
+                      <div className="px-3 py-1 rounded-full bg-white/85 text-[10px] font-bold text-wishes-chocolate shadow-sm flex items-center gap-2">
+                        <Ruler className="w-3 h-3 text-wishes-cherry" />
+                        <span>{activeHunyuan ? `${activeHunyuan.label} • ${activeHunyuan.category}` : "Wishes 3D Sculpture"}</span>
+                      </div>
+                      <div className="px-3 py-1 rounded-full bg-white/85 text-[10px] font-bold text-wishes-cherry shadow-sm flex items-center gap-1.5">
+                        <span>Bơ Pháp Échiré AOP</span>
+                      </div>
+                    </>
+                  );
+                })()
+              ) : (
+                <>
+                  <div className="px-3 py-1 rounded-full bg-white/85 text-[10px] font-bold text-wishes-chocolate shadow-sm flex items-center gap-2">
+                    <Ruler className="w-3 h-3 text-wishes-cherry" />
+                    <span>
+                      Ø {size * 10}mm × Cao 110mm |{" "}
+                      {shape === "round"
+                        ? "Tròn Cổ Điển"
+                        : shape === "heart"
+                        ? "Trái Tim Wonky"
+                        : shape === "rectangle"
+                        ? "Chữ Nhật Baroque"
+                        : shape === "two-tier"
+                        ? "2 Tầng Cung Đình"
+                        : shape === "cat-y2k"
+                        ? "Mèo Ngầu Y2K"
+                        : shape === "puppy-bow"
+                        ? "Cún Tai Dài Đính Nơ"
+                        : shape === "bunny-bow"
+                        ? "Thỏ Tai Dài Harajuku"
+                        : shape === "bear-face"
+                        ? "Gấu Bento Hàn Quốc"
+                        : shape === "cinnamon-roll"
+                        ? "Quế Cuộn Kem Chảy"
+                        : shape === "croissant" || shape === "croissant-bow"
+                        ? "Croissant Bơ Pháp"
+                        : shape === "egg-tart"
+                        ? "Tart Trứng Custard"
+                        : "Bánh Quy Gấu"}
+                    </span>
+                  </div>
 
-              <div className="px-3 py-1 rounded-full bg-white/85 text-[10px] font-bold text-wishes-cherry shadow-sm flex items-center gap-1.5">
-                <span
-                  className="w-2.5 h-2.5 rounded-full border border-black/20"
-                  style={{ backgroundColor: frostingColor }}
-                />
-                <span>{currentPantone}</span>
-              </div>
+                  <div className="px-3 py-1 rounded-full bg-white/85 text-[10px] font-bold text-wishes-cherry shadow-sm flex items-center gap-1.5">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full border border-black/20"
+                      style={{ backgroundColor: frostingColor }}
+                    />
+                    <span>{currentPantone}</span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 

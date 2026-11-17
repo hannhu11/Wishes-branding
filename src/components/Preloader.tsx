@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import confetti from "canvas-confetti";
 import { ArrowRight } from "lucide-react";
@@ -13,32 +13,49 @@ export default function Preloader({ onComplete }: PreloaderProps) {
   const [progress, setProgress] = useState(0);
   const [isExtinguished, setIsExtinguished] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       if (window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        onComplete();
+        onCompleteRef.current();
         return;
       }
     }
+
+    const onHashChange = () => {
+      if (window.location.hash) {
+        onCompleteRef.current();
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
+
+    let doneTimeout1: ReturnType<typeof setTimeout> | null = null;
+    let doneTimeout2: ReturnType<typeof setTimeout> | null = null;
 
     const interval = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
-          setTimeout(() => {
+          doneTimeout1 = setTimeout(() => {
             setFadeOut(true);
-            setTimeout(onComplete, 480);
-          }, 220);
+            doneTimeout2 = setTimeout(() => onCompleteRef.current(), 380);
+          }, 180);
           return 100;
         }
-        const step = prev < 65 ? 5 : prev < 90 ? 3 : 2;
+        const step = prev < 65 ? 6 : prev < 90 ? 4 : 3;
         return Math.min(100, prev + step);
       });
-    }, 30);
+    }, 28);
 
-    return () => clearInterval(interval);
-  }, [onComplete]);
+    return () => {
+      clearInterval(interval);
+      if (doneTimeout1) clearTimeout(doneTimeout1);
+      if (doneTimeout2) clearTimeout(doneTimeout2);
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, []);
 
   const triggerWishCelebration = () => {
     if (isExtinguished) return;

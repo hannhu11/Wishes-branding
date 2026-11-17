@@ -661,7 +661,7 @@ function PouchXSCookieBag3D({ progress }: { progress: number }) {
   const cookieRise = Math.min(Math.max((progress - 35) / 65, 0), 1) * 0.72;
 
   return (
-    <group position={[0, -0.55, 0]}>
+    <group position={[0, -0.78, 0]} scale={0.86}>
       {/* Main Pouch Body (Sky Blue Exterior + Yellow Star Interior visible inside mouth) */}
       <mesh position={[0, 0.85, 0.06]} castShadow receiveShadow>
         <boxGeometry args={[1.28, 1.7, 0.03]} />
@@ -718,7 +718,7 @@ function BrandedClearBag3D({ progress }: { progress: number }) {
   }, []);
 
   return (
-    <group position={[0, -0.55, 0]}>
+    <group position={[0, -0.78, 0]} scale={0.86}>
       {/* Frosted Clear Outer Bag Walls */}
       <mesh position={[0, 0.5, 0]}>
         <boxGeometry args={[2.15, 1.9, 1.65]} />
@@ -954,9 +954,9 @@ export default function PackagingUnboxing() {
           <div className="h-[480px] sm:h-[560px] w-full relative bg-gradient-to-b from-[#FFF9F5] via-[#FFFFFF] to-[#F4FBFE]">
             <Canvas
               shadows
-              camera={{ position: [2.8, 2.2, 3.4], fov: 38 }}
+              camera={{ position: [3.1, 2.35, 3.85], fov: 38 }}
               dpr={[1, 2]}
-              gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.94 }}
+              gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.90 }}
             >
               <ambientLight intensity={0.55} />
               <directionalLight

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import Preloader from "@/components/Preloader";
 import AudioPlayer from "@/components/AudioPlayer";
 import CustomCursor from "@/components/CustomCursor";
@@ -10,11 +10,12 @@ import Colophon from "@/components/Colophon";
 
 export default function Home() {
   const [preloaderDone, setPreloaderDone] = useState(false);
+  const handlePreloaderComplete = useCallback(() => setPreloaderDone(true), []);
 
   return (
     <main className="relative min-h-screen bg-[#FFF9F5] text-[#544013] selection:bg-[#ED3995]/20 selection:text-[#ED3995]">
       {/* 1. Minimalist Editorial Preloader (00 - 100%) */}
-      {!preloaderDone && <Preloader onComplete={() => setPreloaderDone(true)} />}
+      {!preloaderDone && <Preloader onComplete={handlePreloaderComplete} />}
 
       {/* 2. Custom Brand Star Cursor */}
       <CustomCursor />

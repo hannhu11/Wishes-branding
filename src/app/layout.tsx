@@ -233,7 +233,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${playfair.variable} ${montserrat.variable} ${jakarta.variable} scroll-smooth`}
+      className={`${playfair.variable} ${montserrat.variable} ${jakarta.variable} motion-safe:scroll-smooth`}
     >
       <head>
         <link rel="icon" href="/brand/logo-icon-magenta.svg?v=3" type="image/svg+xml" />
