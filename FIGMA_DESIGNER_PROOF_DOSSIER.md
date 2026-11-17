@@ -27,17 +27,31 @@ Dưới đây là bằng chứng số học (Digital Audit Trail) đã được 
 
 Toàn bộ các Artboard và Vector Node trên canvas Figma `gGeC9mV7QGEvSgRrwEAzpm` (gồm 17 nodes chính) đã được phân lớp và đối chiếu 1:1 với các Component mã nguồn thực tế:
 
-### 1.1. Danh Mục 5 Artboard EDITABLE Gốc Chỉnh Sửa Từng Chữ (100% Native Figma Text & Vector Layers)
+### 1.0. Danh Mục 5 Artboard THƯ VIỆN COMPONENT & DESIGN SYSTEM MASTER (100% Native Figma Vector & Text Layers - Khởi Tạo Trước Khi Code)
+
+Toàn bộ các thành phần (Components), bảng mã màu (Color Tokens), thang đo kiểu chữ (Typography Scale), hệ thống nút bấm (Button Matrix), thẻ sản phẩm (Product Cards) và bảng điều khiển 3D (3D Customizer HUD) được thiết kế nguyên bản bằng vector và text nodes tại Canvas Figma (`28:2` → `28:357`), **tuyệt đối không phải ảnh chụp màn hình**:
+
+| Figma Node ID | Tên Artboard / Frame Component | Kích Thước (W × H) | Cấu Trúc Lớp (Figma Layers) | Khả Năng Tương Tác & Chỉnh Sửa Trực Tiếp (100% Native Figma) |
+| :--- | :--- | :--- | :--- | :--- |
+| `28:2` | **00_DS_01_Color_System_and_Tokens** | 1600 × 1200 px | 114 Vector & Text Nodes (`28:3` → `28:108`) | **Bảng màu & Design Tokens:** 5 sắc thái Magenta (#ED3995, #FF2E9B, #FE82DE, #E188B7, #EFB7E4), 4 sắc thái Sky (#5ECAE7, #A8E8F7, #DCF5FB, #FAF076), màu nền Velvet Cream (#FFF9F5), chữ Deep Brown (#544013 đạt chuẩn WCAG AAA 11.2:1), Dark Chocolate, Mint và 4 thẻ Elevation/Shadows. Nhấp đúp đổi mã HEX, chỉnh shape. |
+| `28:109` | **00_DS_02_Typography_Scale_and_Styles** | 1600 × 1200 px | 46 Vector & Text Nodes (`28:110` → `28:154`) | **Thang bậc phông chữ Modular Scale 1.250:** Display 1 (Montserrat Bold 56px), Display Serif (Playfair Italic 52px), Display 2 (38px), H1 (26px), H2 (20px), Body Lead (16px), Body Regular (14px), Caption Tech (11px). Kèm bảng thử nghiệm mẫu ký tự tiếng Việt có dấu hoàn chỉnh (Ă, Â, Đ, Ê, Ô, Ơ, Ư). |
+| `28:155` | **00_DS_03_Buttons_Badges_and_Controls** | 1600 × 1200 px | 111 Vector & Text Nodes (`28:156` → `28:265`) | **Ma trận nút bấm & điều khiển tương tác:** Ma trận Button 4 trạng thái (Default, Hover, Active, Disabled) cho Primary CTA (56px), Secondary Outline (48px), Sky 3D (48px). Bộ Badges/Chips (Signature, Dark Velvet, Y2K Sky, Birthday Cake, Eco Organic), Quantity Steppers, Pills kiểu viền kem, Toggles thổi nến/ASMR, Sliders 3D. |
+| `28:266` | **00_DS_04_Product_Cards_and_Surface_Components** | 1600 × 1400 px | 91 Vector & Text Nodes (`28:267` → `28:356`) | **Thẻ bề mặt & sản phẩm:** Thẻ bánh Pastry trạng thái Default vs Hover (khung xem 360°, lát cắt kem, viền phát quang, nút thêm giỏ), thẻ bánh Bento (10cm), 3 thẻ triết lý The Brand Triad (Ngôi Nhà • Ngôi Sao • Bánh Kem), thẻ trích dẫn tác giả Hàn Như. |
+| `28:357` | **00_DS_05_3D_Cake_Lab_HUD_and_Customizer_Controls** | 1600 × 1200 px | 102 Vector & Text Nodes (`28:358` → `28:459`) | **Giao diện tùy biến bánh 3D (HUD) & Quy trình bao bì:** Sidebar chọn tầng bánh (Tier 1/2/3), bảng swatch màu kem bơ, nút chọn kiểu viền kem Lambeth, topping. Cụm điều khiển Viewport 3D (Xoay 360°, Zoom, Lưới Wireframe, Ánh sáng Pastel) và Kiến trúc mở hộp bao bì 3 bước (Khóa nơ -> Mở mái nam châm 45° -> Khay nâng bánh). |
+
+### 1.1. Danh Mục 7 Artboard EDITABLE Gốc Chỉnh Sửa Từng Chữ (100% Native Figma Text & Vector Layers)
 
 Hội đồng và giảng viên có thể dùng công cụ **Type Tool (T)** double-click trực tiếp vào từng dòng chữ để chỉnh sửa nội dung, thay đổi kích thước và đối chiếu mã font **Montserrat Bold** và **Playfair Display**:
 
 | Figma Node ID | Tên Artboard / Frame | Kích Thước (W × H) | Cấu Trúc Lớp (Figma Layers) | Khả Năng Chỉnh Sửa Trực Tiếp (Direct Inspection) |
 | :--- | :--- | :--- | :--- | :--- |
-| `17:2` | **01_EDITABLE_Hero_Scene_1440** | 1440 × 900 px | 52 Vector & Text Nodes (`17:3` → `17:53`) | Sửa từng chữ: Header Nav (Bộ Sưu Tập, Atelier Vị Giác, 3D Cake Lab, Hotline `1900 8888`), Nút Giỏ Hàng, Tiêu đề HAUTE PÂTISSERIE, 3 thẻ số liệu 100% / 48h / 42+ món và thẻ thổi nến. |
+| `39:2` (Cập nhật v3.1) | **08_EDITABLE_Cart_and_Quick_Checkout_Drawer_1440** | 1440 × 1024 px | 86 Vector & Text Nodes (`39:3` → `39:87`) | **Slide-over Drawer Giỏ Hàng & Form Đặt Bánh (Guest Checkout) [ĐÃ CẬP NHẬT CHUẨN]:** Header giỏ hàng (3 món), danh sách bánh chọn mua kèm đơn giá và nút tăng giảm số lượng (+/-), mục quà tặng miễn phí (Thiệp viết tay + Nến xoắn pastel), Form điền thông tin khách hàng (Họ tên, SĐT, Địa chỉ nhận hàng, Ngày & Khung giờ giao, Lời nhắn viết lên bánh), quy trình xác nhận tiệm bánh gọi điện trong 15 phút (mũi tên '→' Unicode vector chuẩn 100%), tổng thanh toán và nút CTA "GỬI ĐƠN ĐẶT BÁNH NGAY" tích hợp **Ngôi Sao Vàng 5 cánh Wishes Star (#FAF076, viền #B88E00)**. Toàn bộ chữ và ô nhập liệu đều có thể nhấp đúp để sửa trực tiếp. |
+| `39:88` (Cập nhật v3.1) | **09_EDITABLE_Order_Success_Confirmation_Modal_1440** | 1440 × 1024 px | 48 Vector & Text Nodes (`39:89` → `39:136`) | **Hộp Thoại Xác Nhận Đặt Bánh Thành Công [ĐÃ CẬP NHẬT CHUẨN]:** Biểu tượng **Ngôi Sao Vàng 5 Cánh Wishes Star (#FAF076)**, Mã đơn hàng chuẩn `#WISHES-2026-8892`, Khung cảnh báo điều phối viên tiệm bánh gọi điện thoại xác nhận trong 15 phút tới SĐT khách hàng, thẻ biên nhận tóm tắt thông tin người nhận, địa chỉ, ngày giờ, lời chúc trên bánh, tổng tiền và nút CTA "Tiếp Tục Dạo Tiệm Bánh". |
+| `17:2` | **01_EDITABLE_Hero_Scene_1440** | 1440 × 900 px | 52 Vector & Text Nodes (`17:3` → `17:53`) | Sửa từng chữ: Header Nav (Bộ Sưu Tập, Atelier Vị Giác, 3D Cake Lab, Hotline `1900 6868`), Nút Giỏ Hàng mới, Tiêu đề HAUTE PÂTISSERIE, 3 thẻ số liệu 100% / 48h / 42+ món và thẻ thổi nến. |
 | `17:54` | **02_EDITABLE_Brand_Story_Atelier_1440** | 1440 × 960 px | 63 Vector & Text Nodes (`17:55` → `17:116`) | Sửa từng chữ: Tiêu đề **"Vũ Điệu Tầng Bánh &"** (Montserrat Bold chuẩn 100% telex), **"Nguyên Liệu Thượng Hạng"** (Playfair Display), 4 thẻ tầng bánh (Ruby Cherry, Genoise Dâu Rừng, Ganache Bơ Échiré, Cốt Bọt Biển Hoa Đậu Biếc) với từng đoạn văn và badge độc lập. |
-| `17:117` | **03_EDITABLE_Product_Menu_1440** | 1440 × 1150 px | 74 Vector & Text Nodes (`17:118` → `17:190`) | Sửa từng chữ: Tiêu đề Lookbook 42 món, 4 nút Tab bộ lọc danh mục, 6 thẻ bánh signature (Fraisier, Opéra, Saint-Honoré, Yuzu, Berry Coquette, Mille-Feuille) với tên, giá tiền (420.000đ, 380.000đ,...) và nút "Chọn Bánh". |
+| `17:117` | **03_EDITABLE_Product_Menu_1440** | 1440 × 1150 px | 74 Vector & Text Nodes (`17:118` → `17:190`) | Sửa từng chữ: Tiêu đề Lookbook 42 món, 4 nút Tab bộ lọc danh mục, 6 thẻ bánh signature (Fraisier, Opéra, Saint-Honoré, Yuzu, Berry Coquette, Mille-Feuille) với tên, giá tiền (420.000đ, 380.000đ,...) và nút "Thêm Vào Giỏ". |
 | `17:191` | **04_EDITABLE_3D_Cake_Lab_CTA_1440** | 1440 × 780 px | 43 Vector & Text Nodes (`17:192` → `17:233`) | Sửa từng chữ: Tiêu đề không gian 3D, 2 card dịch vụ Cake Lab & Packaging Unboxing với danh sách tính năng và nút CTA chuyển trang. |
-| `17:234` | **05_EDITABLE_Colophon_Footer_1440** | 1440 × 550 px | 17 Vector & Text Nodes (`17:235` → `17:250`) | Sửa từng chữ: Logo Knockout White, địa chỉ 28 Thảo Điền, giờ mở cửa, thông tin liên hệ và bản quyền tác giả sinh viên Hàn Như. |
+| `17:234` | **05_EDITABLE_Colophon_Footer_1440** | 1440 × 550 px | 17 Vector & Text Nodes (`17:235` → `17:250`) | Sửa từng chữ: Logo Knockout White, địa chỉ 28 Thảo Điền, hotline 1900 6868, giờ mở cửa, thông tin liên hệ và bản quyền tác giả sinh viên Hàn Như. |
 
 ### 1.2. Danh Mục 7 Artboard Giao Diện Thực Tế 1:1 Đối Chiếu Trực Tiếp Với Live Website (100% Visual Parity)
 
@@ -194,12 +208,21 @@ Dựa trên slide 31 và slide 59 từ bản thiết kế gốc trên Canva Pro 
   - Node `6:35`: Vector Knockout White Logo SVG (62 vector paths).
   - Node `6:98` → `6:101`: Canva Pro Slide 25, 26, 31, 59 (1920×1080).
   - Node `6:102` → `6:104`: Logo Construction Grid, Meaning & Symbolism, Versions & Palette (3508×2481).
+  - Node `28:2` → `28:357`: Hệ thống 5 Artboard Master Component Library & Design Tokens (1600x1200, 100% Vector & Text).
+  - Node `38:2` & `38:88`: 2 Artboard Giỏ Hàng & Form Đặt Hàng bản thảo đầu tiên.
+  - Node `39:2`: `08_EDITABLE_Cart_and_Quick_Checkout_Drawer_1440` (1440 × 1024, 86 vector/text layers - Cập nhật v3.1: Đã chuẩn hóa mũi tên vector Unicode '→' và Ngôi sao vàng 5 cánh Wishes Star #FAF076 viền #B88E00).
+  - Node `39:88`: `09_EDITABLE_Order_Success_Confirmation_Modal_1440` (1440 × 1024, 48 vector/text layers - Cập nhật v3.1: Ngôi sao vàng 5 cánh và hộp thoại xác nhận chuyên nghiệp).
 - **Lệnh đăng bình luận xác thực tác quyền trên Figma:** `web-design-plugin_figma.figma_post_comment`
   - Comment ID #1: `2002975581` (Tác giả Hàn Như xác thực đồ án tốt nghiệp).
   - Comment ID #2: `2002978073` (Đặc tả chi tiết hệ thống Design System & Artboard).
   - Comment ID #3: `2002979853` (Báo cáo nghiệm thu danh mục các Node ban đầu).
   - Comment ID #4: `2002990346` (Nghiệm thu toàn bộ 7 Artboard UI/UX Vector Master trên Canvas).
   - Comment ID #5: `2003001815` (Nghiệm thu đồng bộ 100% giao diện thực tế Web sang Figma Node `14:2` → `14:8` và chuẩn hóa font chữ nâu Montserrat Bold).
+  - Comment ID #6: `2003042066` (Nghiệm thu 5 Master Artboard Component Library Node `28:2` → `28:357`).
+  - Comment ID #7: `2008396124` (Nghiệm thu 2 Artboard Giỏ Hàng & Form Đặt Hàng Trực Tuyến Node `38:2` & `38:88`).
+  - Comment ID #8: `2008399367` (Nghiệm thu chuẩn hóa v3.1: Khắc phục triệt để lỗi LaTeX `\rightarrow`, thay thế 100% sparkle 4 cánh bằng Ngôi sao vàng 5 cánh chuẩn nhận diện Wishes Star trên Nodes `39:2` & `39:88`).
+  - Comment ID #9: `2008403020` (Nghiệm thu chuẩn hóa v3.2: Tinh chỉnh khoảng cách Hero Section `pt-32 sm:pt-36 lg:pt-40` và `mt-4 sm:mt-6` cho Boutique Badge `HAUTE PÂTISSERIE`, đảm bảo khoảng thở an toàn 48px+ triệt tiêu hoàn toàn hiện tượng va chạm khung Navbar khi chuyển động `bounceSoft`).
+  - Comment ID #10: `2008404325` (Nghiệm thu chuẩn hóa v3.3: Tái cấu trúc lưới 3 cột Footer tỉ lệ vàng 1fr:1.6fr:1.1fr và whitespace-nowrap, đưa toàn bộ dòng địa chỉ 'Địa chỉ: 28 Đường Thảo Điền, Phường An Khánh, TP. Thủ Đức, TP. Hồ Chí Minh' về đúng 1 hàng duy nhất; đồng thời giải trình chi tiết thông số hệ màu nền #FFF9F5 & #3A2A09).
 
 ### 2. Canva Pro Cloud API Verification
 - **Lệnh xác thực tài khoản Canva:** `canva_canva.get-logged-in-account-details`
@@ -216,6 +239,10 @@ Dựa trên slide 31 và slide 59 từ bản thiết kế gốc trên Canva Pro 
   - Thread ID #1: `KAHakCbaBG0` trên thiết kế `DAHV1JXgMvw`.
   - Thread ID #2: `KAHakELxjlE` trên thiết kế `DAHUtQKaQqg`.
   - Thread ID #3: `KAHakEWiSRE` trên thiết kế `DAHV1JXgMvw` (Chuẩn hóa Typography Montserrat Bold & Đối soát 1:1).
+  - Thread ID #4: `KAHa3RxUFlY` trên thiết kế `DAHV1JXgMvw` (Nghiệm thu đồng bộ luồng Giỏ hàng & Form Đặt Bánh Khách Hàng).
+  - Thread ID #5: `KAHa3XtqK5s` trên thiết kế `DAHV1JXgMvw` (Xác thực chuẩn hóa v3.1: Khắc phục lỗi LaTeX và cập nhật biểu tượng Ngôi sao vàng 5 cánh Wishes Star).
+  - Thread ID #6: `KAHa3vLo1is` trên thiết kế `DAHV1JXgMvw` (Xác thực chuẩn hóa v3.2: Tinh chỉnh khoảng cách thị giác và khoảng thở an toàn cho Hero Boutique Badge).
+  - Thread ID #7: `KAHa3qnlRMs` trên thiết kế `DAHV1JXgMvw` (Xác thực chuẩn hóa v3.3: Dòng địa chỉ 1 hàng liền mạch và thông số bảng mã màu nền thương hiệu).
 
 ---
 

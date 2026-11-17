@@ -126,15 +126,34 @@ export default function StoryCardModal({
     ctx.strokeRect(52, 52, 976, 1816);
 
     // Corner Ornaments
-    const drawCorner = (cx: number, cy: number, rot: number) => {
+    const drawCorner = (cx: number, cy: number, _rot: number) => {
       ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(rot);
-      ctx.fillStyle = "#ED3995";
-      ctx.font = "22px serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("★", 0, 0);
+      const spikes = 5;
+      const outerRadius = 11;
+      const innerRadius = 4.8;
+      let rot = (Math.PI / 2) * 3;
+      let x = cx;
+      let y = cy;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerRadius);
+      for (let i = 0; i < spikes; i++) {
+        x = cx + Math.cos(rot) * outerRadius;
+        y = cy + Math.sin(rot) * outerRadius;
+        ctx.lineTo(x, y);
+        rot += step;
+        x = cx + Math.cos(rot) * innerRadius;
+        y = cy + Math.sin(rot) * innerRadius;
+        ctx.lineTo(x, y);
+        rot += step;
+      }
+      ctx.lineTo(cx, cy - outerRadius);
+      ctx.closePath();
+      ctx.fillStyle = "#FAF076";
+      ctx.fill();
+      ctx.strokeStyle = "#B88E00";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
       ctx.restore();
     };
     drawCorner(52, 52, 0);

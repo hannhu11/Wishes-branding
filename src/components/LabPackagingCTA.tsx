@@ -46,9 +46,18 @@ export default function LabPackagingCTA() {
 
               {/* Key Features Pill */}
               <div className="mt-6 flex flex-wrap gap-2 text-xs font-bold text-wishes-brown/80">
-                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">★ Đổi 3 Tầng Bánh</span>
-                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">★ Smart Piping Pad</span>
-                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">★ Thổi Nến Microphone</span>
+                <span className="px-3 py-1.5 rounded-lg bg-wishes-cream border border-wishes-brown/10 inline-flex items-center gap-1.5">
+                  <Star className="w-3.5 h-3.5 text-wishes-yellow fill-wishes-yellow" />
+                  Đổi 3 Tầng Bánh
+                </span>
+                <span className="px-3 py-1.5 rounded-lg bg-wishes-cream border border-wishes-brown/10 inline-flex items-center gap-1.5">
+                  <Star className="w-3.5 h-3.5 text-wishes-yellow fill-wishes-yellow" />
+                  Smart Piping Pad
+                </span>
+                <span className="px-3 py-1.5 rounded-lg bg-wishes-cream border border-wishes-brown/10 inline-flex items-center gap-1.5">
+                  <Star className="w-3.5 h-3.5 text-wishes-yellow fill-wishes-yellow" />
+                  Thổi Nến Microphone
+                </span>
               </div>
             </div>
 
@@ -85,9 +94,18 @@ export default function LabPackagingCTA() {
 
               {/* Key Features Pill */}
               <div className="mt-6 flex flex-wrap gap-2 text-xs font-bold text-wishes-brown/80">
-                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">★ Mở Nắp 3 Giai Đoạn</span>
-                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">★ Xoay Đa Chiều 360°</span>
-                <span className="px-3 py-1 rounded-lg bg-wishes-cream border border-wishes-brown/10">★ Kích Thước L / S / XS</span>
+                <span className="px-3 py-1.5 rounded-lg bg-wishes-cream border border-wishes-brown/10 inline-flex items-center gap-1.5">
+                  <Star className="w-3.5 h-3.5 text-wishes-yellow fill-wishes-yellow" />
+                  Mở Nắp 3 Giai Đoạn
+                </span>
+                <span className="px-3 py-1.5 rounded-lg bg-wishes-cream border border-wishes-brown/10 inline-flex items-center gap-1.5">
+                  <Star className="w-3.5 h-3.5 text-wishes-yellow fill-wishes-yellow" />
+                  Xoay Đa Chiều 360°
+                </span>
+                <span className="px-3 py-1.5 rounded-lg bg-wishes-cream border border-wishes-brown/10 inline-flex items-center gap-1.5">
+                  <Star className="w-3.5 h-3.5 text-wishes-yellow fill-wishes-yellow" />
+                  Kích Thước L / S / XS
+                </span>
               </div>
             </div>
 

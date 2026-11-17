@@ -11,7 +11,7 @@ export default function Colophon() {
       <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-wishes-magenta via-wishes-sky to-wishes-yellow" />
 
       <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-white/10">
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_1.6fr_1.1fr] lg:grid-cols-[1fr_1.7fr_1.1fr] gap-8 lg:gap-10 pb-12 border-b border-white/10">
           {/* Brand Info */}
           <div className="flex flex-col items-start">
             <div className="relative w-44 h-12 mb-3">
@@ -36,9 +36,9 @@ export default function Colophon() {
               <MapPin className="w-4 h-4 text-wishes-magenta" />
               <span>Tiệm Bánh Trực Tiếp</span>
             </h4>
-            <p className="flex items-start gap-2">
-              <span className="text-wishes-magenta font-bold">Địa chỉ:</span>
-              <span>28 Đường Thảo Điền, Phường An Khánh, TP. Thủ Đức, TP. Hồ Chí Minh</span>
+            <p className="flex items-baseline gap-1.5 md:whitespace-nowrap text-[12px] sm:text-[12.5px] leading-relaxed">
+              <span className="text-wishes-magenta font-bold shrink-0">Địa chỉ:</span>
+              <span className="text-wishes-cream/90 font-medium">28 Đường Thảo Điền, Phường An Khánh, TP. Thủ Đức, TP. Hồ Chí Minh</span>
             </p>
             <p className="flex items-center gap-2">
               <Phone className="w-3.5 h-3.5 text-wishes-magenta" />

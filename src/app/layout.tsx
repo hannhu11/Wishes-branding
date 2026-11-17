@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
+import ClientProviders from "@/components/ClientProviders";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -90,7 +91,9 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-wishes-cream text-wishes-brown min-h-screen selection:bg-wishes-magenta/20 selection:text-wishes-magenta bg-noise">
-        {children}
+        <ClientProviders>
+          {children}
+        </ClientProviders>
       </body>
     </html>
   );

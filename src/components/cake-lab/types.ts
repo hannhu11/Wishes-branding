@@ -185,7 +185,7 @@ export const ACCESSORY_CATALOG: AccessoryCatalogEntry[] = [
     type: "sugar-pearls",
     name: "Kẹo Cốm Ngôi Sao & Ngọc Trai",
     sub: "Hạt đường ngọc trai 2mm & sao pastel",
-    icon: "★",
+    icon: "⭐",
     unitPrice: 15000,
     priceFormatted: "15.000đ / set",
     allowedCounts: [1],

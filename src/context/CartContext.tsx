@@ -1,0 +1,197 @@
+"use client";
+import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+
+export interface CartItem {
+  id: string;
+  name: string;
+  nameEn?: string;
+  category: "cake" | "pastry" | "gift" | "custom";
+  price: number;
+  imageSrc: string;
+  quantity: number;
+  customNote?: string;
+  flavorNotes?: string[];
+}
+
+export interface CustomerOrderData {
+  orderId: string;
+  customerName: string;
+  phoneNumber: string;
+  deliveryAddress: string;
+  deliveryDate: string;
+  deliveryTimeSlot: string;
+  cakeMessage?: string;
+  candlesRequirement?: string;
+  specialNotes?: string;
+  items: CartItem[];
+  subtotal: number;
+  shippingFee: number;
+  total: number;
+  createdAt: string;
+  status: "pending_confirmation" | "confirmed" | "baking" | "delivering";
+}
+
+interface CartContextType {
+  items: CartItem[];
+  isOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
+  toggleCart: () => void;
+  addItem: (product: {
+    id: string;
+    name: string;
+    nameEn?: string;
+    category?: "cake" | "pastry" | "gift" | "custom";
+    price: number;
+    imageSrc?: string;
+    flavorNotes?: string[];
+  }, quantity?: number, customNote?: string) => void;
+  removeItem: (id: string) => void;
+  updateQuantity: (id: string, delta: number) => void;
+  clearCart: () => void;
+  totalCount: number;
+  subtotal: number;
+  lastCompletedOrder: CustomerOrderData | null;
+  setLastCompletedOrder: (order: CustomerOrderData | null) => void;
+  isOrderSuccessOpen: boolean;
+  setIsOrderSuccessOpen: (open: boolean) => void;
+}
+
+const CartContext = createContext<CartContextType | undefined>(undefined);
+
+const CART_STORAGE_KEY = "wishes_cart_items_v2";
+
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [lastCompletedOrder, setLastCompletedOrder] = useState<CustomerOrderData | null>(null);
+  const [isOrderSuccessOpen, setIsOrderSuccessOpen] = useState(false);
+
+  // Load from localStorage on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      if (saved) {
+        setItems(JSON.parse(saved));
+      }
+    } catch (e) {
+      console.warn("Failed to load cart from localStorage", e);
+    } finally {
+      setIsLoaded(true);
+    }
+  }, []);
+
+  // Save to localStorage whenever items change
+  useEffect(() => {
+    if (!isLoaded) return;
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch (e) {
+      console.warn("Failed to save cart to localStorage", e);
+    }
+  }, [items, isLoaded]);
+
+  const openCart = () => setIsOpen(true);
+  const closeCart = () => setIsOpen(false);
+  const toggleCart = () => setIsOpen((prev) => !prev);
+
+  const addItem = (
+    product: {
+      id: string;
+      name: string;
+      nameEn?: string;
+      category?: "cake" | "pastry" | "gift" | "custom";
+      price: number;
+      imageSrc?: string;
+      flavorNotes?: string[];
+    },
+    quantity: number = 1,
+    customNote?: string
+  ) => {
+    setItems((prev) => {
+      const existingIndex = prev.findIndex((item) => item.id === product.id && item.customNote === customNote);
+      if (existingIndex > -1) {
+        const updated = [...prev];
+        updated[existingIndex].quantity += quantity;
+        return updated;
+      }
+      return [
+        ...prev,
+        {
+          id: product.id,
+          name: product.name,
+          nameEn: product.nameEn,
+          category: product.category || "cake",
+          price: product.price,
+          imageSrc: product.imageSrc || "/assets/pastries/hero-signature-cake.png",
+          quantity,
+          customNote,
+          flavorNotes: product.flavorNotes,
+        },
+      ];
+    });
+  };
+
+  const removeItem = (id: string) => {
+    setItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const updateQuantity = (id: string, delta: number) => {
+    setItems((prev) =>
+      prev
+        .map((item) => {
+          if (item.id === id) {
+            const newQty = item.quantity + delta;
+            return newQty > 0 ? { ...item, quantity: newQty } : null;
+          }
+          return item;
+        })
+        .filter(Boolean) as CartItem[]
+    );
+  };
+
+  const clearCart = () => {
+    setItems([]);
+    try {
+      localStorage.removeItem(CART_STORAGE_KEY);
+    } catch (e) {
+      // ignore
+    }
+  };
+
+  const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
+  const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+
+  return (
+    <CartContext.Provider
+      value={{
+        items,
+        isOpen,
+        openCart,
+        closeCart,
+        toggleCart,
+        addItem,
+        removeItem,
+        updateQuantity,
+        clearCart,
+        totalCount,
+        subtotal,
+        lastCompletedOrder,
+        setLastCompletedOrder,
+        isOrderSuccessOpen,
+        setIsOrderSuccessOpen,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+export function useCart() {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error("useCart must be used within a CartProvider");
+  }
+  return context;
+}

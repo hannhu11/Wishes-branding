@@ -150,7 +150,7 @@ export default function HeroScene() {
     <section
       ref={sectionRef}
       onMouseMove={handleMouseMove}
-      className="relative w-full min-h-screen flex items-center justify-center pt-24 pb-16 overflow-hidden bg-wishes-cream"
+      className="relative w-full min-h-screen flex items-center justify-center pt-32 sm:pt-36 lg:pt-40 pb-16 overflow-hidden bg-wishes-cream"
     >
       {/* ── 1. BACKGROUND TEXTURE & AMBIENT GINGHAM ── */}
       <div className="absolute inset-0 bg-polka opacity-15 pointer-events-none" />
@@ -231,7 +231,7 @@ export default function HeroScene() {
       {/* ── 4. EDITORIAL HERO CENTERPIECE & STAGE ── */}
       <div className="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center">
         {/* Luxury Commercial Boutique Badge */}
-        <div className="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full bg-white/95 border border-wishes-magenta/25 text-wishes-magenta shadow-sm backdrop-blur-md animate-bounceSoft">
+        <div className="inline-flex items-center gap-2 mt-4 sm:mt-6 mb-3 px-4 py-1.5 rounded-full bg-white/95 border border-wishes-magenta/25 text-wishes-magenta shadow-sm backdrop-blur-md animate-bounceSoft">
           <Star className="w-3.5 h-3.5 text-wishes-yellow-gold fill-wishes-yellow-gold" />
           <span className="text-[11px] font-black uppercase tracking-widest text-wishes-brown font-sans">
             HAUTE PÂTISSERIE • BOUTIQUE CAKE STUDIO
@@ -253,9 +253,9 @@ export default function HeroScene() {
           </h1>
 
           <p className="mt-1.5 text-xs sm:text-sm font-black uppercase tracking-widest text-[#B88E00] flex items-center justify-center gap-2">
-            <span className="text-wishes-yellow-gold">★</span>
+            <Star className="w-3.5 h-3.5 text-wishes-yellow fill-wishes-yellow" />
             <span>Tiệm Bánh Ngọt Nghệ Thuật Pháp • 28 Thảo Điền, TP. Thủ Đức</span>
-            <span className="text-wishes-yellow-gold">★</span>
+            <Star className="w-3.5 h-3.5 text-wishes-yellow fill-wishes-yellow" />
           </p>
         </div>
 

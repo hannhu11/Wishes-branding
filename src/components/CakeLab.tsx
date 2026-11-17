@@ -45,9 +45,11 @@ import {
   Croissant,
   Crown,
   RotateCw,
+  ShoppingBag,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useInView } from "./common/useInView";
+import { useCart } from "@/context/CartContext";
 
 import {
   CakeShape,
@@ -405,7 +407,7 @@ export function calculateItemizedBill({
     const itemTotal = acc.count * (acc.unitPrice || catalogEntry?.unitPrice || 15000);
     lineItems.push({
       id: acc.id,
-      name: `${catalogEntry?.icon || "★"} ${catalogEntry?.name || acc.type}`,
+      name: `${catalogEntry?.icon || "⭐"} ${catalogEntry?.name || acc.type}`,
       category: "accessory",
       unitPrice: acc.unitPrice,
       count: acc.count,
@@ -508,6 +510,7 @@ function CameraRig({
 }
 
 export default function CakeLab() {
+  const { addItem, openCart } = useCart();
   // --- 1. CORE CUSTOMIZATION STATE (6-STEP WORKFLOW) ---
   const [activeStep, setActiveStep] = useState<number>(1);
   const [showPresetsDrawer, setShowPresetsDrawer] = useState<boolean>(false);
@@ -651,6 +654,21 @@ export default function CakeLab() {
       origin: { y: 0.7 },
       colors: ["#FFAEC9", "#A0C4FF", "#BEE3DB", "#FFF9E6", "#FF3366"],
     });
+  };
+
+  const handleAddCustomCakeToCart = () => {
+    const shapeLabel = shape === "round" ? "Tròn" : shape === "heart" ? "Trái Tim" : "Vuông";
+    const customSummary = `${shapeLabel} ${size}cm • Cốt ${sponge} • Phủ ${finish}${typography?.text ? ` • Chữ: "${typography.text}"` : ""}`;
+    addItem({
+      id: `custom-cake-${Date.now()}`,
+      name: `Bánh Kem 3D Tự Thiết Kế (${shapeLabel} ${size}cm)`,
+      nameEn: "Bespoke 3D Designed Celebration Cake",
+      category: "custom",
+      price: bill.grandTotal || 450000,
+      imageSrc: "/assets/pastries/hero-signature-cake.png",
+      flavorNotes: [sponge, gelee, mousse],
+    }, 1, customSummary);
+    openCart();
   };
 
   // Instant Load Preset from Proposal Lookbook
@@ -2337,6 +2355,15 @@ export default function CakeLab() {
               )}
             </div>
           </div>
+
+          {/* Primary CTA: Add Customized 3D Cake to Cart */}
+          <button
+            onClick={handleAddCustomCakeToCart}
+            className="w-full py-3.5 px-4 rounded-2xl bg-wishes-magenta hover:bg-[#d62880] text-white text-xs font-black shadow-magenta flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-95 transition-all cursor-pointer"
+          >
+            <ShoppingBag className="w-4 h-4" />
+            <span>ĐẶT BÁNH 3D NÀY VÀO GIỎ HÀNG ({bill.formattedGrandTotal})</span>
+          </button>
 
           {/* Action Export Buttons */}
           <div className="grid grid-cols-3 gap-2">

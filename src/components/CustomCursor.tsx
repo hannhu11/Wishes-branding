@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
+import { Star } from "lucide-react";
 
 export default function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -82,14 +83,15 @@ export default function CustomCursor() {
         ref={dotRef}
         className="rounded-full border transition-all duration-200 w-6 h-6 bg-wishes-yellow/40 scale-100 border-wishes-magenta/60 shadow-sm flex items-center justify-center"
       >
-        <span className="text-[10px] text-wishes-magenta font-black leading-none select-none">★</span>
+        <Star className="w-2.5 h-2.5 text-wishes-magenta fill-wishes-magenta select-none" />
       </div>
       <span
         ref={badgeRef}
         style={{ display: "none" }}
-        className="absolute -top-3.5 left-7 px-2 py-0.5 rounded-full bg-wishes-magenta text-white text-[9px] font-black uppercase tracking-wider whitespace-nowrap shadow-sm"
+        className="absolute -top-3.5 left-7 px-2 py-0.5 rounded-full bg-wishes-magenta text-white text-[9px] font-black uppercase tracking-wider whitespace-nowrap shadow-sm flex items-center gap-1"
       >
-        Make a Wish! ★
+        Make a Wish!
+        <Star className="w-2 h-2 text-wishes-yellow fill-wishes-yellow inline" />
       </span>
     </div>
   );

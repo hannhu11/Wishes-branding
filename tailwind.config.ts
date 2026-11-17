@@ -101,7 +101,7 @@ const config: Config = {
         },
         bounceSoft: {
           "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-8px)" },
+          "50%": { transform: "translateY(-5px)" },
         },
       },
       backgroundImage: {

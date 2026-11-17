@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag, Star, Check, Heart, ArrowRight, Eye } from "lucide-react";
+import { useCart } from "@/context/CartContext";
 
 interface Product {
   id: string;
@@ -118,19 +119,25 @@ const PRODUCTS: Product[] = [
 
 export default function ProductMenu() {
   const [activeTab, setActiveTab] = useState<"all" | "cake" | "pastry" | "gift">("all");
-  const [cartItems, setCartItems] = useState<{ [id: string]: number }>({});
+  const { addItem, openCart, totalCount } = useCart();
   const [lastAdded, setLastAdded] = useState<string | null>(null);
   const [cardTilt, setCardTilt] = useState<{ [id: string]: { x: number; y: number } }>({});
 
   const filtered = activeTab === "all" ? PRODUCTS : PRODUCTS.filter((p) => p.category === activeTab);
 
-  const handleAddToCart = (id: string, name: string) => {
-    setCartItems((prev) => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
-    setLastAdded(name);
-    setTimeout(() => setLastAdded(null), 2400);
+  const handleAddToCart = (product: Product) => {
+    addItem({
+      id: product.id,
+      name: product.name,
+      nameEn: product.nameEn,
+      category: product.category,
+      price: product.price,
+      imageSrc: product.imageSrc,
+      flavorNotes: product.flavorNotes,
+    });
+    setLastAdded(product.name);
+    setTimeout(() => setLastAdded(null), 2500);
   };
-
-  const totalCount = Object.values(cartItems).reduce((a, b) => a + b, 0);
 
   const handleCardMouseMove = (id: string, e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -196,20 +203,25 @@ export default function ProductMenu() {
             ))}
           </div>
 
-          {/* Cart Indicator */}
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-wishes-brown/80 hidden sm:inline">
+          {/* Interactive Cart Indicator Button (Opens Cart & Order Form) */}
+          <button
+            onClick={openCart}
+            type="button"
+            className="flex items-center gap-3 px-4 py-2 rounded-full bg-white border border-wishes-magenta/25 shadow-sm hover:shadow-magenta hover:border-wishes-magenta transition-all group cursor-pointer hover:scale-105 active:scale-95"
+            aria-label="Mở giỏ hàng và đặt bánh"
+          >
+            <span className="text-xs font-bold text-wishes-brown group-hover:text-wishes-magenta transition-colors">
               {totalCount > 0 ? `Đang chọn ${totalCount} món` : "Giỏ hàng rỗng"}
             </span>
-            <div className="relative p-2.5 rounded-full bg-white border border-wishes-magenta/20 shadow-sm text-wishes-magenta">
+            <div className="relative p-2 rounded-full bg-wishes-magenta/10 group-hover:bg-wishes-magenta text-wishes-magenta group-hover:text-white transition-colors">
               <ShoppingBag className="w-4 h-4" />
               {totalCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-wishes-magenta text-white text-[10px] font-black flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-wishes-magenta text-white text-[10px] font-black flex items-center justify-center shadow-sm">
                   {totalCount}
                 </span>
               )}
             </div>
-          </div>
+          </button>
         </div>
 
         {/* Products Grid with 3D Perspective Hover Tilt */}
@@ -312,7 +324,7 @@ export default function ProductMenu() {
                           </span>
                         </div>
                         <button
-                          onClick={() => handleAddToCart(product.id, product.name)}
+                          onClick={() => handleAddToCart(product)}
                           className="px-4 py-2 rounded-full bg-wishes-magenta text-white text-xs font-bold shadow-magenta hover:bg-[#d62880] transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5"
                         >
                           <ShoppingBag className="w-3.5 h-3.5" />

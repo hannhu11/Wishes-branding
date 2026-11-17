@@ -86,7 +86,7 @@ export function catmullRomResample(points: DrawPoint[], numPoints: number = 64):
 }
 
 /**
- * AI / Algorithmic Aesthetic Beautifier ("★ AI Tinh Chỉnh & Gợi Ý Nét Vẽ")
+ * Wishes Studio Aesthetic Beautifier ("Wishes Studio: Tinh Chỉnh & Gợi Ý Nét Vẽ")
  * Analyzes stroke curvature, closure, and bounding box to snap to perfect aesthetic vector paths.
  */
 export function beautifyStroke(points: DrawPoint[]): {
@@ -233,7 +233,7 @@ export const PIPING_STAMPS: PipingStampDefinition[] = [
   {
     id: "stamp-star",
     name: "Ngôi Sao Sweetcore (5 Cánh)",
-    icon: "★",
+    icon: "⭐",
     generateStrokes: (center, s = 0.14) => {
       const pts: DrawPoint[] = [];
       const pointsCount = 5;
