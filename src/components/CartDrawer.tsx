@@ -12,14 +12,12 @@ import {
   MapPin,
   Phone,
   User,
-  Star,
   Gift,
   ArrowRight,
   ShieldCheck,
-  Check,
-  Cake,
 } from "lucide-react";
 import { useCart, CustomerOrderData } from "@/context/CartContext";
+import { WishesStarIcon, WishesCakeIcon } from "@/components/icons/WishesIcons";
 
 export default function CartDrawer() {
   const {
@@ -189,7 +187,7 @@ export default function CartDrawer() {
             {items.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center py-12">
                 <div className="w-24 h-24 rounded-full bg-wishes-magenta/10 flex items-center justify-center mb-4 text-wishes-magenta">
-                  <Cake className="w-12 h-12 stroke-[1.5]" />
+                  <WishesCakeIcon size={44} />
                 </div>
                 <h3 className="text-lg font-black text-wishes-brown font-display">
                   Giỏ Bánh Đang Trống
@@ -519,7 +517,7 @@ export default function CartDrawer() {
                   </>
                 ) : (
                   <>
-                    <Star className="w-4 h-4 text-wishes-yellow fill-wishes-yellow" />
+                    <WishesStarIcon size={16} className="text-[#FAF076]" />
                     <span>GỬI ĐƠN ĐẶT BÁNH NGAY</span>
                     <ArrowRight className="w-4 h-4" />
                   </>

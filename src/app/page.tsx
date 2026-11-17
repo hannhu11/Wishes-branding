@@ -4,44 +4,34 @@ import Preloader from "@/components/Preloader";
 import AudioPlayer from "@/components/AudioPlayer";
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
-import HeroScene from "@/components/HeroScene";
-import BrandStory from "@/components/BrandStory";
+import ToyhouseScrollytelling from "@/components/ToyhouseScrollytelling";
 import ProductMenu from "@/components/ProductMenu";
-import LabPackagingCTA from "@/components/LabPackagingCTA";
 import Colophon from "@/components/Colophon";
 
 export default function Home() {
   const [preloaderDone, setPreloaderDone] = useState(false);
 
   return (
-    <main className="relative min-h-screen bg-wishes-cream text-wishes-brown overflow-x-hidden selection:bg-wishes-magenta/20 selection:text-wishes-magenta">
-      {/* 1. Dual-Input Candle Blowing Preloader Ritual */}
-      {!preloaderDone && (
-        <Preloader onComplete={() => setPreloaderDone(true)} />
-      )}
+    <main className="relative min-h-screen bg-[#FFF9F5] text-[#544013] selection:bg-[#ED3995]/20 selection:text-[#ED3995]">
+      {/* 1. Minimalist Editorial Preloader (00 - 100%) */}
+      {!preloaderDone && <Preloader onComplete={() => setPreloaderDone(true)} />}
 
-      {/* 2. Custom Whimsical Cursor */}
+      {/* 2. Custom Brand Star Cursor */}
       <CustomCursor />
 
-      {/* 3. Floating Ambient Soundscape Toggle */}
+      {/* 3. Ambient Boutique Soundscape Toggle */}
       <AudioPlayer />
 
-      {/* 4. Boutique Awning & Navigation Bar */}
+      {/* 4. Pauseable Accessible Boutique Navbar */}
       <Navbar />
 
-      {/* 5. Chapter 01: Persistent 3D Floating Cake Hero Section */}
-      <HeroScene />
+      {/* 5. Chapters 01 - 04: The Toyhouse Pastry Ballet Scrollytelling */}
+      <ToyhouseScrollytelling />
 
-      {/* 6. Chapter 02: Brand Story & Triad (House • Star • Cake) */}
-      <BrandStory />
-
-      {/* 7. Chapter 03: Artisan E-Commerce Menu (4 Signature Pastries & Celebration Cakes) */}
+      {/* 6. Curated 42-Item Unique Pastry & Celebration Cake Lookbook */}
       <ProductMenu />
 
-      {/* 8. Chapter 04: The 3D World Gateway (Direct routes to 3D Cake Lab & 3D Packaging) */}
-      <LabPackagingCTA />
-
-      {/* 9. Colophon & Academic Graduation Credits */}
+      {/* 7. Storefront & Graduation Colophon */}
       <Colophon />
     </main>
   );

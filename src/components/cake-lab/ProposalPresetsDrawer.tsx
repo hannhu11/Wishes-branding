@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import Image from "next/image";
-import { BookOpen, Check, ArrowRight, Tag } from "lucide-react";
+import { BookOpen, Check, ArrowRight } from "lucide-react";
 import { ProposalPreset, PROPOSAL_PRESETS } from "./types";
+import { WishesCakeIcon, WishesCroissantIcon } from "@/components/icons/WishesIcons";
 
 interface PresetsDrawerProps {
   activePresetId?: string;
@@ -25,12 +26,13 @@ export default function ProposalPresetsDrawer({
         <div className="flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-wishes-cherry" />
           <span className="text-xs font-bold text-wishes-chocolate">
-            Thư Viện Mẫu Bánh
+            Thư Viện 42 Tuyệt Tác Độc Bản
           </span>
         </div>
 
         <div className="flex gap-1 bg-white/70 p-1 rounded-xl border border-wishes-pink/30 self-start sm:self-auto">
           <button
+            type="button"
             onClick={() => setFilterCategory("all")}
             className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
               filterCategory === "all"
@@ -41,24 +43,28 @@ export default function ProposalPresetsDrawer({
             Tất cả ({PROPOSAL_PRESETS.length})
           </button>
           <button
+            type="button"
             onClick={() => setFilterCategory("celebration")}
-            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all inline-flex items-center gap-1 ${
               filterCategory === "celebration"
                 ? "bg-wishes-cherry text-white shadow-xs"
                 : "text-wishes-chocolate/70 hover:bg-white"
             }`}
           >
-            🎂 Celebration ({PROPOSAL_PRESETS.filter((p) => p.category === "celebration").length})
+            <WishesCakeIcon size={12} />
+            <span>Celebration ({PROPOSAL_PRESETS.filter((p) => p.category === "celebration").length})</span>
           </button>
           <button
+            type="button"
             onClick={() => setFilterCategory("daily")}
-            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all inline-flex items-center gap-1 ${
               filterCategory === "daily"
                 ? "bg-amber-800 text-white shadow-xs"
                 : "text-wishes-chocolate/70 hover:bg-white"
             }`}
           >
-            🥐 Daily Baked ({PROPOSAL_PRESETS.filter((p) => p.category === "daily").length})
+            <WishesCroissantIcon size={12} />
+            <span>Daily Baked ({PROPOSAL_PRESETS.filter((p) => p.category === "daily").length})</span>
           </button>
         </div>
       </div>

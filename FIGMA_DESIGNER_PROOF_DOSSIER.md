@@ -19,7 +19,36 @@ Dưới đây là bằng chứng số học (Digital Audit Trail) đã được 
 | **Canva Account ID** | `oUZAGmXgM2u0QcYFLlBNMM` | Name: *Hàn Như* • Team ID: `oBZAGqkSHL4Em1DtIbG09w` |
 | **Canva Pro Design 01** | `DAHV1JXgMvw` ("30%" - 68 trang slide) | [Canva Edit Link](https://www.canva.com/d/govl7ghDIwNh9nn) • [Canva View Link](https://www.canva.com/d/qEfhzjx9_4orYaX) |
 | **Canva Pro Design 02** | `DAHUtQKaQqg` ("Proposal" - 97 trang slide) | [Canva Edit Link](https://www.canva.com/d/ThQDGXw0lLg2SBk) |
-| **Live Web App & Twin** | `https://wishesvn.store` | VPS IP: `161.118.196.170` (Node.js 20, Next.js, Three.js, GSAP) |
+| **Canva Pro V2 Studio** | `DAHbMuIT-fw` ("WISHES V2 Brand Studio") | [Mở Canva V2 Studio](https://canva.link/0nuw6muhr1tit8y) • Comment Audit: `KAHbM2h1R20` |
+| **Canva Pro V2 Lookbook I** | `DAHbM8jOaO0` ("WISHES Pastry Lookbook") | [Mở Canva Lookbook Vol. I](https://canva.link/1b88bc3hxnkjt5g) • Comment Audit: `KAHbM6oA7X0` |
+| **Canva Pro V2 Lookbook II** | `DAHbM-cu8VU` (Celebration Catalog II) | [Mở Canva Lookbook Vol. II](https://canva.link/q52gv2wh09cc7ff) |
+| **Canva Pro V2 Lookbook III** | `DAHbM05RmSY` (Celebration Catalog III) | [Mở Canva Lookbook Vol. III](https://canva.link/m68i8afxmkqusqb) |
+| **Live Web App & Twin** | `https://wishesvn.store` (V2) & `/v1/` (Archive) | VPS IP: `161.118.196.170` (Next.js 14, R3F/Three.js, Hunyuan 3D PBR, GSAP) |
+
+---
+
+## PHẦN 0 (CẬP NHẬT MỚI NHẤT — V2 SPATIAL TOYHOUSE): HỆ THỐNG FIGMA PAGE `49:2` & 8 MÔ HÌNH TENCENT HUNYUAN 3D PBR
+
+Trong phiên bản **V2 ("The Toyhouse Pastry Ballet" — Branch `v2-spatial-toyhouse`)**, toàn bộ hệ thống biến màu (Figma Variables), bộ 9 icon vector Bézier độc quyền và 3 màn hình sản phẩm Desktop (`1440px`) / Mobile (`390px`) đã được xây dựng **100% bằng Native Figma Auto-Layout, Variables & Vector Components** tại trang riêng **`02_V2_Spatial_Toyhouse_Design_System` (Page ID `49:2`)** trong file Figma `gGeC9mV7QGEvSgRrwEAzpm`:
+
+| Figma Node ID | Tên Artboard / Frame Component (Page `49:2`) | Kích Thước (W × H) | Minh Chứng Kỹ Thuật Cho Hội Đồng Chấm Đồ Án |
+| :--- | :--- | :--- | :--- |
+| `49:21` | **01_V2_Foundations_Variables_&_Bezier_Icons** | 1440 × 864 px | **Local Variable Collection (`Wishes V2 Brand Tokens`):** 10 biến màu gắn trực tiếp vào Swatch (`#ED3995`, `#5ECAE7`, `#FFFFFF`, `#CBDB2C`, `#E188B7`, `#75C7A1`, `#FAF076`, `#FFF9F5`, `#544013`, `#3A2A09`) + 7 biến khoảng cách 8pt + **9 Native Figma `COMPONENT` Icons** vẽ bằng đường cong Bézier (`HouseStar`, `Star`, `RibbonBow`, `Cherry`, `Candle`, `HouseBox`, `Fork`, `Cake`, `Croissant`) — 0% emoji, 0% ảnh chụp màn hình. |
+| `50:2` | **02_Homepage_V2_Desktop_1440** | 1440 × 1927 px | **Màn hình Trang Chủ Scrollytelling 4 Chương (12-Column Grid):** Auto-Layout 100% chỉnh sửa từng chữ cho Top Ribbon Ticker (có nút Pause a11y), Architectural Nav Pill, Chương 01 (*The Little Toy House* + 4 nút Mascot), Chương 02 (*Make A Wish*), Chương 03 (*The Ingredient Ballet* với đường gióng 1px), lưới 4 cột *42 Unique Lookbook*, và Footer địa chỉ 1 dòng chuẩn mực. |
+| `50:123` | **03_CakeLab_&_Packaging_Desktop_1440** | 1440 × 934 px | **Đặc tả 2 Route Độc Lập `/cake-lab` & `/packaging`:** Bảng điều khiển 6 bước tùy biến bánh + thanh chuyển đổi 8 mô hình Hunyuan 3D PBR `.glb` + ma trận 6 chế độ mở hộp bao bì vật lý (`Size L`, `Size M`, `Size S`, `Pouch XS`, `Clear Bag #CBDB2C`, `5 Quà Tặng`) khớp 100% bản vẽ trải phẳng của thành viên phụ trách bao bì. |
+| `50:165` | **04_Homepage_V2_Mobile_390** | 390 × 577 px | **Màn hình Mobile Chuẩn 390px (4-Column Grid):** Đối soát Responsive thực tế cho thiết bị di động với sân khấu WebGL chạm xoay 360°. |
+
+### Bảng Chứng Thực 8 Mô Hình 3D PBR (`.glb`) Khởi Tạo Qua Tencent Cloud Hunyuan 3D API (`ap-singapore`)
+| Tên File Mô Hình (`.glb`) | Dung Lượng WebP PBR | Nguồn Khởi Tạo & Tencent JobId | Vai Trò Trên Website (`https://wishesvn.store`) |
+| :--- | :--- | :--- | :--- |
+| `public/models/v2/hero-signature-cake.glb` | `1.41 MB` | Hunyuan 3D Rapid `1514340570644938752` | Bánh kem kỷ niệm trung tâm Chương 02, Chương 04, `/cake-lab` & Hộp L `/packaging` |
+| `public/models/v2/mascot-cat-y2k.glb` | `1.15 MB` | Hunyuan 3D Rapid `1514340557562904576` | Linh thú Mèo Ngầu Y2K kính ngôi sao (Chương 01 Bàn Tiệc Gingham & `/cake-lab`) |
+| `public/models/v2/mascot-puppy-bow.glb` | `1.17 MB` | Hunyuan 3D Rapid `1514340564202487808` | Linh thú Cún Tai Cụp Nơ Xanh (Chương 01 Bàn Tiệc Gingham & `/cake-lab`) |
+| `public/models/v2/mascot-bunny-cream.glb` | `1.12 MB` | Hunyuan 3D Rapid `1514341423636348928` | Linh thú Thỏ Kem Dâu Harajuku (Chương 01 Bàn Tiệc Gingham & `/cake-lab`) |
+| `public/models/v2/mascot-bear-blanket.glb` | `1.12 MB` | Hunyuan 3D Rapid `1514341431500660736` | Linh thú Gấu Ngủ Chăn Ấm (Chương 01, Túi XS `/packaging` & `/cake-lab`) |
+| `public/models/v2/pastry-cinnamon-roll.glb` | `0.23 MB` | Hunyuan 3D Rapid `1514341441617321984` | Bánh quế cuộn kem chảy cốm sao (Khay trượt Hộp M `/packaging` & `/cake-lab`) |
+| `public/models/v2/pastry-croissant-bow.glb` | `0.20 MB` | Hunyuan 3D Rapid `1514342051762724864` | Croissant bơ Pháp thắt nơ xanh (Hộp S `/packaging` & `/cake-lab`) |
+| `public/models/v2/pastry-egg-tart.glb` | `0.12 MB` | Binary glTF 2.0 PBR Mesh | Tart trứng ngàn lớp nướng cháy Brûlée (`/cake-lab` PBR Studio) |
 
 ---
 

@@ -1,7 +1,8 @@
 "use client";
 import React from "react";
-import { CheckCircle2, PhoneCall, Calendar, MapPin, Star, X, ShoppingBag, Heart } from "lucide-react";
+import { PhoneCall, Calendar, MapPin, X, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { WishesStarIcon, WishesRibbonBowIcon } from "@/components/icons/WishesIcons";
 
 export default function OrderSuccessModal() {
   const { isOrderSuccessOpen, setIsOrderSuccessOpen, lastCompletedOrder } = useCart();
@@ -25,8 +26,8 @@ export default function OrderSuccessModal() {
 
         {/* Success Icon Stage */}
         <div className="text-center mt-2">
-          <div className="inline-flex p-3 rounded-full bg-wishes-yellow/20 text-wishes-yellow mb-3 border border-wishes-yellow/40">
-            <Star className="w-8 h-8 text-wishes-yellow fill-wishes-yellow animate-spinSlow" />
+          <div className="inline-flex p-3.5 rounded-full bg-[#FAF076]/35 text-[#ED3995] mb-3 border border-[#ED3995]/20">
+            <WishesStarIcon size={32} className="text-[#ED3995]" />
           </div>
 
           <span className="block text-[11px] font-black uppercase tracking-widest text-wishes-magenta">
@@ -133,9 +134,9 @@ export default function OrderSuccessModal() {
         </div>
 
         {/* Footer Love Note */}
-        <p className="mt-4 text-center text-[10px] text-wishes-brown/50 font-bold flex items-center justify-center gap-1">
+        <p className="mt-4 text-center text-[10px] text-wishes-brown/55 font-bold flex items-center justify-center gap-1.5">
           <span>Make A Wish • Take A Bite</span>
-          <Heart className="w-3 h-3 text-wishes-magenta fill-wishes-magenta" />
+          <WishesRibbonBowIcon size={13} className="text-[#ED3995]" />
           <span>Wishes Haute Pâtisserie</span>
         </p>
       </div>

@@ -215,7 +215,7 @@ export const PIPING_STAMPS: PipingStampDefinition[] = [
   {
     id: "stamp-heart",
     name: "Trái Tim Wonky",
-    icon: "💖",
+    icon: "01",
     generateStrokes: (center, s = 0.15) => {
       const pts: DrawPoint[] = [];
       for (let i = 0; i <= 36; i++) {
@@ -233,7 +233,7 @@ export const PIPING_STAMPS: PipingStampDefinition[] = [
   {
     id: "stamp-star",
     name: "Ngôi Sao Sweetcore (5 Cánh)",
-    icon: "⭐",
+    icon: "02",
     generateStrokes: (center, s = 0.14) => {
       const pts: DrawPoint[] = [];
       const pointsCount = 5;
@@ -253,7 +253,7 @@ export const PIPING_STAMPS: PipingStampDefinition[] = [
   {
     id: "stamp-flower",
     name: "Hoa Cúc 5 Cánh",
-    icon: "🌸",
+    icon: "03",
     generateStrokes: (center, s = 0.14) => {
       const pts: DrawPoint[] = [];
       for (let i = 0; i <= 50; i++) {
@@ -270,7 +270,7 @@ export const PIPING_STAMPS: PipingStampDefinition[] = [
   {
     id: "stamp-ribbon-bow",
     name: "Nơ Ruy-băng Kem",
-    icon: "🎀",
+    icon: "04",
     generateStrokes: (center, s = 0.16) => {
       // Loop 1 left
       const leftLoop: DrawPoint[] = [];
@@ -296,7 +296,7 @@ export const PIPING_STAMPS: PipingStampDefinition[] = [
   {
     id: "stamp-smiley",
     name: "Mặt Cười Wonky",
-    icon: "🙂",
+    icon: "05",
     generateStrokes: (center, s = 0.15) => {
       // Face circle
       const face: DrawPoint[] = [];
@@ -316,7 +316,7 @@ export const PIPING_STAMPS: PipingStampDefinition[] = [
   {
     id: "stamp-crown",
     name: "Vương Miện Kem",
-    icon: "👑",
+    icon: "06",
     generateStrokes: (center, s = 0.16) => {
       const crown: DrawPoint[] = [
         { x: center.x - s * 0.8, y: center.y + s * 0.4 },
@@ -334,7 +334,7 @@ export const PIPING_STAMPS: PipingStampDefinition[] = [
   {
     id: "stamp-wish",
     name: 'Chữ "Wish" Calligraphy',
-    icon: "✍️",
+    icon: "07",
     generateStrokes: (center, s = 0.18) => {
       // Smooth signature cursive stroke
       const wishStroke: DrawPoint[] = [
@@ -354,7 +354,7 @@ export const PIPING_STAMPS: PipingStampDefinition[] = [
   {
     id: "stamp-lace-border",
     name: "Khung Viền Ren Baroque",
-    icon: "🪞",
+    icon: "08",
     generateStrokes: (center, s = 0.2) => {
       const lace: DrawPoint[] = [];
       const scallops = 12;

@@ -1,8 +1,9 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import confetti from "canvas-confetti";
-import { Star, ArrowRight, Heart, Wind } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { WishesHouseStarIcon, WishesCandleIcon, WishesStarIcon } from "@/components/icons/WishesIcons";
 
 interface PreloaderProps {
   onComplete: () => void;
@@ -12,86 +13,81 @@ export default function Preloader({ onComplete }: PreloaderProps) {
   const [progress, setProgress] = useState(0);
   const [isExtinguished, setIsExtinguished] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    // Check if user came from hash anchor
-    if (typeof window !== "undefined" && window.location.hash) {
-      onComplete();
-      return;
+    if (typeof window !== "undefined") {
+      if (window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        onComplete();
+        return;
+      }
     }
 
-    // Smooth luxury progress animation (0 to 100% in 1.4s)
     const interval = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
           setTimeout(() => {
             setFadeOut(true);
-            setTimeout(() => {
-              onComplete();
-            }, 600);
-          }, 300);
+            setTimeout(onComplete, 480);
+          }, 220);
           return 100;
         }
-        // Ease out as it approaches 100
-        const step = prev < 60 ? 4 : prev < 90 ? 3 : 2;
+        const step = prev < 65 ? 5 : prev < 90 ? 3 : 2;
         return Math.min(100, prev + step);
       });
-    }, 35);
+    }, 30);
 
     return () => clearInterval(interval);
   }, [onComplete]);
 
-  // Optional manual extinguish interaction
   const triggerWishCelebration = () => {
     if (isExtinguished) return;
     setIsExtinguished(true);
 
     confetti({
-      particleCount: 70,
-      spread: 60,
-      origin: { y: 0.5 },
+      particleCount: 55,
+      spread: 58,
+      origin: { y: 0.52 },
       colors: ["#ED3995", "#5ECAE7", "#FAF076", "#CBDB2C", "#FFFFFF"],
     });
 
     setTimeout(() => {
       setFadeOut(true);
-      setTimeout(() => {
-        onComplete();
-      }, 500);
-    }, 400);
+      setTimeout(onComplete, 420);
+    }, 320);
   };
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-wishes-cream transition-all duration-700 ease-out select-none ${
-        fadeOut ? "opacity-0 pointer-events-none -translate-y-8" : "opacity-100"
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#FFF9F5] transition-all duration-700 ease-out select-none ${
+        fadeOut ? "opacity-0 pointer-events-none -translate-y-4" : "opacity-100"
       }`}
     >
-      {/* Background ambient gradient glow */}
-      <div className="absolute inset-0 bg-radial-gradient pointer-events-none opacity-40" />
-      <div className="absolute top-1/4 left-1/4 w-80 h-80 rounded-full bg-wishes-magenta/10 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full bg-wishes-sky/10 blur-3xl pointer-events-none" />
+      {/* Subtle architectural hairline frame */}
+      <div className="absolute inset-5 sm:inset-8 border border-[#544013]/10 rounded-[28px] pointer-events-none" />
 
       {/* Instant Skip Button */}
       <button
+        type="button"
         onClick={() => {
           setFadeOut(true);
-          setTimeout(onComplete, 300);
+          setTimeout(onComplete, 260);
         }}
-        className="absolute top-6 right-6 z-20 px-4 py-2 rounded-full bg-white/80 hover:bg-white border border-wishes-brown/15 text-xs font-bold text-wishes-brown/80 hover:text-wishes-magenta transition-all flex items-center gap-1.5 shadow-sm"
+        className="absolute top-8 right-8 sm:top-12 sm:right-12 z-20 px-4 py-2 rounded-full bg-white border border-[#544013]/15 text-[11px] font-bold text-[#544013]/80 hover:text-[#ED3995] hover:border-[#ED3995]/40 transition-colors flex items-center gap-1.5"
       >
         <span>Vào tiệm ngay</span>
         <ArrowRight className="w-3.5 h-3.5" />
       </button>
 
-      {/* Central Brand Emblem Stage */}
-      <div className="relative z-10 max-w-sm w-full px-6 flex flex-col items-center text-center">
-        {/* Brand Logo from LOGOGUILINE.ai */}
-        <div className="relative w-48 sm:w-56 h-16 sm:h-20 mb-3 animate-fade-in">
+      {/* Minimalist Editorial Stage */}
+      <div className="relative z-10 max-w-md w-full px-8 flex flex-col items-center text-center">
+        <div className="mb-5 text-[#ED3995] transition-transform duration-500">
+          <WishesHouseStarIcon size={56} variant="duo" accentColor="#FAF076" />
+        </div>
+
+        <div className="relative w-44 sm:w-52 h-14 mb-2">
           <Image
-            src="/brand/logo-magenta.svg?v=2"
+            src="/brand/logo-magenta.svg?v=3"
             alt="Wishes Boutique Pastry"
             fill
             priority
@@ -99,44 +95,39 @@ export default function Preloader({ onComplete }: PreloaderProps) {
           />
         </div>
 
-        <p className="text-[10px] sm:text-[11px] text-wishes-magenta font-black tracking-widest uppercase mb-8">
-          MAKE A WISH. TAKE A BITE.
+        <p className="text-[10px] tracking-[0.28em] uppercase font-bold text-[#544013]/65 mb-8">
+          THE LITTLE TOY HOUSE • SÀI GÒN
         </p>
 
-        {/* Interactive Candle / Wishing Star Centerpiece */}
-        <div
+        {/* Interactive Wish Candle Trigger */}
+        <button
+          type="button"
           onClick={triggerWishCelebration}
-          className="relative my-2 cursor-pointer group flex flex-col items-center transition-transform hover:scale-105"
-          title="Chạm để thắp sáng điều ước!"
+          className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white border border-[#ED3995]/25 hover:border-[#ED3995] transition-all shadow-sm mb-8"
         >
-          {/* Wishing Star Flame */}
-          <div className="relative w-10 h-12 flex items-center justify-center">
-            <div className="absolute w-6 h-8 rounded-full bg-gradient-to-t from-yellow-300 via-pink-400 to-wishes-magenta blur-[2px] animate-pulse" />
-            <Star className="w-6 h-6 text-wishes-yellow-gold fill-wishes-yellow-gold relative z-10 animate-bounce" />
-          </div>
-
-          {/* Candle / Stem */}
-          <div className="w-8 h-20 rounded-t-xl bg-gradient-to-b from-[#FFE4F2] via-white to-wishes-cream border border-wishes-magenta/25 shadow-md flex items-center justify-center relative overflow-hidden">
-            <Heart className="w-3.5 h-3.5 text-wishes-magenta/40" />
-          </div>
-
-          <span className="mt-3 text-[11px] font-bold text-wishes-brown/60 group-hover:text-wishes-magenta transition-colors flex items-center gap-1">
-            <span>Chạm để gửi điều ước</span>
-            <Star className="w-3 h-3 text-wishes-yellow-gold fill-wishes-yellow-gold" />
+          <WishesCandleIcon size={18} className="text-[#ED3995]" accentColor="#FAF076" />
+          <span className="text-xs font-bold text-[#544013] group-hover:text-[#ED3995] transition-colors">
+            Chạm thắp điều ước mở cửa tiệm
           </span>
-        </div>
+          <WishesStarIcon size={13} className="text-[#ED3995]" />
+        </button>
 
-        {/* Luxury Progress Bar & Percentage */}
-        <div className="w-full mt-6 space-y-2">
-          <div className="w-full h-1.5 rounded-full bg-wishes-brown/10 overflow-hidden relative">
+        {/* Kinetic Counter & Hairline Progress */}
+        <div className="w-full max-w-xs space-y-2.5">
+          <div className="flex items-baseline justify-between font-display">
+            <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#544013]/55">
+              Make a wish, take a bite
+            </span>
+            <span className="text-2xl font-black text-[#ED3995] tabular-nums">
+              {String(progress).padStart(2, "0")}
+              <span className="text-xs text-[#544013]/45 font-bold ml-0.5">%</span>
+            </span>
+          </div>
+          <div className="w-full h-[2px] bg-[#544013]/10 overflow-hidden rounded-full">
             <div
-              className="h-full bg-gradient-to-r from-wishes-magenta via-wishes-yellow to-wishes-sky transition-all duration-150 ease-out"
+              className="h-full bg-[#ED3995] transition-all duration-150 ease-out"
               style={{ width: `${progress}%` }}
             />
-          </div>
-          <div className="flex items-center justify-between text-[11px] font-mono font-bold text-wishes-brown/60">
-            <span>Đang chuẩn bị mẻ bánh mới...</span>
-            <span className="text-wishes-magenta font-black">{progress}%</span>
           </div>
         </div>
       </div>

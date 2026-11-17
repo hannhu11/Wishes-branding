@@ -13,8 +13,8 @@ import {
   Award,
   Type,
   Package,
-  Heart,
   Camera,
+  X,
 } from "lucide-react";
 import {
   CakeShape,
@@ -206,8 +206,9 @@ export default function BakingBlueprintModal({
         <button
           onClick={onClose}
           className="absolute top-5 right-5 w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-wishes-chocolate font-bold transition-colors"
+          aria-label="Đóng bản vẽ"
         >
-          ✕
+          <X className="w-4 h-4" />
         </button>
 
         {/* Blueprint Title Header */}
@@ -432,8 +433,8 @@ export default function BakingBlueprintModal({
           <div className="mb-6 p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-2 text-xs">
             <div className="font-bold text-amber-950 flex items-center justify-between pb-1.5 border-b border-amber-200">
               <span className="flex items-center gap-1.5">
-                <span>📋</span>
-                <span>5. DỰ TOÁN CHI TIẾT & BẢNG KÊ NGUYÊN LIỆU (ITEMIZED PRODUCTION BILL)</span>
+                <FileText className="w-4 h-4 text-amber-800" />
+                <span>5. DỰ TOÁN CHI TIẾT &amp; BẢNG KÊ NGUYÊN LIỆU (ITEMIZED PRODUCTION BILL)</span>
               </span>
               <span className="font-mono text-wishes-cherry font-black text-sm">
                 {estimatedPrice}

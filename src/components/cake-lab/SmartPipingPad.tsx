@@ -197,9 +197,9 @@ export default function SmartPipingPad({
         finalPoints = result.beautifiedPoints;
         if (result.detectedShape !== "handwriting") {
           const shapeNames: Record<string, string> = {
-            heart: "💖 Wishes Studio: Đã nắn thành Trái Tim Wonky",
+            heart: "Wishes Studio: Đã nắn thành Trái Tim Wonky",
             star: "⭐ Wishes Studio: Đã nắn thành Ngôi Sao Sweetcore",
-            flower: "🌸 Wishes Studio: Đã nắn thành Bông Hoa Kem",
+            flower: "Wishes Studio: Đã nắn thành Bông Hoa Kem",
           };
           setAiNotice(shapeNames[result.detectedShape] || "⭐ Wishes Studio: Đã làm mượt nét kem");
           setTimeout(() => setAiNotice(null), 3000);
@@ -312,21 +312,21 @@ export default function SmartPipingPad({
         {accessories.map((acc, i) => {
           const icon =
             acc.type === "cherry"
-              ? "🍒"
+              ? "CH"
               : acc.type === "strawberry"
-              ? "🍓"
+              ? "ST"
               : acc.type === "blueberry-cluster"
-              ? "🫐"
+              ? "BL"
               : acc.type === "satin-bow"
-              ? "🎀"
+              ? "BW"
               : acc.type === "crown"
-              ? "👑"
+              ? "CR"
               : acc.type === "spiral-candle"
-              ? "🕯️"
+              ? "CD"
               : acc.type === "chocolate-bear"
-              ? "🧸"
+              ? "BR"
               : acc.type === "macaron"
-              ? "🍪"
+              ? "MC"
               : "⭐";
 
           let leftPct = 50;
@@ -534,7 +534,7 @@ export default function SmartPipingPad({
         <div className="flex justify-between items-center text-[9px] text-stone-500">
           <span>Khuôn {cakeSize}cm ({capacityPct < 75 ? "Mật độ lý tưởng" : "Gần giới hạn diện tích bánh"})</span>
           <span className="font-bold text-wishes-chocolate">
-            {capacityPct < 100 ? "✓ 100% Khả thi xưởng bánh" : "⚠️ Cần tiết chế nét chữ"}
+            {capacityPct < 100 ? "100% Khả thi xưởng bánh" : "Cần tiết chế nét chữ"}
           </span>
         </div>
       </div>

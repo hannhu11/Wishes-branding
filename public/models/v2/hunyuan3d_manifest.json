@@ -1,0 +1,50 @@
+{
+  "mascot-cat-y2k": {
+    "jobId": "1514340557562904576",
+    "mode": "pro",
+    "glbPath": "/models/v2/mascot-cat-y2k.glb",
+    "sizeBytes": 40699024,
+    "completedAt": "2026-11-17T18:51:18Z"
+  },
+  "mascot-puppy-bow": {
+    "jobId": "1514340564202487808",
+    "mode": "pro",
+    "glbPath": "/models/v2/mascot-puppy-bow.glb",
+    "sizeBytes": 43836028,
+    "completedAt": "2026-11-17T18:51:32Z"
+  },
+  "hero-signature-cake": {
+    "jobId": "1514340570644938752",
+    "mode": "pro",
+    "glbPath": "/models/v2/hero-signature-cake.glb",
+    "sizeBytes": 56067432,
+    "completedAt": "2026-11-17T18:52:08Z"
+  },
+  "pastry-cinnamon-roll": {
+    "jobId": "1514341441617321984",
+    "mode": "rapid",
+    "glbPath": "/models/v2/pastry-cinnamon-roll.glb",
+    "sizeBytes": 40192272,
+    "completedAt": "2026-11-17T18:53:40Z"
+  },
+  "mascot-bunny-cream": {
+    "jobId": "1514341423636348928",
+    "mode": "pro",
+    "glbPath": "/models/v2/mascot-bunny-cream.glb",
+    "sizeBytes": 39142780,
+    "completedAt": "2026-11-17T18:54:14Z"
+  },
+  "mascot-bear-blanket": {
+    "jobId": "1514341431500660736",
+    "mode": "pro",
+    "glbPath": "/models/v2/mascot-bear-blanket.glb",
+    "sizeBytes": 41605080,
+    "completedAt": "2026-11-17T18:54:37Z"
+  },
+  "pastry-croissant-bow": {
+    "jobId": "1514342051762724864",
+    "mode": "rapid",
+    "glbPath": "/models/v2/pastry-croissant-bow.glb",
+    "sizeBytes": 38145600
+  }
+}

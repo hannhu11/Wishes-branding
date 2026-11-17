@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { Suspense, useState, useMemo, useRef, useEffect } from "react";
 import Image from "next/image";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import { OrbitControls, ContactShadows } from "@react-three/drei";
@@ -80,6 +80,7 @@ import StoryCardModal from "./cake-lab/StoryCardModal";
 import SmartPipingPad from "./cake-lab/SmartPipingPad";
 import ProposalPresetsDrawer from "./cake-lab/ProposalPresetsDrawer";
 import BakingBlueprintModal from "./cake-lab/BakingBlueprintModal";
+import HunyuanGLBShowcase, { HUNYUAN_3D_MODELS } from "./cake-lab/HunyuanGLBShowcase";
 
 const BearFaceIcon = ({ className }: { className?: string }) => (
   <svg
@@ -574,10 +575,11 @@ export default function CakeLab() {
     "Nguyện cho mọi điều dịu dàng nhất trần đời sẽ đến với bạn."
   );
 
-  // Modals
+  // Modals & Neural Hunyuan 3D PBR Showcase Mode
   const [showBlueprintModal, setShowBlueprintModal] = useState<boolean>(false);
   const [showReceiptModal, setShowReceiptModal] = useState<boolean>(false);
   const [showStoryModal, setShowStoryModal] = useState<boolean>(false);
+  const [activeHunyuanModelId, setActiveHunyuanModelId] = useState<string | null>(null);
 
   // InView Tiered Performance Hook (lazily mounts WebGL and pauses loop when offscreen)
   const [sectionRef, isInView, hasEntered] = useInView<HTMLElement>({ rootMargin: "300px 0px" });
@@ -614,6 +616,34 @@ export default function CakeLab() {
       setShowBlueprintModal(true);
     }
   };
+
+  // Deep-link ?preset=... from Homepage 42-Cake Lookbook
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const presetParam = params.get("preset");
+    if (presetParam) {
+      const found = PROPOSAL_PRESETS.find((p) => p.id === presetParam);
+      if (found) {
+        setActivePresetId(found.id);
+        setShapeCategory(found.category);
+        setShape(found.shape);
+        setSize(found.size);
+        setSponge(found.sponge);
+        setGelee(found.gelee);
+        setMousse(found.mousse);
+        setFinish(found.finish);
+        setFrostingColor(found.frostingColor);
+        setPipingStyle(found.pipingStyle);
+        setPipingColor(found.pipingColor);
+        if (found.pipingPosition) setPipingPosition(found.pipingPosition);
+        if (found.accessories) setAccessories(found.accessories);
+        if (found.typography) {
+          setTypography((prev) => ({ ...prev, ...found.typography }));
+        }
+      }
+    }
+  }, []);
 
   // Guardrail: Auto-doweling and soft-sponge lockout for 2-Tier & size >= 20
   useEffect(() => {
@@ -673,6 +703,7 @@ export default function CakeLab() {
 
   // Instant Load Preset from Proposal Lookbook
   const handleSelectPreset = (preset: ProposalPreset) => {
+    setActiveHunyuanModelId(null);
     setActivePresetId(preset.id);
     setShapeCategory(preset.category);
     setShape(preset.shape);
@@ -773,7 +804,7 @@ export default function CakeLab() {
     FROSTING_PALETTE.find((f) => f.hex === frostingColor)?.pantone || "Pantone 189 C";
 
   const colorHarmonies = COLOR_HARMONY_SUGGESTIONS[frostingColor] || [
-    { vibe: "💖 Sweet Vibe", pipingColor: "#FFFDF5", pipingName: "Trắng", textColor: "#4A2E1B", textName: "Cacao" },
+    { vibe: "Sweet Vibe", pipingColor: "#FFFDF5", pipingName: "Trắng", textColor: "#4A2E1B", textName: "Cacao" },
   ];
 
   const availableSizes = [10, 12, 14, 16, 20, 24];
@@ -830,6 +861,45 @@ export default function CakeLab() {
           />
         </div>
       )}
+
+      {/* Neural Hunyuan 3D PBR (.glb) Studio Selector Bar */}
+      <div className="mb-8 p-3.5 rounded-3xl bg-white/90 border border-[#544013]/12 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="px-2.5 py-1 rounded-full bg-[#ED3995] text-white text-[10px] font-black uppercase tracking-wider">
+            HUNYUAN 3D PBR
+          </span>
+          <span className="text-xs font-bold text-[#544013]">
+            Chuyển Đổi Chế Độ Vật Liệu 3D:
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <button
+            type="button"
+            onClick={() => setActiveHunyuanModelId(null)}
+            className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all ${
+              activeHunyuanModelId === null
+                ? "bg-[#544013] text-[#FFF9F5]"
+                : "bg-[#FFF9F5] text-[#544013]/75 hover:text-[#ED3995]"
+            }`}
+          >
+            Tùy Biến Đa Tầng (Customizer)
+          </button>
+          {HUNYUAN_3D_MODELS.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setActiveHunyuanModelId(m.id)}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all ${
+                activeHunyuanModelId === m.id
+                  ? "bg-[#ED3995] text-white shadow-xs"
+                  : "bg-[#FFF9F5] text-[#544013]/75 hover:text-[#ED3995]"
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* Main 2-Column Studio Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -997,24 +1067,38 @@ export default function CakeLab() {
                     color="#4A2E1B"
                   />
 
-                  <Cake3DScene
-                    shape={shape}
-                    size={size}
-                    sponge={sponge}
-                    gelee={gelee}
-                    mousse={mousse}
-                    finish={finish}
-                    frostingColor={frostingColor}
-                    pipingStyle={pipingStyle}
-                    pipingColor={pipingColor}
-                    pipingPosition={pipingPosition}
-                    accessories={accessories}
-                    isCutawayMode={isCutawayMode}
-                    drawingState={drawingState}
-                    typography={typography}
-                    activeStep={activeStep}
-                    onCakeClick={handleCakeSurfaceClick}
-                  />
+                  {activeHunyuanModelId ? (
+                    <Suspense fallback={null}>
+                      <HunyuanGLBShowcase
+                        modelUrl={
+                          HUNYUAN_3D_MODELS.find((m) => m.id === activeHunyuanModelId)?.url ||
+                          "/models/v2/hero-signature-cake.glb"
+                        }
+                        targetSize={
+                          HUNYUAN_3D_MODELS.find((m) => m.id === activeHunyuanModelId)?.scaleSize || 2.2
+                        }
+                      />
+                    </Suspense>
+                  ) : (
+                    <Cake3DScene
+                      shape={shape}
+                      size={size}
+                      sponge={sponge}
+                      gelee={gelee}
+                      mousse={mousse}
+                      finish={finish}
+                      frostingColor={frostingColor}
+                      pipingStyle={pipingStyle}
+                      pipingColor={pipingColor}
+                      pipingPosition={pipingPosition}
+                      accessories={accessories}
+                      isCutawayMode={isCutawayMode}
+                      drawingState={drawingState}
+                      typography={typography}
+                      activeStep={activeStep}
+                      onCakeClick={handleCakeSurfaceClick}
+                    />
+                  )}
 
                   <PhotoCaptureHelper
                     onRegisterCapture={(fn) => {
@@ -1227,7 +1311,7 @@ export default function CakeLab() {
                             : "text-wishes-chocolate/70 hover:bg-white"
                         }`}
                       >
-                        🎂 Celebration (8)
+                        Celebration (8)
                       </button>
                       <button
                         onClick={() => {
@@ -1242,7 +1326,7 @@ export default function CakeLab() {
                             : "text-wishes-chocolate/70 hover:bg-white"
                         }`}
                       >
-                        🥐 Daily Baked (4)
+                        Daily Baked (4)
                       </button>
                     </div>
                   </div>
@@ -1968,7 +2052,7 @@ export default function CakeLab() {
                                     { id: "corners" as const, label: "4 Góc" },
                                     { id: "front-arc" as const, label: "Cung Trước" },
                                     { id: "scatter" as const, label: "Rải Tự Nhiên" },
-                                    { id: "custom" as const, label: "Chạm 3D 🎯" },
+                                    { id: "custom" as const, label: "Chạm 3D " },
                                   ].map((l) => (
                                     <button
                                       key={l.id}
@@ -1988,7 +2072,7 @@ export default function CakeLab() {
                               {item.layout === "custom" && (
                                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-2 text-[10px] text-amber-900 flex items-center justify-between animate-pulse">
                                   <span>
-                                    🎯 Chạm trực tiếp mặt bánh 3D để ghim vị trí ({item.customPositions?.length || 0} / {item.count} điểm)
+                                    Chạm trực tiếp mặt bánh 3D để ghim vị trí ({item.customPositions?.length || 0} / {item.count} điểm)
                                   </span>
                                   {item.customPositions && item.customPositions.length > 0 && (
                                     <button
@@ -2438,7 +2522,7 @@ export default function CakeLab() {
               onClick={() => setShowReceiptModal(false)}
               className="absolute top-4 right-4 text-wishes-chocolate/60 hover:text-wishes-chocolate text-xl font-bold font-sans"
             >
-              ✕
+              ×
             </button>
             <div className="text-center pb-4 border-b border-dashed border-wishes-chocolate/30">
               <h4 className="text-lg font-serif-swash font-bold">WISHES PASTRY</h4>

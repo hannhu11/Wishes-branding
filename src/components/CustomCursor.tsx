@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import { Star } from "lucide-react";
+import { WishesStarIcon } from "@/components/icons/WishesIcons";
 
 export default function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -13,8 +13,13 @@ export default function CustomCursor() {
   const lastCheckTimeRef = useRef(0);
 
   useEffect(() => {
-    // Only enable on fine pointer devices (desktop mouse)
-    if (typeof window === "undefined" || window.matchMedia("(pointer: coarse)").matches) return;
+    if (
+      typeof window === "undefined" ||
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
 
     setIsVisible(true);
 
@@ -33,7 +38,6 @@ export default function CustomCursor() {
         rafIdRef.current = requestAnimationFrame(updatePosition);
       }
 
-      // Throttle hover checks to once every 60ms to avoid DOM traversal overhead
       const now = performance.now();
       if (now - lastCheckTimeRef.current > 60) {
         lastCheckTimeRef.current = now;
@@ -49,16 +53,12 @@ export default function CustomCursor() {
         if (hovering !== isHoveringRef.current) {
           isHoveringRef.current = hovering;
           if (dotRef.current) {
-            if (hovering) {
-              dotRef.current.className =
-                "rounded-full border transition-all duration-200 w-11 h-11 bg-wishes-magenta/25 scale-110 border-wishes-magenta shadow-magenta backdrop-blur-[2px] flex items-center justify-center";
-            } else {
-              dotRef.current.className =
-                "rounded-full border transition-all duration-200 w-6 h-6 bg-wishes-yellow/40 scale-100 border-wishes-magenta/60 shadow-sm flex items-center justify-center";
-            }
+            dotRef.current.className = hovering
+              ? "rounded-full border transition-all duration-200 w-10 h-10 bg-[#ED3995]/20 scale-110 border-[#ED3995] backdrop-blur-[2px] flex items-center justify-center"
+              : "rounded-full border transition-all duration-200 w-6 h-6 bg-[#FAF076]/45 scale-100 border-[#ED3995]/55 flex items-center justify-center";
           }
           if (badgeRef.current) {
-            badgeRef.current.style.display = hovering ? "block" : "none";
+            badgeRef.current.style.display = hovering ? "inline-flex" : "none";
           }
         }
       }
@@ -81,17 +81,17 @@ export default function CustomCursor() {
     >
       <div
         ref={dotRef}
-        className="rounded-full border transition-all duration-200 w-6 h-6 bg-wishes-yellow/40 scale-100 border-wishes-magenta/60 shadow-sm flex items-center justify-center"
+        className="rounded-full border transition-all duration-200 w-6 h-6 bg-[#FAF076]/45 scale-100 border-[#ED3995]/55 flex items-center justify-center"
       >
-        <Star className="w-2.5 h-2.5 text-wishes-magenta fill-wishes-magenta select-none" />
+        <WishesStarIcon size={11} className="text-[#ED3995] select-none" />
       </div>
       <span
         ref={badgeRef}
         style={{ display: "none" }}
-        className="absolute -top-3.5 left-7 px-2 py-0.5 rounded-full bg-wishes-magenta text-white text-[9px] font-black uppercase tracking-wider whitespace-nowrap shadow-sm flex items-center gap-1"
+        className="absolute -top-3.5 left-7 px-2 py-0.5 rounded-full bg-[#ED3995] text-white text-[9px] font-black uppercase tracking-wider whitespace-nowrap shadow-sm items-center gap-1"
       >
-        Make a Wish!
-        <Star className="w-2 h-2 text-wishes-yellow fill-wishes-yellow inline" />
+        <span>Make a Wish</span>
+        <WishesStarIcon size={9} className="text-[#FAF076]" />
       </span>
     </div>
   );

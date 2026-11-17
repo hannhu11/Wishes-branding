@@ -2389,7 +2389,7 @@ export function FullCrossSectionCutaway({
             ))}
             <Html position={[0.55, -0.58, 0.45]} center>
               <div className="bg-amber-900/95 backdrop-blur-md text-amber-100 px-2 py-0.5 rounded-lg border border-amber-400 shadow-md text-[8.5px] font-bold whitespace-nowrap animate-pulse">
-                🛡️ 4x Trụ Dowel Gỗ Ø6mm (Gia Cố Kết Cấu)
+                4x Trụ Dowel Gỗ Ø6mm (Gia Cố Kết Cấu)
               </div>
             </Html>
           </group>
@@ -2443,7 +2443,7 @@ export function FullCrossSectionCutaway({
             ))}
             <Html position={[0, -0.58, 0.15]} center>
               <div className="bg-amber-900/95 backdrop-blur-md text-amber-100 px-2 py-0.5 rounded-lg border border-amber-400 shadow-md text-[8.5px] font-bold whitespace-nowrap animate-pulse">
-                🛡️ 4x Trụ Dowel Gỗ Ø6mm (Gia Cố Trái Tim)
+                4x Trụ Dowel Gỗ Ø6mm (Gia Cố Trái Tim)
               </div>
             </Html>
           </group>
@@ -2567,7 +2567,7 @@ export function FullCrossSectionCutaway({
               ))}
               <Html position={[0.65, 0.0, 0.65]} center>
                 <div className="bg-amber-900/95 backdrop-blur-md text-amber-100 px-2.5 py-1 rounded-lg border border-amber-400 shadow-md text-[9px] font-bold whitespace-nowrap animate-pulse">
-                  🛡️ 4x Trụ Dowel Gỗ Ø6mm + Đế Lót (Gia Cố Kết Cấu)
+                  4x Trụ Dowel Gỗ Ø6mm + Đế Lót (Gia Cố Kết Cấu)
                 </div>
               </Html>
             </group>
@@ -2579,28 +2579,28 @@ export function FullCrossSectionCutaway({
       <Html position={labelL5Pos} center>
         <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-wishes-pink shadow-md text-[9px] font-bold text-wishes-chocolate whitespace-nowrap animate-pulse">
           {shape === "cinnamon-roll"
-            ? "🧁 L5: Warm Vanilla Icing Glaze (12mm)"
+            ? "L5: Warm Vanilla Icing Glaze (12mm)"
             : shape === "croissant" || shape === "croissant-bow"
-            ? "🥐 L5: Caramelized Golden Flakes (8mm)"
+            ? "L5: Caramelized Golden Flakes (8mm)"
             : shape === "egg-tart"
-            ? "🍮 L5: Crème Brûlée Blister Top (6mm)"
+            ? "L5: Crème Brûlée Blister Top (6mm)"
             : shape === "cookie" || shape === "cookie-bear"
-            ? "🍪 L5: Valrhona Ganache Glaze (10mm)"
-            : `🍰 L5: ${mousseObj?.name.split(" ")[0]} Top (15mm)`}
+            ? "L5: Valrhona Ganache Glaze (10mm)"
+            : `L5: ${mousseObj?.name.split(" ")[0]} Top (15mm)`}
         </div>
       </Html>
 
       <Html position={labelL4Pos} center>
         <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-wishes-pink shadow-md text-[9px] font-bold text-wishes-cherry whitespace-nowrap">
           {shape === "cinnamon-roll"
-            ? "🍨 L4: Mascarpone Cream Cheese (25mm)"
+            ? "L4: Mascarpone Cream Cheese (25mm)"
             : shape === "croissant" || shape === "croissant-bow"
-            ? "🥐 L4: Alvéolage Honeycomb Crumb (35mm)"
+            ? "L4: Alvéolage Honeycomb Crumb (35mm)"
             : shape === "egg-tart"
-            ? "🍮 L4: Silky Egg Custard Center (28mm)"
+            ? "L4: Silky Egg Custard Center (28mm)"
             : shape === "cookie" || shape === "cookie-bear"
-            ? "🍫 L4: Molten Chocolate Pockets (22mm)"
-            : `🍨 L4: ${mousseObj?.name} (25mm)`}
+            ? "L4: Molten Chocolate Pockets (22mm)"
+            : `L4: ${mousseObj?.name} (25mm)`}
         </div>
       </Html>
 
@@ -2608,14 +2608,14 @@ export function FullCrossSectionCutaway({
         <Html position={labelL3Pos} center>
           <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-red-300 shadow-md text-[9px] font-bold text-red-700 whitespace-nowrap">
             {shape === "cinnamon-roll"
-              ? "🌿 L3: Valrhona Cinnamon Swirl (12mm)"
+              ? "L3: Valrhona Cinnamon Swirl (12mm)"
               : shape === "croissant" || shape === "croissant-bow"
-              ? "🧈 L3: Tourage Butter Sheen (15mm)"
+              ? "L3: Tourage Butter Sheen (15mm)"
               : shape === "egg-tart"
-              ? "🍯 L3: Vanilla Custard Infusion (12mm)"
+              ? "L3: Vanilla Custard Infusion (12mm)"
               : shape === "cookie" || shape === "cookie-bear"
-              ? "🌰 L3: Roasted Hazelnut Core (14mm)"
-              : `🍓 L3: ${geleeObj?.name.split("(")[0]} (15mm)`}
+              ? "L3: Roasted Hazelnut Core (14mm)"
+              : `L3: ${geleeObj?.name.split("(")[0]} (15mm)`}
           </div>
         </Html>
       )}
@@ -2623,22 +2623,22 @@ export function FullCrossSectionCutaway({
       <Html position={labelL2Pos} center>
         <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-yellow-300 shadow-md text-[9px] font-bold text-amber-900 whitespace-nowrap">
           {shape === "cinnamon-roll"
-            ? "🌾 L2: Fluffy Cardamom Brioche (35mm)"
+            ? "L2: Fluffy Cardamom Brioche (35mm)"
             : shape === "croissant" || shape === "croissant-bow"
-            ? "🌾 L2: French Tourage Dough (81 Layers)"
+            ? "L2: French Tourage Dough (81 Layers)"
             : shape === "egg-tart"
-            ? "🌾 L2: Mille-Feuille Tart Shell (30mm)"
+            ? "L2: Mille-Feuille Tart Shell (30mm)"
             : shape === "cookie" || shape === "cookie-bear"
-            ? "🌾 L2: Fudgy Butter Dough (32mm)"
-            : `🌾 L2: ${spongeObj?.name} (35mm)`}
+            ? "L2: Fudgy Butter Dough (32mm)"
+            : `L2: ${spongeObj?.name} (35mm)`}
         </div>
       </Html>
 
       <Html position={labelL1Pos} center>
         <div className="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg border border-amber-500 shadow-md text-[9px] font-bold text-amber-950 whitespace-nowrap">
           {shape === "croissant" || shape === "croissant-bow" || shape === "egg-tart"
-            ? "🥐 L1: Crisp Flaky Butter Base (10mm)"
-            : "🍪 L1: Feuilletine Crunch Base (10mm)"}
+            ? "L1: Crisp Flaky Butter Base (10mm)"
+            : "L1: Feuilletine Crunch Base (10mm)"}
         </div>
       </Html>
     </group>
