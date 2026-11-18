@@ -65,8 +65,14 @@ export function filterMinDistance(points: DrawPoint[], minDist: number = 0.008):
     }
   }
 
-  if (points.length > 1 && filtered[filtered.length - 1] !== points[points.length - 1]) {
-    filtered.push(points[points.length - 1]);
+  if (points.length > 1) {
+    const lastFiltered = filtered[filtered.length - 1];
+    const lastRaw = points[points.length - 1];
+    const dx = lastRaw.x - lastFiltered.x;
+    const dy = lastRaw.y - lastFiltered.y;
+    if (Math.sqrt(dx * dx + dy * dy) > 0.002) {
+      filtered.push(lastRaw);
+    }
   }
 
   return filtered;
@@ -118,11 +124,42 @@ export function beautifyStroke(points: DrawPoint[]): {
   const isClosed = startEndDist < diag * 0.35;
 
   if (isClosed && points.length >= 8) {
+    // Count sharp direction turns first so 5-pointed stars are not misclassified as hearts
+    let turns = 0;
+    for (let i = 2; i < points.length; i++) {
+      const v1x = points[i - 1].x - points[i - 2].x;
+      const v1y = points[i - 1].y - points[i - 2].y;
+      const v2x = points[i].x - points[i - 1].x;
+      const v2y = points[i].y - points[i - 1].y;
+      const dot = v1x * v2x + v1y * v2y;
+      const mag1 = Math.sqrt(v1x * v1x + v1y * v1y);
+      const mag2 = Math.sqrt(v2x * v2x + v2y * v2y);
+      if (mag1 > 0.005 && mag2 > 0.005) {
+        const cosAngle = Math.max(-1, Math.min(1, dot / (mag1 * mag2)));
+        if (cosAngle < 0.25) turns++;
+      }
+    }
+
+    if (turns >= 4 && turns <= 12) {
+      // Snap to 5-pointed Y2K Sparkle Star
+      const starPoints: DrawPoint[] = [];
+      const pointsCount = 5;
+      const rOuter = Math.min(width, height) * 0.48;
+      const rInner = rOuter * 0.42;
+      for (let i = 0; i <= pointsCount * 2; i++) {
+        const angle = -Math.PI / 2 + (i / (pointsCount * 2)) * Math.PI * 2;
+        const r = i % 2 === 0 ? rOuter : rInner;
+        starPoints.push({
+          x: cx + Math.cos(angle) * r,
+          y: cy + Math.sin(angle) * r,
+        });
+      }
+      return { detectedShape: "star", beautifiedPoints: starPoints };
+    }
+
     // Check for heart: has top center dip and bottom point
-    // Find highest point near center X
     const midXPoints = points.filter((p) => Math.abs(p.x - cx) < width * 0.25);
     const topDip = midXPoints.reduce((min, p) => (p.y > min.y ? p : min), midXPoints[0] || points[0]);
-    const bottomPoint = points.reduce((max, p) => (p.y > max.y ? p : max), points[0]);
 
     // If there is an indentation at top center compared to the peaks
     const hasTopDip = topDip && topDip.y > minY + height * 0.18;
@@ -145,39 +182,6 @@ export function beautifyStroke(points: DrawPoint[]): {
         });
       }
       return { detectedShape: "heart", beautifiedPoints: heartPoints };
-    }
-
-    // Check for 5-pointed Star: count direction turns
-    let turns = 0;
-    for (let i = 2; i < points.length; i++) {
-      const v1x = points[i - 1].x - points[i - 2].x;
-      const v1y = points[i - 1].y - points[i - 2].y;
-      const v2x = points[i].x - points[i - 1].x;
-      const v2y = points[i].y - points[i - 1].y;
-      const dot = v1x * v2x + v1y * v2y;
-      const mag1 = Math.sqrt(v1x * v1x + v1y * v1y);
-      const mag2 = Math.sqrt(v2x * v2x + v2y * v2y);
-      if (mag1 > 0.005 && mag2 > 0.005) {
-        const cosAngle = Math.max(-1, Math.min(1, dot / (mag1 * mag2)));
-        if (cosAngle < 0.25) turns++;
-      }
-    }
-
-    if (turns >= 4 && turns <= 8) {
-      // Snap to 5-pointed Y2K Sparkle Star
-      const starPoints: DrawPoint[] = [];
-      const pointsCount = 5;
-      const rOuter = Math.min(width, height) * 0.48;
-      const rInner = rOuter * 0.42;
-      for (let i = 0; i <= pointsCount * 2; i++) {
-        const angle = -Math.PI / 2 + (i / (pointsCount * 2)) * Math.PI * 2;
-        const r = i % 2 === 0 ? rOuter : rInner;
-        starPoints.push({
-          x: cx + Math.cos(angle) * r,
-          y: cy + Math.sin(angle) * r,
-        });
-      }
-      return { detectedShape: "star", beautifiedPoints: starPoints };
     }
 
     // Default closed loop -> Daisy Flower or Rose
@@ -682,8 +686,9 @@ export function createTaperedFlutedTubeGeometry(
   const numVerticesPerRing = points * 2;
   const actualSegments = Math.max(tubularSegments, curve.points.length * 6);
 
-  // Compute Frenet frames for the curve
-  const frames = curve.computeFrenetFrames(actualSegments, false);
+  // Compute twist-free fixed-up / parallel-transport frames so planar curves with
+  // inflection points (e.g., cursive handwriting) never suffer 180-deg Frenet flips.
+  const upVec = new THREE.Vector3(0, 1, 0);
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
@@ -691,15 +696,29 @@ export function createTaperedFlutedTubeGeometry(
   for (let i = 0; i <= actualSegments; i++) {
     const t = i / actualSegments;
     const point = curve.getPointAt(t);
-    const normal = frames.normals[i];
-    const binormal = frames.binormals[i];
+    const tangent = curve.getTangentAt(t).normalize();
+
+    let binormal: THREE.Vector3;
+    if (Math.abs(tangent.dot(upVec)) < 0.98) {
+      binormal = upVec
+        .clone()
+        .sub(tangent.clone().multiplyScalar(upVec.dot(tangent)))
+        .normalize();
+    } else {
+      const alt = new THREE.Vector3(0, 0, 1);
+      binormal = alt
+        .clone()
+        .sub(tangent.clone().multiplyScalar(alt.dot(tangent)))
+        .normalize();
+    }
+    const normal = new THREE.Vector3().crossVectors(binormal, tangent).normalize();
 
     // Tapering profile: organic start 8%, end 12%
     const startTaper = smoothstep(0, 0.08, t);
     const endTaper = 1 - smoothstep(0.88, 1.0, t);
-    const taper = Math.max(0.18, Math.min(startTaper, endTaper));
+    const taper = Math.max(0.24, Math.min(startTaper, endTaper));
     const rOuter = baseRadius * taper;
-    const rInner = rOuter * (1 - 0.22);
+    const rInner = rOuter * (1 - 0.2);
 
     for (let j = 0; j < numVerticesPerRing; j++) {
       const angle = (j / numVerticesPerRing) * Math.PI * 2;

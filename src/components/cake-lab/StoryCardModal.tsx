@@ -97,6 +97,37 @@ export default function StoryCardModal({
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas context not available");
 
+    // Ensure Next.js Google Fonts (with full Vietnamese diacritics) are loaded before Canvas draw
+    let serifFont = "'Playfair Display', Georgia, serif";
+    let sansFont = "'Plus Jakarta Sans', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    let displayFont = "'Montserrat', 'Plus Jakarta Sans', -apple-system, sans-serif";
+
+    if (typeof document !== "undefined") {
+      try {
+        await document.fonts.ready;
+        const rootStyle = getComputedStyle(document.documentElement);
+        const bodyFont = getComputedStyle(document.body).fontFamily;
+        const cssSerif = rootStyle.getPropertyValue("--font-serif").trim();
+        const cssSans = rootStyle.getPropertyValue("--font-sans").trim();
+        const cssDisplay = rootStyle.getPropertyValue("--font-display").trim();
+
+        if (cssSerif) serifFont = `${cssSerif}, Georgia, serif`;
+        if (cssSans) sansFont = `${cssSans}, ${bodyFont || "sans-serif"}`;
+        else if (bodyFont) sansFont = bodyFont;
+        if (cssDisplay) displayFont = `${cssDisplay}, ${sansFont}`;
+
+        await Promise.allSettled([
+          document.fonts.load(`700 36px ${serifFont}`, "Tròn Cổ Điển"),
+          document.fonts.load(`italic 700 28px ${serifFont}`, `Thân tặng ${dedicatee}`),
+          document.fonts.load(`italic 500 32px ${serifFont}`, wishMessage),
+          document.fonts.load(`700 24px ${displayFont}`, "28 Thảo Điền, TP. Thủ Đức"),
+          document.fonts.load(`500 20px ${sansFont}`, "Cốt Mứt Kem"),
+        ]);
+      } catch {
+        // Fallback to defaults if FontFaceSet loading fails
+      }
+    }
+
     // 1. Background Gradient (Luxury Sweetcore: Cream -> Soft Rose -> Sky Mist)
     const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1920);
     bgGrad.addColorStop(0, "#FFFDF9");
@@ -177,13 +208,13 @@ export default function StoryCardModal({
     } catch {
       ctx.textAlign = "center";
       ctx.fillStyle = "#544013";
-      ctx.font = "italic 700 68px 'Playfair Display', Georgia, serif";
+      ctx.font = `italic 700 68px ${serifFont}`;
       ctx.fillText("Wishes Boutique", 540, 160);
     }
 
     ctx.textAlign = "center";
     ctx.fillStyle = "#ED3995";
-    ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    ctx.font = `700 20px ${displayFont}`;
     ctx.letterSpacing = "6px";
     ctx.fillText("HAUTE PÂTISSERIE • 3D DIGITAL TWIN", 540, 240);
     ctx.letterSpacing = "0px";
@@ -234,7 +265,7 @@ export default function StoryCardModal({
 
     // 5. Cake Specification Badge
     ctx.fillStyle = "#544013";
-    ctx.font = "700 36px 'Playfair Display', Georgia, serif";
+    ctx.font = `700 36px ${displayFont}`;
     ctx.fillText(`${shapeTitle} • ${cakeDetails.size}cm`, 540, 1100);
 
     // Pantone Swatch Pill
@@ -261,7 +292,7 @@ export default function StoryCardModal({
     ctx.stroke();
 
     ctx.fillStyle = "#544013";
-    ctx.font = "700 18px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.font = `700 18px ${sansFont}`;
     ctx.textAlign = "left";
     ctx.fillText(
       `${cakeDetails.currentPantone} (${cakeDetails.frostingColor.toUpperCase()})`,
@@ -271,7 +302,7 @@ export default function StoryCardModal({
 
     // 6. Recipe Composition Pills
     ctx.textAlign = "center";
-    ctx.font = "500 20px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.font = `500 20px ${sansFont}`;
     ctx.fillStyle = "rgba(84, 64, 19, 0.85)";
     ctx.fillText(
       `Cốt: ${cakeDetails.spongeName}  •  Nhân: ${cakeDetails.geleeName}`,
@@ -295,11 +326,11 @@ export default function StoryCardModal({
     ctx.stroke();
 
     ctx.fillStyle = "#ED3995";
-    ctx.font = "italic 700 28px 'Playfair Display', Georgia, serif";
+    ctx.font = `italic 700 28px ${serifFont}`;
     ctx.fillText(`Thân tặng ${dedicatee}`, 540, dedBoxY + 55);
 
     ctx.fillStyle = "#544013";
-    ctx.font = "italic 500 32px 'Playfair Display', Georgia, serif";
+    ctx.font = `italic 500 32px ${serifFont}`;
     // Word wrap wish message if long
     const words = `“ ${wishMessage} ”`.split(" ");
     let line = "";
@@ -319,7 +350,7 @@ export default function StoryCardModal({
 
     // 8. Seal & Bottom Graduation Credits
     ctx.fillStyle = "#544013";
-    ctx.font = "700 16px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.font = `700 16px ${displayFont}`;
     ctx.letterSpacing = "2px";
     ctx.fillText("CERTIFIED ARTISANAL DIGITAL CONFECTIONERY • 100% HANDCRAFTED", 540, 1610);
     ctx.letterSpacing = "0px";
@@ -334,15 +365,15 @@ export default function StoryCardModal({
 
     // Author Credits (WISHES BOUTIQUE PASTRY)
     ctx.fillStyle = "#ED3995";
-    ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.font = `700 24px ${displayFont}`;
     ctx.fillText("WISHES HAUTE PÂTISSERIE • SÀI GÒN", 540, 1680);
 
     ctx.fillStyle = "#544013";
-    ctx.font = "700 26px 'Playfair Display', Georgia, serif";
+    ctx.font = `700 24px ${displayFont}`;
     ctx.fillText("28 Thảo Điền, TP. Thủ Đức • Hotline 1900 6868", 540, 1720);
 
     ctx.fillStyle = "rgba(84, 64, 19, 0.65)";
-    ctx.font = "500 18px monospace";
+    ctx.font = `500 18px ${sansFont}`;
     ctx.fillText("WSH-2026 • WISHES 3D • wishesvn.store", 540, 1760);
 
     return canvas;

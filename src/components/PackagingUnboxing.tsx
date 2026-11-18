@@ -934,7 +934,7 @@ export default function PackagingUnboxing() {
                   setActiveMode(spec.id);
                   setAutoPlay(false);
                 }}
-                className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all ${
+                className={`px-4 py-2.5 rounded-full text-xs font-bold transition-colors duration-150 ${
                   active
                     ? "bg-wishes-magenta text-white shadow-magenta"
                     : "bg-white text-wishes-brown/80 border border-wishes-brown/10 hover:border-wishes-magenta/40"

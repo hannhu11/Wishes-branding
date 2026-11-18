@@ -224,7 +224,7 @@ export default function CartDrawer() {
                   {items.map((item) => (
                     <div
                       key={item.id}
-                      className="p-3.5 rounded-2xl bg-white border border-wishes-magenta/15 shadow-sm flex items-center gap-3.5 group hover:border-wishes-magenta/30 transition-colors"
+                      className="p-3.5 rounded-2xl bg-white border border-wishes-magenta/15 shadow-sm flex items-start sm:items-center gap-3 group hover:border-wishes-magenta/30 transition-colors"
                     >
                       <div className="relative w-16 h-16 rounded-xl bg-wishes-cream overflow-hidden shrink-0 flex items-center justify-center p-1 border border-wishes-brown/5">
                         <Image
@@ -235,49 +235,56 @@ export default function CartDrawer() {
                         />
                       </div>
 
-                      <div className="flex-1 min-w-0">
-                        <h4 className="text-xs sm:text-sm font-black text-wishes-brown truncate font-display">
-                          {item.name}
-                        </h4>
-                        {item.nameEn && (
-                          <p className="text-[10px] text-wishes-brown/50 truncate uppercase tracking-wider">
-                            {item.nameEn}
+                      <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <h4 className="text-xs sm:text-sm font-black text-wishes-brown line-clamp-2 leading-snug font-display">
+                            {item.name}
+                          </h4>
+                          {item.nameEn && (
+                            <p className="text-[10px] text-wishes-brown/50 truncate uppercase tracking-wider mt-0.5">
+                              {item.nameEn}
+                            </p>
+                          )}
+                          {item.customNote && (
+                            <p className="text-[10.5px] text-wishes-brown/75 line-clamp-2 mt-0.5 leading-snug">
+                              {item.customNote}
+                            </p>
+                          )}
+                          <p className="mt-1 text-xs font-bold text-wishes-magenta">
+                            {item.price.toLocaleString("vi-VN")} ₫
                           </p>
-                        )}
-                        <p className="mt-1 text-xs font-bold text-wishes-magenta">
-                          {item.price.toLocaleString("vi-VN")} ₫
-                        </p>
-                      </div>
-
-                      {/* Quantity Controls */}
-                      <div className="flex items-center gap-2">
-                        <div className="flex items-center border border-wishes-brown/15 rounded-full bg-wishes-cream/80 p-0.5">
-                          <button
-                            onClick={() => updateQuantity(item.id, -1)}
-                            className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-white text-wishes-brown transition-colors"
-                            aria-label="Giảm"
-                          >
-                            <Minus className="w-3 h-3" />
-                          </button>
-                          <span className="w-7 text-center text-xs font-black text-wishes-brown">
-                            {item.quantity}
-                          </span>
-                          <button
-                            onClick={() => updateQuantity(item.id, 1)}
-                            className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-white text-wishes-brown transition-colors"
-                            aria-label="Tăng"
-                          >
-                            <Plus className="w-3 h-3" />
-                          </button>
                         </div>
 
-                        <button
-                          onClick={() => removeItem(item.id)}
-                          className="p-1.5 rounded-full text-wishes-brown/30 hover:text-red-500 hover:bg-red-50 transition-colors"
-                          aria-label="Xóa món"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {/* Quantity Controls */}
+                        <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                          <div className="flex items-center border border-wishes-brown/15 rounded-full bg-wishes-cream/80 p-0.5">
+                            <button
+                              onClick={() => updateQuantity(item.id, -1)}
+                              className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-white text-wishes-brown transition-colors"
+                              aria-label="Giảm"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <span className="w-7 text-center text-xs font-black text-wishes-brown">
+                              {item.quantity}
+                            </span>
+                            <button
+                              onClick={() => updateQuantity(item.id, 1)}
+                              className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-white text-wishes-brown transition-colors"
+                              aria-label="Tăng"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+
+                          <button
+                            onClick={() => removeItem(item.id)}
+                            className="p-1.5 rounded-full text-wishes-brown/30 hover:text-red-500 hover:bg-red-50 transition-colors"
+                            aria-label="Xóa món"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}

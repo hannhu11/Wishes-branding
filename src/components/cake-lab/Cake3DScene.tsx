@@ -307,7 +307,7 @@ export default function Cake3DScene({
     return drawingState.strokes
       .map((stroke) => {
         if (!stroke.points || stroke.points.length < 2) return null;
-        const curve = strokeTo3DCurve(stroke, surfaceRadius, surfaceY + 0.005);
+        const curve = strokeTo3DCurve(stroke, surfaceRadius, surfaceY + stroke.gauge * 0.011 + 0.006);
         if (!curve) return null;
         return {
           geom: createTaperedFlutedTubeGeometry(curve, stroke.gauge * 0.018, 8, 40),
