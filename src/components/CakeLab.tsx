@@ -2,7 +2,8 @@
 import React, { Suspense, useState, useMemo, useRef, useEffect } from "react";
 import Image from "next/image";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
-import { OrbitControls, ContactShadows, Environment } from "@react-three/drei";
+import { OrbitControls, ContactShadows } from "@react-three/drei";
+import StudioLightEnvironment from "@/components/common/StudioLightEnvironment";
 import { WishesStarIcon } from "@/components/icons/WishesIcons";
 import * as THREE from "three";
 import {
@@ -146,6 +147,17 @@ export interface PriceLineItem {
   removable?: boolean;
 }
 
+export function isDailyShape(shape: CakeShape): boolean {
+  return (
+    shape === "cinnamon-roll" ||
+    shape === "croissant" ||
+    shape === "croissant-bow" ||
+    shape === "egg-tart" ||
+    shape === "cookie" ||
+    shape === "cookie-bear"
+  );
+}
+
 /**
  * Live Itemized Pricing Calculator aligned with Proposal
  */
@@ -173,13 +185,7 @@ export function calculateItemizedBill({
   const lineItems: PriceLineItem[] = [];
 
   // 1. Base Pastry / Cake Price
-  const isDaily =
-    shape === "cinnamon-roll" ||
-    shape === "croissant" ||
-    shape === "croissant-bow" ||
-    shape === "egg-tart" ||
-    shape === "cookie" ||
-    shape === "cookie-bear";
+  const isDaily = isDailyShape(shape);
 
   let basePrice = 360000;
   let serving = "4-6 người • Tiệc gia đình";
@@ -196,7 +202,10 @@ export function calculateItemizedBill({
     } else if (shape === "egg-tart") {
       unit = 35000;
       pastryName = "Egg Tart Custard Bồ Đào Nha";
-    } else if (shape === "cookie" || shape === "cookie-bear") {
+    } else if (shape === "cookie-bear") {
+      unit = 65000;
+      pastryName = "Bánh Quy Gấu Ngủ Đắp Chăn";
+    } else if (shape === "cookie") {
       unit = 40000;
       pastryName = "Petit Beurre Butter Biscuit";
     }
@@ -288,135 +297,129 @@ export function calculateItemizedBill({
       count: 1,
       totalPrice: 55000,
     });
-  } else if (shape === "cookie-bear") {
-    lineItems.push({
-      id: "shape-cookie-bear",
-      name: "Tạo Hình Gấu Đắp Chăn Bánh Quy ",
-      category: "shape",
-      unitPrice: 25000,
-      count: 1,
-      totalPrice: 25000,
-    });
   }
 
-  // 3. Premium Fillings
-  const geleeOpt = GELEE_OPTIONS.find((g) => g.id === gelee);
-  if (geleeOpt && geleeOpt.surcharge && geleeOpt.surcharge > 0) {
-    lineItems.push({
-      id: `filling-gelee-${gelee}`,
-      name: `Sốt Mứt Cao Cấp: ${geleeOpt.name.split("(")[0]}`,
-      category: "filling",
-      unitPrice: geleeOpt.surcharge,
-      count: 1,
-      totalPrice: geleeOpt.surcharge,
-      removable: true,
+  // 3-6. Celebration-only surcharges (fillings, finishes, piping, accessories)
+  if (!isDaily) {
+    // 3. Premium Fillings
+    const geleeOpt = GELEE_OPTIONS.find((g) => g.id === gelee);
+    if (geleeOpt && geleeOpt.surcharge && geleeOpt.surcharge > 0) {
+      lineItems.push({
+        id: `filling-gelee-${gelee}`,
+        name: `Sốt Mứt Cao Cấp: ${geleeOpt.name.split("(")[0]}`,
+        category: "filling",
+        unitPrice: geleeOpt.surcharge,
+        count: 1,
+        totalPrice: geleeOpt.surcharge,
+        removable: true,
+      });
+    }
+
+    const mousseOpt = MOUSSE_OPTIONS.find((m) => m.id === mousse);
+    if (mousseOpt && mousseOpt.surcharge && mousseOpt.surcharge > 0) {
+      lineItems.push({
+        id: `filling-mousse-${mousse}`,
+        name: `Tầng Mousse Độc Bản: ${mousseOpt.name}`,
+        category: "filling",
+        unitPrice: mousseOpt.surcharge,
+        count: 1,
+        totalPrice: mousseOpt.surcharge,
+        removable: true,
+      });
+    }
+
+    // 4. Premium Finishes
+    if (finish === "mirror-glaze") {
+      lineItems.push({
+        id: "finish-glaze",
+        name: "Tráng Gương Thủy Tinh (Mirror Glaze)",
+        category: "finish",
+        unitPrice: 25000,
+        count: 1,
+        totalPrice: 25000,
+        removable: true,
+      });
+    } else if (finish === "velvet-spray") {
+      lineItems.push({
+        id: "finish-velvet",
+        name: "Phun Nhung Tuyết Mịn (Velvet Spray)",
+        category: "finish",
+        unitPrice: 25000,
+        count: 1,
+        totalPrice: 25000,
+        removable: true,
+      });
+    } else if (finish === "airbrush-stars") {
+      lineItems.push({
+        id: "finish-airbrush",
+        name: "Xịt Sơn Ngôi Sao Airbrush Y2K ",
+        category: "finish",
+        unitPrice: 25000,
+        count: 1,
+        totalPrice: 25000,
+        removable: true,
+      });
+    } else if (finish === "ombre-gradient") {
+      lineItems.push({
+        id: "finish-ombre",
+        name: "Loang Màu Ombré 2 Tầng Nghệ Thuật",
+        category: "finish",
+        unitPrice: 25000,
+        count: 1,
+        totalPrice: 25000,
+        removable: true,
+      });
+    } else if (finish === "holographic-glitter") {
+      lineItems.push({
+        id: "finish-glitter",
+        name: "Ánh Kim Tuyến Y2K Lấp Lánh (Holographic Glitter)",
+        category: "finish",
+        unitPrice: 30000,
+        count: 1,
+        totalPrice: 30000,
+        removable: true,
+      });
+    } else if (finish === "jelly-glass") {
+      lineItems.push({
+        id: "finish-jelly",
+        name: "Thạch Jelly Thủy Tinh Trong Suốt (Jelly Glass)",
+        category: "finish",
+        unitPrice: 30000,
+        count: 1,
+        totalPrice: 30000,
+        removable: true,
+      });
+    }
+
+    // 5. Piping Position Surcharges
+    const pipePosOpt = PIPING_POSITIONS.find((p) => p.id === pipingPosition);
+    if (pipePosOpt && pipePosOpt.surcharge > 0) {
+      lineItems.push({
+        id: `piping-pos-${pipingPosition}`,
+        name: pipePosOpt.name,
+        category: "piping",
+        unitPrice: pipePosOpt.surcharge,
+        count: 1,
+        totalPrice: pipePosOpt.surcharge,
+        removable: true,
+      });
+    }
+
+    // 6. Accessories Total
+    accessories.forEach((acc) => {
+      const catalogEntry = ACCESSORY_CATALOG.find((c) => c.type === acc.type);
+      const itemTotal = acc.count * (acc.unitPrice || catalogEntry?.unitPrice || 15000);
+      lineItems.push({
+        id: acc.id,
+        name: catalogEntry?.name || acc.type,
+        category: "accessory",
+        unitPrice: acc.unitPrice,
+        count: acc.count,
+        totalPrice: itemTotal,
+        removable: true,
+      });
     });
   }
-
-  const mousseOpt = MOUSSE_OPTIONS.find((m) => m.id === mousse);
-  if (mousseOpt && mousseOpt.surcharge && mousseOpt.surcharge > 0) {
-    lineItems.push({
-      id: `filling-mousse-${mousse}`,
-      name: `Tầng Mousse Độc Bản: ${mousseOpt.name}`,
-      category: "filling",
-      unitPrice: mousseOpt.surcharge,
-      count: 1,
-      totalPrice: mousseOpt.surcharge,
-      removable: true,
-    });
-  }
-
-  // 4. Premium Finishes
-  if (finish === "mirror-glaze") {
-    lineItems.push({
-      id: "finish-glaze",
-      name: "Tráng Gương Thủy Tinh (Mirror Glaze)",
-      category: "finish",
-      unitPrice: 25000,
-      count: 1,
-      totalPrice: 25000,
-      removable: true,
-    });
-  } else if (finish === "velvet-spray") {
-    lineItems.push({
-      id: "finish-velvet",
-      name: "Phun Nhung Tuyết Mịn (Velvet Spray)",
-      category: "finish",
-      unitPrice: 25000,
-      count: 1,
-      totalPrice: 25000,
-      removable: true,
-    });
-  } else if (finish === "airbrush-stars") {
-    lineItems.push({
-      id: "finish-airbrush",
-      name: "Xịt Sơn Ngôi Sao Airbrush Y2K ",
-      category: "finish",
-      unitPrice: 25000,
-      count: 1,
-      totalPrice: 25000,
-      removable: true,
-    });
-  } else if (finish === "ombre-gradient") {
-    lineItems.push({
-      id: "finish-ombre",
-      name: "Loang Màu Ombré 2 Tầng Nghệ Thuật",
-      category: "finish",
-      unitPrice: 25000,
-      count: 1,
-      totalPrice: 25000,
-      removable: true,
-    });
-  } else if (finish === "holographic-glitter") {
-    lineItems.push({
-      id: "finish-glitter",
-      name: "Ánh Kim Tuyến Y2K Lấp Lánh (Holographic Glitter)",
-      category: "finish",
-      unitPrice: 30000,
-      count: 1,
-      totalPrice: 30000,
-      removable: true,
-    });
-  } else if (finish === "jelly-glass") {
-    lineItems.push({
-      id: "finish-jelly",
-      name: "Thạch Jelly Thủy Tinh Trong Suốt (Jelly Glass)",
-      category: "finish",
-      unitPrice: 30000,
-      count: 1,
-      totalPrice: 30000,
-      removable: true,
-    });
-  }
-
-  // 5. Piping Position Surcharges
-  const pipePosOpt = PIPING_POSITIONS.find((p) => p.id === pipingPosition);
-  if (pipePosOpt && pipePosOpt.surcharge > 0) {
-    lineItems.push({
-      id: `piping-pos-${pipingPosition}`,
-      name: pipePosOpt.name,
-      category: "piping",
-      unitPrice: pipePosOpt.surcharge,
-      count: 1,
-      totalPrice: pipePosOpt.surcharge,
-      removable: true,
-    });
-  }
-
-  // 6. Accessories Total
-  accessories.forEach((acc) => {
-    const catalogEntry = ACCESSORY_CATALOG.find((c) => c.type === acc.type);
-    const itemTotal = acc.count * (acc.unitPrice || catalogEntry?.unitPrice || 15000);
-    lineItems.push({
-      id: acc.id,
-      name: catalogEntry?.name || acc.type,
-      category: "accessory",
-      unitPrice: acc.unitPrice,
-      count: acc.count,
-      totalPrice: itemTotal,
-      removable: true,
-    });
-  });
 
   const grandTotal = lineItems.reduce((acc, item) => acc + item.totalPrice, 0);
 
@@ -434,10 +437,12 @@ export function calculateItemizedBill({
 function CameraRig({
   activeStep,
   isCutawayMode,
+  isDaily = false,
   controlsRef,
 }: {
   activeStep: number;
   isCutawayMode: boolean;
+  isDaily?: boolean;
   controlsRef: React.RefObject<any>;
 }) {
   const { camera, invalidate } = useThree();
@@ -472,27 +477,27 @@ function CameraRig({
     isTransitioningRef.current = true;
     transitionStartRef.current = performance.now();
 
-    if (isCutawayMode) {
-      targetCamPos.current.set(3.55, 1.68, 4.85);
-      targetLookAt.current.set(0.55, -0.05, 0);
-    } else if (activeStep === 1) {
-      targetCamPos.current.set(0, 1.9, 4.7);
-      targetLookAt.current.set(0, -0.1, 0);
+    if (isCutawayMode && !isDaily) {
+      targetCamPos.current.set(3.85, 1.85, 5.25);
+      targetLookAt.current.set(0.42, -0.15, 0);
+    } else if (activeStep === 1 || isDaily) {
+      targetCamPos.current.set(0, 2.05, 5.35);
+      targetLookAt.current.set(0, -0.24, 0);
     } else if (activeStep === 2) {
-      targetCamPos.current.set(3.55, 1.68, 4.85);
-      targetLookAt.current.set(0.55, -0.05, 0);
+      targetCamPos.current.set(3.85, 1.85, 5.25);
+      targetLookAt.current.set(0.42, -0.15, 0);
     } else if (activeStep === 3 || activeStep === 4) {
-      targetCamPos.current.set(0, 2.1, 4.1);
-      targetLookAt.current.set(0, 0.0, 0);
+      targetCamPos.current.set(0, 2.15, 4.75);
+      targetLookAt.current.set(0, -0.15, 0);
     } else if (activeStep === 5) {
-      targetCamPos.current.set(0, 2.4, 4.0);
-      targetLookAt.current.set(0, 0.1, 0);
+      targetCamPos.current.set(0, 2.45, 4.65);
+      targetLookAt.current.set(0, 0.0, 0);
     } else if (activeStep === 6) {
-      targetCamPos.current.set(0, 3.4, 2.2);
-      targetLookAt.current.set(0, 0.2, 0);
+      targetCamPos.current.set(0, 3.55, 2.45);
+      targetLookAt.current.set(0, 0.1, 0);
     }
     invalidate();
-  }, [activeStep, isCutawayMode, invalidate]);
+  }, [activeStep, isCutawayMode, isDaily, invalidate]);
 
   useFrame(() => {
     if (!isTransitioningRef.current || isInteractingRef.current) return;
@@ -579,11 +584,13 @@ export default function CakeLab() {
     "Nguyện cho mọi điều dịu dàng nhất trần đời sẽ đến với bạn."
   );
 
-  // Modals & Neural Hunyuan 3D PBR Showcase Mode
+  // Modals & Signature 3D Showcase Mode
   const [showBlueprintModal, setShowBlueprintModal] = useState<boolean>(false);
   const [showReceiptModal, setShowReceiptModal] = useState<boolean>(false);
+  const [receiptOrderNo, setReceiptOrderNo] = useState<string>("000001");
   const [showStoryModal, setShowStoryModal] = useState<boolean>(false);
   const [activeHunyuanModelId, setActiveHunyuanModelId] = useState<string | null>(null);
+  const [autoRotateEnabled, setAutoRotateEnabled] = useState<boolean>(true);
 
   // InView Tiered Performance Hook (lazily mounts WebGL and pauses loop when offscreen)
   const [sectionRef, isInView, hasEntered] = useInView<HTMLElement>({ rootMargin: "300px 0px" });
@@ -592,6 +599,27 @@ export default function CakeLab() {
   const capturePhotosRef = useRef<(() => Promise<CapturedAngles>) | null>(null);
   const [blueprintPhotos, setBlueprintPhotos] = useState<CapturedAngles | null>(null);
   const [isCapturingPhotos, setIsCapturingPhotos] = useState<boolean>(false);
+
+  // Invalidate cached 3D snapshots whenever cake configuration changes
+  useEffect(() => {
+    setBlueprintPhotos(null);
+  }, [
+    shape,
+    size,
+    sponge,
+    gelee,
+    mousse,
+    finish,
+    frostingColor,
+    pipingStyle,
+    pipingColor,
+    pipingPosition,
+    accessories,
+    isCutawayMode,
+    drawingState,
+    typography,
+    activeHunyuanModelId,
+  ]);
 
   const handleOpenStoryModal = async () => {
     handleConfetti();
@@ -633,6 +661,7 @@ export default function CakeLab() {
         setShapeCategory(found.category);
         setShape(found.shape);
         setSize(found.size);
+        setDailyPortion(1);
         setSponge(found.sponge);
         setGelee(found.gelee);
         setMousse(found.mousse);
@@ -640,6 +669,10 @@ export default function CakeLab() {
         setFrostingColor(found.frostingColor);
         setPipingStyle(found.pipingStyle);
         setPipingColor(found.pipingColor);
+        setIsCutawayMode(false);
+        if (isDailyShape(found.shape)) {
+          setActiveStep(1);
+        }
         if (found.pipingPosition) setPipingPosition(found.pipingPosition);
         if (found.accessories) setAccessories(found.accessories);
         if (found.typography) {
@@ -649,12 +682,22 @@ export default function CakeLab() {
     }
   }, []);
 
+  const isDaily = isDailyShape(shape);
+
   // Guardrail: Auto-doweling and soft-sponge lockout for 2-Tier & size >= 20
   useEffect(() => {
-    if ((shape === "two-tier" || size >= 20) && sponge === "valrhona-cacao") {
+    if (!isDaily && (shape === "two-tier" || size >= 20) && sponge === "valrhona-cacao") {
       setSponge("vanilla-genoise");
     }
-  }, [shape, size, sponge]);
+  }, [isDaily, shape, size, sponge]);
+
+  // Reset cutaway & layered-cake steps when Daily Baked is active
+  useEffect(() => {
+    if (isDaily) {
+      setIsCutawayMode(false);
+      setActiveStep((prev) => (prev >= 2 && prev <= 5 ? 1 : prev));
+    }
+  }, [isDaily]);
 
   // Live Itemized Bill Calculation
   const bill = useMemo(() => {
@@ -671,11 +714,14 @@ export default function CakeLab() {
     });
   }, [shape, size, dailyPortion, sponge, gelee, mousse, finish, pipingPosition, accessories]);
 
-  // Step change with automatic cutaway toggle on Step 2
+  // Step change with automatic cutaway toggle on Step 2 (celebration only)
   const handleStepChange = (newStep: number) => {
-    if (newStep === 2) {
+    if (isDaily && newStep >= 2 && newStep <= 5) {
+      return;
+    }
+    if (newStep === 2 && !isDaily) {
       setIsCutawayMode(true);
-    } else if (activeStep === 2 && newStep !== 2) {
+    } else {
       setIsCutawayMode(false);
     }
     setActiveStep(newStep);
@@ -709,28 +755,40 @@ export default function CakeLab() {
       return;
     }
 
-    const shapeLabel =
-      shape === "round"
-        ? "Tròn"
-        : shape === "heart"
-        ? "Trái Tim"
-        : shape === "rectangle"
-        ? "Chữ Nhật"
-        : shape === "two-tier"
-        ? "2 Tầng"
-        : shape;
+    const shapeLabelMap: Record<CakeShape, string> = {
+      round: "Tròn Cổ Điển",
+      heart: "Trái Tim Wonky",
+      rectangle: "Chữ Nhật Baroque",
+      "two-tier": "2 Tầng Cung Đình",
+      "cat-y2k": "Mèo Ngầu Y2K",
+      "puppy-bow": "Cún Tai Cụp Nơ",
+      "bunny-bow": "Thỏ Harajuku",
+      "bear-face": "Gấu Bento Hàn",
+      "cookie-bear": "Bánh Quy Gấu",
+      cookie: "Bánh Quy Gấu",
+      "croissant-bow": "Croissant Thắt Nơ",
+      croissant: "Croissant Bơ Pháp",
+      "cinnamon-roll": "Cinnamon Roll Sao",
+      "egg-tart": "Tart Trứng Custard",
+    };
+    const shapeLabel = shapeLabelMap[shape] || shape;
     const presetImage =
       PROPOSAL_PRESETS.find((p) => p.id === activePresetId)?.image ||
       "/assets/lookbook-v2/cake_01.png";
-    const customSummary = `${shapeLabel} ${size}cm • Cốt ${sponge} • Phủ ${finish}${typography?.text ? ` • Chữ: "${typography.text}"` : ""}`;
+    const portionLabel = dailyPortion === 1 ? "1 cái" : `Set ${dailyPortion} cái`;
+    const customSummary = isDaily
+      ? `${shapeLabel} • ${portionLabel} • Bơ Pháp Échiré AOP`
+      : `${shapeLabel} ${size}cm • Cốt ${sponge} • Phủ ${finish}${typography?.text ? ` • Chữ: "${typography.text}"` : ""}`;
     addItem({
       id: `custom-cake-${Date.now()}`,
-      name: `Bánh Kem 3D Tự Thiết Kế (${shapeLabel} ${size}cm)`,
-      nameEn: "Bespoke 3D Designed Celebration Cake",
-      category: "custom",
+      name: isDaily
+        ? `${shapeLabel} (${portionLabel})`
+        : `Bánh Kem 3D Tự Thiết Kế (${shapeLabel} ${size}cm)`,
+      nameEn: isDaily ? "Artisanal Daily Baked Pastry" : "Bespoke 3D Designed Celebration Cake",
+      category: isDaily ? "pastry" : "custom",
       price: bill.grandTotal || 450000,
       imageSrc: presetImage,
-      flavorNotes: [sponge, gelee, mousse],
+      flavorNotes: isDaily ? ["Bơ Pháp Échiré AOP", "Nướng tươi mỗi sáng"] : [sponge, gelee, mousse],
     }, 1, customSummary);
     openCart();
   };
@@ -742,6 +800,7 @@ export default function CakeLab() {
     setShapeCategory(preset.category);
     setShape(preset.shape);
     setSize(preset.size);
+    setDailyPortion(1);
     setSponge(preset.sponge);
     setGelee(preset.gelee);
     setMousse(preset.mousse);
@@ -756,6 +815,10 @@ export default function CakeLab() {
         ...prev,
         ...preset.typography,
       }));
+    }
+    if (isDailyShape(preset.shape)) {
+      setIsCutawayMode(false);
+      setActiveStep(1);
     }
     setShowPresetsDrawer(false);
     handleConfetti();
@@ -853,42 +916,44 @@ export default function CakeLab() {
     { num: 6, title: "6. Chữ & Bút", short: "Chữ & Bút", icon: PenTool },
   ];
 
-  return (
-    <section id="cake-lab" ref={sectionRef} className="relative w-full py-24 px-4 sm:px-6 max-w-7xl mx-auto font-sans">
-      {/* Section Header */}
-      <div className="text-center max-w-3xl mx-auto mb-10">
-        <span className="text-xs uppercase font-bold tracking-widest text-wishes-cherry px-3 py-1 rounded-full bg-wishes-pink/30 inline-flex items-center gap-1.5 mb-3">
-          <Cake className="w-3.5 h-3.5" />
-          <span>3D Creative Studio</span>
-        </span>
-        <h2 className="text-4xl sm:text-5xl font-serif-swash font-bold text-wishes-chocolate">
-          3D Cake Customizer & Blueprint
-        </h2>
-        <p className="mt-3 text-xs sm:text-sm text-wishes-chocolate/75 font-sans leading-relaxed">
-          Quy trình <strong>6 Bước Sáng Tạo Chuyên Nghiệp</strong>: Khám phá Lookbook {PROPOSAL_PRESETS.length} mẫu đỉnh cao,
-          12 hình thái bánh 3D, bóc tách mặt cắt chuẩn tỷ lệ, hệ thống tự chỉnh màu sắc vô cực, Studio
-          phụ kiện đa điểm và bộ công cụ Typography nổi khối 3D.
-        </p>
+  const isCustomPlacementActive = accessories.some((a) => a.layout === "custom");
+  const shouldAutoRotate =
+    autoRotateEnabled && !isCutawayMode && activeStep !== 6 && !(activeStep === 5 && isCustomPlacementActive);
 
-        {/* Quick Proposal Presets Trigger Button */}
-        <div className="mt-4 flex items-center justify-center gap-3">
-          <button
-            onClick={() => setShowPresetsDrawer(!showPresetsDrawer)}
-            className="px-4 py-2 rounded-full bg-white/90 hover:bg-white text-xs font-bold text-wishes-chocolate border border-wishes-pink/50 shadow-sm flex items-center gap-2 transition-all hover:scale-105"
-          >
-            <BookOpen className="w-4 h-4 text-wishes-cherry" />
-            <span>
-              {showPresetsDrawer
-                ? "Đóng Thư Viện Mẫu Bánh"
-                : `Thư Viện ${PROPOSAL_PRESETS.length} Mẫu Bánh (Curated Lookbook)`}
-            </span>
-          </button>
+  return (
+    <section id="cake-lab" ref={sectionRef} className="relative w-full py-10 sm:py-14 px-4 sm:px-6 max-w-7xl mx-auto font-sans text-[#544013]">
+      {/* Clean Editorial Studio Header */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 pb-7 border-b border-[#544013]/10">
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-[#ED3995] mb-2.5">
+            <Cake className="w-4 h-4" />
+            <span>Wishes 3D Cake Atelier</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-black font-display tracking-tight text-[#544013] leading-[1.08]">
+            Xưởng Thiết Kế Bánh 3D.
+          </h1>
+          <p className="mt-2.5 text-sm sm:text-base text-[#544013]/75 leading-relaxed">
+            Chọn từ <strong>{PROPOSAL_PRESETS.length} tuyệt tác có sẵn</strong> hoặc tự phối cốt bánh, mứt trái cây Đà Lạt, kem bơ Pháp Échiré, viền ren Lambeth và lời chúc viết tay trên sân khấu 3D trực quan.
+          </p>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setShowPresetsDrawer(!showPresetsDrawer)}
+          className="self-start lg:self-auto px-5 py-3 rounded-full bg-white hover:bg-[#ED3995] text-xs font-black text-[#544013] hover:text-white border border-[#544013]/15 hover:border-[#ED3995] shadow-xs inline-flex items-center gap-2 transition-all shrink-0"
+        >
+          <BookOpen className="w-4 h-4" />
+          <span>
+            {showPresetsDrawer
+              ? "Đóng Thư Viện Mẫu Bánh"
+              : `Thư Viện ${PROPOSAL_PRESETS.length} Mẫu Bánh`}
+          </span>
+        </button>
       </div>
 
       {/* Proposal Presets Drawer (Collapsible) */}
       {showPresetsDrawer && (
-        <div className="mb-10 p-5 rounded-3xl glass-panel border-2 border-wishes-cherry/30 shadow-dreamy animate-in fade-in slide-in-from-top-4 duration-300">
+        <div className="mb-8 p-5 rounded-3xl bg-white border border-[#ED3995]/25 shadow-sm">
           <ProposalPresetsDrawer
             activePresetId={activePresetId}
             onSelectPreset={handleSelectPreset}
@@ -896,43 +961,46 @@ export default function CakeLab() {
         </div>
       )}
 
-      {/* Studio Mode Switcher: 6-Step Customizer vs 8 Signature 3D Sculptures */}
-      <div className="mb-8 p-4 rounded-3xl bg-white/95 border border-[#544013]/12 shadow-xs flex flex-col gap-3">
+      {/* Studio Mode Switcher with Real Pastry Photo Thumbnails */}
+      <div className="mb-8 p-4 rounded-3xl bg-white border border-[#544013]/10 shadow-xs flex flex-col gap-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <WishesStarIcon size={16} className="text-[#ED3995]" />
+            <WishesStarIcon size={15} className="text-[#ED3995]" />
             <span className="text-xs font-black uppercase tracking-wider text-[#544013]">
-              Chế Độ Phòng Chế Tác 3D Wishes
+              Chế Độ Thiết Kế &amp; Bộ Sưu Tập Điêu Khắc 3D
             </span>
           </div>
           <span className="text-[11px] text-[#544013]/65">
-            Chọn tự thiết kế từng lớp bánh hoặc xoay ngắm 360° bộ sưu tập bánh điêu khắc độc bản
+            Tự phối từng lớp bánh 6 bước hoặc xoay ngắm 360° các mẫu bánh điêu khắc signature
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setActiveHunyuanModelId(null)}
-            className={`px-3.5 py-2 rounded-full text-[11px] font-black whitespace-nowrap transition-all ${
+            className={`px-4 py-2 rounded-full text-xs font-black whitespace-nowrap transition-all shrink-0 ${
               activeHunyuanModelId === null
                 ? "bg-[#544013] text-[#FFF9F5] shadow-xs"
-                : "bg-[#FFF9F5] text-[#544013]/80 border border-[#544013]/10 hover:text-[#ED3995]"
+                : "bg-[#FFF9F5] text-[#544013]/85 border border-[#544013]/10 hover:border-[#ED3995]"
             }`}
           >
-            Tùy Biến Bánh 6 Bước
+            Tự Thiết Kế 6 Bước
           </button>
           {HUNYUAN_3D_MODELS.map((m) => (
             <button
               key={m.id}
               type="button"
               onClick={() => setActiveHunyuanModelId(m.id)}
-              className={`px-3.5 py-2 rounded-full text-[11px] font-bold whitespace-nowrap transition-all ${
+              className={`pl-1.5 pr-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all inline-flex items-center gap-2 shrink-0 border ${
                 activeHunyuanModelId === m.id
-                  ? "bg-[#ED3995] text-white shadow-xs"
-                  : "bg-[#FFF9F5] text-[#544013]/80 border border-[#544013]/10 hover:text-[#ED3995]"
+                  ? "bg-[#ED3995] text-white border-[#ED3995] shadow-xs"
+                  : "bg-[#FFF9F5] text-[#544013]/85 border-[#544013]/10 hover:border-[#ED3995]/50"
               }`}
             >
-              {m.label}
+              <span className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 border border-white/80">
+                <Image src={m.image} alt={m.label} fill sizes="24px" className="object-cover" />
+              </span>
+              <span>{m.label}</span>
             </button>
           ))}
         </div>
@@ -941,189 +1009,204 @@ export default function CakeLab() {
       {/* Main 2-Column Studio Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: 3D WebGL Canvas & Stage Indicators (7 Cols) */}
-        <div className="lg:col-span-7 lg:sticky lg:top-24 flex flex-col gap-4">
-          <div className="relative w-full aspect-square sm:aspect-[4/3] min-h-[440px] sm:min-h-[500px] lg:min-h-[560px] rounded-3xl bg-gradient-to-b from-[#FFFDF9] via-[#FFF9F5] to-[#F7EAE0] shadow-dreamy border border-[#544013]/12 overflow-hidden flex flex-col justify-between p-4 touch-none select-none">
+        <div className="lg:col-span-7 lg:sticky lg:top-24 flex flex-col gap-3">
+          <div className="relative w-full aspect-square sm:aspect-[4/3] min-h-[440px] sm:min-h-[500px] lg:min-h-[560px] rounded-[32px] bg-[radial-gradient(circle_at_50%_40%,#FFFFFF_0%,#FFF7EE_65%,#F5E7DA_100%)] shadow-sm border border-[#544013]/10 overflow-hidden flex flex-col justify-between p-4 touch-none select-none">
             {/* Top Canvas Bar */}
-            <div className="flex items-center justify-between gap-2 z-10">
-              <span className="px-3 py-1.5 rounded-full bg-white/90 border border-[#544013]/10 text-[10px] font-bold text-wishes-chocolate tracking-wider flex items-center gap-1.5 shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span>360° Studio Bánh 3D</span>
-              </span>
-
-              {!activeHunyuanModelId && (
-                <div className="flex items-center gap-2">
-                  {/* 4-Angle Photo Capture Button */}
+            <div className="flex flex-wrap items-center justify-between gap-2 z-10">
+              {activeHunyuanModelId ? (
+                (() => {
+                  const activeHunyuan = HUNYUAN_3D_MODELS.find((m) => m.id === activeHunyuanModelId);
+                  return activeHunyuan ? (
+                    <div className="px-3.5 py-1.5 rounded-full bg-white/95 border border-[#ED3995]/25 shadow-xs flex items-center gap-2">
+                      <span className="text-xs font-black text-[#ED3995]">{activeHunyuan.priceFormatted}</span>
+                      <span className="text-[10px] text-stone-300 font-bold">|</span>
+                      <span className="text-[10px] font-bold text-[#544013]">{activeHunyuan.category}</span>
+                    </div>
+                  ) : null;
+                })()
+              ) : (
+                <div className="relative flex flex-col gap-1">
                   <button
-                    onClick={handleOpenBlueprintWithPhotos}
-                    disabled={isCapturingPhotos}
-                    className="px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs bg-white/90 border border-[#544013]/10 text-wishes-chocolate hover:bg-white disabled:opacity-60"
-                    title="Chụp 4 góc kỹ thuật tự động cho thợ làm bánh"
+                    type="button"
+                    onClick={() => setShowPriceBreakdown(!showPriceBreakdown)}
+                    className="px-3.5 py-1.5 rounded-full bg-white/95 border border-[#ED3995]/30 shadow-xs flex items-center gap-2 hover:border-[#ED3995] transition-all text-left"
                   >
-                    <Camera className="w-3.5 h-3.5 text-wishes-cherry" />
-                    <span className="hidden sm:inline">
-                      {isCapturingPhotos ? "Đang chụp..." : "Chụp Hồ Sơ 4 Góc"}
-                    </span>
-                  </button>
-
-                  {/* Cutaway Blueprint Mode Toggle */}
-                  <button
-                    onClick={() => setIsCutawayMode(!isCutawayMode)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs ${
-                      isCutawayMode
-                        ? "bg-wishes-cherry text-white shadow-pastel"
-                        : "bg-white/90 border border-[#544013]/10 text-wishes-chocolate hover:bg-white"
-                    }`}
-                  >
-                    <Scissors className="w-3.5 h-3.5" />
-                    <span>{isCutawayMode ? "Đóng Mặt Cắt" : "Bóc Tách Cốt Bánh"}</span>
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Dynamic Live Price & Serving Pill Badge with Interactive Popover Toggle */}
-            {activeHunyuanModelId ? (
-              (() => {
-                const activeHunyuan = HUNYUAN_3D_MODELS.find((m) => m.id === activeHunyuanModelId);
-                return activeHunyuan ? (
-                  <div className="absolute top-14 left-4 z-20 px-3.5 py-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-[#ED3995]/30 shadow-xs flex items-center gap-2">
-                    <span className="text-xs font-black text-[#ED3995]">{activeHunyuan.priceFormatted}</span>
-                    <span className="text-[10px] text-stone-300 font-bold">|</span>
-                    <span className="text-[10px] font-bold text-[#544013]">{activeHunyuan.category}</span>
-                  </div>
-                ) : null;
-              })()
-            ) : (
-            <div className="absolute top-14 left-4 z-20 flex flex-col gap-1">
-              <button
-                onClick={() => setShowPriceBreakdown(!showPriceBreakdown)}
-                className="px-3.5 py-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-wishes-cherry/40 shadow-dreamy flex items-center gap-2 hover:scale-105 transition-all text-left"
-              >
-                <div className="w-2 h-2 rounded-full bg-wishes-cherry animate-pulse" />
-                <span className="text-xs font-serif font-black text-wishes-cherry tracking-wide">
-                  {bill.formattedGrandTotal}
-                </span>
-                <span className="text-[10px] text-stone-300 font-bold">|</span>
-                <span className="text-[10px] font-bold text-wishes-chocolate/85">
-                  {bill.serving}
-                </span>
-                <span className="text-[9px] font-bold text-wishes-cherry bg-wishes-pink/30 px-1.5 py-0.5 rounded-full ml-1">
-                  Chi tiết ▾
-                </span>
-              </button>
-
-              {/* Interactive Itemized Price Breakdown Popover */}
-              {showPriceBreakdown && (
-                <div className="w-72 mt-2 p-3.5 rounded-2xl bg-white/95 backdrop-blur-md border-2 border-wishes-cherry/40 shadow-2xl text-xs text-wishes-chocolate animate-in fade-in slide-in-from-top-2">
-                  <div className="flex items-center justify-between pb-2 border-b border-wishes-chocolate/10 font-bold">
-                    <span className="text-wishes-cherry flex items-center gap-1">
-                      <DollarSign className="w-3.5 h-3.5" /> Bảng Kê Chi Tiết Giá
-                    </span>
-                    <button
-                      onClick={() => setShowPriceBreakdown(false)}
-                      className="text-stone-400 hover:text-stone-700"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  <div className="py-2 space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                    {bill.lineItems.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex items-center justify-between text-[11px] py-0.5 border-b border-stone-100"
-                      >
-                        <div className="truncate pr-2">
-                          <div>{item.name}</div>
-                          {item.count > 1 && (
-                            <div className="text-[9px] text-stone-400">
-                              {item.count} × {item.unitPrice.toLocaleString("vi-VN")}đ
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1.5 flex-shrink-0 font-mono font-bold text-wishes-chocolate">
-                          <span>{item.totalPrice.toLocaleString("vi-VN")}đ</span>
-                          {item.removable && (
-                            <button
-                              onClick={() => {
-                                if (item.category === "accessory") {
-                                  removeAccessory(item.id);
-                                } else if (item.category === "finish") {
-                                  setFinish("rustic-buttercream");
-                                } else if (item.category === "piping") {
-                                  setPipingPosition("top-only");
-                                } else if (item.id.includes("gelee")) {
-                                  setGelee("strawberry-compote");
-                                } else if (item.id.includes("mousse")) {
-                                  setMousse("mascarpone-chantilly");
-                                }
-                              }}
-                              className="text-stone-400 hover:text-rose-600 p-0.5"
-                              title="Bỏ tùy chọn này"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="pt-2 border-t border-wishes-chocolate/10 flex items-center justify-between font-bold text-xs">
-                    <span>TỔNG CỘNG:</span>
-                    <span className="text-wishes-cherry font-serif font-black text-sm">
+                    <span className="w-2 h-2 rounded-full bg-[#ED3995]" />
+                    <span className="text-xs font-black text-[#ED3995] tracking-wide">
                       {bill.formattedGrandTotal}
                     </span>
-                  </div>
+                    <span className="text-[10px] text-stone-300 font-bold hidden sm:inline">|</span>
+                    <span className="text-[10px] font-bold text-[#544013]/80 hidden sm:inline">
+                      {bill.serving}
+                    </span>
+                    <span className="text-[9px] font-bold text-[#ED3995] bg-[#ED3995]/10 px-1.5 py-0.5 rounded-full">
+                      Chi tiết ▾
+                    </span>
+                  </button>
+
+                  {/* Interactive Itemized Price Breakdown Popover */}
+                  {showPriceBreakdown && (
+                    <div className="absolute top-10 left-0 w-72 p-3.5 rounded-2xl bg-white border border-[#ED3995]/30 shadow-xl text-xs text-[#544013] z-30">
+                      <div className="flex items-center justify-between pb-2 border-b border-[#544013]/10 font-bold">
+                        <span className="text-[#ED3995] flex items-center gap-1">
+                          <DollarSign className="w-3.5 h-3.5" /> Bảng Kê Chi Tiết Giá
+                        </span>
+                        <button
+                          onClick={() => setShowPriceBreakdown(false)}
+                          className="text-stone-400 hover:text-stone-700"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="py-2 space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                        {bill.lineItems.map((item) => (
+                          <div
+                            key={item.id}
+                            className="flex items-center justify-between text-[11px] py-0.5 border-b border-stone-100"
+                          >
+                            <div className="truncate pr-2">
+                              <div>{item.name}</div>
+                              {item.count > 1 && (
+                                <div className="text-[9px] text-stone-400">
+                                  {item.count} × {item.unitPrice.toLocaleString("vi-VN")}đ
+                                </div>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1.5 flex-shrink-0 font-mono font-bold text-[#544013]">
+                              <span>{item.totalPrice.toLocaleString("vi-VN")}đ</span>
+                              {item.removable && (
+                                <button
+                                  onClick={() => {
+                                    if (item.category === "accessory") {
+                                      removeAccessory(item.id);
+                                    } else if (item.category === "finish") {
+                                      setFinish("rustic-buttercream");
+                                    } else if (item.category === "piping") {
+                                      setPipingPosition("top-only");
+                                    } else if (item.id.includes("gelee")) {
+                                      setGelee("strawberry-compote");
+                                    } else if (item.id.includes("mousse")) {
+                                      setMousse("mascarpone-chantilly");
+                                    }
+                                  }}
+                                  className="text-stone-400 hover:text-rose-600 p-0.5"
+                                  title="Bỏ tùy chọn này"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="pt-2 border-t border-[#544013]/10 flex items-center justify-between font-bold text-xs">
+                        <span>TỔNG CỘNG:</span>
+                        <span className="text-[#ED3995] font-black text-sm">
+                          {bill.formattedGrandTotal}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
-            )}
 
-            {/* Three.js Canvas - Lazily Mounted with Studio HDRI Lighting & Grounded Shadows */}
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setAutoRotateEnabled((v) => !v)}
+                  className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-all flex items-center gap-1 shadow-xs border ${
+                    shouldAutoRotate
+                      ? "bg-white/95 border-[#5ECAE7]/50 text-[#544013]"
+                      : "bg-[#544013]/90 border-[#544013] text-white"
+                  }`}
+                  title={shouldAutoRotate ? "Tạm dừng xoay 360°" : "Bật xoay 360°"}
+                >
+                  <RotateCw className="w-3 h-3" />
+                  <span className="hidden sm:inline">{shouldAutoRotate ? "Đang xoay" : "Đứng yên"}</span>
+                </button>
+
+                {!activeHunyuanModelId && (
+                  <>
+                    <button
+                      onClick={handleOpenBlueprintWithPhotos}
+                      disabled={isCapturingPhotos}
+                      className="px-3 py-1.5 rounded-full text-[11px] font-bold transition-all flex items-center gap-1.5 shadow-xs bg-white/95 border border-[#544013]/12 text-[#544013] hover:border-[#ED3995] disabled:opacity-60"
+                      title="Chụp 4 góc kỹ thuật tự động cho thợ làm bánh"
+                    >
+                      <Camera className="w-3.5 h-3.5 text-[#ED3995]" />
+                      <span className="hidden sm:inline">
+                        {isCapturingPhotos ? "Đang chụp..." : "Hồ Sơ 4 Góc"}
+                      </span>
+                    </button>
+
+                    {!isDaily && (
+                      <button
+                        onClick={() => setIsCutawayMode(!isCutawayMode)}
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all flex items-center gap-1.5 shadow-xs ${
+                          isCutawayMode
+                            ? "bg-[#ED3995] text-white"
+                            : "bg-white/95 border border-[#544013]/12 text-[#544013] hover:border-[#ED3995]"
+                        }`}
+                      >
+                        <Scissors className="w-3.5 h-3.5" />
+                        <span>{isCutawayMode ? "Đóng Mặt Cắt" : "Cắt Lớp Bánh"}</span>
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Three.js Canvas - Grounded Studio Tabletop + Fast 60fps PBR */}
             <div className="absolute inset-0 z-0">
               {hasEntered ? (
                 <Canvas
                   shadows
-                  frameloop={isInView ? "always" : "never"}
-                  camera={{ position: [0, 2.2, 4.7], fov: 40 }}
+                  frameloop={isInView ? (shouldAutoRotate ? "always" : "demand") : "never"}
+                  camera={{ position: [0, 2.05, 5.35], fov: 40 }}
                   gl={{
                     antialias: true,
                     alpha: true,
-                    preserveDrawingBuffer: true,
+                    preserveDrawingBuffer: false,
                     powerPreference: "high-performance",
                     toneMapping: THREE.ACESFilmicToneMapping,
-                    toneMappingExposure: 0.88,
+                    toneMappingExposure: 0.9,
                   }}
-                  dpr={typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 1.35) : 1}
+                  dpr={[1, 1.35]}
                 >
-                  <ambientLight intensity={0.28} color="#FFF8F0" />
+                  <ambientLight intensity={0.34} color="#FFF8F0" />
                   <directionalLight
                     position={[4, 7, 5]}
                     intensity={1.15}
                     color="#FFF5EA"
                     castShadow
-                    shadow-mapSize-width={1024}
-                    shadow-mapSize-height={1024}
+                    shadow-mapSize-width={512}
+                    shadow-mapSize-height={512}
                     shadow-bias={-0.0004}
                   />
-                  <pointLight position={[-4, 3, 4]} intensity={0.45} color="#FFE5EC" />
-                  <pointLight position={[-3, 3, -4]} intensity={0.75} color="#A0C4FF" />
-                  <pointLight position={[3, 2, -4]} intensity={0.75} color="#FFAEC9" />
+                  <pointLight position={[-4, 3, 4]} intensity={0.42} color="#FFE5EC" />
+                  <pointLight position={[-3, 3, -4]} intensity={0.65} color="#A0C4FF" />
+                  <pointLight position={[3, 2, -4]} intensity={0.65} color="#FFAEC9" />
 
-                  <Suspense fallback={null}>
-                    <Environment preset="studio" />
-                  </Suspense>
+                  <StudioLightEnvironment />
+
+                  {/* Grounded Bright Warm Linen Bakery Studio Tabletop under the Pedestal */}
+                  <mesh position={[0, -1.09, 0]} receiveShadow>
+                    <cylinderGeometry args={[3.4, 3.5, 0.05, 64]} />
+                    <meshStandardMaterial color="#FFF9F2" emissive="#FFF7EC" emissiveIntensity={0.78} roughness={0.94} />
+                  </mesh>
 
                   <ContactShadows
                     key={`${shape}-${size}-${isCutawayMode}-${activeHunyuanModelId || "custom"}`}
                     frames={1}
-                    resolution={512}
-                    position={[0, -1.06, 0]}
-                    opacity={0.35}
-                    scale={7.5}
+                    resolution={256}
+                    position={[0, -1.055, 0]}
+                    opacity={0.24}
+                    scale={6.8}
                     blur={2.2}
-                    far={4}
+                    far={3.5}
                     color="#544013"
                   />
 
@@ -1172,6 +1255,7 @@ export default function CakeLab() {
                   <CameraRig
                     activeStep={activeStep}
                     isCutawayMode={isCutawayMode}
+                    isDaily={isDaily}
                     controlsRef={controlsRef}
                   />
 
@@ -1182,31 +1266,31 @@ export default function CakeLab() {
                     dampingFactor={0.06}
                     minDistance={2.4}
                     maxDistance={7}
-                    maxPolarAngle={Math.PI / 2 + 0.1}
-                    autoRotate={!isCutawayMode && activeStep !== 6}
-                    autoRotateSpeed={0.8}
+                    maxPolarAngle={Math.PI / 2 + 0.04}
+                    autoRotate={shouldAutoRotate}
+                    autoRotateSpeed={0.75}
                   />
                 </Canvas>
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-wishes-chocolate/50">
-                  <div className="w-10 h-10 border-2 border-wishes-pink border-t-wishes-cherry rounded-full animate-spin mb-3" />
-                  <p className="text-xs font-serif-swash">Khởi tạo 3D Studio...</p>
+                <div className="w-full h-full flex flex-col items-center justify-center text-[#544013]/50">
+                  <div className="w-10 h-10 border-2 border-[#ED3995]/30 border-t-[#ED3995] rounded-full animate-spin mb-3" />
+                  <p className="text-xs font-serif-swash">Khởi tạo Studio Bánh 3D...</p>
                 </div>
               )}
             </div>
 
             {/* Bottom Specs Indicator */}
-            <div className="flex items-center justify-between z-10">
+            <div className="flex items-center justify-between z-10 pointer-events-none">
               {activeHunyuanModelId ? (
                 (() => {
                   const activeHunyuan = HUNYUAN_3D_MODELS.find((m) => m.id === activeHunyuanModelId);
                   return (
                     <>
-                      <div className="px-3 py-1 rounded-full bg-white/85 text-[10px] font-bold text-wishes-chocolate shadow-sm flex items-center gap-2">
-                        <Ruler className="w-3 h-3 text-wishes-cherry" />
+                      <div className="px-3 py-1 rounded-full bg-white/90 text-[10px] font-bold text-[#544013] shadow-xs flex items-center gap-2">
+                        <Ruler className="w-3 h-3 text-[#ED3995]" />
                         <span>{activeHunyuan ? `${activeHunyuan.label} • ${activeHunyuan.category}` : "Wishes 3D Sculpture"}</span>
                       </div>
-                      <div className="px-3 py-1 rounded-full bg-white/85 text-[10px] font-bold text-wishes-cherry shadow-sm flex items-center gap-1.5">
+                      <div className="px-3 py-1 rounded-full bg-white/90 text-[10px] font-bold text-[#ED3995] shadow-xs flex items-center gap-1.5">
                         <span>Bơ Pháp Échiré AOP</span>
                       </div>
                     </>
@@ -1214,42 +1298,43 @@ export default function CakeLab() {
                 })()
               ) : (
                 <>
-                  <div className="px-3 py-1 rounded-full bg-white/85 text-[10px] font-bold text-wishes-chocolate shadow-sm flex items-center gap-2">
-                    <Ruler className="w-3 h-3 text-wishes-cherry" />
+                  <div className="px-3 py-1 rounded-full bg-white/90 text-[10px] font-bold text-[#544013] shadow-xs flex items-center gap-2">
+                    <Ruler className="w-3 h-3 text-[#ED3995]" />
                     <span>
-                      Ø {size * 10}mm × Cao 110mm |{" "}
-                      {shape === "round"
-                        ? "Tròn Cổ Điển"
-                        : shape === "heart"
-                        ? "Trái Tim Wonky"
-                        : shape === "rectangle"
-                        ? "Chữ Nhật Baroque"
-                        : shape === "two-tier"
-                        ? "2 Tầng Cung Đình"
-                        : shape === "cat-y2k"
-                        ? "Mèo Ngầu Y2K"
-                        : shape === "puppy-bow"
-                        ? "Cún Tai Dài Đính Nơ"
-                        : shape === "bunny-bow"
-                        ? "Thỏ Tai Dài Harajuku"
-                        : shape === "bear-face"
-                        ? "Gấu Bento Hàn Quốc"
+                      {shape === "two-tier"
+                        ? `Đế Ø ${size * 10}mm + Ngọn Ø ${Math.round(size * 6)}mm | 2 Tầng Cung Đình`
                         : shape === "cinnamon-roll"
-                        ? "Quế Cuộn Kem Chảy"
+                        ? "Ø 110mm × Cao 55mm | Quế Cuộn Kem Chảy"
                         : shape === "croissant" || shape === "croissant-bow"
-                        ? "Croissant Bơ Pháp"
+                        ? "130 × 85mm | Croissant Bơ Pháp"
                         : shape === "egg-tart"
-                        ? "Tart Trứng Custard"
-                        : "Bánh Quy Gấu"}
+                        ? "Ø 85mm × Cao 38mm | Tart Trứng Custard"
+                        : shape === "cookie" || shape === "cookie-bear"
+                        ? "110 × 80mm | Bánh Quy Gấu"
+                        : `Ø ${size * 10}mm × Cao 110mm | ${
+                            shape === "round"
+                              ? "Tròn Cổ Điển"
+                              : shape === "heart"
+                              ? "Trái Tim Wonky"
+                              : shape === "rectangle"
+                              ? "Chữ Nhật Baroque"
+                              : shape === "cat-y2k"
+                              ? "Mèo Ngầu Y2K"
+                              : shape === "puppy-bow"
+                              ? "Cún Tai Dài Đính Nơ"
+                              : shape === "bunny-bow"
+                              ? "Thỏ Tai Dài Harajuku"
+                              : "Gấu Bento Hàn Quốc"
+                          }`}
                     </span>
                   </div>
 
-                  <div className="px-3 py-1 rounded-full bg-white/85 text-[10px] font-bold text-wishes-cherry shadow-sm flex items-center gap-1.5">
+                  <div className="px-3 py-1 rounded-full bg-white/90 text-[10px] font-bold text-[#ED3995] shadow-xs flex items-center gap-1.5">
                     <span
                       className="w-2.5 h-2.5 rounded-full border border-black/20"
-                      style={{ backgroundColor: frostingColor }}
+                      style={{ backgroundColor: isDaily ? "#F3C677" : frostingColor }}
                     />
-                    <span>{currentPantone}</span>
+                    <span>{isDaily ? "Bơ Pháp Échiré AOP" : currentPantone}</span>
                   </div>
                 </>
               )}
@@ -1257,13 +1342,13 @@ export default function CakeLab() {
           </div>
 
           {/* 3D Interaction Navigation Hint Bar */}
-          <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl glass-panel border border-white/70 text-[11px] text-wishes-chocolate/70 shadow-sm">
+          <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-white border border-[#544013]/10 text-[11px] text-[#544013]/70">
             <span className="flex items-center gap-1.5">
-              <RotateCw className="w-3.5 h-3.5 text-wishes-cherry" />
-              <span>Chạm & kéo để xoay 360° • Cuộn chuột để phóng to / thu nhỏ</span>
+              <RotateCw className="w-3.5 h-3.5 text-[#ED3995]" />
+              <span>Kéo chuột để xoay 360° • Cuộn để phóng to / thu nhỏ</span>
             </span>
-            <span className="font-mono text-[10px] text-wishes-chocolate/50 font-semibold hidden sm:inline">
-              WebGL 60FPS
+            <span className="font-mono text-[10px] text-[#544013]/50 font-semibold hidden sm:inline">
+              Tương Tác Thời Gian Thực
             </span>
           </div>
         </div>
@@ -1339,37 +1424,48 @@ export default function CakeLab() {
           ) : (
             <>
           {/* 6-Step Stepper Header */}
-          <div className="p-2.5 rounded-2xl glass-panel border border-white/80 shadow-sm flex items-center justify-between gap-1">
+          <div className="p-2.5 rounded-2xl bg-white border border-[#544013]/10 shadow-sm flex items-center justify-between gap-1">
             {STEPS.map((step) => {
               const Icon = step.icon;
+              const isLockedForDaily = isDaily && step.num >= 2 && step.num <= 5;
               const isActive = activeStep === step.num;
-              const isPast = activeStep > step.num;
+              const isPast = !isLockedForDaily && activeStep > step.num;
               return (
                 <button
                   key={step.num}
+                  type="button"
+                  disabled={isLockedForDaily}
                   onClick={() => handleStepChange(step.num)}
                   className={`flex flex-col items-center gap-1 p-1 rounded-xl transition-all flex-1 ${
-                    isActive
+                    isLockedForDaily
+                      ? "text-wishes-chocolate/25 cursor-not-allowed opacity-50"
+                      : isActive
                       ? "text-wishes-cherry font-bold scale-105"
                       : isPast
                       ? "text-wishes-chocolate font-medium"
-                      : "text-wishes-chocolate/40"
+                      : "text-wishes-chocolate/45 hover:text-wishes-chocolate/75"
                   }`}
-                  title={step.title}
+                  title={
+                    isLockedForDaily
+                      ? `${step.title} (Chỉ áp dụng cho Bánh Kem Kỷ Niệm)`
+                      : step.title
+                  }
                 >
                   <div
                     className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs transition-all ${
-                      isActive
+                      isLockedForDaily
+                        ? "bg-stone-100 text-stone-400"
+                        : isActive
                         ? "bg-wishes-cherry text-white shadow-pastel"
                         : isPast
                         ? "bg-wishes-pink/30 text-wishes-chocolate"
-                        : "bg-white/60 text-wishes-chocolate/40"
+                        : "bg-[#FFF9F5] text-wishes-chocolate/45"
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
+                    {isLockedForDaily ? <Lock className="w-3 h-3" /> : <Icon className="w-3.5 h-3.5" />}
                   </div>
                   <span className="text-[9px] hidden sm:block whitespace-nowrap">
-                    {step.short}
+                    {isLockedForDaily ? "Chuẩn Lò" : step.short}
                   </span>
                 </button>
               );
@@ -1377,17 +1473,19 @@ export default function CakeLab() {
           </div>
 
           {/* STEPPER BODY CARD */}
-          <div className="p-6 rounded-3xl glass-panel border border-white/80 shadow-pastel transition-all">
+          <div className="p-6 rounded-3xl bg-white border border-[#544013]/10 shadow-pastel transition-all">
             {/* STEP 1: MẪU & CỐT BÁNH */}
             {activeStep === 1 && (
               <div className="space-y-4">
                 <div className="border-b border-wishes-chocolate/10 pb-3 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-wishes-cherry">
-                      Bước 1 / 6 • Khởi Tạo Hình Khối & Mẫu Sẵn
+                      {isDaily
+                        ? "Bước 1 / 2 • Chọn Bánh Nướng & Khẩu Phần"
+                        : "Bước 1 / 6 • Khởi Tạo Hình Khối & Mẫu Sẵn"}
                     </span>
                     <h3 className="text-lg font-serif-swash font-bold text-wishes-chocolate">
-                      1. Mẫu Bánh & Cốt Bánh
+                      {isDaily ? "1. Bánh Nướng Tươi & Khẩu Phần" : "1. Mẫu Bánh & Cốt Bánh"}
                     </h3>
                   </div>
                   <button
@@ -1466,7 +1564,7 @@ export default function CakeLab() {
                       <button
                         onClick={() => {
                           setShapeCategory("daily");
-                          if (!["cinnamon-roll", "croissant-bow", "egg-tart", "cookie-bear"].includes(shape)) {
+                          if (!isDailyShape(shape)) {
                             setShape("cinnamon-roll");
                           }
                         }}
@@ -1501,14 +1599,18 @@ export default function CakeLab() {
                         ]
                     ).map((s) => {
                       const Icon = s.icon;
+                      const isShapeSelected =
+                        shape === s.id ||
+                        (s.id === "cookie-bear" && shape === "cookie") ||
+                        (s.id === "croissant-bow" && shape === "croissant");
                       return (
                         <button
                           key={s.id}
                           onClick={() => setShape(s.id)}
-                          className={`p-2.5 rounded-xl text-xs font-bold transition-all text-left flex items-start gap-2.5 border ${
-                            shape === s.id
+                          className={`p-2.5 rounded-xl text-xs font-bold text-left flex items-start gap-2.5 border ${
+                            isShapeSelected
                               ? "bg-wishes-cherry text-white border-wishes-cherry shadow-sm"
-                              : "bg-white/70 text-wishes-chocolate border-wishes-pink/30 hover:bg-white"
+                              : "bg-white text-wishes-chocolate border-wishes-pink/30 hover:bg-[#FFF9F5]"
                           }`}
                         >
                           <Icon className="w-4 h-4 flex-shrink-0 mt-0.5" />
@@ -1516,7 +1618,7 @@ export default function CakeLab() {
                             <div>{s.name}</div>
                             <div
                               className={`text-[9px] ${
-                                shape === s.id ? "text-white/80" : "text-wishes-chocolate/60"
+                                isShapeSelected ? "text-white/80" : "text-wishes-chocolate/60"
                               }`}
                             >
                               {s.sub}
@@ -1598,14 +1700,14 @@ export default function CakeLab() {
                             key={p.portion}
                             type="button"
                             onClick={() => setDailyPortion(p.portion)}
-                            className={`p-2.5 rounded-xl text-left transition-all border flex flex-col justify-between ${
+                            className={`p-2.5 rounded-xl text-left transition-colors duration-75 border flex flex-col justify-between ${
                               isSelected
                                 ? "bg-amber-800 text-white border-amber-800 shadow-sm"
-                                : "bg-white/70 text-wishes-chocolate border-wishes-pink/30 hover:bg-white"
+                                : "bg-white/85 text-wishes-chocolate border-wishes-pink/30 hover:bg-white"
                             }`}
                           >
                             <span className="text-xs font-bold">{p.name}</span>
-                            <span className="text-[9px] text-stone-400">{p.sub}</span>
+                            <span className={`text-[9px] ${isSelected ? "text-white/85" : "text-stone-500"}`}>{p.sub}</span>
                           </button>
                         );
                       })}
@@ -1613,20 +1715,21 @@ export default function CakeLab() {
                   </div>
                 )}
 
-                {/* Smart Pâtissier Guardrail Banner */}
-                {(shape === "two-tier" || size >= 20) && (
+                {/* Large Cake Structural Support Notice (Celebration only) */}
+                {!isDaily && (shape === "two-tier" || size >= 20) && (
                   <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-900 text-xs flex items-start gap-2.5">
                     <ShieldAlert className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                     <div className="space-y-0.5">
-                      <div className="font-bold">Smart Pâtissier Guardrail: Gia Cố Kết Cấu</div>
+                      <div className="font-bold">Gia Cố Kết Cấu Bánh Cỡ Lớn</div>
                       <p className="text-[10px] text-amber-800/80 leading-relaxed">
-                        Tự động kích hoạt <strong>4 Trụ dowel gỗ Ø6mm</strong> chống sụt lún khi giao nhận (Quy chuẩn SOP).
+                        Tự động bổ sung <strong>4 trụ dowel gỗ sồi Ø6mm</strong> giữ dáng bánh vững chắc khi giao nhận.
                       </p>
                     </div>
                   </div>
                 )}
 
-                {/* Sponge Flavor Selection */}
+                {/* Sponge Flavor Selection (Celebration layered cakes only; Daily Baked uses artisan lamination/dough) */}
+                {shapeCategory === "celebration" ? (
                 <div>
                   <label className="text-xs font-bold text-wishes-chocolate/80 block mb-2">
                     Loại Cốt Bánh (Sponge Cake Type)
@@ -1675,11 +1778,25 @@ export default function CakeLab() {
                     })}
                   </div>
                 </div>
+                ) : (
+                <div className="p-3.5 rounded-2xl bg-[#FFF9F5] border border-[#544013]/10 space-y-1 text-xs">
+                  <div className="font-bold text-[#544013]">Công Thức Nướng Tươi Mỗi Sáng (Daily Baked)</div>
+                  <p className="text-[11px] text-[#544013]/75 leading-relaxed">
+                    {shape === "croissant" || shape === "croissant-bow"
+                      ? "Ủ bột lạnh 48 giờ cùng bơ Pháp Échiré AOP, cán 27 lớp giòn rụm và thắt nơ lụa thủ công."
+                      : shape === "cinnamon-roll"
+                      ? "Bột brioche thơm mùi quế Ceylon, phủ sốt kem phô mai mascarpone ấm và cốm ngôi sao pastel."
+                      : shape === "egg-tart"
+                      ? "Vỏ ngàn lớp giòn tan ôm nhân custard kem trứng vani Madagascar nướng cháy mặt caramel."
+                      : "Bánh quy bơ Pháp giòn nhẹ kết hợp gối kem đường & tạo hình gấu socola Valrhona."}
+                  </p>
+                </div>
+                )}
               </div>
             )}
 
             {/* STEP 2: NHÂN & MẶT CẮT 3D */}
-            {activeStep === 2 && (
+            {activeStep === 2 && !isDaily && (
               <div className="space-y-4">
                 <div className="border-b border-wishes-chocolate/10 pb-3 flex items-center justify-between">
                   <div>
@@ -1783,14 +1900,14 @@ export default function CakeLab() {
             )}
 
             {/* STEP 3: ÁO KEM & PHỐI MÀU THẨM MỸ */}
-            {activeStep === 3 && (
+            {activeStep === 3 && !isDaily && (
               <div className="space-y-4">
                 <div className="border-b border-wishes-chocolate/10 pb-3">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-wishes-cherry">
-                    Bước 3 / 6 • Vật Liệu SSS & Gợi Ý Phối Màu AI
+                    Bước 3 / 6 • Chất Kem Mịn Mượt &amp; Gợi Ý Phối Màu
                   </span>
                   <h3 className="text-lg font-serif-swash font-bold text-wishes-chocolate">
-                    3. Áo Kem & Phối Màu Thẩm Mỹ
+                    3. Áo Kem &amp; Phối Màu Thẩm Mỹ
                   </h3>
                 </div>
 
@@ -1978,7 +2095,7 @@ export default function CakeLab() {
             )}
 
             {/* STEP 4: VIỀN KEM NGHỆ THUẬT LAMBETH */}
-            {activeStep === 4 && (
+            {activeStep === 4 && !isDaily && (
               <div className="space-y-4">
                 <div className="border-b border-wishes-chocolate/10 pb-3">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-wishes-cherry">
@@ -2006,7 +2123,9 @@ export default function CakeLab() {
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="text-base">{p.icon}</span>
+                          <span className="inline-flex items-center justify-center min-w-[2.4rem] h-7 px-1.5 rounded-lg bg-[#FFF9F5] border border-[#544013]/15 font-mono text-[11px] font-black text-[#ED3995] shrink-0">
+                            {p.icon}
+                          </span>
                           <div>
                             <div className="text-wishes-chocolate">{p.name}</div>
                             <div className="text-[10px] text-wishes-chocolate/70 font-normal">
@@ -2080,7 +2199,7 @@ export default function CakeLab() {
             )}
 
             {/* STEP 5: KHO PHỤ KIỆN 3D ĐA ĐIỂM (MULTI-ACCESSORIES STUDIO) */}
-            {activeStep === 5 && (
+            {activeStep === 5 && !isDaily && (
               <div className="space-y-4">
                 <div className="border-b border-wishes-chocolate/10 pb-3 flex items-center justify-between">
                   <div>
@@ -2292,20 +2411,53 @@ export default function CakeLab() {
               </div>
             )}
 
-            {/* STEP 6: CHỮ ĐẸP & BÚT VẼ AI (TYPOGRAPHY & SMART PIPING PAD) */}
+            {/* GUARD FOR DAILY BAKED IF EVER ON STEPS 2-5 */}
+            {isDaily && activeStep >= 2 && activeStep <= 5 && (
+              <div className="p-5 rounded-2xl bg-[#FFF9F5] border border-[#544013]/15 space-y-3 text-xs">
+                <div className="font-bold text-[#544013] text-sm">
+                  Công Thức Nướng Tươi Chuẩn Lò (Daily Baked)
+                </div>
+                <p className="text-[#544013]/75 leading-relaxed">
+                  Dòng bánh nướng hàng ngày sử dụng cốt bột ủ lạnh &amp; lớp phủ đặc trưng nguyên bản, không áp dụng nhân tầng hay phủ kem Lambeth.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setActiveStep(6)}
+                    className="px-3.5 py-2 rounded-xl bg-wishes-cherry text-white font-bold text-xs"
+                  >
+                    Sang Bước Ghi Lời Chúc
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShapeCategory("celebration");
+                      setShape("round");
+                      setActiveStep(2);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-white border border-[#544013]/15 text-[#544013] font-bold text-xs"
+                  >
+                    Đổi Sang Bánh Kem Kỷ Niệm
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 6: CHỮ ĐẸP & BÚT VẼ KEM (TYPOGRAPHY & SMART PIPING PAD) */}
             {activeStep === 6 && (
               <div className="space-y-4">
                 <div className="border-b border-wishes-chocolate/10 pb-3 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-wishes-cherry">
-                      Bước 6 / 6 • Dấu Ấn Cá Nhân & Nghệ Thuật
+                      {isDaily ? "Bước 2 / 2 • Thiệp Chúc & Dấu Ấn Cá Nhân" : "Bước 6 / 6 • Dấu Ấn Cá Nhân & Nghệ Thuật"}
                     </span>
                     <h3 className="text-lg font-serif-swash font-bold text-wishes-chocolate">
-                      6. Chữ Đẹp & Bút Vẽ AI
+                      {isDaily ? "Thiệp Chúc & Lời Nhắn Riêng" : "6. Chữ Đẹp & Bút Vẽ Kem"}
                     </h3>
                   </div>
 
-                  {/* Sub-tab toggle */}
+                  {/* Sub-tab toggle (celebration cakes only; GLB daily pastries keep card/receipt wish) */}
+                  {!isDaily && (
                   <div className="flex gap-1 bg-white/70 p-1 rounded-xl border border-wishes-pink/30">
                     <button
                       onClick={() => setStep6Tab("typography")}
@@ -2327,13 +2479,20 @@ export default function CakeLab() {
                       }`}
                     >
                       <PenTool className="w-3.5 h-3.5" />
-                      <span>Bút Vẽ AI</span>
+                      <span>Bút Vẽ Kem</span>
                     </button>
                   </div>
+                  )}
                 </div>
 
+                {isDaily && (
+                  <div className="p-3.5 rounded-2xl bg-[#FFF9F5] border border-[#544013]/10 text-xs text-[#544013]/80 leading-relaxed">
+                    Lời chúc và tên người nhận bên dưới sẽ được in trang trọng trên <strong>Thiệp Wishes</strong>, <strong>Hóa Đơn Cảm Xúc</strong> và <strong>Story Card 9:16</strong> đính kèm hộp bánh nướng tươi.
+                  </div>
+                )}
+
                 {/* TAB A: TYPOGRAPHY STUDIO */}
-                {step6Tab === "typography" && (
+                {!isDaily && step6Tab === "typography" && (
                   <div className="space-y-3.5 text-xs">
                     {/* Multi-line Textarea */}
                     <div>
@@ -2346,7 +2505,7 @@ export default function CakeLab() {
                         onChange={(e) =>
                           setTypography((prev) => ({ ...prev, text: e.target.value }))
                         }
-                        placeholder="Ví dụ: Happy Graduation\nWishes Bakery"
+                        placeholder="Ví dụ: Happy Birthday\nWishes Bakery"
                         className="w-full text-xs px-3 py-2 rounded-xl border border-wishes-pink/50 bg-white/80 focus:outline-none focus:ring-2 focus:ring-wishes-cherry text-wishes-chocolate font-serif italic"
                       />
                     </div>
@@ -2525,7 +2684,7 @@ export default function CakeLab() {
                 )}
 
                 {/* TAB B: EXPANDED SMART PIPING PAD */}
-                {step6Tab === "drawing" && (
+                {!isDaily && step6Tab === "drawing" && (
                   <SmartPipingPad
                     drawingState={drawingState}
                     onUpdateDrawing={setDrawingState}
@@ -2560,7 +2719,9 @@ export default function CakeLab() {
             {/* Stepper Navigation Footer Buttons */}
             <div className="flex items-center justify-between pt-4 mt-4 border-t border-wishes-chocolate/10">
               <button
-                onClick={() => handleStepChange(Math.max(1, activeStep - 1))}
+                onClick={() =>
+                  handleStepChange(isDaily ? 1 : Math.max(1, activeStep - 1))
+                }
                 disabled={activeStep === 1}
                 className="px-3.5 py-2 rounded-xl bg-white/70 text-xs font-bold text-wishes-chocolate hover:bg-white disabled:opacity-30 flex items-center gap-1.5 transition-all"
               >
@@ -2569,15 +2730,19 @@ export default function CakeLab() {
               </button>
 
               <span className="text-[11px] font-bold text-wishes-chocolate/60">
-                Bước {activeStep} / 6
+                {isDaily
+                  ? `Bước ${activeStep === 6 ? 2 : 1} / 2 • Daily Baked`
+                  : `Bước ${activeStep} / 6`}
               </span>
 
               {activeStep < 6 ? (
                 <button
-                  onClick={() => handleStepChange(Math.min(6, activeStep + 1))}
+                  onClick={() =>
+                    handleStepChange(isDaily ? 6 : Math.min(6, activeStep + 1))
+                  }
                   className="px-4 py-2 rounded-xl bg-wishes-cherry text-white text-xs font-bold hover:bg-wishes-cherry/90 flex items-center gap-1.5 transition-all shadow-sm"
                 >
-                  <span>Tiếp Tục</span>
+                  <span>{isDaily ? "Ghi Lời Chúc" : "Tiếp Tục"}</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
               ) : (
@@ -2617,6 +2782,7 @@ export default function CakeLab() {
 
             <button
               onClick={() => {
+                setReceiptOrderNo(Date.now().toString().slice(-6));
                 setShowReceiptModal(true);
                 handleConfetti();
               }}
@@ -2659,6 +2825,8 @@ export default function CakeLab() {
         cakeDetails={{
           shape,
           size,
+          dailyPortion,
+          isDaily,
           spongeName: SPONGE_OPTIONS.find((s) => s.id === sponge)?.name || sponge,
           geleeName: GELEE_OPTIONS.find((g) => g.id === gelee)?.name || gelee,
           mousseName: MOUSSE_OPTIONS.find((m) => m.id === mousse)?.name || mousse,
@@ -2666,7 +2834,7 @@ export default function CakeLab() {
           currentPantone,
           pipingName: PIPING_STYLES.find((p) => p.id === pipingStyle)?.name || pipingStyle,
           customerName,
-          wishText: typography.text || wishText || "Make a Wish",
+          wishText: isDaily ? wishText || "Make a Wish" : typography.text || wishText || "Make a Wish",
           price: bill.formattedGrandTotal,
           activePresetTitle: PROPOSAL_PRESETS.find((p) => p.id === activePresetId)?.title,
         }}
@@ -2688,7 +2856,7 @@ export default function CakeLab() {
                 28 Thảo Điền, P. An Khánh, TP. Thủ Đức • 1900 6868
               </p>
               <p className="text-[9px] text-wishes-chocolate/50 mt-1">
-                ORDER #{Date.now().toString().slice(-6)}
+                ORDER #{receiptOrderNo}
               </p>
             </div>
 
@@ -2721,7 +2889,7 @@ export default function CakeLab() {
 
             <button
               onClick={() => {
-                alert("Đã lưu hóa đơn điện tử nghệ thuật của bạn!");
+                window.print();
                 setShowReceiptModal(false);
               }}
               className="mt-4 w-full py-2 rounded-xl bg-wishes-chocolate text-white text-xs font-sans font-bold"
@@ -2738,6 +2906,7 @@ export default function CakeLab() {
         onClose={() => setShowBlueprintModal(false)}
         shape={shape}
         size={size}
+        dailyPortion={dailyPortion}
         sponge={sponge}
         gelee={gelee}
         mousse={mousse}

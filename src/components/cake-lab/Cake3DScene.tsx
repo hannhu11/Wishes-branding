@@ -1,5 +1,6 @@
-import React, { useRef, useMemo, useEffect } from "react";
+import React, { Suspense, useRef, useMemo, useEffect } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import {
   CakeShape,
@@ -49,6 +50,7 @@ import {
   ViscousDripRim,
   createArtisanalCakeGeometry,
   createSweetcoreHeartShape,
+  getHeartCenterY,
 } from "./PastryGeometries";
 import {
   strokeTo3DCurve,
@@ -57,6 +59,38 @@ import {
   createFlutedRosetteGeometry,
   createPipingBumpMap,
 } from "./SmartPipingEngine";
+
+function NormalizedDailyGLBMesh({
+  url,
+  targetSize = 2.0,
+}: {
+  url: string;
+  targetSize?: number;
+}) {
+  const { scene } = useGLTF(url);
+  const normalized = useMemo(() => {
+    const clone = scene.clone(true);
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+    const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+    const s = targetSize / maxDim;
+    clone.position.set(-center.x * s, -box.min.y * s, -center.z * s);
+    clone.scale.setScalar(s);
+    clone.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) {
+        const mesh = child as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      }
+    });
+    return clone;
+  }, [scene, targetSize]);
+
+  return <primitive object={normalized} />;
+}
 
 interface Cake3DSceneProps {
   shape: CakeShape;
@@ -143,24 +177,20 @@ export default function Cake3DScene({
     shape === "bear-face";
 
   const radialScale = size / 16;
-  const heightScale = isCelebrationCake ? 0.85 + ((size - 10) / 14) * 0.25 : (size / 16) * 1.05;
+  const heightScale = isCelebrationCake ? 0.85 + ((size - 10) / 14) * 0.25 : 1.05;
   const groupScale: [number, number, number] = isCelebrationCake
     ? [radialScale, heightScale, radialScale]
-    : [(size / 16) * 1.05, (size / 16) * 1.05, (size / 16) * 1.05];
+    : [1.05, 1.05, 1.05];
 
-  // Material settings according to Finish
+  // Material settings according to Finish (Fast 60fps PBR without multi-pass transmission lag)
   const materialProps = useMemo(() => {
     if (finish === "mirror-glaze") {
       return {
         roughness: 0.04,
-        metalness: 0.02,
+        metalness: 0.04,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.03,
-        reflectivity: 0.95,
-        transmission: 0.15,
-        thickness: 1.2,
-        ior: 1.48,
-        attenuationColor: new THREE.Color(frostingColor),
+        clearcoatRoughness: 0.02,
+        reflectivity: 0.98,
       };
     }
     if (finish === "velvet-spray") {
@@ -171,8 +201,6 @@ export default function Cake3DScene({
         sheenRoughness: 0.7,
         sheenColor: new THREE.Color("#FFF0F5"),
         clearcoat: 0.02,
-        transmission: 0.02,
-        thickness: 0.6,
         bumpMap: crumbBumpMap || undefined,
         bumpScale: 0.012,
       };
@@ -184,22 +212,18 @@ export default function Cake3DScene({
         clearcoat: 0.4,
         sheen: 0.75,
         sheenColor: new THREE.Color("#FFD1DC"),
-        transmission: 0.06,
-        thickness: 0.6,
       };
     }
     if (finish === "holographic-glitter") {
       return {
-        roughness: 0.18,
+        roughness: 0.16,
         metalness: 0.35,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.08,
+        clearcoatRoughness: 0.06,
         reflectivity: 0.98,
         sheen: 1.0,
         sheenRoughness: 0.2,
         sheenColor: new THREE.Color("#FFE66D"),
-        transmission: 0.08,
-        thickness: 0.7,
         bumpMap: frostingBumpMap || undefined,
         bumpScale: 0.015,
       };
@@ -210,29 +234,22 @@ export default function Cake3DScene({
         metalness: 0.0,
         clearcoat: 1.0,
         clearcoatRoughness: 0.01,
-        reflectivity: 0.98,
-        transmission: 0.45,
-        thickness: 1.8,
-        ior: 1.46,
-        attenuationColor: new THREE.Color(frostingColor),
+        reflectivity: 1.0,
       };
     }
-    // Rustic Buttercream with SSS
+    // Rustic Buttercream
     return {
       roughness: 0.32,
       metalness: 0.01,
-      clearcoat: 0.15,
-      clearcoatRoughness: 0.4,
+      clearcoat: 0.16,
+      clearcoatRoughness: 0.38,
       sheen: 0.65,
       sheenRoughness: 0.5,
       sheenColor: new THREE.Color("#FFF5EA"),
-      transmission: 0.08,
-      thickness: 0.6,
-      attenuationColor: new THREE.Color("#FFE5D9"),
       bumpMap: frostingBumpMap || undefined,
       bumpScale: 0.018,
     };
-  }, [finish, frostingColor, frostingBumpMap, crumbBumpMap]);
+  }, [finish, frostingBumpMap, crumbBumpMap]);
 
   // Determine top surface plane height and radius dynamically
   const { surfaceY, surfaceRadius } = useMemo(() => {
@@ -334,10 +351,29 @@ export default function Cake3DScene({
       });
   }, [drawingState.strokes, surfaceRadius, surfaceY]);
 
-  // Keep cake physically grounded on pedestal (no mid-air hovering or crooked tilt)
+  // Compute exact vertical offset so cake bottom sits flush on Gold Cake Board (y = -0.60)
+  const cakeBottomLocalY = useMemo(() => {
+    switch (shape) {
+      case "two-tier":
+        return -0.65;
+      case "cinnamon-roll":
+      case "croissant":
+      case "croissant-bow":
+      case "egg-tart":
+        return 0;
+      case "cookie":
+      case "cookie-bear":
+        return -0.23;
+      default:
+        return -0.5;
+    }
+  }, [shape]);
+
+  const cakeGroupY = -0.6 - cakeBottomLocalY * groupScale[1];
+
   useFrame(() => {
     if (!cakeGroupRef.current || isCutawayMode) return;
-    cakeGroupRef.current.position.y = -0.1;
+    cakeGroupRef.current.position.y = cakeGroupY;
     cakeGroupRef.current.rotation.x = 0;
     cakeGroupRef.current.rotation.z = 0;
   });
@@ -413,31 +449,33 @@ export default function Cake3DScene({
       return [[0, surfaceY + 0.05, 0]];
     }
 
-    // Enamel pin always mounted on front vertical wall / cake board ribbon
+    // Enamel pin mounted cleanly outside the front vertical wall
     if (item.type === "enamel-pin") {
       if (count === 1) {
-        return [[0, surfaceY - 0.35, surfaceRadius + 0.05]];
+        return [[0, -0.04, surfaceRadius + 0.16]];
       }
       const arcSpan = Math.PI * 0.35;
       const startA = Math.PI * 0.5 - arcSpan / 2;
       return Array.from({ length: count }, (_, i) => {
         const a = startA + (i / (count - 1)) * arcSpan;
         return [
-          Math.cos(a) * (surfaceRadius + 0.05),
-          surfaceY - 0.35,
-          Math.sin(a) * (surfaceRadius + 0.05),
+          Math.cos(a) * (surfaceRadius + 0.16),
+          -0.04,
+          Math.sin(a) * (surfaceRadius + 0.16),
         ] as [number, number, number];
       });
     }
 
-    // Heart shape: Sample points along true sweetcore heart contour
+    // Heart shape: Sample points along centered sweetcore heart contour (no duplicate endpoint)
     if (shape === "heart") {
       if (item.layout === "center") {
-        return [[0, surfaceY, hasCenterTextOrPiping ? -0.4 : 0.05]];
+        return [[0, surfaceY, hasCenterTextOrPiping ? -0.35 : 0.0]];
       }
       const heartShape = createSweetcoreHeartShape();
-      const pts = heartShape.getSpacedPoints(count);
-      return pts.map((p) => [p.x * 0.70, surfaceY, -p.y * 0.70] as [number, number, number]);
+      const centerY = getHeartCenterY();
+      const rawPts = heartShape.getSpacedPoints(count);
+      const pts = rawPts.slice(0, count);
+      return pts.map((p) => [p.x * 0.76, surfaceY, -(p.y - centerY) * 0.76] as [number, number, number]);
     }
 
     // Rectangle shape: Distribute along rectangular perimeter
@@ -494,15 +532,15 @@ export default function Cake3DScene({
     ) {
       if (item.layout === "center") {
         if (hasCenterTextOrPiping) {
-          return [[0, surfaceY, -surfaceRadius * 0.55]];
+          return [[0, surfaceY, 0.36]];
         }
-        return [[0, surfaceY, -0.15]];
+        return [[0, surfaceY, 0.25]];
       }
       if (item.layout === "ring" || item.layout === "corners") {
         return Array.from({ length: count }, (_, i) => {
-          // Spread across side and back perimeter, avoiding front face z > 0.8
-          const a = -Math.PI * 0.65 + (i / count) * Math.PI * 1.3;
-          return [Math.cos(a) * r * 0.9, surfaceY, Math.sin(a) * r * 0.9] as [number, number, number];
+          // Place cleanly along the front semicircle (z >= 0) well clear of rear sculpted ears
+          const a = Math.PI * 0.14 + (count > 1 ? (i / (count - 1)) * Math.PI * 0.72 : Math.PI * 0.36);
+          return [Math.cos(a) * r * 0.92, surfaceY, Math.sin(a) * r * 0.92] as [number, number, number];
         });
       }
       if (item.layout === "front-arc") {
@@ -569,48 +607,47 @@ export default function Cake3DScene({
     );
   }
 
+  const boardScale =
+    shape === "two-tier"
+      ? Math.max(1.13, radialScale * 1.1)
+      : Math.max(1, radialScale * 0.95);
+
   return (
-    <group
-      ref={cakeGroupRef}
-      scale={groupScale}
-      position={[0, -0.1, 0]}
-      rotation={[0, 0, 0]}
-      onClick={(e) => {
-        if (onCakeClick && cakeGroupRef.current) {
-          e.stopPropagation();
-          const localPt = cakeGroupRef.current.worldToLocal(e.point.clone());
-          const maxR = surfaceRadius * 0.85;
-          const dist = Math.hypot(localPt.x, localPt.z);
-          const clampRatio = dist > maxR && dist > 0 ? maxR / dist : 1;
-          onCakeClick([localPt.x * clampRatio, surfaceY, localPt.z * clampRatio]);
-        }
-      }}
-    >
-      {/* Grounded Gold Cake Board & Porcelain Pedestal */}
-      <mesh
-        position={[0, isCelebrationCake ? -0.52 : -0.34, 0]}
-        receiveShadow
-        castShadow
-      >
-        <cylinderGeometry args={[1.64, 1.68, 0.04, 64]} />
+    <group>
+      {/* Stationary Grounded Gold Cake Board & Porcelain Pedestal (Foot always flush at y=-1.06) */}
+      <mesh position={[0, -0.62, 0]} receiveShadow castShadow>
+        <cylinderGeometry args={[1.64 * boardScale, 1.68 * boardScale, 0.04, 64]} />
         <meshStandardMaterial color="#E5C158" metalness={0.55} roughness={0.28} />
       </mesh>
-      <mesh
-        position={[0, isCelebrationCake ? -0.58 : -0.4, 0]}
-        receiveShadow
-        castShadow
-      >
-        <cylinderGeometry args={[1.76, 1.72, 0.08, 64]} />
+      <mesh position={[0, -0.68, 0]} receiveShadow castShadow>
+        <cylinderGeometry args={[1.76 * boardScale, 1.72 * boardScale, 0.08, 64]} />
         <meshPhysicalMaterial color="#FFFDF9" roughness={0.16} clearcoat={0.8} />
       </mesh>
-      <mesh position={[0, isCelebrationCake ? -0.78 : -0.6, 0]} castShadow>
+      <mesh position={[0, -0.88, 0]} castShadow>
         <cylinderGeometry args={[0.42, 0.58, 0.34, 32]} />
         <meshPhysicalMaterial color="#FFFDF9" roughness={0.2} clearcoat={0.65} />
       </mesh>
-      <mesh position={[0, isCelebrationCake ? -0.96 : -0.78, 0]} receiveShadow>
+      <mesh position={[0, -1.03, 0]} receiveShadow>
         <cylinderGeometry args={[0.78, 0.86, 0.06, 48]} />
         <meshPhysicalMaterial color="#F7EFE6" roughness={0.24} clearcoat={0.5} />
       </mesh>
+
+      <group
+        ref={cakeGroupRef}
+        scale={groupScale}
+        position={[0, cakeGroupY, 0]}
+        rotation={[0, 0, 0]}
+        onClick={(e) => {
+          if (onCakeClick && cakeGroupRef.current) {
+            e.stopPropagation();
+            const localPt = cakeGroupRef.current.worldToLocal(e.point.clone());
+            const maxR = surfaceRadius * 0.85;
+            const dist = Math.hypot(localPt.x, localPt.z);
+            const clampRatio = dist > maxR && dist > 0 ? maxR / dist : 1;
+            onCakeClick([localPt.x * clampRatio, surfaceY, localPt.z * clampRatio]);
+          }
+        }}
+      >
       {/* 1. MAIN PASTRY BODIES (10 DISTINCT SHAPES) */}
 
       {shape === "round" && (
@@ -675,7 +712,7 @@ export default function Cake3DScene({
               radius={1.28}
               y={-0.45}
               color={pipingColor}
-              scale={1.03}
+              scale={1.09}
               shapeType="heart"
             />
           )}
@@ -749,10 +786,10 @@ export default function Cake3DScene({
           />
           <HautePipingPattern
             style={pipingStyle}
-            radius={1.72}
+            radius={1.68}
             y={-0.65}
             color={pipingColor}
-            scale={1.05}
+            scale={1.02}
             shapeType="round"
           />
 
@@ -861,89 +898,73 @@ export default function Cake3DScene({
       )}
 
       {shape === "cinnamon-roll" && (
-        <group>
-          <CinnamonRollMesh />
-          {canvasTexture && (
-            <mesh position={[0, surfaceY + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <circleGeometry args={[surfaceRadius, 32]} />
-              <meshBasicMaterial map={canvasTexture} transparent depthWrite={false} />
-            </mesh>
-          )}
-        </group>
+        <Suspense fallback={<CinnamonRollMesh />}>
+          <NormalizedDailyGLBMesh url="/models/v2/pastry-cinnamon-roll.glb" targetSize={2.05} />
+        </Suspense>
       )}
 
       {(shape === "croissant" || shape === "croissant-bow") && (
-        <group>
-          <FrenchCroissantMesh />
-          {canvasTexture && (
-            <mesh position={[0, surfaceY + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <circleGeometry args={[surfaceRadius, 24]} />
-              <meshBasicMaterial map={canvasTexture} transparent depthWrite={false} />
-            </mesh>
-          )}
-        </group>
+        <Suspense fallback={<FrenchCroissantMesh />}>
+          <NormalizedDailyGLBMesh url="/models/v2/pastry-croissant-bow.glb" targetSize={2.25} />
+        </Suspense>
       )}
 
       {shape === "egg-tart" && (
-        <group>
-          <CustardEggTartMesh />
-          {canvasTexture && (
-            <mesh position={[0, surfaceY + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <circleGeometry args={[surfaceRadius, 32]} />
-              <meshBasicMaterial map={canvasTexture} transparent depthWrite={false} />
-            </mesh>
-          )}
-        </group>
+        <Suspense fallback={<CustardEggTartMesh />}>
+          <NormalizedDailyGLBMesh url="/models/v2/pastry-egg-tart.glb" targetSize={1.95} />
+        </Suspense>
       )}
 
       {(shape === "cookie" || shape === "cookie-bear") && (
-        <group>
-          <ArtisanalCookieMesh color={frostingColor} />
-          {canvasTexture && (
-            <mesh position={[0, surfaceY + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <circleGeometry args={[surfaceRadius, 32]} />
-              <meshBasicMaterial map={canvasTexture} transparent depthWrite={false} />
-            </mesh>
-          )}
-        </group>
+        <ArtisanalCookieMesh color="#FFAEC9" />
       )}
 
-      {/* 2. 3D HAND-DRAWN VOLUMETRIC CREAM TUBES */}
-      {tubeGeometries.map(
-        (tube, idx) =>
-          tube && (
-            <mesh key={`tube-${idx}`} geometry={tube.geom} castShadow>
-              <meshPhysicalMaterial
-                color={tube.color}
-                roughness={0.28}
-                clearcoat={0.4}
-                clearcoatRoughness={0.25}
-                bumpMap={pipingBumpMap || undefined}
-                bumpScale={0.025}
-                sheen={0.45}
-                sheenColor={new THREE.Color("#FFFDF5")}
-              />
-            </mesh>
-          )
-      )}
+      {/* 2. 3D HAND-DRAWN VOLUMETRIC CREAM TUBES (Celebration cakes only) */}
+      {isCelebrationCake &&
+        tubeGeometries.map(
+          (tube, idx) =>
+            tube && (
+              <mesh key={`tube-${idx}`} geometry={tube.geom} castShadow>
+                <meshPhysicalMaterial
+                  color={tube.color}
+                  roughness={0.28}
+                  clearcoat={0.4}
+                  clearcoatRoughness={0.25}
+                  bumpMap={pipingBumpMap || undefined}
+                  bumpScale={0.025}
+                  sheen={0.45}
+                  sheenColor={new THREE.Color("#FFFDF5")}
+                />
+              </mesh>
+            )
+        )}
 
-      {/* 3. 3D CREAM ROSETTES FOR SINGLE-POINT TAPS */}
-      {singlePointBeads.map((bead, idx) => (
-        <mesh key={`bead-${idx}`} position={bead.position} geometry={bead.geom} castShadow>
-          <meshPhysicalMaterial
-            color={bead.color}
-            roughness={0.28}
-            clearcoat={0.4}
-            clearcoatRoughness={0.25}
-            sheen={0.45}
-            sheenColor={new THREE.Color("#FFFDF5")}
-          />
-        </mesh>
-      ))}
+      {/* 3. 3D CREAM ROSETTES FOR SINGLE-POINT TAPS (Celebration cakes only) */}
+      {isCelebrationCake &&
+        singlePointBeads.map((bead, idx) => (
+          <mesh key={`bead-${idx}`} position={bead.position} geometry={bead.geom} castShadow>
+            <meshPhysicalMaterial
+              color={bead.color}
+              roughness={0.28}
+              clearcoat={0.4}
+              clearcoatRoughness={0.25}
+              sheen={0.45}
+              sheenColor={new THREE.Color("#FFFDF5")}
+            />
+          </mesh>
+        ))}
 
-      {/* 4. MULTI-INSTANCE 3D ACCESSORY STUDIO RENDERING */}
+      {/* 4. MULTI-INSTANCE 3D ACCESSORY STUDIO RENDERING (Skip celebration-only defaults on Daily GLBs) */}
       <group>
-        {resolvedAccessories.map((item) => {
+        {(shape === "cinnamon-roll" ||
+        shape === "croissant" ||
+        shape === "croissant-bow" ||
+        shape === "egg-tart" ||
+        shape === "cookie" ||
+        shape === "cookie-bear"
+          ? []
+          : resolvedAccessories
+        ).map((item) => {
           const positions = computeAccessoryPositions(item);
           return positions.map((pos, pIdx) => {
             const key = `acc-${item.id}-${pIdx}`;
@@ -1019,6 +1040,7 @@ export default function Cake3DScene({
             }
           });
         })}
+      </group>
       </group>
     </group>
   );

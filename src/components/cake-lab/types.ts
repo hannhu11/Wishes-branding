@@ -143,7 +143,7 @@ export const ACCESSORY_CATALOG: AccessoryCatalogEntry[] = [
     allowedCounts: [1, 2, 4, 8],
     defaultLayout: "corners",
     description: "Nơ lụa satin màu Pastel Blue / Pink đính góc hoặc gắn thành bánh.",
-    collectionRef: "Signature Pastry, 84",
+    collectionRef: "Signature Pastry",
   },
   {
     type: "crown",
@@ -191,7 +191,7 @@ export const ACCESSORY_CATALOG: AccessoryCatalogEntry[] = [
     allowedCounts: [1],
     defaultLayout: "scatter",
     description: "Hạt ngọc trai đường mini 2mm, cốm que và cốm ngôi sao pastel nhập khẩu Pháp.",
-    collectionRef: "Signature Pastry, 44",
+    collectionRef: "Signature Pastry",
   },
   {
     type: "piped-flowers",
@@ -203,7 +203,7 @@ export const ACCESSORY_CATALOG: AccessoryCatalogEntry[] = [
     allowedCounts: [1, 2, 3],
     defaultLayout: "ring",
     description: "Hoa cúc kem bơ Pháp bắt tay thủ công tinh xảo từng cánh hoa mềm mại.",
-    collectionRef: "Signature Pastry, 38",
+    collectionRef: "Signature Pastry",
   },
   {
     type: "chocolate-bear",
@@ -215,7 +215,7 @@ export const ACCESSORY_CATALOG: AccessoryCatalogEntry[] = [
     allowedCounts: [1, 2],
     defaultLayout: "center",
     description: "Chú gấu socola Valrhona ngủ ngoan trên gối kem bông, đắp chăn đường dập nổi.",
-    collectionRef: "Signature Pastry, 62",
+    collectionRef: "Signature Pastry",
   },
   {
     type: "cat-glasses-ears",
@@ -287,7 +287,7 @@ export const ACCESSORY_CATALOG: AccessoryCatalogEntry[] = [
     allowedCounts: [1, 2],
     defaultLayout: "scatter",
     description: "Đôi bướm giấy gạo mỏng nhẹ ăn được đang đậu trên viền bánh phủ vàng 24K.",
-    collectionRef: "Signature Pastry, 58",
+    collectionRef: "Signature Pastry",
   },
 ];
 
@@ -705,13 +705,13 @@ export const PIPING_STYLES = [
     id: "ruffle-ribbon" as PipingStyle,
     name: "Đui Bèo Nhún Ren (Ruffle Ribbon #104)",
     sub: "Nếp xếp ly nữ tính bồng bềnh tựa váy dạ hội",
-    icon: "BW",
+    icon: "#104",
   },
   {
     id: "drop-flowers" as PipingStyle,
-    name: "Đui Nụ Hoa Kem Nổi (Rosettes)",
+    name: "Đui Nụ Hoa Kem Nổi (Rosettes #2D)",
     sub: "Chóp búp kem tròn trịa đính ngọc trai đường",
-    icon: "FL",
+    icon: "#2D",
   },
   {
     id: "minimal" as PipingStyle,
@@ -737,7 +737,7 @@ export const PIPING_POSITIONS = [
   {
     id: "full-lambeth-swag" as PipingPosition,
     name: "Full Rèm Ren Lambeth Thành Bánh",
-    sub: "Rèm kem rủ võng cung uốn lượn như Signature Pastry & 38",
+    sub: "Rèm kem rủ võng cung uốn lượn chuẩn Lambeth cổ điển",
     surcharge: 30000,
   },
 ];

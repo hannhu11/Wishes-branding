@@ -315,8 +315,8 @@ export function RealisticCherry({
           color="#FFFDF5"
           roughness={0.28}
           clearcoat={0.25}
-          transmission={0.06}
-          thickness={0.6}
+          sheen={0.55}
+          sheenColor={new THREE.Color("#FFFFFF")}
         />
       </mesh>
 
@@ -324,13 +324,10 @@ export function RealisticCherry({
       <mesh geometry={cherryGeometry} position={[0, 0.10, 0]} castShadow receiveShadow>
         <meshPhysicalMaterial
           color="#E6194B"
-          roughness={0.05}
+          roughness={0.04}
           clearcoat={1.0}
-          clearcoatRoughness={0.03}
+          clearcoatRoughness={0.02}
           ior={1.48}
-          transmission={0.25}
-          thickness={0.8}
-          attenuationColor="#4A0010"
         />
       </mesh>
 
@@ -420,7 +417,7 @@ export function BlueberryCluster({
   );
 }
 
-// 4. Satin Ribbon Bow
+// 4. Satin Ribbon Bow (grounded so ribbon tails rest atop frosting at y=0)
 export function SatinRibbonBow({
   position = [0, 0, 0],
   scale = 1.0,
@@ -431,38 +428,40 @@ export function SatinRibbonBow({
   color?: string;
 }) {
   return (
-    <group position={position} scale={[scale, scale, scale]} rotation={[0.2, 0, 0]}>
-      <mesh castShadow>
-        <sphereGeometry args={[0.05, 16, 16]} />
-        <meshPhysicalMaterial
-          color={color}
-          roughness={0.3}
-          clearcoat={0.5}
-          sheen={1}
-          sheenColor={new THREE.Color("#FFF")}
-        />
-      </mesh>
-      <mesh position={[-0.12, 0.04, 0]} rotation={[0, 0, 0.4]} castShadow>
-        <torusGeometry args={[0.09, 0.03, 12, 24, Math.PI * 1.5]} />
-        <meshPhysicalMaterial color={color} roughness={0.3} clearcoat={0.5} sheen={1} />
-      </mesh>
-      <mesh position={[0.12, 0.04, 0]} rotation={[0, 0, -0.4]} castShadow>
-        <torusGeometry args={[0.09, 0.03, 12, 24, Math.PI * 1.5]} />
-        <meshPhysicalMaterial color={color} roughness={0.3} clearcoat={0.5} sheen={1} />
-      </mesh>
-      <mesh position={[-0.07, -0.14, 0.02]} rotation={[0, 0, 0.2]} castShadow>
-        <cylinderGeometry args={[0.02, 0.03, 0.2, 10]} />
-        <meshPhysicalMaterial color={color} roughness={0.3} clearcoat={0.5} />
-      </mesh>
-      <mesh position={[0.07, -0.14, 0.02]} rotation={[0, 0, -0.2]} castShadow>
-        <cylinderGeometry args={[0.02, 0.03, 0.2, 10]} />
-        <meshPhysicalMaterial color={color} roughness={0.3} clearcoat={0.5} />
-      </mesh>
+    <group position={position} scale={[scale, scale, scale]} rotation={[0.15, 0, 0]}>
+      <group position={[0, 0.22, 0]}>
+        <mesh castShadow>
+          <sphereGeometry args={[0.05, 16, 16]} />
+          <meshPhysicalMaterial
+            color={color}
+            roughness={0.3}
+            clearcoat={0.5}
+            sheen={1}
+            sheenColor={new THREE.Color("#FFF")}
+          />
+        </mesh>
+        <mesh position={[-0.12, 0.04, 0]} rotation={[0, 0, 0.4]} castShadow>
+          <torusGeometry args={[0.09, 0.03, 12, 24, Math.PI * 1.5]} />
+          <meshPhysicalMaterial color={color} roughness={0.3} clearcoat={0.5} sheen={1} />
+        </mesh>
+        <mesh position={[0.12, 0.04, 0]} rotation={[0, 0, -0.4]} castShadow>
+          <torusGeometry args={[0.09, 0.03, 12, 24, Math.PI * 1.5]} />
+          <meshPhysicalMaterial color={color} roughness={0.3} clearcoat={0.5} sheen={1} />
+        </mesh>
+        <mesh position={[-0.07, -0.13, 0.02]} rotation={[0, 0, 0.2]} castShadow>
+          <cylinderGeometry args={[0.02, 0.03, 0.2, 10]} />
+          <meshPhysicalMaterial color={color} roughness={0.3} clearcoat={0.5} />
+        </mesh>
+        <mesh position={[0.07, -0.13, 0.02]} rotation={[0, 0, -0.2]} castShadow>
+          <cylinderGeometry args={[0.02, 0.03, 0.2, 10]} />
+          <meshPhysicalMaterial color={color} roughness={0.3} clearcoat={0.5} />
+        </mesh>
+      </group>
     </group>
   );
 }
 
-// 5. Golden Birthday Crown
+// 5. Golden Birthday Crown (base rim rests flush at y=0)
 export function BirthdayCrown({
   position = [0, 0, 0],
   scale = 1.0,
@@ -472,21 +471,23 @@ export function BirthdayCrown({
 }) {
   return (
     <group position={position} scale={[scale * 0.4, scale * 0.4, scale * 0.4]}>
-      <mesh position={[0, 0, 0]} castShadow>
-        <cylinderGeometry args={[0.65, 0.65, 0.12, 32, 1, true]} />
-        <meshPhysicalMaterial color="#FFD700" metalness={0.85} roughness={0.2} clearcoat={0.9} />
-      </mesh>
-      {Array.from({ length: 6 }).map((_, i) => {
-        const angle = (i / 6) * Math.PI * 2;
-        const x = Math.cos(angle) * 0.65;
-        const z = Math.sin(angle) * 0.65;
-        return (
-          <mesh key={i} position={[x, 0.18, z]} rotation={[0, -angle, 0]} castShadow>
-            <coneGeometry args={[0.12, 0.28, 4]} />
-            <meshPhysicalMaterial color="#FFD700" metalness={0.85} roughness={0.2} clearcoat={0.9} />
-          </mesh>
-        );
-      })}
+      <group position={[0, 0.06, 0]}>
+        <mesh position={[0, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.65, 0.65, 0.12, 32, 1, true]} />
+          <meshPhysicalMaterial color="#FFD700" metalness={0.85} roughness={0.2} clearcoat={0.9} />
+        </mesh>
+        {Array.from({ length: 6 }).map((_, i) => {
+          const angle = (i / 6) * Math.PI * 2;
+          const x = Math.cos(angle) * 0.65;
+          const z = Math.sin(angle) * 0.65;
+          return (
+            <mesh key={i} position={[x, 0.18, z]} rotation={[0, -angle, 0]} castShadow>
+              <coneGeometry args={[0.12, 0.28, 4]} />
+              <meshPhysicalMaterial color="#FFD700" metalness={0.85} roughness={0.2} clearcoat={0.9} />
+            </mesh>
+          );
+        })}
+      </group>
     </group>
   );
 }
@@ -850,14 +851,14 @@ export function ChocolatePlaqueTopper({
   );
 }
 
-// 15. Wishes Enamel Badge / Pin (Front Vertical Wall / Ribbon)
+// 15. Wishes Enamel Badge / Pin (Mounted upright on front vertical cake wall)
 export function EnamelBadgePin({
-  position = [0, -0.15, 1.55],
+  position = [0, -0.05, 1.54],
 }: {
   position?: [number, number, number];
 }) {
   return (
-    <group position={position} rotation={[-0.1, 0, 0]}>
+    <group position={position} rotation={[Math.PI / 2, 0, 0]}>
       {/* Gold Rim Frame */}
       <mesh castShadow>
         <cylinderGeometry args={[0.14, 0.14, 0.025, 32]} />
@@ -869,9 +870,9 @@ export function EnamelBadgePin({
         <meshPhysicalMaterial color="#FFFDF5" roughness={0.05} clearcoat={1.0} />
       </mesh>
       {/* Wishes Star Emblem in Enamel */}
-      <mesh position={[0, 0.022, 0]} rotation={[0, 0, 0]}>
-        <boxGeometry args={[0.06, 0.01, 0.06]} />
-        <meshPhysicalMaterial color="#FF3366" roughness={0.1} />
+      <mesh position={[0, 0.022, 0]}>
+        <cylinderGeometry args={[0.055, 0.055, 0.01, 5]} />
+        <meshPhysicalMaterial color="#ED3995" roughness={0.1} />
       </mesh>
     </group>
   );
@@ -887,31 +888,37 @@ export function WaferButterflyTopper({
 }) {
   return (
     <group position={position} scale={[scale, scale, scale]} rotation={[0.4, 0.6, 0.2]}>
-      {/* Left Wing */}
-      <mesh position={[-0.06, 0.04, 0]} rotation={[0, -0.5, 0.3]} castShadow>
-        <planeGeometry args={[0.1, 0.14]} />
-        <meshPhysicalMaterial
-          color="#FFF"
-          transmission={0.8}
-          roughness={0.1}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      {/* Right Wing */}
-      <mesh position={[0.06, 0.04, 0]} rotation={[0, 0.5, -0.3]} castShadow>
-        <planeGeometry args={[0.1, 0.14]} />
-        <meshPhysicalMaterial
-          color="#FFF"
-          transmission={0.8}
-          roughness={0.1}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      {/* Butterfly Body */}
-      <mesh position={[0, 0.02, 0]}>
-        <cylinderGeometry args={[0.01, 0.01, 0.08, 8]} />
-        <meshStandardMaterial color="#DAA520" metalness={0.9} />
-      </mesh>
+      <group position={[0, 0.04, 0]}>
+        {/* Left Wing */}
+        <mesh position={[-0.06, 0.04, 0]} rotation={[0, -0.5, 0.3]} castShadow>
+          <planeGeometry args={[0.1, 0.14]} />
+          <meshPhysicalMaterial
+            color="#FFFDF9"
+            roughness={0.12}
+            clearcoat={0.8}
+            transparent
+            opacity={0.82}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+        {/* Right Wing */}
+        <mesh position={[0.06, 0.04, 0]} rotation={[0, 0.5, -0.3]} castShadow>
+          <planeGeometry args={[0.1, 0.14]} />
+          <meshPhysicalMaterial
+            color="#FFFDF9"
+            roughness={0.12}
+            clearcoat={0.8}
+            transparent
+            opacity={0.82}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+        {/* Butterfly Body */}
+        <mesh position={[0, 0.02, 0]}>
+          <cylinderGeometry args={[0.01, 0.01, 0.08, 8]} />
+          <meshStandardMaterial color="#DAA520" metalness={0.9} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -950,22 +957,18 @@ export function ViscousDripRim({
             <cylinderGeometry args={[0.024, 0.014, d.dripLength, 10]} />
             <meshPhysicalMaterial
               color={color}
-              roughness={0.06}
+              roughness={0.05}
               clearcoat={1.0}
-              clearcoatRoughness={0.04}
-              transmission={0.2}
-              thickness={0.5}
+              clearcoatRoughness={0.03}
             />
           </mesh>
           <mesh position={[0, -d.dripLength, 0]} castShadow>
             <sphereGeometry args={[0.026, 12, 12]} />
             <meshPhysicalMaterial
               color={color}
-              roughness={0.05}
+              roughness={0.04}
               clearcoat={1.0}
-              clearcoatRoughness={0.04}
-              transmission={0.22}
-              thickness={0.6}
+              clearcoatRoughness={0.03}
             />
           </mesh>
         </group>
@@ -1034,24 +1037,17 @@ export function LambethSideSwags({
     }
 
     if (shapeType === "heart") {
-      const shape = new THREE.Shape();
-      shape.moveTo(0.5, 0.5);
-      shape.bezierCurveTo(0.5, 0.5, 0.4, 0, 0, 0);
-      shape.bezierCurveTo(-0.6, -0.6, -0.6, 0.7, -0.6, 0.7);
-      shape.bezierCurveTo(-0.6, 1.1, -0.3, 1.54, 0.5, 1.9);
-      shape.bezierCurveTo(1.2, 1.54, 1.6, 1.1, 1.6, 0.7);
-      shape.bezierCurveTo(1.6, 0.7, 1.6, 0, 1.0, 0);
-      shape.bezierCurveTo(0.7, 0.5, 0.5, 0.5, 0.5, 0.5);
-
-      const count = 6;
-      const pts = shape.getSpacedPoints(count);
+      const shape = createSweetcoreHeartShape();
+      const centerY = getHeartCenterY();
+      const count = 8;
+      const pts = shape.getSpacedPoints(count).slice(0, count);
       for (let i = 0; i < count; i++) {
         const p0 = pts[i];
         const p1 = pts[(i + 1) % count];
-        const x0 = (p0.x - 0.5) * 1.25;
-        const z0 = (p0.y - 0.95) * 1.25;
-        const x1 = (p1.x - 0.5) * 1.25;
-        const z1 = (p1.y - 0.95) * 1.25;
+        const x0 = p0.x * 1.04;
+        const z0 = -(p0.y - centerY) * 1.04;
+        const x1 = p1.x * 1.04;
+        const z1 = -(p1.y - centerY) * 1.04;
 
         const points: THREE.Vector3[] = [];
         const steps = 12;
@@ -1108,7 +1104,6 @@ export function LambethSideSwags({
               color={color}
               roughness={0.28}
               clearcoat={0.3}
-              transmission={0.06}
             />
           </mesh>
           <mesh
@@ -1151,14 +1146,15 @@ export function HautePipingPattern({
 
     if (shapeType === "heart") {
       const shape = createSweetcoreHeartShape();
-      const pts = shape.getSpacedPoints(count);
+      const centerY = getHeartCenterY();
+      const pts = shape.getSpacedPoints(count).slice(0, count);
       for (let i = 0; i < count; i++) {
         const p = pts[i];
         const nextP = pts[(i + 1) % count];
-        const x = p.x * 0.92;
-        const z = -p.y * 0.92;
-        const nextX = nextP.x * 0.92;
-        const nextZ = -nextP.y * 0.92;
+        const x = p.x * 0.95;
+        const z = -(p.y - centerY) * 0.95;
+        const nextX = nextP.x * 0.95;
+        const nextZ = -(nextP.y - centerY) * 0.95;
         const dx = nextX - x;
         const dz = nextZ - z;
         const rotationY = Math.atan2(-dz, dx);
@@ -1227,8 +1223,6 @@ export function HautePipingPattern({
                 roughness={0.28}
                 clearcoat={0.35}
                 clearcoatRoughness={0.25}
-                transmission={0.06}
-                thickness={0.8}
                 sheen={0.4}
                 sheenColor={new THREE.Color("#FFFDF5")}
               />
@@ -1238,7 +1232,7 @@ export function HautePipingPattern({
           {style === "st-honore" && (
             <mesh position={[0, 0.04, 0]} rotation={[0.3, 0.2, 0.4]} castShadow>
               <cylinderGeometry args={[0.02, 0.08, 0.18, 12]} />
-              <meshPhysicalMaterial color={color} roughness={0.25} transmission={0.08} clearcoat={0.4} />
+              <meshPhysicalMaterial color={color} roughness={0.25} clearcoat={0.4} />
             </mesh>
           )}
 
@@ -1252,7 +1246,7 @@ export function HautePipingPattern({
           {style === "drop-flowers" && (
             <group position={[0, 0.02, 0]}>
               <mesh geometry={rosetteGeom} castShadow receiveShadow>
-                <meshPhysicalMaterial color={color} roughness={0.28} clearcoat={0.35} transmission={0.06} />
+                <meshPhysicalMaterial color={color} roughness={0.28} clearcoat={0.35} />
               </mesh>
               <mesh position={[0, 0.08, 0]}>
                 <sphereGeometry args={[0.018, 10, 10]} />
@@ -1267,6 +1261,25 @@ export function HautePipingPattern({
 }
 
 // --- SHAPE SPECIFIC GEOMETRIES ---
+
+let cachedHeartCenterY: number | null = null;
+export function getHeartCenterY(): number {
+  if (cachedHeartCenterY !== null) return cachedHeartCenterY;
+  const shape = createSweetcoreHeartShape();
+  const g = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.92,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    bevelSize: 0.06,
+    bevelThickness: 0.06,
+  });
+  g.computeBoundingBox();
+  const c = new THREE.Vector3();
+  g.boundingBox?.getCenter(c);
+  g.dispose();
+  cachedHeartCenterY = c.y;
+  return cachedHeartCenterY;
+}
 
 export function createSweetcoreHeartShape(): THREE.Shape {
   const shape = new THREE.Shape();
@@ -1370,8 +1383,7 @@ export function CinnamonRollMesh() {
           roughness={0.06}
           clearcoat={1.0}
           clearcoatRoughness={0.05}
-          transmission={0.12}
-          sheen={0.4}
+          sheen={0.45}
           sheenColor={new THREE.Color("#FFEEDD")}
         />
       </mesh>
@@ -1416,6 +1428,19 @@ export function CinnamonRollMesh() {
 // 2. French Butter Croissant (Artisan Pastry)
 // Lies horizontally, golden flaky laminated pastry with central waist ribbon
 export function FrenchCroissantMesh() {
+  const sugarDust = useMemo(() => {
+    let seed = 31415;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+    return Array.from({ length: 18 }, () => [
+      (rand() - 0.5) * 1.2,
+      0.42 + rand() * 0.04,
+      (rand() - 0.5) * 0.6,
+    ] as [number, number, number]);
+  }, []);
+
   return (
     <group position={[0, -0.05, 0]} rotation={[0, -0.2, 0]}>
       {/* Central Spindle Body (Plumpest waist) */}
@@ -1497,17 +1522,13 @@ export function FrenchCroissantMesh() {
       {/* Signature Coquette Pastel Blue Satin Ribbon Bow (Signature Pastry Proposal) */}
       <SatinRibbonBow position={[0, 0.44, 0.12]} scale={1.05} color="#A0C4FF" />
 
-      {/* Subtle dusting of powdered sugar sparkles */}
-      {Array.from({ length: 18 }).map((_, i) => {
-        const sx = (Math.random() - 0.5) * 1.2;
-        const sz = (Math.random() - 0.5) * 0.6;
-        return (
-          <mesh key={`sugar-${i}`} position={[sx, 0.42 + Math.random() * 0.04, sz]}>
-            <sphereGeometry args={[0.012, 6, 6]} />
-            <meshBasicMaterial color="#FFFFFF" transparent opacity={0.8} />
-          </mesh>
-        );
-      })}
+      {/* Subtle deterministic dusting of powdered sugar sparkles */}
+      {sugarDust.map((pos, i) => (
+        <mesh key={`sugar-${i}`} position={pos}>
+          <sphereGeometry args={[0.012, 6, 6]} />
+          <meshBasicMaterial color="#FFFFFF" transparent opacity={0.8} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -1623,7 +1644,23 @@ export function ArtisanalCookieMesh({ color = "#FFAEC9" }: { color?: string }) {
   );
 }
 
-// 5. Mèo Ngầu Y2K (Signature Pastry CAKE)
+function createFivePointStarGeometry(outerR: number, innerR: number, depth: number) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const ang = Math.PI / 2 + (i * Math.PI) / 5;
+    const r = i % 2 === 0 ? outerR : innerR;
+    const x = Math.cos(ang) * r;
+    const y = Math.sin(ang) * r;
+    if (i === 0) s.moveTo(x, y);
+    else s.lineTo(x, y);
+  }
+  s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2 });
+  g.center();
+  return g;
+}
+
+// 5. Mèo Ngầu Y2K (Signature Pastry CAKE — body height 1.0 centered at y=0, flush at +-0.50)
 export function CatY2KMesh({
   frostingColor = "#FFAEC9",
   pipingColor = "#FFFDF5",
@@ -1631,9 +1668,12 @@ export function CatY2KMesh({
   frostingColor?: string;
   pipingColor?: string;
 }) {
-  const roundBodyGeom = useMemo(() => createArtisanalCakeGeometry(1.5, 0.95, 0.045), []);
+  const roundBodyGeom = useMemo(() => createArtisanalCakeGeometry(1.5, 1.0, 0.045), []);
+  const starFrameGeom = useMemo(() => createFivePointStarGeometry(0.29, 0.14, 0.03), []);
+  const starLensGeom = useMemo(() => createFivePointStarGeometry(0.23, 0.11, 0.02), []);
+
   return (
-    <group position={[0, -0.05, 0]}>
+    <group position={[0, 0, 0]}>
       {/* Plump Cat Cake Body */}
       <mesh geometry={roundBodyGeom} castShadow receiveShadow>
         <meshPhysicalMaterial
@@ -1645,114 +1685,88 @@ export function CatY2KMesh({
         />
       </mesh>
 
-      {/* 3D Sculpted Pointed Cat Ears with Inner Pink Pads */}
+      {/* 3D Sculpted Pointed Cat Ears seated flush on cake top y=0.50 */}
       {[-1, 1].map((dir, i) => (
-        <group key={`ear-${i}`} position={[dir * 0.72, 0.62, -0.32]} rotation={[0.15, -dir * 0.2, dir * 0.25]}>
-          {/* Outer Ear Cone */}
+        <group key={`ear-${i}`} position={[dir * 0.72, 0.72, -0.32]} rotation={[0.15, -dir * 0.2, -dir * 0.22]}>
           <mesh castShadow>
-            <coneGeometry args={[0.34, 0.58, 18]} />
+            <coneGeometry args={[0.34, 0.56, 20]} />
             <meshPhysicalMaterial color={frostingColor} roughness={0.3} clearcoat={0.2} />
           </mesh>
-          {/* Inner Sweet Pink Ear Pad */}
           <mesh position={[0, 0, 0.09]} rotation={[0.2, 0, 0]}>
-            <coneGeometry args={[0.22, 0.44, 16]} />
+            <coneGeometry args={[0.22, 0.42, 16]} />
             <meshPhysicalMaterial color="#FFB5C5" roughness={0.4} />
           </mesh>
         </group>
       ))}
 
-      {/* Airbrushed Star Spots across forehead & body  */}
+      {/* Airbrushed Star Spots flush on outer cake wall (r = 1.508) */}
       {[
-        { x: -0.65, y: 0.35, z: 1.15, c: "#FF6B35", s: 0.05 },
-        { x: 0.72, y: 0.32, z: 1.1, c: "#FFAEC9", s: 0.045 },
-        { x: 0, y: 0.55, z: 1.25, c: "#FFE66D", s: 0.055 },
-        { x: -0.85, y: -0.1, z: 0.9, c: "#A0C4FF", s: 0.04 },
-        { x: 0.88, y: -0.08, z: 0.95, c: "#FF6B35", s: 0.045 },
+        { angle: -0.45, y: 0.25, c: "#FF6B35" },
+        { angle: 0.48, y: 0.22, c: "#FAF076" },
+        { angle: -0.68, y: -0.18, c: "#5ECAE7" },
+        { angle: 0.68, y: -0.16, c: "#ED3995" },
       ].map((star, idx) => (
-        <mesh key={`cat-star-${idx}`} position={[star.x, star.y, star.z]} rotation={[0, 0, idx * 0.6]}>
-          <cylinderGeometry args={[star.s, star.s, 0.015, 5]} />
+        <mesh
+          key={`cat-star-${idx}`}
+          position={[Math.sin(star.angle) * 1.508, star.y, Math.cos(star.angle) * 1.508]}
+          rotation={[0, star.angle, idx * 0.5]}
+          scale={[0.22, 0.22, 0.25]}
+          geometry={starLensGeom}
+        >
           <meshBasicMaterial color={star.c} />
         </mesh>
       ))}
 
-      {/* Y2K Star Sunglasses across front face (Signature Pastry CAKE) */}
-      <group position={[0, 0.24, 1.45]}>
-        {/* Left Star Sunglasses Frame & Lens */}
-        <group position={[-0.38, 0, 0]} rotation={[0, 0, 0.08]}>
-          {/* Outer Orange/Gold Frame */}
-          <mesh position={[0, 0, -0.01]}>
-            <cylinderGeometry args={[0.27, 0.27, 0.04, 5]} />
-            <meshStandardMaterial color="#FF6B35" metalness={0.6} roughness={0.2} />
+      {/* Y2K 5-Point Star Sunglasses cleanly outside front cake wall (z = 1.53) */}
+      <group position={[0, 0.2, 1.53]}>
+        <group position={[-0.36, 0, 0]} rotation={[0, 0, 0.08]}>
+          <mesh geometry={starFrameGeom}>
+            <meshStandardMaterial color="#FF6B35" metalness={0.45} roughness={0.25} />
           </mesh>
-          {/* Dark Mirrored Lens */}
-          <mesh position={[0, 0, 0.015]}>
-            <cylinderGeometry args={[0.22, 0.22, 0.02, 5]} />
-            <meshPhysicalMaterial color="#111111" roughness={0.05} clearcoat={1.0} reflectivity={0.9} />
-          </mesh>
-          {/* Star Catchlight Reflection */}
-          <mesh position={[0.07, 0.07, 0.03]} rotation={[0, 0, 0.3]}>
-            <cylinderGeometry args={[0.04, 0.04, 0.005, 5]} />
-            <meshBasicMaterial color="#FFFFFF" />
+          <mesh geometry={starLensGeom} position={[0, 0, 0.016]}>
+            <meshPhysicalMaterial color="#181210" roughness={0.05} clearcoat={1.0} reflectivity={0.9} />
           </mesh>
         </group>
 
-        {/* Right Star Sunglasses Frame & Lens */}
-        <group position={[0.38, 0, 0]} rotation={[0, 0, -0.08]}>
-          {/* Outer Orange/Gold Frame */}
-          <mesh position={[0, 0, -0.01]}>
-            <cylinderGeometry args={[0.27, 0.27, 0.04, 5]} />
-            <meshStandardMaterial color="#FF6B35" metalness={0.6} roughness={0.2} />
+        <group position={[0.36, 0, 0]} rotation={[0, 0, -0.08]}>
+          <mesh geometry={starFrameGeom}>
+            <meshStandardMaterial color="#FF6B35" metalness={0.45} roughness={0.25} />
           </mesh>
-          {/* Dark Mirrored Lens */}
-          <mesh position={[0, 0, 0.015]}>
-            <cylinderGeometry args={[0.22, 0.22, 0.02, 5]} />
-            <meshPhysicalMaterial color="#111111" roughness={0.05} clearcoat={1.0} reflectivity={0.9} />
-          </mesh>
-          {/* Star Catchlight Reflection */}
-          <mesh position={[-0.07, 0.07, 0.03]} rotation={[0, 0, 0.3]}>
-            <cylinderGeometry args={[0.04, 0.04, 0.005, 5]} />
-            <meshBasicMaterial color="#FFFFFF" />
+          <mesh geometry={starLensGeom} position={[0, 0, 0.016]}>
+            <meshPhysicalMaterial color="#181210" roughness={0.05} clearcoat={1.0} reflectivity={0.9} />
           </mesh>
         </group>
 
-        {/* Chic Sunglasses Golden Bridge */}
         <mesh position={[0, 0.04, 0.01]}>
-          <boxGeometry args={[0.26, 0.035, 0.02]} />
-          <meshStandardMaterial color="#DAA520" metalness={0.8} roughness={0.15} />
+          <boxGeometry args={[0.24, 0.04, 0.025]} />
+          <meshStandardMaterial color="#FF6B35" metalness={0.45} roughness={0.25} />
         </mesh>
       </group>
 
-      {/* Chubby Cream Muzzle Puffs (2 Sculpted Puffy Cheeks) */}
-      <group position={[0, -0.06, 1.48]}>
-        {/* Left Cheek Puff */}
+      {/* Chubby Cream Muzzle Puffs */}
+      <group position={[0, -0.08, 1.51]}>
         <mesh position={[-0.14, 0, 0]} castShadow>
           <sphereGeometry args={[0.13, 16, 16]} />
           <meshPhysicalMaterial color="#FFFDF7" roughness={0.3} clearcoat={0.2} />
         </mesh>
-        {/* Right Cheek Puff */}
         <mesh position={[0.14, 0, 0]} castShadow>
           <sphereGeometry args={[0.13, 16, 16]} />
           <meshPhysicalMaterial color="#FFFDF7" roughness={0.3} clearcoat={0.2} />
         </mesh>
-
-        {/* Cute Heart Nose */}
         <mesh position={[0, 0.06, 0.08]} rotation={[0, 0, Math.PI]}>
           <coneGeometry args={[0.055, 0.065, 3]} />
-          <meshBasicMaterial color="#FF3366" />
+          <meshBasicMaterial color="#ED3995" />
         </mesh>
-
-        {/* Piped Whiskers Left */}
         {[-0.03, 0.03].map((wy, idx) => (
-          <mesh key={`lw-${idx}`} position={[-0.30, wy - 0.02, 0.04]} rotation={[0, 0, wy * 2.5]}>
-            <boxGeometry args={[0.22, 0.014, 0.01]} />
-            <meshBasicMaterial color="#333333" />
+          <mesh key={`lw-${idx}`} position={[-0.30, wy - 0.02, 0.02]} rotation={[0, 0, wy * 2.5]}>
+            <boxGeometry args={[0.22, 0.014, 0.012]} />
+            <meshBasicMaterial color="#3A2A09" />
           </mesh>
         ))}
-        {/* Piped Whiskers Right */}
         {[-0.03, 0.03].map((wy, idx) => (
-          <mesh key={`rw-${idx}`} position={[0.30, wy - 0.02, 0.04]} rotation={[0, 0, -wy * 2.5]}>
-            <boxGeometry args={[0.22, 0.014, 0.01]} />
-            <meshBasicMaterial color="#333333" />
+          <mesh key={`rw-${idx}`} position={[0.30, wy - 0.02, 0.02]} rotation={[0, 0, -wy * 2.5]}>
+            <boxGeometry args={[0.22, 0.014, 0.012]} />
+            <meshBasicMaterial color="#3A2A09" />
           </mesh>
         ))}
       </group>
@@ -1761,7 +1775,7 @@ export function CatY2KMesh({
       <HautePipingPattern
         style="drop-flowers"
         radius={1.52}
-        y={-0.45}
+        y={-0.48}
         color={pipingColor || "#BDE0FE"}
         shapeType="round"
       />
@@ -1769,7 +1783,7 @@ export function CatY2KMesh({
   );
 }
 
-// 6. Cún Tai Dài Đính Nơ (Signature Pastry CAKE)
+// 6. Cún Tai Dài Đính Nơ (Body height 1.0 centered at y=0, flush at +-0.50)
 export function PuppyBowMesh({
   frostingColor = "#FFF9E6",
   pipingColor = "#A0C4FF",
@@ -1777,10 +1791,9 @@ export function PuppyBowMesh({
   frostingColor?: string;
   pipingColor?: string;
 }) {
-  const roundBodyGeom = useMemo(() => createArtisanalCakeGeometry(1.5, 0.95, 0.045), []);
+  const roundBodyGeom = useMemo(() => createArtisanalCakeGeometry(1.5, 1.0, 0.045), []);
   return (
-    <group position={[0, -0.05, 0]}>
-      {/* Puppy Cake Body */}
+    <group position={[0, 0, 0]}>
       <mesh geometry={roundBodyGeom} castShadow receiveShadow>
         <meshPhysicalMaterial
           color={frostingColor}
@@ -1790,51 +1803,32 @@ export function PuppyBowMesh({
         />
       </mesh>
 
-      {/* Two Long Floppy Droopy Cream Ears (Left & Right) with Satin Bows */}
       {[-1, 1].map((dir, i) => (
-        <group key={`ear-${i}`} position={[dir * 1.35, 0.22, 0.2]} rotation={[0, 0, -dir * 0.35]}>
+        <group key={`ear-${i}`} position={[dir * 1.38, 0.22, 0.2]} rotation={[0, 0, -dir * 0.35]}>
           <mesh castShadow receiveShadow>
             <capsuleGeometry args={[0.24, 0.72, 16, 24]} />
             <meshPhysicalMaterial color={frostingColor} roughness={0.4} />
           </mesh>
-          {/* Fluffy piped ear swirl texture rings */}
           {[-0.15, 0.05, 0.22].map((ey, idx) => (
             <mesh key={`ering-${idx}`} position={[0, ey, 0.05]} rotation={[Math.PI / 2, 0, 0]}>
               <torusGeometry args={[0.22, 0.035, 8, 20]} />
               <meshPhysicalMaterial color={frostingColor} roughness={0.35} />
             </mesh>
           ))}
-          {/* Baby Blue Satin Ribbon Bow at top of ear  */}
-          <SatinRibbonBow position={[0, 0.44, 0.15]} scale={0.78} color="#A0C4FF" />
+          <SatinRibbonBow position={[0, 0.42, 0.16]} scale={0.78} color="#5ECAE7" />
         </group>
       ))}
 
-      {/* Airbrushed Star Spots on puppy cheeks & top */}
-      {[
-        { x: -0.65, y: 0.32, z: 1.1, c: "#A0C4FF" },
-        { x: 0.65, y: 0.32, z: 1.1, c: "#FFAEC9" },
-        { x: 0, y: 0.52, z: 1.2, c: "#FFE66D" },
-      ].map((star, idx) => (
-        <mesh key={`pup-star-${idx}`} position={[star.x, star.y, star.z]} rotation={[0, 0, idx * 0.7]}>
-          <cylinderGeometry args={[0.045, 0.045, 0.015, 5]} />
-          <meshBasicMaterial color={star.c} />
-        </mesh>
-      ))}
-
-      {/* Chubby Cream Muzzle Bump */}
-      <mesh position={[0, 0.06, 1.48]} castShadow>
-        <sphereGeometry args={[0.26, 20, 20]} />
+      <mesh position={[0, 0.08, 1.50]} castShadow>
+        <sphereGeometry args={[0.25, 20, 20]} />
         <meshPhysicalMaterial color="#FFFDF7" roughness={0.28} clearcoat={0.2} />
       </mesh>
 
-      {/* Puppy Face: Glossy Black Button Eyes & Nose */}
-      <group position={[0, 0.12, 1.55]}>
-        {/* Glossy Black Button Nose */}
+      <group position={[0, 0.14, 1.56]}>
         <mesh position={[0, -0.04, 0.12]} castShadow>
           <sphereGeometry args={[0.07, 16, 16]} />
-          <meshPhysicalMaterial color="#1A1A1A" roughness={0.1} clearcoat={1.0} />
+          <meshPhysicalMaterial color="#3A2A09" roughness={0.1} clearcoat={1.0} />
         </mesh>
-        {/* Left Button Eye with White Catchlight */}
         <group position={[-0.26, 0.08, 0]}>
           <mesh castShadow>
             <sphereGeometry args={[0.048, 16, 16]} />
@@ -1845,7 +1839,6 @@ export function PuppyBowMesh({
             <meshBasicMaterial color="#FFFFFF" />
           </mesh>
         </group>
-        {/* Right Button Eye with White Catchlight */}
         <group position={[0.26, 0.08, 0]}>
           <mesh castShadow>
             <sphereGeometry args={[0.048, 16, 16]} />
@@ -1856,39 +1849,32 @@ export function PuppyBowMesh({
             <meshBasicMaterial color="#FFFFFF" />
           </mesh>
         </group>
-
-        {/* Rosy Blush Cheeks */}
-        <mesh position={[-0.42, -0.04, -0.08]}>
+        <mesh position={[-0.42, -0.04, -0.02]} rotation={[0, -0.26, 0]}>
           <circleGeometry args={[0.09, 16]} />
           <meshBasicMaterial color="#FFAEC9" transparent opacity={0.65} />
         </mesh>
-        <mesh position={[0.42, -0.04, -0.08]}>
+        <mesh position={[0.42, -0.04, -0.02]} rotation={[0, 0.26, 0]}>
           <circleGeometry args={[0.09, 16]} />
           <meshBasicMaterial color="#FFAEC9" transparent opacity={0.65} />
         </mesh>
       </group>
 
-      {/* Front Paws with Ruby Cherry  */}
-      <group position={[0, -0.32, 1.42]}>
-        {/* Left Paw */}
+      <group position={[0, -0.34, 1.46]}>
         <mesh position={[-0.25, 0, 0]} castShadow>
           <sphereGeometry args={[0.13, 16, 16]} />
           <meshPhysicalMaterial color={frostingColor} roughness={0.35} />
         </mesh>
-        {/* Right Paw */}
         <mesh position={[0.25, 0, 0]} castShadow>
           <sphereGeometry args={[0.13, 16, 16]} />
           <meshPhysicalMaterial color={frostingColor} roughness={0.35} />
         </mesh>
-        {/* Glossy Ruby Cherry nestled at paw center */}
         <RealisticCherry position={[0, 0.04, 0.08]} scale={0.72} />
       </group>
 
-      {/* Base border rosettes */}
       <HautePipingPattern
         style="wilton-shell"
         radius={1.52}
-        y={-0.45}
+        y={-0.48}
         color={pipingColor || "#FFAEC9"}
         shapeType="round"
       />
@@ -1896,7 +1882,7 @@ export function PuppyBowMesh({
   );
 }
 
-// 7. Bánh Thỏ Tai Dài Harajuku (Harajuku Bunny Bow Cake - MỚI)
+// 7. Bánh Thỏ Tai Dài Harajuku (Body height 1.0 centered at y=0, flush at +-0.50)
 export function BunnyBowMesh({
   frostingColor = "#FFAEC9",
   pipingColor = "#FFFDF5",
@@ -1904,10 +1890,9 @@ export function BunnyBowMesh({
   frostingColor?: string;
   pipingColor?: string;
 }) {
-  const roundBodyGeom = useMemo(() => createArtisanalCakeGeometry(1.5, 0.95, 0.045), []);
+  const roundBodyGeom = useMemo(() => createArtisanalCakeGeometry(1.5, 1.0, 0.045), []);
   return (
-    <group position={[0, -0.05, 0]}>
-      {/* Plump Bunny Cake Body */}
+    <group position={[0, 0, 0]}>
       <mesh geometry={roundBodyGeom} castShadow receiveShadow>
         <meshPhysicalMaterial
           color={frostingColor}
@@ -1918,34 +1903,27 @@ export function BunnyBowMesh({
         />
       </mesh>
 
-      {/* Tall Upright Bunny Ears with Sweet Pink Inner Pads */}
       {[-1, 1].map((dir, i) => (
         <group
           key={`bunny-ear-${i}`}
-          position={[dir * 0.48, 0.88, -0.2]}
-          rotation={[0.12, -dir * 0.08, dir * 0.16]}
+          position={[dir * 0.44, 0.94, -0.22]}
+          rotation={[0.12, -dir * 0.08, -dir * 0.14]}
         >
-          {/* Main Ear Column */}
           <mesh castShadow receiveShadow>
-            <capsuleGeometry args={[0.18, 0.95, 16, 24]} />
+            <capsuleGeometry args={[0.18, 0.92, 16, 24]} />
             <meshPhysicalMaterial color={frostingColor} roughness={0.32} clearcoat={0.2} />
           </mesh>
-          {/* Inner Pink Ear Pad */}
           <mesh position={[0, 0, 0.08]}>
-            <capsuleGeometry args={[0.11, 0.75, 16, 24]} />
+            <capsuleGeometry args={[0.11, 0.72, 16, 24]} />
             <meshPhysicalMaterial color="#FFB5C5" roughness={0.4} />
           </mesh>
-          {/* Satin Ribbon Bow at ear base */}
-          <SatinRibbonBow position={[0, -0.38, 0.16]} scale={0.75} color="#A0C4FF" />
+          <SatinRibbonBow position={[0, -0.42, 0.16]} scale={0.72} color="#5ECAE7" />
         </group>
       ))}
 
-      {/* Daisy Rosette Flower Crown between ears */}
-      <PipedDaisyFlower position={[0, 0.58, 0.1]} scale={0.8} />
+      <PipedDaisyFlower position={[0, 0.51, 0.1]} scale={0.85} />
 
-      {/* Innocent Bunny Face: Black Button Eyes, Heart Nose & Cheeks */}
-      <group position={[0, 0.12, 1.48]}>
-        {/* Left Eye */}
+      <group position={[0, 0.14, 1.52]}>
         <group position={[-0.24, 0.06, 0]}>
           <mesh castShadow>
             <sphereGeometry args={[0.045, 16, 16]} />
@@ -1956,7 +1934,6 @@ export function BunnyBowMesh({
             <meshBasicMaterial color="#FFFFFF" />
           </mesh>
         </group>
-        {/* Right Eye */}
         <group position={[0.24, 0.06, 0]}>
           <mesh castShadow>
             <sphereGeometry args={[0.045, 16, 16]} />
@@ -1967,29 +1944,24 @@ export function BunnyBowMesh({
             <meshBasicMaterial color="#FFFFFF" />
           </mesh>
         </group>
-
-        {/* Cute Heart-shaped Pink Bunny Nose */}
         <mesh position={[0, -0.04, 0.03]} rotation={[0, 0, Math.PI]}>
           <coneGeometry args={[0.05, 0.06, 3]} />
-          <meshBasicMaterial color="#FF3366" />
+          <meshBasicMaterial color="#ED3995" />
         </mesh>
-
-        {/* Rosy Pink Blush */}
-        <mesh position={[-0.38, -0.06, -0.03]}>
+        <mesh position={[-0.38, -0.06, -0.02]} rotation={[0, -0.24, 0]}>
           <circleGeometry args={[0.08, 16]} />
           <meshBasicMaterial color="#FFAEC9" transparent opacity={0.7} />
         </mesh>
-        <mesh position={[0.38, -0.06, -0.03]}>
+        <mesh position={[0.38, -0.06, -0.02]} rotation={[0, 0.24, 0]}>
           <circleGeometry args={[0.08, 16]} />
           <meshBasicMaterial color="#FFAEC9" transparent opacity={0.7} />
         </mesh>
       </group>
 
-      {/* Base Flower Collar */}
       <HautePipingPattern
         style="drop-flowers"
         radius={1.52}
-        y={-0.45}
+        y={-0.48}
         color={pipingColor || "#FFFDF5"}
         shapeType="round"
       />
@@ -1997,7 +1969,7 @@ export function BunnyBowMesh({
   );
 }
 
-// 8. Bánh Bento Gấu Hàn Quốc (Korean Bento Bear Cake - MỚI)
+// 8. Bánh Bento Gấu Hàn Quốc (Body height 1.0 centered at y=0, flush at +-0.50)
 export function BearFaceMesh({
   frostingColor = "#FFE66D",
   pipingColor = "#FFF9E6",
@@ -2005,10 +1977,9 @@ export function BearFaceMesh({
   frostingColor?: string;
   pipingColor?: string;
 }) {
-  const roundBodyGeom = useMemo(() => createArtisanalCakeGeometry(1.5, 0.95, 0.045), []);
+  const roundBodyGeom = useMemo(() => createArtisanalCakeGeometry(1.5, 1.0, 0.045), []);
   return (
-    <group position={[0, -0.05, 0]}>
-      {/* Plump Bear Cake Body */}
+    <group position={[0, 0, 0]}>
       <mesh geometry={roundBodyGeom} castShadow receiveShadow>
         <meshPhysicalMaterial
           color={frostingColor}
@@ -2019,19 +1990,16 @@ export function BearFaceMesh({
         />
       </mesh>
 
-      {/* 2 Cute Round Bear Ears on top */}
       {[-1, 1].map((dir, i) => (
         <group
           key={`bear-ear-${i}`}
-          position={[dir * 0.78, 0.58, -0.22]}
+          position={[dir * 0.78, 0.62, -0.22]}
           rotation={[0.1, -dir * 0.15, dir * 0.22]}
         >
-          {/* Round Ear */}
           <mesh castShadow receiveShadow>
             <sphereGeometry args={[0.32, 20, 20]} />
             <meshPhysicalMaterial color={frostingColor} roughness={0.35} />
           </mesh>
-          {/* Inner Cream Ear Pad */}
           <mesh position={[0, 0, 0.12]}>
             <sphereGeometry args={[0.18, 16, 16]} />
             <meshPhysicalMaterial color="#FFFDF7" roughness={0.3} />
@@ -2039,59 +2007,49 @@ export function BearFaceMesh({
         </group>
       ))}
 
-      {/* Mini Birthday Party Hat tilted playfully on right ear */}
-      <group position={[0.42, 0.76, 0.05]} rotation={[0.1, 0, -0.25]}>
+      <group position={[0.42, 0.80, 0.05]} rotation={[0.1, 0, -0.25]}>
         <mesh castShadow>
           <coneGeometry args={[0.2, 0.48, 16]} />
-          <meshPhysicalMaterial color="#FFAEC9" roughness={0.25} clearcoat={0.4} />
+          <meshPhysicalMaterial color="#ED3995" roughness={0.25} clearcoat={0.4} />
         </mesh>
-        {/* Hat Pom-pom */}
         <mesh position={[0, 0.27, 0]}>
           <sphereGeometry args={[0.065, 12, 12]} />
           <meshPhysicalMaterial color="#FFFDF7" roughness={0.2} />
         </mesh>
       </group>
 
-      {/* Cream Muzzle Oval */}
-      <mesh position={[0, 0.02, 1.48]} castShadow>
-        <sphereGeometry args={[0.28, 20, 20]} />
+      <mesh position={[0, 0.04, 1.50]} castShadow>
+        <sphereGeometry args={[0.27, 20, 20]} />
         <meshPhysicalMaterial color="#FFFDF7" roughness={0.25} />
       </mesh>
 
-      {/* Bear Face: Black Button Eyes, Chocolate Oval Nose & Smile */}
-      <group position={[0, 0.12, 1.56]}>
-        {/* Oval Chocolate Nose */}
+      <group position={[0, 0.14, 1.56]}>
         <mesh position={[0, -0.07, 0.12]} castShadow>
           <sphereGeometry args={[0.065, 16, 16]} />
           <meshPhysicalMaterial color="#3D2314" roughness={0.15} clearcoat={1.0} />
         </mesh>
-
-        {/* Eyes */}
-        <mesh position={[-0.28, 0.05, -0.04]} castShadow>
+        <mesh position={[-0.28, 0.05, -0.02]} castShadow>
           <sphereGeometry args={[0.045, 16, 16]} />
           <meshPhysicalMaterial color="#3D2314" roughness={0.15} clearcoat={1.0} />
         </mesh>
-        <mesh position={[0.28, 0.05, -0.04]} castShadow>
+        <mesh position={[0.28, 0.05, -0.02]} castShadow>
           <sphereGeometry args={[0.045, 16, 16]} />
           <meshPhysicalMaterial color="#3D2314" roughness={0.15} clearcoat={1.0} />
         </mesh>
-
-        {/* Rosy Blush */}
-        <mesh position={[-0.44, -0.06, -0.1]}>
+        <mesh position={[-0.44, -0.06, -0.06]} rotation={[0, -0.25, 0]}>
           <circleGeometry args={[0.08, 16]} />
           <meshBasicMaterial color="#FFAEC9" transparent opacity={0.7} />
         </mesh>
-        <mesh position={[0.44, -0.06, -0.1]}>
+        <mesh position={[0.44, -0.06, -0.06]} rotation={[0, 0.25, 0]}>
           <circleGeometry args={[0.08, 16]} />
           <meshBasicMaterial color="#FFAEC9" transparent opacity={0.7} />
         </mesh>
       </group>
 
-      {/* Base Wilton Shell Border */}
       <HautePipingPattern
         style="wilton-shell"
         radius={1.52}
-        y={-0.45}
+        y={-0.48}
         color={pipingColor || "#FFF9E6"}
         shapeType="round"
       />
@@ -2152,7 +2110,14 @@ export function FullCrossSectionCutaway({
   finish: FrostingFinish;
 }) {
   const isCelebration =
-    shape === "round" || shape === "heart" || shape === "rectangle" || shape === "two-tier" || shape === "cat-y2k" || shape === "puppy-bow";
+    shape === "round" ||
+    shape === "heart" ||
+    shape === "rectangle" ||
+    shape === "two-tier" ||
+    shape === "cat-y2k" ||
+    shape === "puppy-bow" ||
+    shape === "bunny-bow" ||
+    shape === "bear-face";
   const radialScale = size / 16;
   const heightScale = isCelebration ? (0.85 + ((size - 10) / 14) * 0.25) : (size / 16) * 1.05;
   const groupScale: [number, number, number] = isCelebration
@@ -2203,7 +2168,7 @@ export function FullCrossSectionCutaway({
   }, [shape]);
 
   // Watertight 270° Sector ExtrudeGeometry for solid round radial cutaway (front-right +x/+z quadrant open)
-  const { roundSectorShapes, roundSliceShapes, heartL1, heartL2, heartL3, heartL4, heartL5, heartR1, heartR2, heartR3, heartR4, heartR5 } = useMemo(() => {
+  const { roundSectorShapes, roundSliceShapes, tier2SectorShapes, tier2SliceShapes, heartL1, heartL2, heartL3, heartL4, heartL5, heartR1, heartR2, heartR3, heartR4, heartR5 } = useMemo(() => {
     const makeSector = (r: number, startAngle: number, endAngle: number, height: number) => {
       const s = new THREE.Shape();
       s.moveTo(0, 0);
@@ -2256,6 +2221,20 @@ export function FullCrossSectionCutaway({
     return {
       roundSectorShapes,
       roundSliceShapes,
+      tier2SectorShapes: {
+        l1: makeSector(0.98, roundBodyStart, roundBodyEnd, 0.08),
+        l2: makeSector(0.98, roundBodyStart, roundBodyEnd, 0.18),
+        l3: makeSector(0.98, roundBodyStart, roundBodyEnd, 0.09),
+        l4: makeSector(0.98, roundBodyStart, roundBodyEnd, 0.18),
+        l5: makeSector(1.0, roundBodyStart, roundBodyEnd, 0.16),
+      },
+      tier2SliceShapes: {
+        l1: makeSector(0.84, sliceStart, sliceEnd, 0.08),
+        l2: makeSector(0.84, sliceStart, sliceEnd, 0.18),
+        l3: makeSector(0.84, sliceStart, sliceEnd, 0.09),
+        l4: makeSector(0.84, sliceStart, sliceEnd, 0.18),
+        l5: makeSector(0.86, sliceStart, sliceEnd, 0.16),
+      },
       heartL1: makeExtrusion(shapeL, 0.1),
       heartL2: makeExtrusion(shapeL, 0.26),
       heartL3: makeExtrusion(shapeL, 0.12),
@@ -2269,25 +2248,31 @@ export function FullCrossSectionCutaway({
     };
   }, []);
 
+  const cakeVerticalOffset = -0.6 + 0.49 * heightScale;
+
+  const boardScale = shape === "two-tier" ? Math.max(1.13, radialScale * 1.1) : Math.max(1, radialScale * 0.95);
+
   return (
-    <group scale={groupScale} position={[0, -0.1, 0]}>
-      {/* Grounded Gold Cake Board & Porcelain Pedestal */}
-      <mesh position={[0, -0.52, 0]} receiveShadow castShadow>
-        <cylinderGeometry args={[1.64, 1.68, 0.04, 64]} />
+    <group position={[0, 0, 0]}>
+      {/* Stationary Grounded Gold Cake Board & Porcelain Pedestal (Foot flush at y=-1.06) */}
+      <mesh position={[0, -0.62, 0]} receiveShadow castShadow>
+        <cylinderGeometry args={[1.64 * boardScale, 1.68 * boardScale, 0.04, 64]} />
         <meshStandardMaterial color="#E5C158" metalness={0.55} roughness={0.28} />
       </mesh>
-      <mesh position={[0, -0.58, 0]} receiveShadow castShadow>
-        <cylinderGeometry args={[1.76, 1.72, 0.08, 64]} />
+      <mesh position={[0, -0.68, 0]} receiveShadow castShadow>
+        <cylinderGeometry args={[1.76 * boardScale, 1.72 * boardScale, 0.08, 64]} />
         <meshPhysicalMaterial color="#FFFDF9" roughness={0.16} clearcoat={0.8} />
       </mesh>
-      <mesh position={[0, -0.78, 0]} castShadow>
+      <mesh position={[0, -0.88, 0]} castShadow>
         <cylinderGeometry args={[0.42, 0.58, 0.34, 32]} />
         <meshPhysicalMaterial color="#FFFDF9" roughness={0.2} clearcoat={0.65} />
       </mesh>
-      <mesh position={[0, -0.96, 0]} receiveShadow>
+      <mesh position={[0, -1.03, 0]} receiveShadow>
         <cylinderGeometry args={[0.78, 0.86, 0.06, 48]} />
         <meshPhysicalMaterial color="#F7EFE6" roughness={0.24} clearcoat={0.5} />
       </mesh>
+
+      <group scale={groupScale} position={[0, cakeVerticalOffset, 0]}>
 
       {/* 3D Leader Lines connecting cut faces to callout badges */}
       <LeaderLine from={cutFaceAnchors.l5} to={labelL5Pos} color="#ED3995" />
@@ -2365,16 +2350,16 @@ export function FullCrossSectionCutaway({
                 <boxGeometry args={[3.0, 0.12, 1.1]} />
                 <meshPhysicalMaterial
                   color={geleeObj?.color || "#B8002E"}
-                  roughness={0.1}
-                  transmission={0.4}
+                  roughness={0.08}
+                  clearcoat={1.0}
                 />
               </mesh>
               <mesh position={[-0.75, -0.08, 0.55]} castShadow>
                 <boxGeometry args={[1.5, 0.12, 1.1]} />
                 <meshPhysicalMaterial
                   color={geleeObj?.color || "#B8002E"}
-                  roughness={0.1}
-                  transmission={0.4}
+                  roughness={0.08}
+                  clearcoat={1.0}
                 />
               </mesh>
             </>
@@ -2457,7 +2442,7 @@ export function FullCrossSectionCutaway({
           </mesh>
           {gelee !== "none" && (
             <mesh geometry={heartL3} position={[0, -0.12, 0]} castShadow receiveShadow>
-              <meshPhysicalMaterial color={geleeObj?.color || "#B8002E"} roughness={0.1} transmission={0.4} />
+              <meshPhysicalMaterial color={geleeObj?.color || "#B8002E"} roughness={0.08} clearcoat={1.0} />
             </mesh>
           )}
           <mesh geometry={heartL2} position={[0, -0.38, 0]} castShadow receiveShadow>
@@ -2482,7 +2467,7 @@ export function FullCrossSectionCutaway({
             </mesh>
             {gelee !== "none" && (
               <mesh geometry={heartR3} position={[0, -0.12, 0]} castShadow receiveShadow>
-                <meshPhysicalMaterial color={geleeObj?.color || "#B8002E"} roughness={0.1} transmission={0.4} />
+                <meshPhysicalMaterial color={geleeObj?.color || "#B8002E"} roughness={0.08} clearcoat={1.0} />
               </mesh>
             )}
             <mesh geometry={heartR2} position={[0, -0.38, 0]} castShadow receiveShadow>
@@ -2561,10 +2546,8 @@ export function FullCrossSectionCutaway({
                     ? "#2B1810"
                     : geleeObj?.color || "#B8002E"
                 }
-                roughness={0.1}
-                transmission={isDaily ? 0.05 : 0.42}
-                thickness={0.5}
-                clearcoat={0.85}
+                roughness={0.08}
+                clearcoat={0.95}
               />
             </mesh>
           )}
@@ -2598,6 +2581,34 @@ export function FullCrossSectionCutaway({
             />
           </mesh>
 
+          {/* Upper Tier Cutaway when shape === "two-tier" */}
+          {shape === "two-tier" && (
+            <group position={[0, 0.49, 0]}>
+              <mesh geometry={tier2SectorShapes.l1} position={[0, 0.0, 0]} castShadow>
+                <meshStandardMaterial color="#B07D4F" roughness={0.9} />
+              </mesh>
+              <mesh geometry={tier2SectorShapes.l2} position={[0, 0.08, 0]} castShadow>
+                <meshPhysicalMaterial
+                  color={spongeObj?.color || "#F7E7B4"}
+                  roughness={0.88}
+                  bumpMap={crumbBumpMap || undefined}
+                  bumpScale={0.035}
+                />
+              </mesh>
+              {gelee !== "none" && (
+                <mesh geometry={tier2SectorShapes.l3} position={[0, 0.26, 0]} castShadow>
+                  <meshPhysicalMaterial color={geleeObj?.color || "#B8002E"} roughness={0.08} clearcoat={0.95} />
+                </mesh>
+              )}
+              <mesh geometry={tier2SectorShapes.l4} position={[0, 0.35, 0]} castShadow>
+                <meshStandardMaterial color={mousseObj?.color || "#FFFDF5"} roughness={0.38} />
+              </mesh>
+              <mesh geometry={tier2SectorShapes.l5} position={[0, 0.53, 0]} castShadow>
+                <meshPhysicalMaterial color={frostingColor} roughness={0.32} clearcoat={0.2} />
+              </mesh>
+            </group>
+          )}
+
           {/* Extracted 5-Layer Wedge Slice Pulled Out Cleanly Inside Gold Board */}
           <group position={[0.24, 0, 0.24]} rotation={[0, -0.06, 0]}>
             <mesh geometry={roundSliceShapes.l1} position={[0, -0.49, 0]} castShadow receiveShadow>
@@ -2615,9 +2626,8 @@ export function FullCrossSectionCutaway({
               <mesh geometry={roundSliceShapes.l3} position={[0, -0.13, 0]} castShadow receiveShadow>
                 <meshPhysicalMaterial
                   color={geleeObj?.color || "#B8002E"}
-                  roughness={0.1}
-                  transmission={0.4}
-                  clearcoat={0.85}
+                  roughness={0.08}
+                  clearcoat={0.95}
                 />
               </mesh>
             )}
@@ -2627,6 +2637,32 @@ export function FullCrossSectionCutaway({
             <mesh geometry={roundSliceShapes.l5} position={[0, 0.25, 0]} castShadow receiveShadow>
               <meshPhysicalMaterial color={frostingColor} roughness={0.32} clearcoat={0.2} />
             </mesh>
+            {shape === "two-tier" && (
+              <group position={[0, 0.49, 0]}>
+                <mesh geometry={tier2SliceShapes.l1} position={[0, 0.0, 0]} castShadow>
+                  <meshStandardMaterial color="#B07D4F" roughness={0.9} />
+                </mesh>
+                <mesh geometry={tier2SliceShapes.l2} position={[0, 0.08, 0]} castShadow>
+                  <meshPhysicalMaterial
+                    color={spongeObj?.color || "#F7E7B4"}
+                    roughness={0.88}
+                    bumpMap={crumbBumpMap || undefined}
+                    bumpScale={0.035}
+                  />
+                </mesh>
+                {gelee !== "none" && (
+                  <mesh geometry={tier2SliceShapes.l3} position={[0, 0.26, 0]} castShadow>
+                    <meshPhysicalMaterial color={geleeObj?.color || "#B8002E"} roughness={0.08} clearcoat={0.95} />
+                  </mesh>
+                )}
+                <mesh geometry={tier2SliceShapes.l4} position={[0, 0.35, 0]} castShadow>
+                  <meshStandardMaterial color={mousseObj?.color || "#FFFDF5"} roughness={0.38} />
+                </mesh>
+                <mesh geometry={tier2SliceShapes.l5} position={[0, 0.53, 0]} castShadow>
+                  <meshPhysicalMaterial color={frostingColor} roughness={0.32} clearcoat={0.2} />
+                </mesh>
+              </group>
+            )}
           </group>
 
           {/* 4 Central Support Dowels Ø6mm for large/2-tier cakes */}
@@ -2643,7 +2679,7 @@ export function FullCrossSectionCutaway({
                   <meshStandardMaterial color="#D2A679" roughness={0.65} metalness={0.05} />
                 </mesh>
               ))}
-              <Html position={[0.65, 0.0, 0.65]} center>
+              <Html position={[-0.85, -0.58, 1.12]} center>
                 <div className="bg-[#544013]/95 backdrop-blur-md text-[#FFF9F5] px-2.5 py-1 rounded-lg border border-[#FAF076]/50 shadow-md text-[9px] font-bold whitespace-nowrap">
                   4x Trụ Dowel Gỗ Ø6mm (Gia Cố Kết Cấu)
                 </div>
@@ -2719,6 +2755,7 @@ export function FullCrossSectionCutaway({
             : "L1: Feuilletine Crunch Base (10mm)"}
         </div>
       </Html>
+      </group>
     </group>
   );
 }

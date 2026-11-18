@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     "Haute Patisserie Saigon",
     "Animal Party Cake",
   ],
-  authors: [{ name: "WISHES Haute Pâtisserie — Capstone GFA26GD60" }],
+  authors: [{ name: "WISHES Boutique Pastry" }],
   alternates: {
     canonical: "https://wishesvn.store/",
   },

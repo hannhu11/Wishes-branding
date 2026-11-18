@@ -56,6 +56,7 @@ interface BlueprintModalProps {
   onClose: () => void;
   shape: CakeShape;
   size: number;
+  dailyPortion?: 1 | 3 | 6;
   sponge: SpongeType;
   gelee: GeleeType;
   mousse: MousseType;
@@ -81,6 +82,7 @@ export default function BakingBlueprintModal({
   onClose,
   shape,
   size,
+  dailyPortion = 1,
   sponge,
   gelee,
   mousse,
@@ -100,7 +102,23 @@ export default function BakingBlueprintModal({
   lineItems = [],
   blueprintPhotos,
 }: BlueprintModalProps) {
+  const [specCode, setSpecCode] = React.useState("102401");
+
+  React.useEffect(() => {
+    if (isOpen) {
+      setSpecCode(Date.now().toString().slice(-6));
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
+
+  const isDailyPastry =
+    shape === "cookie" ||
+    shape === "cookie-bear" ||
+    shape === "croissant" ||
+    shape === "croissant-bow" ||
+    shape === "cinnamon-roll" ||
+    shape === "egg-tart";
 
   const spongeObj = SPONGE_OPTIONS.find((s) => s.id === sponge);
   const geleeObj = GELEE_OPTIONS.find((g) => g.id === gelee);
@@ -148,7 +166,9 @@ export default function BakingBlueprintModal({
       : "Tiêu chuẩn";
 
   const fontObj = FONT_OPTIONS.find((f) => f.id === typography?.font);
-  const finalWishMessage = typography?.text || handwrittenText || wishText || "Nguyện điều ngọt ngào nhất";
+  const finalWishMessage = isDailyPastry
+    ? wishText || "Make a Wish"
+    : typography?.text || handwrittenText || wishText || "Nguyện điều ngọt ngào nhất";
 
   const shapeTitle =
     shape === "round"
@@ -168,14 +188,32 @@ export default function BakingBlueprintModal({
       : shape === "bear-face"
       ? "Gấu Bento Hàn Quốc Mặt Tròn (Korean Bento Bear Cake)"
       : shape === "cookie" || shape === "cookie-bear"
-      ? "Bánh Quy Gấu Mềm Đắp Chăn (Artisanal Cookie Bear - Signature Pastry/62)"
+      ? "Bánh Quy Gấu Mềm Đắp Chăn (Artisanal Cookie Bear)"
       : shape === "croissant" || shape === "croissant-bow"
-      ? "Croissant Bơ Pháp Thắt Nơ Lụa (French Butter Croissant - Signature Pastry/64)"
+      ? "Croissant Bơ Pháp Thắt Nơ Lụa (French Butter Croissant)"
       : shape === "cinnamon-roll"
-      ? "Cinnamon Roll Quế Chảy (Signature Cinnamon Glaze - Signature Pastry/61)"
+      ? "Cinnamon Roll Quế Chảy (Signature Cinnamon Glaze)"
       : shape === "egg-tart"
-      ? "Tart Trứng Custard Bồ Đào Nha (Pastéis de Nata - Signature Pastry/63)"
+      ? "Tart Trứng Custard Bồ Đào Nha (Pastéis de Nata)"
       : String(shape).toUpperCase();
+
+  const dimensionSpec = isDailyPastry
+    ? shape === "croissant" || shape === "croissant-bow"
+      ? "130 × 85 mm (Cao 55 mm)"
+      : shape === "cinnamon-roll"
+      ? "Ø 110 mm (Cao 55 mm)"
+      : shape === "egg-tart"
+      ? "Ø 85 mm (Cao 38 mm)"
+      : "110 × 80 mm (Dày 18 mm)"
+    : shape === "two-tier"
+    ? `Đế Ø ${size * 10} mm + Ngọn Ø ${Math.round(size * 6)} mm`
+    : `Ø ${size * 10} mm (Dung sai cho phép ±5mm)`;
+
+  const heightSpec = isDailyPastry
+    ? "Chuẩn bánh nướng lò mỗi sáng"
+    : shape === "two-tier"
+    ? "190 mm (2 Tầng Cung Đình + 4 Trụ Dowel)"
+    : "110 mm (Cốt bánh 90mm + Bông kem đỉnh 20mm)";
 
   const finishLabel =
     finish === "rustic-buttercream"
@@ -195,8 +233,20 @@ export default function BakingBlueprintModal({
       : String(finish).replace("-", " ").toUpperCase();
 
   const handleDownload = () => {
-    alert("Đã lưu hồ sơ kỹ thuật gia công bánh ngọt (Baking Blueprint Specification) thành công!");
-    onClose();
+    const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"/><title>Wishes Baking Blueprint ${specCode}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:32px auto;padding:24px;color:#544013;background:#FFF9F5}h1{color:#ED3995;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:16px;background:#fff;border-radius:12px;overflow:hidden}td,th{padding:10px 14px;border-bottom:1px solid #f0e4d8;text-align:left;font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}.grid img{width:100%;border-radius:12px;border:1px solid #ead8c7;background:#fff}</style></head><body><h1>WISHES HAUTE PÂTISSERIE — HỒ SƠ GIA CÔNG BÁNH</h1><p><strong>Mã bản vẽ:</strong> #${specCode} • <strong>Tổng chi phí:</strong> ${estimatedPrice}</p>${
+      blueprintPhotos
+        ? `<div class="grid">${blueprintPhotos.front ? `<img src="${blueprintPhotos.front}" alt="Front"/>` : ""}${blueprintPhotos.iso ? `<img src="${blueprintPhotos.iso}" alt="Iso"/>` : ""}${blueprintPhotos.topDown ? `<img src="${blueprintPhotos.topDown}" alt="Top"/>` : ""}${blueprintPhotos.profile ? `<img src="${blueprintPhotos.profile}" alt="Profile"/>` : ""}</div>`
+        : ""
+    }<table><tr><th>Hạng mục</th><th>Thông số chế tác</th></tr><tr><td>Hình thái & Kích thước</td><td>${shapeTitle} • ${dimensionSpec} (${heightSpec})</td></tr><tr><td>Bề mặt & Màu sắc</td><td>${finishLabel} • Kem ${frostingColor} • Viền ${pipingColor}</td></tr><tr><td>Lời chúc trên bánh / thiệp</td><td>${finalWishMessage}</td></tr></table></body></html>`;
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `wishes-blueprint-${specCode.toLowerCase()}.html`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
@@ -222,7 +272,7 @@ export default function BakingBlueprintModal({
                 <span className="text-[10px] uppercase font-bold tracking-widest text-wishes-cherry bg-wishes-pink/30 px-2 py-0.5 rounded-full">
                   Baking Production Blueprint 1:1
                 </span>
-                <span className="text-[10px] text-stone-500 font-mono">SPEC-WISHES-{Date.now().toString().slice(-6)}</span>
+                <span className="text-[10px] text-stone-500 font-mono">SPEC-WISHES-{specCode}</span>
                 {estimatedPrice && (
                   <span className="text-[10px] font-serif font-black text-white bg-wishes-cherry px-2.5 py-0.5 rounded-full shadow-2xs">
                     {estimatedPrice}
@@ -341,16 +391,19 @@ export default function BakingBlueprintModal({
             </div>
             <div className="text-wishes-chocolate/85 space-y-1">
               <div>• Hình thái bánh: <strong>{shapeTitle}</strong></div>
-              <div>• Kích thước: <strong>Ø {size * 10} mm</strong> (Dung sai cho phép ±5mm)</div>
-              <div>• Chiều cao tổng thể: <strong>110 mm</strong> (Cốt bánh 90mm + Bông kem đỉnh 20mm)</div>
-              <div>• Trọng lượng dự kiến: <strong>~{size * 70} gram</strong></div>
+              {isDailyPastry && (
+                <div>• Khẩu phần đặt: <strong>{dailyPortion === 1 ? "1 cái" : `Set ${dailyPortion} cái`}</strong></div>
+              )}
+              <div>• Kích thước: <strong>{dimensionSpec}</strong></div>
+              <div>• Chiều cao tổng thể: <strong>{heightSpec}</strong></div>
+              <div>• Trọng lượng dự kiến: <strong>~{isDailyPastry ? 120 * dailyPortion : size * 70} gram</strong></div>
               <div>• Đế lót bánh: <strong>Giấy bồi ép cứng 350gsm phủ màng chống trượt</strong></div>
 
-              {(shape === "two-tier" || size >= 20 || shape === "rectangle") && (
+              {!isDailyPastry && (shape === "two-tier" || size >= 20 || shape === "rectangle") && (
                 <div className="mt-2 p-2 rounded-xl bg-amber-100/80 border border-amber-300 text-[10.5px] text-amber-950 font-medium space-y-0.5">
                   <div className="font-bold text-amber-900 flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-amber-700 flex-shrink-0" />
-                    <span>Smart Pâtissier Guardrail (Gia Cố Kết Cấu):</span>
+                    <span>Gia Cố Kết Cấu Bánh Nhiều Tầng &amp; Cỡ Lớn:</span>
                   </div>
                   <div>• 4 cọc dowel gỗ sồi thực phẩm Ø6mm trung tâm + Đế lót tầng cứng</div>
                   <div>• Khóa cốt bánh tầng đáy vững chắc chống sụt lún khi giao nhận qua shipper</div>
@@ -363,37 +416,53 @@ export default function BakingBlueprintModal({
           <div className="p-4 rounded-2xl bg-wishes-cream/40 border border-wishes-chocolate/10 space-y-2 text-xs">
             <div className="font-bold text-wishes-cherry flex items-center gap-1.5">
               <Layers className="w-4 h-4" />
-              <span>2. MÃ MÀU THỰC PHẨM & KỸ THUẬT PHỦ KEM</span>
+              <span>{isDailyPastry ? "2. NGUYÊN LIỆU BƠ SỮA & LỚP PHỦ" : "2. MÃ MÀU THỰC PHẨM & KỸ THUẬT PHỦ KEM"}</span>
             </div>
-            <div className="text-wishes-chocolate/85 space-y-1">
-              <div>
-                • Kem phủ chính: <strong>{colorObj?.pantone || "Pantone 189 C"}</strong> ({frostingColor})
+            {isDailyPastry ? (
+              <div className="text-wishes-chocolate/85 space-y-1">
+                <div>• Bơ sử dụng: <strong>Bơ Pháp Échiré AOP nguyên chất</strong></div>
+                <div>• Lớp phủ đặc trưng: <strong>{shape === "croissant" || shape === "croissant-bow" ? "Egg-wash vàng giòn + Nơ lụa satin" : shape === "cinnamon-roll" ? "Kem phô mai Mascarpone & cốm sao" : shape === "egg-tart" ? "Đường caramen nướng lửa mặt" : "Gối kem đường & tạo hình gấu Valrhona"}</strong></div>
+                <div>• Bảo quản khuyên dùng: <strong>Thưởng thức ngon nhất trong 24h</strong></div>
               </div>
-              <div className="text-[11px] text-stone-600 pl-2">↳ Hương vị: {colorObj?.flavorExtract || "Vani Bourbon"}</div>
-              <div>• Kiểu hoàn thiện: <strong>{finishLabel}</strong></div>
-              <div>• Kem viền ren: <strong>Pantone 705 C</strong> (Trắng bơ Mascarpone)</div>
-              <div>• Đui bắt kem: <strong>{pipingObj?.name}</strong></div>
-              <div>• Vị trí bắt kem: <strong>{pipingPositionLabel}</strong></div>
-            </div>
+            ) : (
+              <div className="text-wishes-chocolate/85 space-y-1">
+                <div>
+                  • Kem phủ chính: <strong>{colorObj?.pantone || "Pantone 189 C"}</strong> ({frostingColor})
+                </div>
+                <div className="text-[11px] text-stone-600 pl-2">↳ Hương vị: {colorObj?.flavorExtract || "Vani Bourbon"}</div>
+                <div>• Kiểu hoàn thiện: <strong>{finishLabel}</strong></div>
+                <div>• Kem viền ren: <strong>Pantone 705 C</strong> (Trắng bơ Mascarpone)</div>
+                <div>• Đui bắt kem: <strong>{pipingObj?.name}</strong></div>
+                <div>• Vị trí bắt kem: <strong>{pipingPositionLabel}</strong></div>
+              </div>
+            )}
           </div>
 
           {/* 3. Layer Anatomy Cutaway Spec */}
           <div className="p-4 rounded-2xl bg-wishes-cream/40 border border-wishes-chocolate/10 space-y-2 text-xs">
             <div className="font-bold text-wishes-cherry flex items-center gap-1.5">
               <Scissors className="w-4 h-4" />
-              <span>3. KẾT CẤU BÓC TÁCH 5 LỚP (INTERNAL LAYERING)</span>
+              <span>{isDailyPastry ? "3. KỸ THUẬT NƯỚNG LÒ THỦ CÔNG" : "3. KẾT CẤU BÓC TÁCH 5 LỚP (INTERNAL LAYERING)"}</span>
             </div>
-            <div className="text-wishes-chocolate/85 space-y-1">
-              <div>• L5 (Đỉnh): <strong>15mm</strong> Kem phủ hoàn thiện ({finish})</div>
-              <div>• L4: <strong>25mm</strong> {mousseObj?.name} ({mousseObj?.bloomStrength})</div>
-              {gelee !== "none" ? (
-                <div>• L3: <strong>12mm</strong> {geleeObj?.name} ({geleeObj?.viscosity})</div>
-              ) : (
-                <div>• L3: Bỏ qua tầng gelée sốt trái cây</div>
-              )}
-              <div>• L2: <strong>35mm</strong> {spongeObj?.name} (Nướng {spongeObj?.bakingTemp})</div>
-              <div>• L1 (Đế): <strong>10mm</strong> Feuilletine Crunch hạnh nhân giòn rụm</div>
-            </div>
+            {isDailyPastry ? (
+              <div className="text-wishes-chocolate/85 space-y-1">
+                <div>• Thời gian ủ bột: <strong>Ủ lạnh chậm 48 giờ ở 4°C</strong></div>
+                <div>• Nhiệt độ nướng: <strong>{shape === "egg-tart" ? "230°C • 18 phút (caramen mặt)" : "185°C • 16–20 phút (nướng đối lưu)"}</strong></div>
+                <div>• Kết cấu lõi: <strong>{shape === "croissant" || shape === "croissant-bow" ? "27 lớp cán ngàn lá (Alvéolage tổ ong)" : shape === "cinnamon-roll" ? "Brioche xoắn mềm ẩm thơm quế Ceylon" : shape === "egg-tart" ? "Vỏ ngàn lớp ôm nhân custard vani lỏng mịn" : "Bánh quy bơ Pháp giòn nhẹ"}</strong></div>
+              </div>
+            ) : (
+              <div className="text-wishes-chocolate/85 space-y-1">
+                <div>• L5 (Đỉnh): <strong>15mm</strong> Kem phủ hoàn thiện ({finish})</div>
+                <div>• L4: <strong>25mm</strong> {mousseObj?.name} ({mousseObj?.bloomStrength})</div>
+                {gelee !== "none" ? (
+                  <div>• L3: <strong>12mm</strong> {geleeObj?.name} ({geleeObj?.viscosity})</div>
+                ) : (
+                  <div>• L3: Bỏ qua tầng gelée sốt trái cây</div>
+                )}
+                <div>• L2: <strong>35mm</strong> {spongeObj?.name} (Nướng {spongeObj?.bakingTemp})</div>
+                <div>• L1 (Đế): <strong>10mm</strong> Feuilletine Crunch hạnh nhân giòn rụm</div>
+              </div>
+            )}
           </div>
 
           {/* 4. Kitchen SOP, Typography & Accessories */}
@@ -403,17 +472,31 @@ export default function BakingBlueprintModal({
               <span>4. BẢO QUẢN & QUY CÁCH TRANG TRÍ</span>
             </div>
             <div className="text-wishes-chocolate/85 space-y-1">
-              <div>• Nhiệt độ bảo quản lạnh tiêu chuẩn: <strong>2°C – 5°C</strong> (Độ ẩm 65%)</div>
-              <div>• Vận chuyển: <strong>Hộp House Box 3D + Thùng giữ nhiệt kèm đá gel khô</strong></div>
-              <div>• Hạn sử dụng tốt nhất: <strong>72 giờ</strong> sau khi hoàn tất</div>
               <div>
-                • Phụ kiện 3D đính kèm:{" "}
-                <strong>{accessoryLines.length > 0 ? accessoryLines.join(", ") : "Tối giản"}</strong>
+                • Bảo quản tiêu chuẩn:{" "}
+                <strong>{isDailyPastry ? "Nhiệt độ phòng mát 20°C – 24°C" : "2°C – 5°C (Độ ẩm 65%)"}</strong>
               </div>
               <div>
-                • Thông điệp chữ: <em>"{finalWishMessage}"</em>
+                • Vận chuyển:{" "}
+                <strong>{isDailyPastry ? "Hộp / Túi giấy Wishes chống ẩm" : "Hộp House Box 3D + Thùng giữ nhiệt kèm đá gel khô"}</strong>
               </div>
-              {typography && typography.text && (
+              <div>
+                • Hạn sử dụng tốt nhất: <strong>{isDailyPastry ? "24 giờ (ngon nhất trong ngày)" : "72 giờ sau khi hoàn tất"}</strong>
+              </div>
+              <div>
+                • Phụ kiện đính kèm:{" "}
+                <strong>
+                  {isDailyPastry
+                    ? "Trang trí đặc trưng theo mẫu nướng thủ công"
+                    : accessoryLines.length > 0
+                    ? accessoryLines.join(", ")
+                    : "Tối giản"}
+                </strong>
+              </div>
+              <div>
+                • Thông điệp thiệp / lời chúc: <em>&ldquo;{finalWishMessage}&rdquo;</em>
+              </div>
+              {!isDailyPastry && typography && typography.text && (
                 <div className="text-[11px] text-stone-600 pl-2">
                   ↳ Font: {fontObj?.name || typography.font} • Dạng:{" "}
                   {typography.curve === "plaque"

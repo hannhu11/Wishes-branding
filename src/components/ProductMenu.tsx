@@ -209,13 +209,14 @@ export default function ProductMenu() {
           })}
         </div>
 
-        {/* 42-Item Breathable Editorial Grid (Native lazy loading without fetchpriority="low") */}
+        {/* 42-Item Breathable Editorial Grid (content-visibility: auto for offscreen cards) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {visiblePresets.map((preset) => {
             const isCelebration = preset.category === "celebration";
             return (
               <article
                 key={preset.id}
+                style={{ contentVisibility: "auto", containIntrinsicSize: "auto 420px" }}
                 className="group rounded-[26px] bg-white border border-[#544013]/10 hover:border-[#ED3995]/45 transition-all duration-300 overflow-hidden flex flex-col justify-between shadow-[0_4px_20px_rgba(84,64,19,0.04)] hover:shadow-[0_14px_34px_rgba(237,57,149,0.12)]"
               >
                 {/* Clean Square Studio Image Stage */}

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Menu, X, ShoppingBag, Pause, Play } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { WishesStarIcon, WishesCakeIcon, WishesHouseBoxIcon } from "@/components/icons/WishesIcons";
+import { WishesStarIcon, WishesCakeIcon } from "@/components/icons/WishesIcons";
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -23,7 +23,7 @@ export default function Navbar() {
     { label: "Vũ Điệu Vị Giác", href: "/#ballet" },
     { label: "42 Tuyệt Tác", href: "/#menu" },
     { label: "3D Cake Lab", href: "/cake-lab" },
-    { label: "Bao Bì 3D", href: "/packaging" },
+    { label: "Hộp Nhà 3D", href: "/packaging" },
   ];
 
   return (
@@ -105,16 +105,6 @@ export default function Navbar() {
 
           {/* Action Group */}
           <div className="flex items-center gap-2">
-            <Link
-              href="/packaging"
-              prefetch={false}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#5ECAE7]/50 bg-[#5ECAE7]/10 hover:bg-[#5ECAE7] text-[#544013] hover:text-white text-[11px] font-bold transition-all"
-              title="Khám phá Hộp Ngôi Nhà 3D"
-            >
-              <WishesHouseBoxIcon size={15} />
-              <span className="hidden xl:inline">Hộp Nhà 3D</span>
-            </Link>
-
             <button
               type="button"
               onClick={openCart}

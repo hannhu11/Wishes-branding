@@ -67,7 +67,7 @@ export default function AudioPlayer() {
     <button
       onClick={toggleSound}
       aria-label="Toggle ambient lofi sound"
-      className="fixed bottom-4 left-4 sm:left-auto sm:bottom-6 sm:right-6 z-40 flex items-center gap-2 p-2.5 sm:px-3.5 sm:py-2 rounded-full glass-panel border border-wishes-pink/60 text-wishes-chocolate text-xs font-semibold shadow-pastel hover:scale-105 active:scale-95 transition-all group"
+      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2 p-2.5 sm:px-3.5 sm:py-2 rounded-full bg-white/90 backdrop-blur border border-[#ED3995]/30 text-[#544013] text-xs font-semibold shadow-sm hover:scale-105 active:scale-95 transition-all group"
     >
       {isPlaying ? (
         <>

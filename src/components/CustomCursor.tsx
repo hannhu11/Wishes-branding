@@ -12,6 +12,8 @@ export default function CustomCursor() {
   const isHoveringRef = useRef(false);
   const lastCheckTimeRef = useRef(0);
 
+  const hasMovedRef = useRef(false);
+
   useEffect(() => {
     if (
       typeof window === "undefined" ||
@@ -20,8 +22,6 @@ export default function CustomCursor() {
     ) {
       return;
     }
-
-    setIsVisible(true);
 
     const updatePosition = () => {
       if (cursorRef.current) {
@@ -33,6 +33,10 @@ export default function CustomCursor() {
     const onMouseMove = (e: MouseEvent) => {
       posRef.current.x = e.clientX;
       posRef.current.y = e.clientY;
+      if (!hasMovedRef.current) {
+        hasMovedRef.current = true;
+        setIsVisible(true);
+      }
 
       if (!rafIdRef.current) {
         rafIdRef.current = requestAnimationFrame(updatePosition);

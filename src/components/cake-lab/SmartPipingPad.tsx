@@ -10,7 +10,16 @@ import {
   Wand2,
   Heart,
   Smile,
+  Crown,
+  Flower2,
+  Sparkles,
 } from "lucide-react";
+import {
+  WishesStarIcon,
+  WishesRibbonBowIcon,
+  WishesCherryIcon,
+  WishesCandleIcon,
+} from "@/components/icons/WishesIcons";
 import { DrawPoint, DrawStroke, SmartDrawingState, CakeShape, AccessoryItem, TypographyState } from "./types";
 import {
   renderPipingToCanvas,
@@ -310,24 +319,25 @@ export default function SmartPipingPad({
 
         {/* Faint Accessories Preview */}
         {accessories.map((acc, i) => {
-          const icon =
-            acc.type === "cherry"
-              ? "CH"
-              : acc.type === "strawberry"
-              ? "ST"
-              : acc.type === "blueberry-cluster"
-              ? "BL"
-              : acc.type === "satin-bow"
-              ? "BW"
-              : acc.type === "crown"
-              ? "CR"
-              : acc.type === "spiral-candle"
-              ? "CD"
-              : acc.type === "chocolate-bear"
-              ? "BR"
-              : acc.type === "macaron"
-              ? "MC"
-              : "★";
+          const renderAccessoryIcon = () => {
+            switch (acc.type) {
+              case "cherry":
+              case "strawberry":
+              case "blueberry-cluster":
+                return <WishesCherryIcon size={18} className="text-[#ED3995]" />;
+              case "satin-bow":
+                return <WishesRibbonBowIcon size={18} className="text-[#5ECAE7]" />;
+              case "crown":
+                return <Crown className="w-4 h-4 text-[#C59B27]" />;
+              case "spiral-candle":
+              case "number-candle":
+                return <WishesCandleIcon size={18} className="text-[#ED3995]" />;
+              case "piped-flowers":
+                return <Flower2 className="w-4 h-4 text-[#ED3995]" />;
+              default:
+                return <WishesStarIcon size={16} className="text-[#ED3995]" />;
+            }
+          };
 
           let leftPct = 50;
           let topPct = 50;
@@ -360,14 +370,14 @@ export default function SmartPipingPad({
           return (
             <div
               key={acc.id || i}
-              className="absolute z-0 pointer-events-none opacity-45 text-base select-none transition-all"
+              className="absolute z-0 pointer-events-none opacity-45 select-none transition-all flex items-center justify-center"
               style={{
                 left: `${leftPct}%`,
                 top: `${topPct}%`,
                 transform: "translate(-50%, -50%)",
               }}
             >
-              {icon}
+              {renderAccessoryIcon()}
             </div>
           );
         })}
@@ -483,20 +493,43 @@ export default function SmartPipingPad({
         <label className="text-[10px] font-bold uppercase tracking-wider text-wishes-chocolate/70 block mb-1.5">
           Mẫu Tem Bắt Kem 1-Chạm (Vector Piping Stamps)
         </label>
-        <div className="grid grid-cols-4 sm:grid-cols-4 gap-1.5">
-          {PIPING_STAMPS.map((stamp) => (
-            <button
-              key={stamp.id}
-              onClick={() => handleApplyStamp(stamp.id)}
-              className="p-2 rounded-xl bg-white/80 hover:bg-white text-wishes-chocolate border border-wishes-pink/30 shadow-2xs flex flex-col items-center justify-center gap-0.5 transition-all hover:scale-105 active:scale-95"
-              title={stamp.name}
-            >
-              <span className="text-base">{stamp.icon}</span>
-              <span className="text-[9px] font-bold truncate w-full text-center">
-                {stamp.name.split(" ")[0]}
-              </span>
-            </button>
-          ))}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          {PIPING_STAMPS.map((stamp) => {
+            const renderStampIcon = () => {
+              switch (stamp.id) {
+                case "stamp-heart":
+                  return <Heart className="w-4 h-4 text-[#ED3995]" />;
+                case "stamp-star":
+                  return <WishesStarIcon size={16} className="text-[#ED3995]" />;
+                case "stamp-flower":
+                  return <Flower2 className="w-4 h-4 text-[#ED3995]" />;
+                case "stamp-ribbon-bow":
+                  return <WishesRibbonBowIcon size={16} className="text-[#5ECAE7]" />;
+                case "stamp-smiley":
+                  return <Smile className="w-4 h-4 text-[#544013]" />;
+                case "stamp-crown":
+                  return <Crown className="w-4 h-4 text-[#C59B27]" />;
+                case "stamp-wish":
+                  return <PenTool className="w-4 h-4 text-[#ED3995]" />;
+                default:
+                  return <Sparkles className="w-4 h-4 text-[#5ECAE7]" />;
+              }
+            };
+            return (
+              <button
+                key={stamp.id}
+                type="button"
+                onClick={() => handleApplyStamp(stamp.id)}
+                className="p-2 rounded-xl bg-white/90 hover:bg-white text-wishes-chocolate border border-wishes-pink/30 hover:border-wishes-cherry shadow-2xs flex flex-col items-center justify-center gap-1 transition-colors"
+                title={stamp.name}
+              >
+                {renderStampIcon()}
+                <span className="text-[9.5px] font-bold leading-tight text-center line-clamp-1 w-full">
+                  {stamp.name.replace(" (5 Cánh)", "")}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -554,12 +587,14 @@ export default function SmartPipingPad({
                   onUpdateDrawing((prev) => ({ ...prev, textColor: col.hex }));
                 }}
                 className={`w-7 h-7 rounded-full border-2 transition-transform flex items-center justify-center ${
-                  activeColor === col.hex ? "border-wishes-chocolate scale-110 shadow-sm" : "border-white"
+                  activeColor === col.hex ? "border-wishes-chocolate scale-110 shadow-sm" : "border-stone-300"
                 }`}
                 style={{ backgroundColor: col.hex }}
                 title={col.name}
               >
-                {activeColor === col.hex && <Check className="w-3 h-3 text-white drop-shadow" />}
+                {activeColor === col.hex && (
+                  <Check className={`w-3 h-3 ${col.hex === "#FFFDF5" ? "text-[#544013]" : "text-white drop-shadow"}`} />
+                )}
               </button>
             ))}
           </div>
@@ -624,7 +659,7 @@ export default function SmartPipingPad({
                       onUpdateDrawing((prev) => ({ ...prev, textColor: col.hex }));
                     }}
                     className={`w-6 h-6 rounded-full border-2 ${
-                      activeColor === col.hex ? "border-wishes-chocolate scale-110" : "border-white"
+                      activeColor === col.hex ? "border-wishes-chocolate scale-110" : "border-stone-300"
                     }`}
                     style={{ backgroundColor: col.hex }}
                   />

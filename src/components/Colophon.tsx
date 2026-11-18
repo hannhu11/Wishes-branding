@@ -92,10 +92,10 @@ export default function Colophon() {
           </div>
         </div>
 
-        {/* Footer Bottom & Graduation Colophon */}
+        {/* Footer Bottom & Brand Colophon */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#FFF9F5]/55">
           <p>
-            © 2026 WISHES Boutique Pastry • Graduation Capstone GFA26GD60 (V2 Spatial Toyhouse Edition)
+            © 2026 WISHES Boutique Pastry • The Little Toy House — 28 Thảo Điền, Sài Gòn
           </p>
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/" prefetch={false} className="hover:text-[#FFF9F5] transition-colors">
@@ -108,7 +108,7 @@ export default function Colophon() {
               3D Cake Lab
             </Link>
             <Link href="/packaging" prefetch={false} className="hover:text-[#FFF9F5] transition-colors">
-              Bao Bì 3D
+              Hộp Nhà 3D
             </Link>
             <a href="/v1/" className="text-[#FAF076]/75 hover:text-[#FAF076] transition-colors">
               Lưu Trữ V1

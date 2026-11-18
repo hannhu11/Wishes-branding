@@ -23,6 +23,8 @@ interface StoryCardModalProps {
   cakeDetails: {
     shape: CakeShape;
     size: number;
+    dailyPortion?: 1 | 3 | 6;
+    isDaily?: boolean;
     spongeName: string;
     geleeName: string;
     mousseName: string;
@@ -75,6 +77,19 @@ export default function StoryCardModal({
     null;
 
   const shapeTitle = SHAPE_NAMES[cakeDetails.shape] || cakeDetails.shape;
+  const isDailyPastry =
+    cakeDetails.isDaily ??
+    (cakeDetails.shape === "cookie" ||
+      cakeDetails.shape === "cookie-bear" ||
+      cakeDetails.shape === "croissant" ||
+      cakeDetails.shape === "croissant-bow" ||
+      cakeDetails.shape === "cinnamon-roll" ||
+      cakeDetails.shape === "egg-tart");
+  const specBadgeText = isDailyPastry
+    ? cakeDetails.dailyPortion && cakeDetails.dailyPortion > 1
+      ? `Set ${cakeDetails.dailyPortion} Cái`
+      : "Daily Baked"
+    : `${cakeDetails.size}cm`;
   const dedicatee = cakeDetails.customerName.trim() || "Bồ Công Anh";
   const wishMessage = cakeDetails.wishText.trim() || "Make a wish, take a bite.";
 
@@ -266,10 +281,10 @@ export default function StoryCardModal({
     // 5. Cake Specification Badge
     ctx.fillStyle = "#544013";
     ctx.font = `700 36px ${displayFont}`;
-    ctx.fillText(`${shapeTitle} • ${cakeDetails.size}cm`, 540, 1100);
+    ctx.fillText(`${shapeTitle} • ${specBadgeText}`, 540, 1100);
 
-    // Pantone Swatch Pill
-    const swatchW = 340;
+    // Pantone Swatch Pill (or Daily Baked Artisan Pill)
+    const swatchW = isDailyPastry ? 440 : 340;
     const swatchH = 48;
     const swatchX = 540 - swatchW / 2;
     const swatchY = 1130;
@@ -283,7 +298,7 @@ export default function StoryCardModal({
     ctx.stroke();
 
     // Color dot
-    ctx.fillStyle = cakeDetails.frostingColor;
+    ctx.fillStyle = isDailyPastry ? "#F3C677" : cakeDetails.frostingColor;
     ctx.beginPath();
     ctx.arc(swatchX + 28, swatchY + 24, 12, 0, Math.PI * 2);
     ctx.fill();
@@ -295,7 +310,9 @@ export default function StoryCardModal({
     ctx.font = `700 18px ${sansFont}`;
     ctx.textAlign = "left";
     ctx.fillText(
-      `${cakeDetails.currentPantone} (${cakeDetails.frostingColor.toUpperCase()})`,
+      isDailyPastry
+        ? "Bơ Pháp Échiré AOP • Nướng Tươi Mỗi Sáng"
+        : `${cakeDetails.currentPantone} (${cakeDetails.frostingColor.toUpperCase()})`,
       swatchX + 52,
       swatchY + 30
     );
@@ -304,16 +321,29 @@ export default function StoryCardModal({
     ctx.textAlign = "center";
     ctx.font = `500 20px ${sansFont}`;
     ctx.fillStyle = "rgba(84, 64, 19, 0.85)";
-    ctx.fillText(
-      `Cốt: ${cakeDetails.spongeName}  •  Nhân: ${cakeDetails.geleeName}`,
-      540,
-      1225
-    );
-    ctx.fillText(
-      `Mousse: ${cakeDetails.mousseName}  •  Kem: ${cakeDetails.pipingName}`,
-      540,
-      1260
-    );
+    if (isDailyPastry) {
+      ctx.fillText(
+        "Công thức nướng thủ công tại Thảo Điền • Không chất bảo quản",
+        540,
+        1225
+      );
+      ctx.fillText(
+        "Thưởng thức trọn vị giòn thơm trong ngày",
+        540,
+        1260
+      );
+    } else {
+      ctx.fillText(
+        `Cốt: ${cakeDetails.spongeName}  •  Nhân: ${cakeDetails.geleeName}`,
+        540,
+        1225
+      );
+      ctx.fillText(
+        `Mousse: ${cakeDetails.mousseName}  •  Kem: ${cakeDetails.pipingName}`,
+        540,
+        1260
+      );
+    }
 
     // 7. Dedication & Wish Calligraphy
     const dedBoxY = 1310;
@@ -379,21 +409,27 @@ export default function StoryCardModal({
     return canvas;
   };
 
+  const canvasToPngBlob = (canvas: HTMLCanvasElement): Promise<Blob | null> =>
+    new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), "image/png"));
+
+  const triggerPngDownload = (blob: Blob) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `wishes-story-${cakeDetails.shape}-${Date.now().toString().slice(-4)}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   const handleDownload = async () => {
     setIsExporting(true);
     try {
       const canvas = await generateHighResCanvas();
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `wishes-story-${cakeDetails.shape}-${Date.now().toString().slice(-4)}.png`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, "image/png");
+      const blob = await canvasToPngBlob(canvas);
+      if (!blob) throw new Error("Failed to encode PNG");
+      triggerPngDownload(blob);
     } catch (err) {
       console.error("Export failed:", err);
       alert("Không thể xuất ảnh, vui lòng thử lại!");
@@ -403,23 +439,28 @@ export default function StoryCardModal({
   };
 
   const handleCopy = async () => {
+    setIsExporting(true);
     try {
       const canvas = await generateHighResCanvas();
-      canvas.toBlob(async (blob) => {
-        if (!blob) return;
-        if (navigator.clipboard && window.ClipboardItem) {
+      const blob = await canvasToPngBlob(canvas);
+      if (!blob) throw new Error("Failed to encode PNG");
+      if (navigator.clipboard && window.ClipboardItem) {
+        try {
           await navigator.clipboard.write([
             new ClipboardItem({ "image/png": blob }),
           ]);
           setCopied(true);
           setTimeout(() => setCopied(false), 2500);
-        } else {
-          handleDownload();
+          return;
+        } catch (clipErr) {
+          console.warn("Clipboard write rejected, falling back to download:", clipErr);
         }
-      }, "image/png");
+      }
+      triggerPngDownload(blob);
     } catch (err) {
       console.warn("Clipboard copy failed, falling back to download:", err);
-      handleDownload();
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -541,23 +582,25 @@ export default function StoryCardModal({
 
             {/* Cake Name & Size */}
             <div className="mt-1 text-xs sm:text-sm font-bold text-wishes-chocolate line-clamp-1">
-              {shapeTitle} • {cakeDetails.size}cm
+              {shapeTitle} • {specBadgeText}
             </div>
 
-            {/* Pantone Pill */}
+            {/* Pantone Pill / Daily Baked Badge */}
             <div className="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/90 border border-wishes-chocolate/10 shadow-2xs">
               <span
                 className="w-2.5 h-2.5 rounded-full border border-black/10 shrink-0"
-                style={{ backgroundColor: cakeDetails.frostingColor }}
+                style={{ backgroundColor: isDailyPastry ? "#F3C677" : cakeDetails.frostingColor }}
               />
               <span className="text-[9px] font-bold text-wishes-chocolate">
-                {cakeDetails.currentPantone}
+                {isDailyPastry ? "Bơ Pháp Échiré AOP" : cakeDetails.currentPantone}
               </span>
             </div>
 
             {/* Flavor Specs */}
             <p className="mt-1 text-[9px] text-wishes-chocolate/75 line-clamp-1">
-              {cakeDetails.spongeName} • {cakeDetails.mousseName}
+              {isDailyPastry
+                ? "Nướng tươi mỗi sáng tại Thảo Điền • Không chất bảo quản"
+                : `${cakeDetails.spongeName} • ${cakeDetails.mousseName}`}
             </p>
           </div>
 

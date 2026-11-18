@@ -4,7 +4,8 @@ import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, Environment, Float, Html, OrbitControls, useGLTF } from "@react-three/drei";
+import { ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
+import StudioLightEnvironment from "@/components/common/StudioLightEnvironment";
 import * as THREE from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -31,50 +32,46 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-const MASCOT_MODELS = [
+const SIGNATURE_CAKE_COLLECTIONS = [
   {
     id: "cat",
-    name: "Mèo Ngầu Y2K",
-    cakeTitle: "Bánh Mèo Ngầu Kính Sao",
-    story: "Chủ nhân dòng bánh điêu khắc kính ngôi sao Y2K & sắc hồng airbrush.",
+    name: "Mèo Kính Sao",
+    cakeTitle: "Bánh Kem Mèo Ngầu Kính Sao",
+    story: "Bánh kem tạo hình chú mèo kính ngôi sao Y2K phủ kem bơ mộc & cốt vani dâu tây.",
     presetId: "preset-cat-y2k",
     color: "#ED3995",
-    url: "/models/v2/mascot-cat-y2k.glb",
-    pos: [-1.52, 0.02, -0.28] as [number, number, number],
-    rotY: 0.42,
+    image: "/assets/lookbook-v2/cake_02.png",
+    price: "485.000đ",
   },
   {
     id: "puppy",
     name: "Cún Nơ Xanh",
-    cakeTitle: "Bánh Cún Tai Cụp Nơ Lụa",
-    story: "Đại diện dòng bánh sinh nhật kem bơ xù thắt nơ satin xanh baby.",
+    cakeTitle: "Bánh Kem Cún Bông Nơ Lụa",
+    story: "Bánh điêu khắc cún lông xù thủ công từng sợi kem bơ Échiré, điểm cherry ruby tươi.",
     presetId: "preset-puppy-bow",
     color: "#5ECAE7",
-    url: "/models/v2/mascot-puppy-bow.glb",
-    pos: [-0.96, 0.02, -0.72] as [number, number, number],
-    rotY: 0.2,
+    image: "/assets/lookbook-v2/cake_04.png",
+    price: "495.000đ",
   },
   {
     id: "bunny",
     name: "Thỏ Kem Dâu",
-    cakeTitle: "Bánh Thỏ Harajuku",
-    story: "Cảm hứng cho mẫu bánh thỏ tai dài phủ nhung dâu & cốm ngọc trai.",
+    cakeTitle: "Bánh Kem Thỏ Tai Dài Coquette",
+    story: "Cốt nhung dâu tây dịu nhẹ phủ ruy-băng hồng phấn ngọt ngào cho tiệc sinh nhật.",
     presetId: "preset-bunny-harajuku",
     color: "#E188B7",
-    url: "/models/v2/mascot-bunny-cream.glb",
-    pos: [0.84, 0.02, -0.76] as [number, number, number],
-    rotY: -0.18,
+    image: "/assets/lookbook-v2/cake_13.png",
+    price: "485.000đ",
   },
   {
     id: "bear",
     name: "Gấu Chăn Ấm",
-    cakeTitle: "Bánh Quy Gấu & Bento",
-    story: "Linh hồn của dòng bánh quy gấu đắp chăn kem và bento Seoul ấm áp.",
+    cakeTitle: "Bánh Quy Gấu Ngủ Đắp Chăn",
+    story: "Bánh quy bơ Pháp giòn thơm với chú gấu nhỏ đắp chăn kem đường cốm sao pastel.",
     presetId: "preset-cookie-bear",
     color: "#CBDB2C",
-    url: "/models/v2/mascot-bear-blanket.glb",
-    pos: [1.52, 0.02, -0.25] as [number, number, number],
-    rotY: -0.42,
+    image: "/assets/lookbook-v2/cake_05.png",
+    price: "245.000đ",
   },
 ];
 
@@ -83,16 +80,19 @@ function NormalizedGLBMesh({
   targetSize = 1.2,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
-  highlighted = false,
+  onReady,
 }: {
   url: string;
   targetSize?: number;
   position?: [number, number, number];
   rotation?: [number, number, number];
-  highlighted?: boolean;
+  onReady?: () => void;
 }) {
   const { scene } = useGLTF(url);
-  const groupRef = useRef<THREE.Group>(null);
+
+  useEffect(() => {
+    onReady?.();
+  }, [onReady]);
 
   const normalized = useMemo(() => {
     const clone = scene.clone(true);
@@ -115,21 +115,8 @@ function NormalizedGLBMesh({
     return clone;
   }, [scene, targetSize]);
 
-  useFrame((state) => {
-    if (!groupRef.current) return;
-    const baseRotY = rotation[1];
-    const targetY = highlighted
-      ? baseRotY + Math.sin(state.clock.elapsedTime * 2.1) * 0.22
-      : baseRotY;
-    groupRef.current.rotation.y = THREE.MathUtils.lerp(
-      groupRef.current.rotation.y,
-      targetY,
-      0.12
-    );
-  });
-
   return (
-    <group ref={groupRef} position={position} rotation={rotation}>
+    <group position={position} rotation={rotation}>
       <primitive object={normalized} />
     </group>
   );
@@ -172,18 +159,31 @@ function PorcelainPedestal({
 }
 
 /**
- * Chapter 01 Stage: Authentic Gingham Picnic Bakery Table
- * 70% Hero Cake & Fresh Pastries at Center + 4 Animal Party Hosts gathered around the feast.
+ * Continuous 4-Chapter Spatial Bakery Stage (Single Hero GLB + 5-Layer Ballet + Toyhouse Box L)
+ * Zero scroll-triggered React re-renders: all interpolation reads scrollProgressRef inside useFrame.
  */
-function AnimalPartyStage({
-  visibleWeight,
-  selectedMascot,
+function ContinuousBakeryStage({
+  scrollProgressRef,
+  candleLit,
+  forkBiteActive,
+  onCakeReady,
 }: {
-  visibleWeight: number;
-  selectedMascot: string;
+  scrollProgressRef: React.MutableRefObject<number>;
+  candleLit: boolean;
+  forkBiteActive: boolean;
+  onCakeReady: () => void;
 }) {
-  const groupRef = useRef<THREE.Group>(null);
-  const centerCakeRef = useRef<THREE.Group>(null);
+  const heroCakeRef = useRef<THREE.Group>(null);
+  const pedestalRef = useRef<THREE.Group>(null);
+  const candleGroupRef = useRef<THREE.Group>(null);
+  const flameRef = useRef<THREE.Mesh>(null);
+  const candleLightRef = useRef<THREE.PointLight>(null);
+  const ginghamTableRef = useRef<THREE.Mesh>(null);
+  const anatomyRef = useRef<THREE.Group>(null);
+  const layerRefs = useRef<(THREE.Group | null)[]>([]);
+  const forkRef = useRef<THREE.Group>(null);
+  const boxGroupRef = useRef<THREE.Group>(null);
+  const roofFlapRef = useRef<THREE.Group>(null);
 
   const ginghamTex = useMemo(() => {
     if (typeof document === "undefined") return null;
@@ -192,9 +192,9 @@ function AnimalPartyStage({
     c.height = 256;
     const ctx = c.getContext("2d");
     if (ctx) {
-      ctx.fillStyle = "#FFF7F0";
+      ctx.fillStyle = "#FFF8F2";
       ctx.fillRect(0, 0, 256, 256);
-      ctx.fillStyle = "rgba(237, 57, 149, 0.26)";
+      ctx.fillStyle = "rgba(237, 57, 149, 0.16)";
       for (let i = 0; i < 8; i++) {
         if (i % 2 === 0) {
           ctx.fillRect(i * 32, 0, 32, 256);
@@ -205,114 +205,12 @@ function AnimalPartyStage({
     const t = new THREE.CanvasTexture(c);
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(6, 6);
+    t.repeat.set(5, 5);
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }, []);
 
-  useFrame((_, delta) => {
-    if (!groupRef.current) return;
-    groupRef.current.visible = visibleWeight > 0.02;
-    const s = THREE.MathUtils.lerp(0.84, 1, visibleWeight);
-    groupRef.current.scale.setScalar(s);
-    groupRef.current.position.y = (1 - visibleWeight) * 0.9 - 0.62;
-    if (centerCakeRef.current) {
-      centerCakeRef.current.rotation.y += delta * 0.24;
-    }
-  });
-
-  return (
-    <group ref={groupRef}>
-      {/* Warm Pastel Gingham Bakery Picnic Table (top surface at y = 0) */}
-      <mesh position={[0, -0.05, 0.05]} receiveShadow>
-        <cylinderGeometry args={[2.55, 2.68, 0.1, 64]} />
-        <meshStandardMaterial map={ginghamTex || undefined} roughness={0.82} />
-      </mesh>
-      <mesh position={[0, -0.13, 0.05]}>
-        <cylinderGeometry args={[2.62, 2.48, 0.07, 64]} />
-        <meshStandardMaterial color="#F2DFD0" roughness={0.6} />
-      </mesh>
-
-      {/* HERO PRODUCT AT CENTER: Signature Lambeth Cherry Cake seated firmly on Porcelain Stand */}
-      <group position={[0, 0, 0.26]}>
-        <PorcelainPedestal position={[0, 0, 0]} radius={0.78} />
-        <group ref={centerCakeRef} position={[0, 0.32, 0]}>
-          <NormalizedGLBMesh url="/models/v2/hero-signature-cake.glb" targetSize={1.14} />
-        </group>
-      </group>
-
-      {/* Daily Baked Artisan Pastries on Ceramic Plates resting on the Table */}
-      <group position={[-0.98, 0.02, 0.78]}>
-        <mesh receiveShadow castShadow>
-          <cylinderGeometry args={[0.34, 0.28, 0.04, 32]} />
-          <meshPhysicalMaterial color="#FFFDF9" roughness={0.22} clearcoat={0.65} />
-        </mesh>
-        <NormalizedGLBMesh url="/models/v2/pastry-croissant-bow.glb" targetSize={0.52} position={[0, 0.02, 0]} />
-      </group>
-
-      <group position={[0.98, 0.02, 0.76]}>
-        <mesh receiveShadow castShadow>
-          <cylinderGeometry args={[0.34, 0.28, 0.04, 32]} />
-          <meshPhysicalMaterial color="#FFFDF9" roughness={0.22} clearcoat={0.65} />
-        </mesh>
-        <NormalizedGLBMesh url="/models/v2/pastry-cinnamon-roll.glb" targetSize={0.5} position={[0, 0.02, 0]} />
-      </group>
-
-      <group position={[0.02, 0.02, 1.18]}>
-        <mesh receiveShadow castShadow>
-          <cylinderGeometry args={[0.3, 0.24, 0.04, 32]} />
-          <meshPhysicalMaterial color="#FFFDF9" roughness={0.22} clearcoat={0.65} />
-        </mesh>
-        <NormalizedGLBMesh url="/models/v2/pastry-egg-tart.glb" targetSize={0.44} position={[0, 0.025, 0]} />
-      </group>
-
-      {/* 4 Animal Party Hosts gathered around the Bakery Table */}
-      {MASCOT_MODELS.map((m) => {
-        const isFocus = selectedMascot === m.id;
-        return (
-          <Float
-            key={m.id}
-            speed={isFocus ? 2.0 : 0.9}
-            rotationIntensity={0.03}
-            floatIntensity={isFocus ? 0.08 : 0.02}
-          >
-            <NormalizedGLBMesh
-              url={m.url}
-              targetSize={isFocus ? 0.94 : 0.8}
-              position={[m.pos[0], isFocus ? m.pos[1] + 0.04 : m.pos[1], m.pos[2]]}
-              rotation={[0, m.rotY, 0]}
-              highlighted={isFocus}
-            />
-          </Float>
-        );
-      })}
-    </group>
-  );
-}
-
-/**
- * Chapters 02 - 04 Stage: Wish Candle Ritual -> 5-Layer Pastry Ballet -> Toyhouse Box (L)
- */
-function PastryBalletStage({
-  scrollProgressRef,
-  candleLit,
-  forkBiteActive,
-}: {
-  scrollProgressRef: React.MutableRefObject<number>;
-  candleLit: boolean;
-  forkBiteActive: boolean;
-}) {
-  const rootRef = useRef<THREE.Group>(null);
-  const heroCakeRef = useRef<THREE.Group>(null);
-  const anatomyRef = useRef<THREE.Group>(null);
-  const layerRefs = useRef<(THREE.Group | null)[]>([]);
-  const forkRef = useRef<THREE.Group>(null);
-  const boxGroupRef = useRef<THREE.Group>(null);
-  const roofFlapRef = useRef<THREE.Group>(null);
-  const flameRef = useRef<THREE.Mesh>(null);
-  const candleLightRef = useRef<THREE.PointLight>(null);
-
-  // Authentic Toyhouse Box (L) Front Storefront Texture (matches Slide 30 & image35.png)
+  // Authentic Toyhouse Box (L) Front Storefront Texture
   const boxFrontTex = useMemo(() => {
     if (typeof document === "undefined") return null;
     const drawStar = (
@@ -345,7 +243,6 @@ function PastryBalletStage({
     const ctx = c.getContext("2d")!;
     ctx.fillStyle = "#FFFDFB";
     ctx.fillRect(0, 0, 512, 440);
-    // Border hairline for crisp edge definition
     ctx.strokeStyle = "rgba(84, 64, 19, 0.14)";
     ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, 508, 436);
@@ -354,11 +251,9 @@ function PastryBalletStage({
     ctx.font = "900 24px Montserrat, sans-serif";
     ctx.fillText("WISHES", 376, 50);
     drawStar(ctx, 356, 42, 13, 5.5, "#ED3995");
-    // Eyebrows
     ctx.fillStyle = "#3E3A39";
     ctx.fillRect(92, 138, 86, 22);
     ctx.fillRect(334, 138, 86, 22);
-    // Left winking window eye
     ctx.fillStyle = "#5ECAE7";
     ctx.beginPath();
     ctx.arc(135, 290, 46, Math.PI, 0);
@@ -372,7 +267,6 @@ function PastryBalletStage({
     ctx.moveTo(80, 316);
     ctx.lineTo(190, 316);
     ctx.stroke();
-    // Center arched sky-blue door
     ctx.fillStyle = "#5ECAE7";
     ctx.beginPath();
     ctx.arc(256, 305, 44, Math.PI, 0);
@@ -384,7 +278,6 @@ function PastryBalletStage({
     ctx.beginPath();
     ctx.arc(278, 336, 11, 0, Math.PI * 2);
     ctx.fill();
-    // Right star-glasses window eye + Pink & Lime stars (from image35.png)
     ctx.fillStyle = "#5ECAE7";
     ctx.beginPath();
     ctx.arc(377, 290, 44, Math.PI, 0);
@@ -400,11 +293,10 @@ function PastryBalletStage({
 
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
+    t.anisotropy = 4;
     return t;
   }, []);
 
-  // Side Wall Texture with Starry Bottom Border & Window Outline (from image35.png)
   const boxSideTex = useMemo(() => {
     if (typeof document === "undefined") return null;
     const drawStar = (
@@ -439,7 +331,6 @@ function PastryBalletStage({
     ctx.strokeStyle = "rgba(84, 64, 19, 0.14)";
     ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, 508, 436);
-    // Star cutout window frame
     ctx.strokeStyle = "#5ECAE7";
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -453,7 +344,6 @@ function PastryBalletStage({
     }
     ctx.closePath();
     ctx.stroke();
-    // Colorful pastel stars along bottom border
     drawStar(ctx, 72, 392, 28, 13, "#CBDB2C");
     drawStar(ctx, 160, 382, 22, 10, "#FE82DE");
     drawStar(ctx, 256, 390, 30, 14, "#5ECAE7");
@@ -462,11 +352,11 @@ function PastryBalletStage({
 
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
+    t.anisotropy = 4;
     return t;
   }, []);
 
-  // --- Chapter 03 Haute Patisserie Procedural Materials & Geometries ---
+  // --- Chapter 03 Haute Patisserie Procedural Materials & Geometries (No heavy transmission passes) ---
   const frostingBumpMap = useMemo(() => createFrostingBumpMap(), []);
   const crumbBumpMap = useMemo(() => createCrumbBumpMap(), []);
 
@@ -497,7 +387,6 @@ function PastryBalletStage({
     };
   }, []);
 
-  // L1 Almond Feuilletine Praline Texture + Crunch Bump Map
   const { feuilletineTex, feuilletineBumpTex } = useMemo(() => {
     if (typeof document === "undefined") {
       return { feuilletineTex: null, feuilletineBumpTex: null };
@@ -506,7 +395,6 @@ function PastryBalletStage({
     c.width = 512;
     c.height = 512;
     const ctx = c.getContext("2d")!;
-
     const bc = document.createElement("canvas");
     bc.width = 512;
     bc.height = 512;
@@ -524,7 +412,7 @@ function PastryBalletStage({
     };
 
     const waferPalette = ["#D99E5B", "#C68344", "#8E5120", "#E7BC7C", "#A6652E"];
-    for (let i = 0; i < 1600; i++) {
+    for (let i = 0; i < 1400; i++) {
       const x = rand() * 512;
       const y = rand() * 512;
       const w = 4 + rand() * 14;
@@ -546,8 +434,7 @@ function PastryBalletStage({
       bctx.restore();
     }
 
-    // Toasted almond nibs
-    for (let i = 0; i < 220; i++) {
+    for (let i = 0; i < 200; i++) {
       const x = rand() * 512;
       const y = rand() * 512;
       const r = 2 + rand() * 3.5;
@@ -555,7 +442,6 @@ function PastryBalletStage({
       ctx.beginPath();
       ctx.ellipse(x, y, r * 1.4, r * 0.85, rand() * Math.PI, 0, Math.PI * 2);
       ctx.fill();
-
       bctx.fillStyle = "#ECECEC";
       bctx.beginPath();
       bctx.arc(x, y, r, 0, Math.PI * 2);
@@ -576,18 +462,15 @@ function PastryBalletStage({
     return { feuilletineTex: tex, feuilletineBumpTex: btex };
   }, []);
 
-  // L2 Madagascar Vanilla Bean Genoise Sponge Texture
   const spongeTex = useMemo(() => {
     if (typeof document === "undefined") return null;
     const c = document.createElement("canvas");
     c.width = 512;
     c.height = 512;
     const ctx = c.getContext("2d")!;
-
     ctx.fillStyle = "#F5DF9E";
     ctx.fillRect(0, 0, 512, 512);
 
-    // Subtle baked golden crust shading near UV top/bottom edges
     const grad = ctx.createLinearGradient(0, 0, 0, 512);
     grad.addColorStop(0, "rgba(210, 145, 68, 0.36)");
     grad.addColorStop(0.18, "rgba(245, 223, 158, 0)");
@@ -602,8 +485,7 @@ function PastryBalletStage({
       return seed / 4294967296;
     };
 
-    // Airy sponge pores
-    for (let i = 0; i < 950; i++) {
+    for (let i = 0; i < 850; i++) {
       const x = rand() * 512;
       const y = rand() * 512;
       const r = 0.8 + rand() * 2.8;
@@ -613,8 +495,7 @@ function PastryBalletStage({
       ctx.fill();
     }
 
-    // Madagascar vanilla bean seeds
-    for (let i = 0; i < 320; i++) {
+    for (let i = 0; i < 280; i++) {
       const x = rand() * 512;
       const y = rand() * 512;
       ctx.fillStyle = "rgba(62, 38, 16, 0.72)";
@@ -629,7 +510,6 @@ function PastryBalletStage({
     return t;
   }, []);
 
-  // L3 Da Lat Strawberry Compote Bump Texture
   const compoteBumpTex = useMemo(() => {
     if (typeof document === "undefined") return null;
     const c = document.createElement("canvas");
@@ -664,7 +544,6 @@ function PastryBalletStage({
     return t;
   }, []);
 
-  // Deterministic 3D detail placements for L1 crunch flakes, L3 strawberry chunks & L5 Lambeth piping
   const anatomyDetails = useMemo(() => {
     let seed = 9001;
     const rand = () => {
@@ -672,8 +551,8 @@ function PastryBalletStage({
       return seed / 4294967296;
     };
 
-    const crunchNibs = Array.from({ length: 34 }, (_, i) => {
-      const ang = (i / 34) * Math.PI * 2 + rand() * 0.14;
+    const crunchNibs = Array.from({ length: 30 }, (_, i) => {
+      const ang = (i / 30) * Math.PI * 2 + rand() * 0.14;
       const r = 0.25 + Math.sqrt(rand()) * 0.96;
       return {
         pos: [Math.cos(ang) * r, 0.068 + rand() * 0.014, Math.sin(ang) * r] as [number, number, number],
@@ -683,8 +562,8 @@ function PastryBalletStage({
       };
     });
 
-    const strawberryChunks = Array.from({ length: 22 }, (_, i) => {
-      const ang = (i / 22) * Math.PI * 2 + rand() * 0.25;
+    const strawberryChunks = Array.from({ length: 20 }, (_, i) => {
+      const ang = (i / 20) * Math.PI * 2 + rand() * 0.25;
       const r = i < 6 ? 0.28 + rand() * 0.35 : 0.66 + rand() * 0.44;
       return {
         pos: [Math.cos(ang) * r, 0.055 + rand() * 0.022, Math.sin(ang) * r] as [number, number, number],
@@ -722,122 +601,155 @@ function PastryBalletStage({
 
   useFrame((state, delta) => {
     const p = scrollProgressRef.current;
-    if (!rootRef.current) return;
-    const active = p > 0.16;
-    rootRef.current.visible = active;
-    if (!active) return;
 
-    // 1. Hero Cake (Chapter 02 Make A Wish -> Chapter 04 Glides cleanly INSIDE Box)
-    if (heroCakeRef.current) {
-      const ch2Weight =
-        THREE.MathUtils.smoothstep(p, 0.16, 0.25) * (1 - THREE.MathUtils.smoothstep(p, 0.42, 0.5));
-      const ch4Weight = THREE.MathUtils.smoothstep(p, 0.72, 0.82);
-      const closeProgress = THREE.MathUtils.smoothstep(p, 0.84, 0.96);
-      // Hide cake smoothly as the Toyhouse lid shuts so cherries never clip through roof
-      const vis = Math.max(ch2Weight, ch4Weight * (1 - closeProgress * 0.95));
-      heroCakeRef.current.visible = vis > 0.04;
-      const scale =
-        ch4Weight > 0.08 ? THREE.MathUtils.lerp(0.92, 0.44, ch4Weight) : THREE.MathUtils.lerp(0.7, 0.94, ch2Weight);
-      heroCakeRef.current.scale.setScalar(scale);
-      heroCakeRef.current.rotation.y += delta * 0.35;
-      heroCakeRef.current.position.y =
-        ch4Weight > 0.08 ? THREE.MathUtils.lerp(-0.35, -0.78, ch4Weight) : -0.96;
+    // Gingham Table visible in Chapter 01 -> smoothly scales away in Chapter 02
+    if (ginghamTableRef.current) {
+      const tableVis = 1 - THREE.MathUtils.smoothstep(p, 0.14, 0.28);
+      ginghamTableRef.current.visible = tableVis > 0.02;
+      ginghamTableRef.current.scale.setScalar(THREE.MathUtils.lerp(0.82, 1, tableVis));
     }
 
-    // Candle Flame + Warm Point Light
-    const showCandle = candleLit && p >= 0.16 && p <= 0.50;
+    // Continuous Hero Cake across Ch01-02 (0..0.44) and gliding into Ch04 Box (0.72..1.0)
+    // Strictly separated from Ch03 Ballet (0.44..0.72) so meshes never intersect.
+    if (heroCakeRef.current) {
+      const ch12Exit = THREE.MathUtils.smoothstep(p, 0.38, 0.44);
+      const ch12Weight = 1 - ch12Exit;
+      const ch4Enter = THREE.MathUtils.smoothstep(p, 0.72, 0.84);
+      const closeProgress = THREE.MathUtils.smoothstep(p, 0.87, 0.97);
+
+      const inCh12 = p < 0.44;
+      const inCh4 = p >= 0.72 && closeProgress < 0.88;
+      heroCakeRef.current.visible = inCh12 || inCh4;
+
+      const scale = inCh4
+        ? THREE.MathUtils.lerp(0.62, 0.42, ch4Enter)
+        : THREE.MathUtils.lerp(0.95, 1.02, THREE.MathUtils.smoothstep(p, 0.14, 0.30)) *
+          THREE.MathUtils.lerp(1.0, 0.08, ch12Exit);
+      heroCakeRef.current.scale.setScalar(Math.max(0.05, scale));
+      heroCakeRef.current.rotation.y += delta * 0.28;
+      heroCakeRef.current.position.y = inCh4
+        ? THREE.MathUtils.lerp(0.25, -0.58, ch4Enter)
+        : THREE.MathUtils.lerp(-0.88, -0.98, THREE.MathUtils.smoothstep(p, 0.12, 0.26));
+    }
+
+    // Porcelain Pedestal stays under Cake during Ch01 & Ch02, hides cleanly before Ch03
+    if (pedestalRef.current) {
+      pedestalRef.current.visible = p < 0.43;
+    }
+
+    // Candle & Warm Flame visible during Chapter 01-02
+    const showCandleGroup = p < 0.41;
+    if (candleGroupRef.current) {
+      candleGroupRef.current.visible = showCandleGroup;
+    }
+    const showFlame = candleLit && showCandleGroup;
     if (flameRef.current) {
-      flameRef.current.visible = showCandle;
+      flameRef.current.visible = showFlame;
       const pulse = 1 + Math.sin(state.clock.elapsedTime * 11) * 0.12;
-      flameRef.current.scale.set(pulse, pulse * 1.18, pulse);
+      flameRef.current.scale.set(pulse * 0.75, pulse * 1.45, pulse * 0.75);
     }
     if (candleLightRef.current) {
-      candleLightRef.current.intensity = showCandle
-        ? 1.45 + Math.sin(state.clock.elapsedTime * 12) * 0.25
+      candleLightRef.current.intensity = showFlame
+        ? 1.25 + Math.sin(state.clock.elapsedTime * 12) * 0.18
         : 0;
     }
 
-    // 2. Chapter 03: Zero-Gravity 5-Layer Separated Pastry Ballet
+    // Chapter 03: Zero-Gravity 5-Layer Separated Pastry Ballet (strictly p=0.44..0.72)
     if (anatomyRef.current) {
       const ch3Weight =
-        THREE.MathUtils.smoothstep(p, 0.42, 0.5) * (1 - THREE.MathUtils.smoothstep(p, 0.7, 0.79));
+        THREE.MathUtils.smoothstep(p, 0.44, 0.51) * (1 - THREE.MathUtils.smoothstep(p, 0.66, 0.72));
       anatomyRef.current.visible = ch3Weight > 0.02;
-      anatomyRef.current.rotation.y = state.clock.elapsedTime * 0.22;
+      anatomyRef.current.scale.setScalar(THREE.MathUtils.lerp(0.65, 0.96, ch3Weight));
+      anatomyRef.current.rotation.y = state.clock.elapsedTime * 0.2;
 
-      const baseHeights = [-1.1, -0.55, 0.0, 0.55, 1.1];
+      const baseHeights = [-1.02, -0.51, 0.0, 0.51, 1.02];
       layerRefs.current.forEach((layer, idx) => {
         if (!layer) return;
-        const floatBob = Math.sin(state.clock.elapsedTime * 1.8 + idx * 0.9) * 0.025 * ch3Weight;
-        const targetY = baseHeights[idx] * Math.max(0.6, ch3Weight) + floatBob;
-        layer.position.y = THREE.MathUtils.lerp(layer.position.y, targetY, 0.18);
+        const floatBob = Math.sin(state.clock.elapsedTime * 1.8 + idx * 0.9) * 0.022 * ch3Weight;
+        const targetY = baseHeights[idx] * Math.max(0.45, ch3Weight) + floatBob;
+        layer.position.y = THREE.MathUtils.lerp(layer.position.y, targetY, 0.2);
       });
 
       if (forkRef.current) {
-        forkRef.current.visible = ch3Weight > 0.05;
-        const targetX = forkBiteActive ? 1.05 : 1.72;
-        const targetY = forkBiteActive ? 0.18 : 0.34;
-        forkRef.current.position.x = THREE.MathUtils.lerp(forkRef.current.position.x, targetX, 0.1);
-        forkRef.current.position.y = THREE.MathUtils.lerp(forkRef.current.position.y, targetY, 0.1);
+        forkRef.current.visible = ch3Weight > 0.12;
+        const targetX = forkBiteActive ? 0.92 : 1.38;
+        const targetY = forkBiteActive ? 0.16 : 0.30;
+        forkRef.current.position.x = THREE.MathUtils.lerp(forkRef.current.position.x, targetX, 0.12);
+        forkRef.current.position.y = THREE.MathUtils.lerp(forkRef.current.position.y, targetY, 0.12);
         forkRef.current.rotation.z = THREE.MathUtils.lerp(
           forkRef.current.rotation.z,
           forkBiteActive ? 0.42 : 0.78,
-          0.1
+          0.12
         );
       }
-    } else if (forkRef.current) {
-      forkRef.current.visible = false;
     }
 
-    // 3. Chapter 04: Toyhouse (L) Box Unfolding -> Closing around the Cake
+    // Chapter 04: Toyhouse (L) Box Unfolding -> Closing around the Cake (p=0.72..1.0)
     if (boxGroupRef.current) {
-      const ch4 = THREE.MathUtils.smoothstep(p, 0.72, 0.83);
+      const ch4 = THREE.MathUtils.smoothstep(p, 0.72, 0.82);
       boxGroupRef.current.visible = ch4 > 0.02;
-      boxGroupRef.current.position.y = THREE.MathUtils.lerp(-1.5, -0.84, ch4);
+      boxGroupRef.current.position.y = THREE.MathUtils.lerp(-1.25, -0.72, ch4);
       boxGroupRef.current.rotation.y = THREE.MathUtils.lerp(
-        -0.42,
-        0.28,
-        THREE.MathUtils.smoothstep(p, 0.74, 0.96)
+        -0.36,
+        0.24,
+        THREE.MathUtils.smoothstep(p, 0.75, 0.96)
       );
 
       if (roofFlapRef.current) {
-        const closeProgress = THREE.MathUtils.smoothstep(p, 0.84, 0.98);
-        roofFlapRef.current.rotation.x = THREE.MathUtils.lerp(-0.92, -0.02, closeProgress);
+        const closeProgress = THREE.MathUtils.smoothstep(p, 0.86, 0.98);
+        roofFlapRef.current.rotation.x = THREE.MathUtils.lerp(-1.02, -0.02, closeProgress);
       }
     }
   });
 
   return (
-    <group ref={rootRef}>
-      {/* Hero Signature Celebration Cake (.glb) firmly seated on Porcelain Stand */}
-      <group ref={heroCakeRef} position={[0, -0.96, 0]}>
-        <PorcelainPedestal position={[0, 0, 0]} radius={1.28} />
-        <NormalizedGLBMesh
-          url="/models/v2/hero-signature-cake.glb"
-          targetSize={2.02}
-          position={[0, 0.32, 0]}
-        />
+    <group>
+      {/* Subtle Bakery Gingham Tabletop Disc for Chapter 01 */}
+      <mesh ref={ginghamTableRef} position={[0, -0.93, 0]} receiveShadow>
+        <cylinderGeometry args={[2.15, 2.22, 0.09, 64]} />
+        <meshStandardMaterial map={ginghamTex || undefined} roughness={0.8} />
+      </mesh>
 
-        {/* Birthday Wish Candle visibly crowning the Cake Top (above cake surface y~1.88) */}
-        <group position={[0, 2.02, 0]}>
+      {/* Hero Signature Celebration Cake (.glb) firmly seated on Porcelain Stand */}
+      <group ref={heroCakeRef} position={[0, -0.88, 0]}>
+        <group ref={pedestalRef}>
+          <PorcelainPedestal position={[0, 0, 0]} radius={1.24} />
+        </group>
+        <Suspense fallback={null}>
+          <NormalizedGLBMesh
+            url="/models/v2/hero-signature-cake.glb"
+            targetSize={2.05}
+            position={[0, 0.32, 0]}
+            onReady={onCakeReady}
+          />
+        </Suspense>
+
+        {/* Birthday Wish Candle crowning the Cake Top */}
+        <group ref={candleGroupRef} position={[0, 1.94, 0]}>
           <mesh castShadow>
-            <cylinderGeometry args={[0.055, 0.055, 0.46, 24]} />
+            <cylinderGeometry args={[0.04, 0.04, 0.34, 24]} />
             <meshPhysicalMaterial color="#5ECAE7" roughness={0.25} clearcoat={0.55} />
           </mesh>
-          <mesh position={[0, 0.25, 0]}>
-            <cylinderGeometry args={[0.01, 0.01, 0.06, 8]} />
+          <mesh position={[0, 0.19, 0]}>
+            <cylinderGeometry args={[0.008, 0.008, 0.05, 8]} />
             <meshBasicMaterial color="#3A2A09" />
           </mesh>
-          <mesh ref={flameRef} position={[0, 0.35, 0]}>
-            <coneGeometry args={[0.075, 0.22, 16]} />
+          <mesh ref={flameRef} position={[0, 0.27, 0]} scale={[0.75, 1.45, 0.75]}>
+            <sphereGeometry args={[0.055, 16, 16]} />
             <meshBasicMaterial color="#FAF076" />
           </mesh>
-          <pointLight ref={candleLightRef} position={[0, 0.45, 0]} color="#FFE787" distance={4.5} decay={2} />
+          <pointLight
+            ref={candleLightRef}
+            position={[0, 0.34, 0]}
+            color="#FFE787"
+            distance={4.5}
+            decay={2}
+          />
         </group>
       </group>
 
       {/* Chapter 03: Separated 5-Layer Haute Patisserie Anatomy */}
       <group ref={anatomyRef} visible={false}>
-        {/* Gold-Rimmed Porcelain Plate Base */}
         <group position={[0, -1.36, 0]}>
           <mesh receiveShadow>
             <cylinderGeometry args={[1.46, 1.32, 0.07, 64]} />
@@ -861,13 +773,7 @@ function PastryBalletStage({
             />
           </mesh>
           {anatomyDetails.crunchNibs.map((nib, idx) => (
-            <mesh
-              key={idx}
-              position={nib.pos}
-              rotation={nib.rot}
-              scale={nib.scale}
-              castShadow
-            >
+            <mesh key={idx} position={nib.pos} rotation={nib.rot} scale={nib.scale} castShadow>
               <dodecahedronGeometry args={[1, 0]} />
               <meshStandardMaterial color={nib.color} roughness={0.72} />
             </mesh>
@@ -887,7 +793,7 @@ function PastryBalletStage({
           </mesh>
         </group>
 
-        {/* L3: Wild Da Lat Strawberry Compote Gelee with Macerated Fruit Chunks */}
+        {/* L3: Wild Da Lat Strawberry Compote Gelee (Fast glossy clearcoat without transmission pass) */}
         <group ref={(el) => { layerRefs.current[2] = el; }}>
           <mesh geometry={layerGeoms.compote} castShadow receiveShadow>
             <meshPhysicalMaterial
@@ -895,10 +801,6 @@ function PastryBalletStage({
               roughness={0.06}
               clearcoat={1}
               clearcoatRoughness={0.03}
-              transmission={0.34}
-              thickness={0.85}
-              ior={1.45}
-              attenuationColor="#6B0020"
               bumpMap={compoteBumpTex || undefined}
               bumpScale={0.024}
             />
@@ -917,14 +819,12 @@ function PastryBalletStage({
                 roughness={0.08}
                 clearcoat={1}
                 clearcoatRoughness={0.03}
-                transmission={0.18}
-                thickness={0.5}
               />
             </mesh>
           ))}
         </group>
 
-        {/* L4: Echire AOP Mascarpone Whipped Cream with Spatula Swirl */}
+        {/* L4: Echire AOP Mascarpone Whipped Cream */}
         <group ref={(el) => { layerRefs.current[3] = el; }}>
           <mesh geometry={layerGeoms.cream} castShadow receiveShadow>
             <meshPhysicalMaterial
@@ -958,7 +858,7 @@ function PastryBalletStage({
           ))}
         </group>
 
-        {/* L5: Wilton #21 Lambeth Shell Piping Crown, Sky-Blue Trim & Realistic Cherries */}
+        {/* L5: Wilton #21 Lambeth Shell Piping Crown & Realistic Cherries */}
         <group ref={(el) => { layerRefs.current[4] = el; }}>
           <mesh geometry={layerGeoms.crownBase} castShadow receiveShadow>
             <meshPhysicalMaterial
@@ -971,8 +871,6 @@ function PastryBalletStage({
               bumpScale={0.02}
             />
           </mesh>
-
-          {/* Outer Hot-Pink #ED3995 Fluted Lambeth Shell Border */}
           {anatomyDetails.outerLambeth.map((shell, idx) => (
             <mesh
               key={`outer-${idx}`}
@@ -990,8 +888,6 @@ function PastryBalletStage({
               />
             </mesh>
           ))}
-
-          {/* Inner Baby Sky-Blue #5ECAE7 Fluted Trim */}
           {anatomyDetails.innerLambeth.map((shell, idx) => (
             <mesh
               key={`inner-${idx}`}
@@ -1009,44 +905,37 @@ function PastryBalletStage({
               />
             </mesh>
           ))}
-
-          {/* Pastel Yellow Pearl Dragees */}
           {anatomyDetails.sprinkles.map((pos, idx) => (
             <mesh key={`sprinkle-${idx}`} position={pos} castShadow>
               <sphereGeometry args={[0.026, 12, 12]} />
               <meshStandardMaterial color="#FAF076" roughness={0.25} metalness={0.15} />
             </mesh>
           ))}
-
-          {/* 6 Realistic Ruby Cherries on Fluted Buttercream Rosettes */}
           {[0, 1, 2, 3, 4, 5].map((i) => {
             const ang = (i / 6) * Math.PI * 2;
             const cx = Math.cos(ang) * 0.72;
             const cz = Math.sin(ang) * 0.72;
-            return (
-              <RealisticCherry
-                key={`cherry-${i}`}
-                position={[cx, 0.085, cz]}
-                scale={0.86}
-              />
-            );
+            return <RealisticCherry key={`cherry-${i}`} position={[cx, 0.085, cz]} scale={0.86} />;
           })}
         </group>
       </group>
 
-      {/* Sculpted Gold & Pastel Porcelain Dessert Fork (stays stationary on the right, never spins behind cake) */}
-      <group ref={forkRef} visible={false} position={[1.72, 0.34, 0.45]} rotation={[0.25, 0.18, 0.78]} scale={1.38}>
-        {/* Handle */}
+      {/* Sculpted Gold & Pastel Porcelain Dessert Fork */}
+      <group
+        ref={forkRef}
+        visible={false}
+        position={[1.38, 0.30, 0.45]}
+        rotation={[0.25, 0.18, 0.78]}
+        scale={1.12}
+      >
         <mesh position={[0.35, 0, 0]} castShadow rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.036, 0.046, 0.72, 16]} />
           <meshPhysicalMaterial color="#5ECAE7" roughness={0.22} clearcoat={0.8} />
         </mesh>
-        {/* Gold Neck */}
         <mesh position={[-0.12, 0, 0]} castShadow rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.024, 0.03, 0.28, 16]} />
           <meshStandardMaterial color="#DFB848" roughness={0.2} metalness={0.75} />
         </mesh>
-        {/* Fork Tines */}
         {[-0.04, 0, 0.04].map((zOff, idx) => (
           <mesh key={idx} position={[-0.36, 0, zOff]} castShadow>
             <boxGeometry args={[0.26, 0.018, 0.016]} />
@@ -1055,35 +944,48 @@ function PastryBalletStage({
         ))}
       </group>
 
-      {/* Chapter 04: Authentic Toyhouse (L) Signature Box */}
-      <group ref={boxGroupRef} visible={false} scale={0.86}>
+      {/* Chapter 04: Authentic Toyhouse (L) Signature Box with Pastel Interior */}
+      <group ref={boxGroupRef} visible={false} scale={0.72}>
         <mesh position={[0, -0.02, 0]} receiveShadow>
           <boxGeometry args={[1.95, 0.05, 1.95]} />
           <meshStandardMaterial color="#A8E8F7" roughness={0.68} />
         </mesh>
-        {/* Back, Left, Right Toyhouse Walls with Starry Artwork */}
         <mesh position={[0, 0.8, -0.96]} castShadow>
           <boxGeometry args={[1.95, 1.6, 0.04]} />
           <meshStandardMaterial color="#FFFDFB" roughness={0.68} />
+        </mesh>
+        <mesh position={[0, 0.8, -0.93]}>
+          <boxGeometry args={[1.90, 1.56, 0.015]} />
+          <meshStandardMaterial color="#EFB7E4" roughness={0.55} />
         </mesh>
         <mesh position={[-0.96, 0.8, 0]} castShadow>
           <boxGeometry args={[0.04, 1.6, 1.92]} />
           <meshStandardMaterial map={boxSideTex || undefined} roughness={0.68} />
         </mesh>
+        <mesh position={[-0.93, 0.8, 0]}>
+          <boxGeometry args={[0.015, 1.56, 1.88]} />
+          <meshStandardMaterial color="#A8E8F7" roughness={0.55} />
+        </mesh>
         <mesh position={[0.96, 0.8, 0]} castShadow>
           <boxGeometry args={[0.04, 1.6, 1.92]} />
           <meshStandardMaterial map={boxSideTex || undefined} roughness={0.68} />
         </mesh>
-        {/* Front Storefront Wall with Winking Window Eyes & Stars */}
+        <mesh position={[0.93, 0.8, 0]}>
+          <boxGeometry args={[0.015, 1.56, 1.88]} />
+          <meshStandardMaterial color="#A8E8F7" roughness={0.55} />
+        </mesh>
         <mesh position={[0, 0.8, 0.96]} castShadow>
           <boxGeometry args={[1.95, 1.6, 0.04]} />
           <meshStandardMaterial map={boxFrontTex || undefined} roughness={0.68} />
         </mesh>
-        {/* Articulated Hot Magenta #ED3995 Hinged Roof Lid (matte cardstock) */}
         <group ref={roofFlapRef} position={[0, 1.6, -0.96]}>
           <mesh position={[0, 0.03, 0.98]} castShadow>
             <boxGeometry args={[2.04, 0.05, 2.02]} />
             <meshStandardMaterial color="#ED3995" roughness={0.76} metalness={0.0} />
+          </mesh>
+          <mesh position={[0, -0.005, 0.98]}>
+            <boxGeometry args={[1.98, 0.02, 1.96]} />
+            <meshStandardMaterial color="#A8E8F7" roughness={0.6} />
           </mesh>
           <mesh position={[0, -0.18, 1.98]} castShadow>
             <boxGeometry args={[2.04, 0.42, 0.045]} />
@@ -1098,43 +1000,56 @@ function PastryBalletStage({
 export default function ToyhouseScrollytelling() {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef<number>(0);
+  const activeChapterRef = useRef<number>(1);
   const [activeChapter, setActiveChapter] = useState<number>(1);
   const [railVisible, setRailVisible] = useState<boolean>(true);
-  const [chapter1Weight, setChapter1Weight] = useState<number>(1);
-  const [selectedMascot, setSelectedMascot] = useState<string>("cat");
+  const [stageInView, setStageInView] = useState<boolean>(true);
+  const [selectedCollection, setSelectedCollection] = useState<string>("cat");
   const [candleLit, setCandleLit] = useState<boolean>(true);
   const [wishMessage, setWishMessage] = useState<string>("");
   const [wishGranted, setWishGranted] = useState<boolean>(false);
   const [micListening, setMicListening] = useState<boolean>(false);
   const [forkBiteActive, setForkBiteActive] = useState<boolean>(false);
   const [isDesktop, setIsDesktop] = useState<boolean>(false);
+  const [heroCakeReady, setHeroCakeReady] = useState<boolean>(false);
 
-  const activeMascotInfo = MASCOT_MODELS.find((m) => m.id === selectedMascot) || MASCOT_MODELS[0];
+  const activeCollection =
+    SIGNATURE_CAKE_COLLECTIONS.find((m) => m.id === selectedCollection) ||
+    SIGNATURE_CAKE_COLLECTIONS[0];
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const mq = window.matchMedia("(min-width: 1024px)");
-    const preloadDesktopModels = () => {
+    const preloadHeroModel = () => {
       useGLTF.preload("/models/v2/hero-signature-cake.glb");
-      useGLTF.preload("/models/v2/mascot-cat-y2k.glb");
-      useGLTF.preload("/models/v2/mascot-puppy-bow.glb");
-      useGLTF.preload("/models/v2/mascot-bunny-cream.glb");
-      useGLTF.preload("/models/v2/mascot-bear-blanket.glb");
-      useGLTF.preload("/models/v2/pastry-croissant-bow.glb");
-      useGLTF.preload("/models/v2/pastry-cinnamon-roll.glb");
-      useGLTF.preload("/models/v2/pastry-egg-tart.glb");
     };
     setIsDesktop(mq.matches);
-    if (mq.matches) preloadDesktopModels();
+    if (mq.matches) preloadHeroModel();
     const onChange = (e: MediaQueryListEvent) => {
       setIsDesktop(e.matches);
-      if (e.matches) preloadDesktopModels();
+      if (e.matches) preloadHeroModel();
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // GSAP ScrollTrigger Scrubbing (re-initializes cleanly once desktop sticky canvas mounts)
+  // Pause WebGL render loop completely when scrollytelling container is scrolled off-screen
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) {
+          setStageInView(entries[0].isIntersecting);
+        }
+      },
+      { rootMargin: "150px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // GSAP ScrollTrigger Scrubbing — zero continuous React state updates!
   useEffect(() => {
     if (!containerRef.current || !isDesktop) return;
 
@@ -1155,20 +1070,18 @@ export default function ToyhouseScrollytelling() {
           onUpdate: (self) => {
             const p = self.progress;
             scrollProgressRef.current = p;
-            const ch1 = 1 - THREE.MathUtils.smoothstep(p, 0.15, 0.25);
-            setChapter1Weight(ch1);
 
-            if (p < 0.25) setActiveChapter(1);
-            else if (p < 0.52) setActiveChapter(2);
-            else if (p < 0.77) setActiveChapter(3);
-            else setActiveChapter(4);
+            const nextChapter = p < 0.25 ? 1 : p < 0.52 ? 2 : p < 0.77 ? 3 : 4;
+            if (nextChapter !== activeChapterRef.current) {
+              activeChapterRef.current = nextChapter;
+              setActiveChapter(nextChapter);
+            }
           },
         });
       });
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
         scrollProgressRef.current = 0;
-        setChapter1Weight(1);
       });
     }, containerRef);
 
@@ -1237,7 +1150,7 @@ export default function ToyhouseScrollytelling() {
 
   return (
     <div ref={containerRef} className="relative bg-[#FFF9F5] text-[#544013]">
-      {/* Right-Edge Minimalist Architectural Chapter Rail (2XL only to keep 1440px 3D stage unobstructed) */}
+      {/* Right-Edge Minimalist Chapter Rail */}
       <aside
         aria-label="Điều hướng chương"
         className={`hidden 2xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-2.5 p-2.5 rounded-2xl bg-[#FFF9F5]/90 backdrop-blur-xs border border-[#544013]/10 transition-opacity duration-300 ${
@@ -1278,76 +1191,95 @@ export default function ToyhouseScrollytelling() {
         })}
       </aside>
 
-      {/* DESKTOP Persistent Sticky Spatial 3D Stage (mounted only on lg+ to avoid hidden WebGL on mobile) */}
+      {/* DESKTOP Persistent Sticky Spatial 3D Stage (Single Lightweight Hero GLB + Pauses Offscreen) */}
       {isDesktop && (
-      <div className="hidden lg:block sticky top-0 h-screen w-full pointer-events-none z-10 overflow-hidden">
-        <div className="w-[56%] h-full ml-auto pointer-events-auto">
-          <Canvas
-            shadows
-            dpr={[1, 1.75]}
-            camera={{ position: [0, 1.55, 6.1], fov: 36 }}
-            gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.92 }}
-          >
-            <ambientLight intensity={0.48} color="#FFF9F5" />
-            <directionalLight
-              position={[4, 7, 5]}
-              intensity={1.15}
-              color="#FFF8F0"
-              castShadow
-              shadow-mapSize-width={1024}
-              shadow-mapSize-height={1024}
+        <div className="hidden lg:block sticky top-0 h-screen w-full pointer-events-none z-10 overflow-hidden">
+          <div className="w-[54%] h-full ml-auto pointer-events-auto relative">
+            {/* Soft Warm Studio Halo behind the 3D Cake */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-16 rounded-full bg-[radial-gradient(circle_at_50%_48%,rgba(237,57,149,0.08),rgba(94,202,231,0.06)_45%,transparent_72%)] pointer-events-none"
             />
-            <directionalLight position={[-4, 3, -2]} intensity={0.45} color="#E188B7" />
-            <pointLight position={[0, 2.5, 2.5]} intensity={0.25} color="#5ECAE7" />
-
-            <Suspense
-              fallback={
-                <Html center>
-                  <div className="px-4 py-2 rounded-full bg-white/90 border border-[#ED3995]/20 text-[11px] font-bold text-[#544013] whitespace-nowrap">
-                    Đang bày bàn tiệc bánh 3D...
-                  </div>
-                </Html>
-              }
+            {/* Instant Warm Studio Fallback while GLB streams in (never blank!) */}
+            {!heroCakeReady && (
+              <div className="absolute inset-0 flex items-center justify-center p-14 pointer-events-none">
+                <div className="relative w-full max-w-[460px] aspect-square rounded-full overflow-hidden shadow-[0_24px_60px_rgba(84,64,19,0.12)] border border-[#544013]/10">
+                  <Image
+                    src="/assets/v2-studio/hero-signature-cake.png"
+                    alt="Bánh kem Wishes Signature Lambeth Cherry"
+                    fill
+                    priority
+                    sizes="460px"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+            )}
+            <Canvas
+              shadows
+              frameloop={stageInView ? "always" : "never"}
+              dpr={[1, 1.5]}
+              camera={{ position: [0, 1.45, 5.75], fov: 35 }}
+              gl={{
+                antialias: true,
+                alpha: true,
+                powerPreference: "high-performance",
+                toneMapping: THREE.ACESFilmicToneMapping,
+                toneMappingExposure: 0.94,
+              }}
             >
-              <Environment preset="studio" />
-              <AnimalPartyStage visibleWeight={chapter1Weight} selectedMascot={selectedMascot} />
-              <PastryBalletStage
+              <ambientLight intensity={0.52} color="#FFF9F5" />
+              <directionalLight
+                position={[4, 7, 5]}
+                intensity={1.15}
+                color="#FFF8F0"
+                castShadow
+                shadow-mapSize-width={512}
+                shadow-mapSize-height={512}
+              />
+              <directionalLight position={[-4, 3, -2]} intensity={0.45} color="#E188B7" />
+              <pointLight position={[0, 2.5, 2.5]} intensity={0.25} color="#5ECAE7" />
+
+              <StudioLightEnvironment />
+              <ContinuousBakeryStage
                 scrollProgressRef={scrollProgressRef}
                 candleLit={candleLit}
                 forkBiteActive={forkBiteActive}
+                onCakeReady={() => setHeroCakeReady(true)}
               />
               <ContactShadows
-                position={[0, -0.72, 0]}
-                opacity={0.24}
-                scale={8.5}
-                blur={2.4}
-                far={4}
+                frames={1}
+                resolution={256}
+                position={[0, -0.96, 0]}
+                opacity={0.22}
+                scale={6.5}
+                blur={2.2}
+                far={3.5}
                 color="#544013"
               />
-            </Suspense>
 
-            <OrbitControls
-              enableZoom={false}
-              enablePan={false}
-              minPolarAngle={Math.PI / 3.4}
-              maxPolarAngle={Math.PI / 2.05}
-            />
-          </Canvas>
+              <OrbitControls
+                enableZoom={false}
+                enablePan={false}
+                minPolarAngle={Math.PI / 3.4}
+                maxPolarAngle={Math.PI / 2.05}
+              />
+            </Canvas>
+          </div>
         </div>
-      </div>
       )}
 
       {/* Scrolling Editorial Narrative Overlay */}
       <div className={`relative z-20 pointer-events-none ${isDesktop ? "lg:-mt-[100vh]" : ""}`}>
         {/* ═══════════════════════════════════════════════════════════════
-            CHAPTER 01: WELCOME HOME — THE LITTLE TOY HOUSE & ANIMAL PARTY
+            CHAPTER 01: WELCOME HOME — THE LITTLE TOY HOUSE & SIGNATURE CAKES
            ═══════════════════════════════════════════════════════════════ */}
         <section
           id="story"
-          className="min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-28 sm:pt-32 lg:pt-36 pb-24 lg:pb-20 flex flex-col justify-center"
+          className="min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-24 sm:pt-28 lg:pt-28 pb-12 flex flex-col justify-center"
         >
-          <div className="max-w-xl pointer-events-auto" data-chapter-reveal>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#ED3995]/20 shadow-xs mb-5">
+          <div className="max-w-xl pointer-events-auto">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#ED3995]/20 shadow-xs mb-3.5">
               <WishesHouseStarIcon size={15} className="text-[#ED3995]" />
               <span className="text-[10.5px] font-black uppercase tracking-[0.18em] text-[#544013]">
                 01 • THE LITTLE TOY HOUSE
@@ -1357,88 +1289,104 @@ export default function ToyhouseScrollytelling() {
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-black text-[#544013] font-display leading-[1.06] tracking-tight">
+            <h1 className="text-4xl sm:text-5xl lg:text-[50px] font-black text-[#544013] font-display leading-[1.06] tracking-tight">
               Ngôi Nhà Nhỏ
               <span className="block text-[#ED3995] font-serif-swash font-normal mt-1">
                 Nơi Điều Ước Hóa Vị Ngọt.
               </span>
             </h1>
 
-            <p className="mt-4 text-sm sm:text-base text-[#544013]/80 leading-relaxed max-w-lg font-sans">
-              Chào mừng bạn bước vào <strong>WISHES</strong> — tiệm bánh ngọt thủ công bơ Pháp Échiré kết hợp nghệ thuật điêu khắc bánh sinh nhật. Bốn nhân vật <strong>Animal Party</strong> là 4 chủ tiệc đại diện cho 4 dòng bánh tạo hình biểu tượng trên bàn tiệc kẻ caro Gingham mỗi sớm.
+            <p className="mt-3 text-sm sm:text-[15px] text-[#544013]/80 leading-relaxed max-w-lg font-sans">
+              Tiệm bánh ngọt thủ công sử dụng 100% bơ Pháp Échiré AOP &amp; dâu tây Đà Lạt hái sớm. Mỗi chiếc bánh tại <strong>WISHES</strong> được điêu khắc tinh xảo như một món quà nghệ thuật ấm áp để trao gửi lời chúc trọn vẹn.
             </p>
 
-            {/* Mobile/Tablet Rich Storefront + Animal Party Visual (never blank on < lg) */}
-            <div className="lg:hidden mt-6 grid grid-cols-2 gap-3">
-              <div className="relative aspect-square rounded-3xl overflow-hidden border border-[#544013]/10 bg-white shadow-sm">
+            {/* Warm Bakery Storefront Editorial Frame (Visible across Desktop, Tablet & Mobile) */}
+            <div className="mt-4 rounded-3xl bg-white border border-[#544013]/10 p-2.5 shadow-xs flex flex-col sm:flex-row items-center gap-3.5">
+              <div className="relative w-full sm:w-36 aspect-[16/10] sm:aspect-square rounded-2xl overflow-hidden shrink-0 bg-[#FFF3E8]">
                 <Image
                   src="/assets/v2-studio/toyhouse-storefront.png"
-                  alt="Tiệm bánh Wishes Ngôi Nhà Nhỏ Thảo Điền"
+                  alt="Tiệm bánh Wishes Ngôi Nhà Nhỏ tại 28 Thảo Điền"
                   fill
                   priority
-                  sizes="(max-width: 1024px) 48vw, 320px"
+                  fetchPriority="high"
+                  sizes="(max-width: 640px) 92vw, 144px"
                   className="object-cover"
                 />
               </div>
-              <div className="relative aspect-square rounded-3xl overflow-hidden border border-[#544013]/10 bg-white shadow-sm">
-                <Image
-                  src="/assets/v2-studio/animal-party-table.png"
-                  alt="Bàn tiệc bánh ngọt Animal Party trên khăn caro Gingham"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 48vw, 320px"
-                  className="object-cover"
-                />
+              <div className="min-w-0 flex-1 px-1">
+                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#ED3995]">
+                  NƯỚNG TƯƠI MỖI SÁNG • KHÔNG CHẤT BẢO QUẢN
+                </p>
+                <p className="text-sm font-black text-[#544013] font-display mt-0.5">
+                  Ghé Ngôi Nhà Hồng Tại Thảo Điền
+                </p>
+                <p className="text-xs text-[#544013]/75 leading-relaxed mt-0.5">
+                  Thưởng thức bánh ngọt nóng hổi trong hộp quà Ngôi Nhà Đồ Chơi hoặc tự phối 3D chiếc bánh kỷ niệm theo ý thích.
+                </p>
               </div>
             </div>
 
-            {/* Interactive Animal Party Story Selector */}
-            <div className="mt-6">
-              <p className="text-[10.5px] font-black uppercase tracking-[0.16em] text-[#544013]/60 mb-2.5">
-                CHẠM CHỌN CHỦ TIỆC ĐỂ XEM MẪU BÁNH TẠO HÌNH TƯƠNG ỨNG
+            {/* 4 Signature Sculpted Cake Showcase (Real Cake Photography — Zero Cartoon Mascots) */}
+            <div className="mt-4">
+              <p className="text-[10.5px] font-black uppercase tracking-[0.16em] text-[#544013]/60 mb-2">
+                4 DÒNG BÁNH TẠO HÌNH BIỂU TƯỢNG ĐƯỢC YÊU THÍCH NHẤT
               </p>
-              <div className="flex flex-wrap gap-2">
-                {MASCOT_MODELS.map((m) => {
-                  const active = selectedMascot === m.id;
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {SIGNATURE_CAKE_COLLECTIONS.map((m) => {
+                  const active = selectedCollection === m.id;
                   return (
                     <button
                       key={m.id}
                       type="button"
-                      onClick={() => setSelectedMascot(m.id)}
-                      className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 border ${
+                      onClick={() => setSelectedCollection(m.id)}
+                      className={`p-1.5 rounded-2xl text-left transition-colors border flex flex-col gap-1 ${
                         active
-                          ? "bg-[#544013] text-[#FFF9F5] border-[#544013] shadow-sm"
-                          : "bg-white/95 text-[#544013]/85 border-[#544013]/15 hover:border-[#ED3995]"
+                          ? "bg-white border-[#ED3995] shadow-[0_6px_18px_rgba(237,57,149,0.14)]"
+                          : "bg-white/80 border-[#544013]/10 hover:border-[#ED3995]/50"
                       }`}
                     >
-                      <span
-                        className="w-2 h-2 rounded-full shrink-0"
-                        style={{ backgroundColor: m.color }}
-                      />
-                      <span>{m.name}</span>
+                      <div className="relative w-full aspect-[4/3] sm:aspect-square rounded-xl overflow-hidden bg-[#FFF3E8]">
+                        <img
+                          src={m.image}
+                          alt={m.cakeTitle}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <span className="text-[11px] font-black text-[#544013] truncate px-0.5">
+                        {m.name}
+                      </span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Active Character Bakery Story Strip */}
-              <div className="mt-3 p-3.5 rounded-2xl bg-white/95 border border-[#544013]/10 flex items-center justify-between gap-3">
+              {/* Active Signature Cake Story Strip */}
+              <div className="mt-2.5 p-3 rounded-2xl bg-white border border-[#544013]/10 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-black text-[#ED3995]">{activeMascotInfo.cakeTitle}</p>
-                  <p className="text-xs text-[#544013]/75 mt-0.5 leading-snug">{activeMascotInfo.story}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs font-black text-[#ED3995] truncate">
+                      {activeCollection.cakeTitle}
+                    </p>
+                    <span className="text-[10px] font-mono font-bold text-[#544013]/65 shrink-0">
+                      {activeCollection.price}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#544013]/75 mt-0.5 leading-snug line-clamp-1">
+                    {activeCollection.story}
+                  </p>
                 </div>
                 <Link
-                  href={`/cake-lab/?preset=${encodeURIComponent(activeMascotInfo.presetId)}`}
+                  href={`/cake-lab/?preset=${encodeURIComponent(activeCollection.presetId)}`}
                   prefetch={false}
-                  className="shrink-0 px-3 py-1.5 rounded-full bg-[#FFF9F5] hover:bg-[#ED3995] text-[#544013] hover:text-white border border-[#544013]/15 text-[11px] font-bold transition-colors"
+                  className="shrink-0 px-3.5 py-2 rounded-full bg-[#FFF9F5] hover:bg-[#ED3995] text-[#544013] hover:text-white border border-[#544013]/15 text-[11px] font-bold transition-colors"
                 >
-                  Xem Bánh 3D
+                  Tùy Biến 3D
                 </Link>
               </div>
             </div>
 
-            {/* Clean Editorial Primary Actions */}
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            {/* Primary Editorial Actions */}
+            <div className="mt-5 flex flex-wrap items-center gap-3.5">
               <a
                 href="#menu"
                 className="px-6 py-3.5 rounded-full bg-[#ED3995] hover:bg-[#d62880] text-white text-xs sm:text-sm font-black inline-flex items-center gap-2 shadow-[0_10px_28px_rgba(237,57,149,0.28)] transition-all hover:-translate-y-0.5"
@@ -1457,29 +1405,6 @@ export default function ToyhouseScrollytelling() {
                 <span>Tự Thiết Kế Bánh 3D</span>
               </Link>
             </div>
-
-            {/* Boutique Storefront Miniature Anchor */}
-            <div className="hidden lg:flex mt-8 items-center gap-4 p-3 rounded-2xl bg-white/90 border border-[#544013]/10 max-w-md shadow-xs">
-              <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-[#544013]/10">
-                <Image
-                  src="/assets/v2-studio/toyhouse-storefront.png"
-                  alt="Wishes Toyhouse Patisserie Storefront"
-                  fill
-                  priority
-                  fetchPriority="high"
-                  sizes="64px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#ED3995]">
-                  BÚT TÍCH THỦ CÔNG • NƯỚNG TƯƠI MỖI SÁNG
-                </p>
-                <p className="text-xs font-bold text-[#544013] leading-snug mt-0.5">
-                  Cuộn nhẹ xuống để thắp nến điều ước &amp; khám phá cấu trúc 5 tầng bánh bơ Pháp.
-                </p>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -1488,116 +1413,116 @@ export default function ToyhouseScrollytelling() {
            ═══════════════════════════════════════════════════════════════ */}
         <section
           id="wish"
-          className="scroll-mt-24 min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-28 pb-16 lg:py-24 flex flex-col justify-center relative"
+          className="scroll-mt-24 min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-24 pb-16 lg:py-24 flex flex-col justify-center relative"
         >
           <div className="grid grid-cols-1 md:grid-cols-12 lg:block gap-8 items-center">
-          {/* Mobile/Tablet Hero Cake Visual */}
-          <div className="lg:hidden md:col-span-5 md:order-2 pointer-events-auto">
-            <div className="relative max-w-md mx-auto aspect-square rounded-3xl overflow-hidden border border-[#544013]/10 bg-white shadow-sm">
-              <Image
-                src="/assets/v2-studio/hero-signature-cake.png"
-                alt="Bánh kem Wishes Signature Lambeth Cherry"
-                fill
-                sizes="(max-width: 1024px) 92vw, 440px"
-                className="object-cover"
-              />
-              <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 border border-[#ED3995]/25 text-[10px] font-black uppercase tracking-wider text-[#ED3995] flex items-center gap-1.5">
-                <WishesCandleIcon size={13} accentColor={candleLit ? "#FAF076" : "#E5E7EB"} />
-                <span>{candleLit ? "Ngọn nến đang thắp sáng" : "Đã gửi điều ước"}</span>
+            {/* Mobile/Tablet Hero Cake Visual */}
+            <div className="lg:hidden md:col-span-5 md:order-2 pointer-events-auto">
+              <div className="relative max-w-md mx-auto aspect-square rounded-3xl overflow-hidden border border-[#544013]/10 bg-white shadow-sm">
+                <Image
+                  src="/assets/v2-studio/hero-signature-cake.png"
+                  alt="Bánh kem Wishes Signature Lambeth Cherry"
+                  fill
+                  sizes="(max-width: 1024px) 92vw, 440px"
+                  className="object-cover"
+                />
+                <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 border border-[#ED3995]/25 text-[10px] font-black uppercase tracking-wider text-[#ED3995] flex items-center gap-1.5">
+                  <WishesCandleIcon size={13} accentColor={candleLit ? "#FAF076" : "#E5E7EB"} />
+                  <span>{candleLit ? "Ngọn nến đang thắp sáng" : "Đã gửi điều ước"}</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div
-            aria-hidden="true"
-            className="hidden lg:block absolute left-8 top-1/2 -translate-y-1/2 text-[120px] xl:text-[152px] font-black font-display leading-[0.86] tracking-tighter text-[#ED3995]/[0.055] select-none pointer-events-none"
-          >
-            MAKE A
-            <br />
-            WISH.
-          </div>
-
-          <div className="max-w-lg md:col-span-7 md:order-1 pointer-events-auto relative z-10" data-chapter-reveal>
-            <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-[#ED3995] mb-3">
-              <WishesCandleIcon size={16} className="text-[#ED3995]" />
-              <span>02 • NGHI THỨC ĐIỀU ƯỚC</span>
+            <div
+              aria-hidden="true"
+              className="hidden lg:block absolute left-8 top-1/2 -translate-y-1/2 text-[120px] xl:text-[152px] font-black font-display leading-[0.86] tracking-tighter text-[#ED3995]/[0.055] select-none pointer-events-none"
+            >
+              MAKE A
+              <br />
+              WISH.
             </div>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#544013] font-display leading-[1.1]">
-              Mỗi Chiếc Bánh Là Một Lời Chúc Được Thắp Sáng.
-            </h2>
+            <div className="max-w-lg md:col-span-7 md:order-1 pointer-events-auto relative z-10">
+              <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-[#ED3995] mb-3">
+                <WishesCandleIcon size={16} className="text-[#ED3995]" />
+                <span>02 • NGHI THỨC ĐIỀU ƯỚC</span>
+              </div>
 
-            <p className="mt-4 text-sm sm:text-base text-[#544013]/75 leading-relaxed font-sans">
-              Trước khi cắt bánh, hãy gửi một điều ước nhỏ. Bạn có thể nhập lời ước nguyện và chạm thổi tắt ngọn nến 3D — hoặc thổi nhẹ trực tiếp vào micro để pháo giấy ngôi sao bung nở.
-            </p>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#544013] font-display leading-[1.1]">
+                Mỗi Chiếc Bánh Là Một Lời Chúc Được Thắp Sáng.
+              </h2>
 
-            <div className="mt-6 space-y-3">
-              <input
-                type="text"
-                maxLength={60}
-                value={wishMessage}
-                onChange={(e) => setWishMessage(e.target.value)}
-                placeholder="Nhập điều ước của bạn hôm nay..."
-                className="w-full px-4 py-3 rounded-2xl bg-white border border-[#544013]/15 text-xs sm:text-sm font-bold text-[#544013] placeholder:text-[#544013]/40 focus:border-[#ED3995] focus:outline-none"
-              />
+              <p className="mt-4 text-sm sm:text-base text-[#544013]/75 leading-relaxed font-sans">
+                Trước khi cắt bánh, hãy gửi một điều ước nhỏ. Bạn có thể nhập lời ước nguyện và chạm thổi tắt ngọn nến 3D — hoặc thổi nhẹ trực tiếp vào micro để pháo giấy ngôi sao bung nở.
+              </p>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                {candleLit ? (
-                  <>
+              <div className="mt-6 space-y-3">
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={wishMessage}
+                  onChange={(e) => setWishMessage(e.target.value)}
+                  placeholder="Nhập điều ước của bạn hôm nay..."
+                  className="w-full px-4 py-3 rounded-2xl bg-white border border-[#544013]/15 text-xs sm:text-sm font-bold text-[#544013] placeholder:text-[#544013]/40 focus:border-[#ED3995] focus:outline-none"
+                />
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {candleLit ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={extinguishAndGrantWish}
+                        className="px-5 py-3 rounded-full bg-[#ED3995] hover:bg-[#d62880] text-white text-xs font-black inline-flex items-center gap-2 shadow-sm transition-all"
+                      >
+                        <WishesStarIcon size={14} className="text-[#FAF076]" />
+                        <span>Thổi Nến &amp; Gửi Điều Ước</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={startMicBlowListener}
+                        className="px-4 py-3 rounded-full bg-white border border-[#5ECAE7]/60 hover:bg-[#5ECAE7] text-[#544013] hover:text-white text-xs font-bold inline-flex items-center gap-1.5 transition-all"
+                      >
+                        <Mic className="w-3.5 h-3.5" />
+                        <span>{micListening ? "Đang lắng nghe hơi thổi..." : "Thổi qua Micro"}</span>
+                      </button>
+                    </>
+                  ) : (
                     <button
                       type="button"
-                      onClick={extinguishAndGrantWish}
-                      className="px-5 py-3 rounded-full bg-[#ED3995] hover:bg-[#d62880] text-white text-xs font-black inline-flex items-center gap-2 shadow-sm transition-all"
+                      onClick={() => {
+                        setCandleLit(true);
+                        setWishGranted(false);
+                      }}
+                      className="px-5 py-3 rounded-full bg-[#FAF076] text-[#544013] text-xs font-black inline-flex items-center gap-2 transition-all"
                     >
-                      <WishesStarIcon size={14} className="text-[#FAF076]" />
-                      <span>Thổi Nến &amp; Gửi Điều Ước</span>
+                      <WishesCandleIcon size={15} className="text-[#ED3995]" />
+                      <span>Thắp sáng lại ngọn nến 3D</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={startMicBlowListener}
-                      className="px-4 py-3 rounded-full bg-white border border-[#5ECAE7]/60 hover:bg-[#5ECAE7] text-[#544013] hover:text-white text-xs font-bold inline-flex items-center gap-1.5 transition-all"
-                    >
-                      <Mic className="w-3.5 h-3.5" />
-                      <span>{micListening ? "Đang lắng nghe hơi thổi..." : "Thổi qua Micro"}</span>
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCandleLit(true);
-                      setWishGranted(false);
-                    }}
-                    className="px-5 py-3 rounded-full bg-[#FAF076] text-[#544013] text-xs font-black inline-flex items-center gap-2 transition-all"
-                  >
-                    <WishesCandleIcon size={15} className="text-[#ED3995]" />
-                    <span>Thắp sáng lại ngọn nến 3D</span>
-                  </button>
+                  )}
+                </div>
+
+                {wishGranted && (
+                  <p className="text-xs font-bold text-[#ED3995] pt-1">
+                    Điều ước {wishMessage ? `“${wishMessage}”` : "ngọt ngào của bạn"} đã được cất giữ trong Ngôi Nhà Nhỏ Wishes!
+                  </p>
                 )}
               </div>
 
-              {wishGranted && (
-                <p className="text-xs font-bold text-[#ED3995] pt-1">
-                  Điều ước {wishMessage ? `“${wishMessage}”` : "ngọt ngào của bạn"} đã được cất giữ trong Ngôi Nhà Nhỏ Wishes!
-                </p>
-              )}
-            </div>
-
-            <div className="mt-8 pt-6 border-t border-[#544013]/10 grid grid-cols-3 gap-4">
-              <div>
-                <span className="text-[10px] font-mono font-bold text-[#ED3995] block">01 / FRUIT</span>
-                <span className="text-xs font-bold text-[#544013] mt-0.5 block">Dâu Đà Lạt Hái Sớm</span>
-              </div>
-              <div>
-                <span className="text-[10px] font-mono font-bold text-[#5ECAE7] block">02 / BUTTER</span>
-                <span className="text-xs font-bold text-[#544013] mt-0.5 block">Bơ Pháp Échiré AOP</span>
-              </div>
-              <div>
-                <span className="text-[10px] font-mono font-bold text-[#8FA312] block">03 / VANILLA</span>
-                <span className="text-xs font-bold text-[#544013] mt-0.5 block">Vani Quả Madagascar</span>
+              <div className="mt-8 pt-6 border-t border-[#544013]/10 grid grid-cols-3 gap-4">
+                <div>
+                  <span className="text-[10px] font-mono font-bold text-[#ED3995] block">01 / FRUIT</span>
+                  <span className="text-xs font-bold text-[#544013] mt-0.5 block">Dâu Đà Lạt Hái Sớm</span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono font-bold text-[#5ECAE7] block">02 / BUTTER</span>
+                  <span className="text-xs font-bold text-[#544013] mt-0.5 block">Bơ Pháp Échiré AOP</span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono font-bold text-[#8FA312] block">03 / VANILLA</span>
+                  <span className="text-xs font-bold text-[#544013] mt-0.5 block">Vani Quả Madagascar</span>
+                </div>
               </div>
             </div>
-          </div>
           </div>
         </section>
 
@@ -1606,115 +1531,115 @@ export default function ToyhouseScrollytelling() {
            ═══════════════════════════════════════════════════════════════ */}
         <section
           id="ballet"
-          className="scroll-mt-24 min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-28 pb-16 lg:py-24 flex flex-col justify-center relative"
+          className="scroll-mt-24 min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-24 pb-16 lg:py-24 flex flex-col justify-center relative"
         >
           <div className="grid grid-cols-1 md:grid-cols-12 lg:block gap-8 items-center">
-          {/* Mobile/Tablet Ingredient Ballet Visual */}
-          <div className="lg:hidden md:col-span-5 md:order-2 pointer-events-auto">
-            <div className="relative max-w-md mx-auto aspect-square rounded-3xl overflow-hidden border border-[#544013]/10 bg-white shadow-sm">
-              <Image
-                src="/assets/v2-studio/ingredient-ballet-anatomy.png"
-                alt="Giải phẫu 5 tầng bánh kem Wishes"
-                fill
-                sizes="(max-width: 1024px) 92vw, 440px"
-                className="object-cover"
-              />
-            </div>
-          </div>
-
-          <div className="max-w-lg md:col-span-7 md:order-1 pointer-events-auto relative z-10" data-chapter-reveal>
-            <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-[#5ECAE7] mb-3">
-              <WishesCherryIcon size={16} className="text-[#ED3995]" />
-              <span>03 • THE INGREDIENT BALLET</span>
+            {/* Mobile/Tablet Ingredient Ballet Visual */}
+            <div className="lg:hidden md:col-span-5 md:order-2 pointer-events-auto">
+              <div className="relative max-w-md mx-auto aspect-square rounded-3xl overflow-hidden border border-[#544013]/10 bg-white shadow-sm">
+                <Image
+                  src="/assets/v2-studio/ingredient-ballet-anatomy.png"
+                  alt="Giải phẫu 5 tầng bánh kem Wishes"
+                  fill
+                  sizes="(max-width: 1024px) 92vw, 440px"
+                  className="object-cover"
+                />
+              </div>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#544013] font-display leading-[1.1]">
-              Cứ Ăn Đi, Đừng Ngại Làm Hỏng Nó.
-            </h2>
+            <div className="max-w-lg md:col-span-7 md:order-1 pointer-events-auto relative z-10">
+              <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-[#5ECAE7] mb-3">
+                <WishesCherryIcon size={16} className="text-[#ED3995]" />
+                <span>03 • THE INGREDIENT BALLET</span>
+              </div>
 
-            <p className="mt-4 text-sm sm:text-base text-[#544013]/75 leading-relaxed font-sans">
-              Một chiếc bánh đẹp đến mấy cũng chỉ trọn vẹn sứ mệnh khi được chạm nĩa sẻ chia. Khi bạn cuộn trang, 5 tầng nguyên liệu tách mở giữa không trung để lộ tỷ lệ chuẩn xác tới từng milimet của xưởng bánh Pháp.
-            </p>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#544013] font-display leading-[1.1]">
+                Cứ Ăn Đi, Đừng Ngại Làm Hỏng Nó.
+              </h2>
 
-            <div className="mt-7 space-y-3.5">
-              {[
-                {
-                  code: "L5 • CROWN",
-                  title: "Ren Sò Wilton #21 & Cherry Ruby Đọng Sương",
-                  spec: "15mm • Kem bơ đánh bông lạnh",
-                  accent: "#ED3995",
-                },
-                {
-                  code: "L4 • CHANTILLY",
-                  title: "Mascarpone Ý & Kem Tươi 38% Béo Nguyên Bản",
-                  spec: "25mm • Tan ngay ở 37°C",
-                  accent: "#5ECAE7",
-                },
-                {
-                  code: "L3 • COMPOTE",
-                  title: "Mứt Dâu Tây Đà Lạt Nấu Chậm Đường Phèn",
-                  spec: "12mm • Cân bằng vị chua thanh pH 3.4",
-                  accent: "#D91E5B",
-                },
-                {
-                  code: "L2 • GÉNOISE",
-                  title: "Cốt Bông Lan Vani Madagascar Nướng 165°C",
-                  spec: "35mm • Đàn hồi mềm mọng như mây",
-                  accent: "#C59B27",
-                },
-                {
-                  code: "L1 • CRUNCH",
-                  title: "Đế Bánh Quy Bơ Nâu & Hạnh Nhân Feuilletine",
-                  spec: "10mm • Giòn rụm tương phản xúc giác",
-                  accent: "#544013",
-                },
-              ].map((layer) => (
-                <div key={layer.code} className="flex items-center gap-3 group">
-                  <span
-                    className="font-mono text-[10px] font-black w-28 shrink-0"
-                    style={{ color: layer.accent }}
-                  >
-                    {layer.code}
-                  </span>
-                  <svg className="w-10 h-3 shrink-0 overflow-visible" aria-hidden="true">
-                    <line
-                      x1="0"
-                      y1="6"
-                      x2="36"
-                      y2="6"
-                      stroke="#544013"
-                      strokeOpacity="0.28"
-                      strokeWidth="1"
-                    />
-                    <circle cx="37" cy="6" r="2" fill={layer.accent} />
-                  </svg>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#544013] leading-snug">{layer.title}</p>
-                    <p className="text-[10.5px] text-[#544013]/60">{layer.spec}</p>
+              <p className="mt-4 text-sm sm:text-base text-[#544013]/75 leading-relaxed font-sans">
+                Một chiếc bánh đẹp đến mấy cũng chỉ trọn vẹn sứ mệnh khi được chạm nĩa sẻ chia. Khi bạn cuộn trang, 5 tầng nguyên liệu tách mở giữa không trung để lộ tỷ lệ chuẩn xác tới từng milimet của xưởng bánh Pháp.
+              </p>
+
+              <div className="mt-7 space-y-3.5">
+                {[
+                  {
+                    code: "L5 • CROWN",
+                    title: "Ren Sò Wilton #21 & Cherry Ruby Đọng Sương",
+                    spec: "15mm • Kem bơ đánh bông lạnh",
+                    accent: "#ED3995",
+                  },
+                  {
+                    code: "L4 • CHANTILLY",
+                    title: "Mascarpone Ý & Kem Tươi 38% Béo Nguyên Bản",
+                    spec: "25mm • Tan ngay ở 37°C",
+                    accent: "#5ECAE7",
+                  },
+                  {
+                    code: "L3 • COMPOTE",
+                    title: "Mứt Dâu Tây Đà Lạt Nấu Chậm Đường Phèn",
+                    spec: "12mm • Cân bằng vị chua thanh pH 3.4",
+                    accent: "#D91E5B",
+                  },
+                  {
+                    code: "L2 • GÉNOISE",
+                    title: "Cốt Bông Lan Vani Madagascar Nướng 165°C",
+                    spec: "35mm • Đàn hồi mềm mọng như mây",
+                    accent: "#C59B27",
+                  },
+                  {
+                    code: "L1 • CRUNCH",
+                    title: "Đế Bánh Quy Bơ Nâu & Hạnh Nhân Feuilletine",
+                    spec: "10mm • Giòn rụm tương phản xúc giác",
+                    accent: "#544013",
+                  },
+                ].map((layer) => (
+                  <div key={layer.code} className="flex items-center gap-3 group">
+                    <span
+                      className="font-mono text-[10px] font-black w-28 shrink-0"
+                      style={{ color: layer.accent }}
+                    >
+                      {layer.code}
+                    </span>
+                    <svg className="w-10 h-3 shrink-0 overflow-visible" aria-hidden="true">
+                      <line
+                        x1="0"
+                        y1="6"
+                        x2="36"
+                        y2="6"
+                        stroke="#544013"
+                        strokeOpacity="0.28"
+                        strokeWidth="1"
+                      />
+                      <circle cx="37" cy="6" r="2" fill={layer.accent} />
+                    </svg>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#544013] leading-snug">{layer.title}</p>
+                      <p className="text-[10.5px] text-[#544013]/60">{layer.spec}</p>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
 
-            <div className="mt-7">
-              <button
-                type="button"
-                onClick={() => setForkBiteActive((v) => !v)}
-                className={`px-5 py-3 rounded-full text-xs font-black inline-flex items-center gap-2 transition-all border ${
-                  forkBiteActive
-                    ? "bg-[#544013] text-[#FFF9F5] border-[#544013]"
-                    : "bg-white text-[#544013] border-[#544013]/20 hover:border-[#ED3995] hover:text-[#ED3995]"
-                }`}
-              >
-                <WishesForkIcon size={15} />
-                <span>
-                  {forkBiteActive
-                    ? "Rút nĩa ra xem lại cấu trúc 5 tầng"
-                    : "Chạm Nĩa Pastel Thử Lớp Kem Bơ 3D"}
-                </span>
-              </button>
+              <div className="mt-7">
+                <button
+                  type="button"
+                  onClick={() => setForkBiteActive((v) => !v)}
+                  className={`px-5 py-3 rounded-full text-xs font-black inline-flex items-center gap-2 transition-all border ${
+                    forkBiteActive
+                      ? "bg-[#544013] text-[#FFF9F5] border-[#544013]"
+                      : "bg-white text-[#544013] border-[#544013]/20 hover:border-[#ED3995] hover:text-[#ED3995]"
+                  }`}
+                >
+                  <WishesForkIcon size={15} />
+                  <span>
+                    {forkBiteActive
+                      ? "Rút nĩa ra xem lại cấu trúc 5 tầng"
+                      : "Chạm Nĩa Pastel Thử Lớp Kem Bơ 3D"}
+                  </span>
+                </button>
+              </div>
             </div>
-          </div>
           </div>
         </section>
 
@@ -1723,88 +1648,109 @@ export default function ToyhouseScrollytelling() {
            ═══════════════════════════════════════════════════════════════ */}
         <section
           id="unbox"
-          className="scroll-mt-24 min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-28 pb-16 lg:py-24 flex flex-col justify-center"
+          className="scroll-mt-24 min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-24 pb-16 lg:py-24 flex flex-col justify-center"
         >
           <div className="grid grid-cols-1 md:grid-cols-12 lg:block gap-8 items-center">
-          {/* Mobile/Tablet Toyhouse Packaging Hero Visual */}
-          <div className="lg:hidden md:col-span-5 md:order-2 pointer-events-auto">
-            <div className="relative max-w-md mx-auto aspect-square rounded-3xl overflow-hidden border border-[#544013]/10 bg-white shadow-sm">
-              <Image
-                src="/assets/v2-studio/toyhouse-packaging-hero.png"
-                alt="Hộp bánh Ngôi Nhà Nhỏ Wishes và bộ quà tặng"
-                fill
-                sizes="(max-width: 1024px) 92vw, 440px"
-                className="object-cover"
-              />
-            </div>
-          </div>
-
-          <div className="max-w-xl md:col-span-7 md:order-1 pointer-events-auto" data-chapter-reveal>
-            <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-[#ED3995] mb-3">
-              <WishesHouseBoxIcon size={16} className="text-[#ED3995]" />
-              <span>04 • TAKE THE WISH HOME</span>
+            {/* Mobile/Tablet Toyhouse Packaging Hero Visual */}
+            <div className="lg:hidden md:col-span-5 md:order-2 pointer-events-auto">
+              <div className="relative max-w-md mx-auto aspect-square rounded-3xl overflow-hidden border border-[#544013]/10 bg-white shadow-sm">
+                <Image
+                  src="/assets/v2-studio/toyhouse-packaging-hero.png"
+                  alt="Hộp bánh Ngôi Nhà Nhỏ Wishes và bộ quà tặng"
+                  fill
+                  sizes="(max-width: 1024px) 92vw, 440px"
+                  className="object-cover"
+                />
+              </div>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#544013] font-display leading-[1.1]">
-              Gói Trọn Điều Ước Trong Ngôi Nhà Nhỏ Mang Về.
-            </h2>
+            <div className="max-w-xl md:col-span-7 md:order-1 pointer-events-auto">
+              <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-[#ED3995] mb-3">
+                <WishesHouseBoxIcon size={16} className="text-[#ED3995]" />
+                <span>04 • TAKE THE WISH HOME</span>
+              </div>
 
-            <p className="mt-4 text-sm sm:text-base text-[#544013]/75 leading-relaxed font-sans">
-              Chiếc bánh lướt nhẹ vào hộp <strong>Ngôi Nhà Size (L)</strong> với mái ngói hồng <code>#ED3995</code>, ô cửa sổ mắt nháy tinh nghịch và 5 món quà lưu niệm thủ công (khăn trải bàn Gingham, muỗng linh thú, nến sao, dĩa sứ &amp; brochure gấp zíc-zắc).
-            </p>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#544013] font-display leading-[1.1]">
+                Gói Trọn Điều Ước Trong Ngôi Nhà Nhỏ Mang Về.
+              </h2>
 
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Link
-                href="/cake-lab"
-                prefetch={false}
-                className="group p-5 rounded-3xl bg-white border border-[#544013]/12 hover:border-[#ED3995] transition-all shadow-xs hover:shadow-md flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-[#ED3995] mb-3">
-                    <WishesCakeIcon size={22} />
-                    <span className="text-[10px] font-black uppercase tracking-wider text-[#ED3995]/80">
-                      Tùy Biến 3D
-                    </span>
-                  </div>
-                  <h3 className="text-base font-black text-[#544013] font-display group-hover:text-[#ED3995] transition-colors">
-                    Xưởng Tạo Bánh 3D
-                  </h3>
-                  <p className="mt-1 text-xs text-[#544013]/70 leading-relaxed">
-                    Tùy biến cốt bánh, đui kem Lambeth, viết chữ tay &amp; xuất bản vẽ kỹ thuật 1:1 cho thợ bánh.
+              <p className="mt-4 text-sm sm:text-base text-[#544013]/75 leading-relaxed font-sans">
+                Chiếc bánh lướt nhẹ vào chiếc <strong>Hộp Ngôi Nhà Độc Bản</strong> với mái ngói hồng đặc trưng, ô cửa sổ mắt nháy tinh nghịch cùng 5 món quà lưu niệm thủ công (khăn trải bàn Gingham, muỗng linh thú, nến sao, dĩa sứ &amp; brochure gấp zíc-zắc).
+              </p>
+
+              {/* Editorial Packaging Preview Card (Always visible on Desktop too) */}
+              <div className="hidden lg:flex mt-6 items-center gap-4 p-3 rounded-2xl bg-white border border-[#544013]/10 shadow-xs">
+                <div className="relative w-24 h-20 rounded-xl overflow-hidden shrink-0 bg-[#FFF3E8]">
+                  <Image
+                    src="/assets/v2-studio/toyhouse-packaging-hero.png"
+                    alt="Hộp bánh Ngôi Nhà Nhỏ Wishes và bộ quà tặng"
+                    fill
+                    sizes="96px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-black uppercase tracking-wider text-[#ED3995]">
+                    TẶNG KÈM MỖI ĐƠN BÁNH SINH NHẬT
+                  </p>
+                  <p className="text-xs font-bold text-[#544013] mt-0.5 leading-snug">
+                    Trọn bộ 4 kích cỡ Hộp Ngôi Nhà (L, M, S, túi XS), túi xách trong suốt quai xanh &amp; 5 món quà tiệc ngọt.
                   </p>
                 </div>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-black text-[#ED3995]">
-                  <span>Mở Xưởng 3D</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </span>
-              </Link>
+              </div>
 
-              <Link
-                href="/packaging"
-                prefetch={false}
-                className="group p-5 rounded-3xl bg-white border border-[#544013]/12 hover:border-[#5ECAE7] transition-all shadow-xs hover:shadow-md flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-[#5ECAE7] mb-3">
-                    <WishesHouseBoxIcon size={22} />
-                    <span className="text-[10px] font-black uppercase tracking-wider text-[#544013]/60">
-                      Bao Bì &amp; Quà Tặng
-                    </span>
+              <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Link
+                  href="/cake-lab"
+                  prefetch={false}
+                  className="group p-5 rounded-3xl bg-white border border-[#544013]/12 hover:border-[#ED3995] transition-all shadow-xs hover:shadow-md flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between text-[#ED3995] mb-3">
+                      <WishesCakeIcon size={22} />
+                      <span className="text-[10px] font-black uppercase tracking-wider text-[#ED3995]/80">
+                        Tùy Biến 3D
+                      </span>
+                    </div>
+                    <h3 className="text-base font-black text-[#544013] font-display group-hover:text-[#ED3995] transition-colors">
+                      Xưởng Tạo Bánh 3D
+                    </h3>
+                    <p className="mt-1 text-xs text-[#544013]/70 leading-relaxed">
+                      Tùy biến cốt bánh, đui kem Lambeth, viết chữ tay &amp; xuất bản vẽ kỹ thuật 1:1 cho thợ bánh.
+                    </p>
                   </div>
-                  <h3 className="text-base font-black text-[#544013] font-display group-hover:text-[#5ECAE7] transition-colors">
-                    Thế Giới Bao Bì 3D
-                  </h3>
-                  <p className="mt-1 text-xs text-[#544013]/70 leading-relaxed">
-                    Mở hộp tương tác 360° trọn bộ Size L, M, S, túi XS, túi trong quai xanh cốm &amp; 5 quà tặng.
-                  </p>
-                </div>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-black text-[#544013] group-hover:text-[#5ECAE7] transition-colors">
-                  <span>Trải Nghiệm Mở Hộp</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </span>
-              </Link>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-black text-[#ED3995]">
+                    <span>Mở Xưởng 3D</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  </span>
+                </Link>
+
+                <Link
+                  href="/packaging"
+                  prefetch={false}
+                  className="group p-5 rounded-3xl bg-white border border-[#544013]/12 hover:border-[#5ECAE7] transition-all shadow-xs hover:shadow-md flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between text-[#5ECAE7] mb-3">
+                      <WishesHouseBoxIcon size={22} />
+                      <span className="text-[10px] font-black uppercase tracking-wider text-[#544013]/60">
+                        Hộp Quà 3D
+                      </span>
+                    </div>
+                    <h3 className="text-base font-black text-[#544013] font-display group-hover:text-[#5ECAE7] transition-colors">
+                      Hộp Nhà 3D &amp; Quà Tặng
+                    </h3>
+                    <p className="mt-1 text-xs text-[#544013]/70 leading-relaxed">
+                      Mở hộp tương tác 360° trọn bộ Size L, M, S, túi XS, túi trong quai xanh cốm &amp; 5 quà tặng.
+                    </p>
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-black text-[#544013] group-hover:text-[#5ECAE7] transition-colors">
+                    <span>Trải Nghiệm Mở Hộp</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  </span>
+                </Link>
+              </div>
             </div>
-          </div>
           </div>
         </section>
       </div>
