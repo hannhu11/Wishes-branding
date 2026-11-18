@@ -51,7 +51,7 @@ export function chaikinSmooth(points: DrawPoint[], iterations: number = 2): Draw
 /**
  * Simplifies a polyline by filtering out points that are too close to each other.
  */
-export function filterMinDistance(points: DrawPoint[], minDist: number = 3): DrawPoint[] {
+export function filterMinDistance(points: DrawPoint[], minDist: number = 0.008): DrawPoint[] {
   if (points.length <= 1) return points;
   const filtered: DrawPoint[] = [points[0]];
 

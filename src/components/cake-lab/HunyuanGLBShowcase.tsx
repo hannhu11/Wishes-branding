@@ -15,6 +15,7 @@ export interface HunyuanModelEntry {
   presetId: string;
   url: string;
   scaleSize: number;
+  rotationY?: number;
 }
 
 export const HUNYUAN_3D_MODELS: HunyuanModelEntry[] = [
@@ -43,6 +44,7 @@ export const HUNYUAN_3D_MODELS: HunyuanModelEntry[] = [
     presetId: "preset-cat-y2k",
     url: "/models/v2/mascot-cat-y2k.glb",
     scaleSize: 2.1,
+    rotationY: 0,
   },
   {
     id: "puppy-bow",
@@ -127,9 +129,11 @@ export const HUNYUAN_3D_MODELS: HunyuanModelEntry[] = [
 export default function HunyuanGLBShowcase({
   modelUrl,
   targetSize = 2.2,
+  rotationY = 0,
 }: {
   modelUrl: string;
   targetSize?: number;
+  rotationY?: number;
 }) {
   const { scene } = useGLTF(modelUrl);
 
@@ -173,7 +177,7 @@ export default function HunyuanGLBShowcase({
         <cylinderGeometry args={[0.78, 0.86, 0.06, 48]} />
         <meshPhysicalMaterial color="#F7EFE6" roughness={0.24} clearcoat={0.5} />
       </mesh>
-      <primitive object={normalized} />
+      <primitive object={normalized} rotation={[0, rotationY, 0]} />
     </group>
   );
 }

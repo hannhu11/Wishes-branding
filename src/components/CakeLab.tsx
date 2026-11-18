@@ -1137,6 +1137,9 @@ export default function CakeLab() {
                         targetSize={
                           HUNYUAN_3D_MODELS.find((m) => m.id === activeHunyuanModelId)?.scaleSize || 2.2
                         }
+                        rotationY={
+                          HUNYUAN_3D_MODELS.find((m) => m.id === activeHunyuanModelId)?.rotationY || 0
+                        }
                       />
                     </Suspense>
                   ) : (

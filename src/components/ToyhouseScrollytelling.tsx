@@ -19,6 +19,13 @@ import {
   WishesHouseStarIcon,
   WishesStarIcon,
 } from "@/components/icons/WishesIcons";
+import {
+  RealisticCherry,
+  createArtisanalCakeGeometry,
+  createCrumbBumpMap,
+  createFrostingBumpMap,
+  createLambethShellGeometry,
+} from "@/components/cake-lab/PastryGeometries";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -44,8 +51,8 @@ const MASCOT_MODELS = [
     presetId: "preset-puppy-bow",
     color: "#5ECAE7",
     url: "/models/v2/mascot-puppy-bow.glb",
-    pos: [-0.82, 0.02, -0.78] as [number, number, number],
-    rotY: 0.16,
+    pos: [-0.96, 0.02, -0.72] as [number, number, number],
+    rotY: 0.2,
   },
   {
     id: "bunny",
@@ -108,10 +115,17 @@ function NormalizedGLBMesh({
     return clone;
   }, [scene, targetSize]);
 
-  useFrame((_, delta) => {
-    if (groupRef.current && highlighted) {
-      groupRef.current.rotation.y += delta * 0.55;
-    }
+  useFrame((state) => {
+    if (!groupRef.current) return;
+    const baseRotY = rotation[1];
+    const targetY = highlighted
+      ? baseRotY + Math.sin(state.clock.elapsedTime * 2.1) * 0.22
+      : baseRotY;
+    groupRef.current.rotation.y = THREE.MathUtils.lerp(
+      groupRef.current.rotation.y,
+      targetY,
+      0.12
+    );
   });
 
   return (
@@ -452,6 +466,260 @@ function PastryBalletStage({
     return t;
   }, []);
 
+  // --- Chapter 03 Haute Patisserie Procedural Materials & Geometries ---
+  const frostingBumpMap = useMemo(() => createFrostingBumpMap(), []);
+  const crumbBumpMap = useMemo(() => createCrumbBumpMap(), []);
+
+  const layerGeoms = useMemo(() => {
+    const withPlanarCapUVs = (srcGeom: THREE.BufferGeometry) => {
+      const g = srcGeom.clone();
+      const pos = g.attributes.position;
+      const norm = g.attributes.normal;
+      const uv = g.attributes.uv;
+      if (pos && norm && uv) {
+        for (let i = 0; i < pos.count; i++) {
+          if (Math.abs(norm.getY(i)) > 0.65) {
+            uv.setXY(i, pos.getX(i) * 0.42 + 0.5, pos.getZ(i) * 0.42 + 0.5);
+          }
+        }
+        uv.needsUpdate = true;
+      }
+      return g;
+    };
+    return {
+      feuilletine: withPlanarCapUVs(createArtisanalCakeGeometry(1.24, 0.14, 0.032)),
+      sponge: withPlanarCapUVs(createArtisanalCakeGeometry(1.22, 0.26, 0.022)),
+      compote: withPlanarCapUVs(createArtisanalCakeGeometry(1.18, 0.14, 0.036)),
+      cream: withPlanarCapUVs(createArtisanalCakeGeometry(1.24, 0.22, 0.048)),
+      crownBase: withPlanarCapUVs(createArtisanalCakeGeometry(1.14, 0.16, 0.038)),
+      lambethShell: createLambethShellGeometry(0.068, 0.28),
+      innerShell: createLambethShellGeometry(0.044, 0.19),
+    };
+  }, []);
+
+  // L1 Almond Feuilletine Praline Texture + Crunch Bump Map
+  const { feuilletineTex, feuilletineBumpTex } = useMemo(() => {
+    if (typeof document === "undefined") {
+      return { feuilletineTex: null, feuilletineBumpTex: null };
+    }
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d")!;
+
+    const bc = document.createElement("canvas");
+    bc.width = 512;
+    bc.height = 512;
+    const bctx = bc.getContext("2d")!;
+
+    ctx.fillStyle = "#B3743A";
+    ctx.fillRect(0, 0, 512, 512);
+    bctx.fillStyle = "#707070";
+    bctx.fillRect(0, 0, 512, 512);
+
+    let seed = 4219;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+
+    const waferPalette = ["#D99E5B", "#C68344", "#8E5120", "#E7BC7C", "#A6652E"];
+    for (let i = 0; i < 1600; i++) {
+      const x = rand() * 512;
+      const y = rand() * 512;
+      const w = 4 + rand() * 14;
+      const h = 2 + rand() * 7;
+      const rot = rand() * Math.PI;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = waferPalette[Math.floor(rand() * waferPalette.length)];
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+      ctx.restore();
+
+      const bv = Math.floor(110 + rand() * 135);
+      bctx.save();
+      bctx.translate(x, y);
+      bctx.rotate(rot);
+      bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
+      bctx.fillRect(-w / 2, -h / 2, w, h);
+      bctx.restore();
+    }
+
+    // Toasted almond nibs
+    for (let i = 0; i < 220; i++) {
+      const x = rand() * 512;
+      const y = rand() * 512;
+      const r = 2 + rand() * 3.5;
+      ctx.fillStyle = rand() > 0.4 ? "#F1D4A7" : "#6B3A16";
+      ctx.beginPath();
+      ctx.ellipse(x, y, r * 1.4, r * 0.85, rand() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+
+      bctx.fillStyle = "#ECECEC";
+      bctx.beginPath();
+      bctx.arc(x, y, r, 0, Math.PI * 2);
+      bctx.fill();
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    tex.colorSpace = THREE.SRGBColorSpace;
+
+    const btex = new THREE.CanvasTexture(bc);
+    btex.wrapS = THREE.RepeatWrapping;
+    btex.wrapT = THREE.RepeatWrapping;
+    btex.repeat.set(2, 2);
+
+    return { feuilletineTex: tex, feuilletineBumpTex: btex };
+  }, []);
+
+  // L2 Madagascar Vanilla Bean Genoise Sponge Texture
+  const spongeTex = useMemo(() => {
+    if (typeof document === "undefined") return null;
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d")!;
+
+    ctx.fillStyle = "#F5DF9E";
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Subtle baked golden crust shading near UV top/bottom edges
+    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, "rgba(210, 145, 68, 0.36)");
+    grad.addColorStop(0.18, "rgba(245, 223, 158, 0)");
+    grad.addColorStop(0.82, "rgba(245, 223, 158, 0)");
+    grad.addColorStop(1, "rgba(205, 138, 60, 0.42)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+
+    let seed = 8821;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+
+    // Airy sponge pores
+    for (let i = 0; i < 950; i++) {
+      const x = rand() * 512;
+      const y = rand() * 512;
+      const r = 0.8 + rand() * 2.8;
+      ctx.fillStyle = rand() > 0.35 ? "rgba(182, 132, 62, 0.32)" : "rgba(255, 249, 226, 0.45)";
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Madagascar vanilla bean seeds
+    for (let i = 0; i < 320; i++) {
+      const x = rand() * 512;
+      const y = rand() * 512;
+      ctx.fillStyle = "rgba(62, 38, 16, 0.72)";
+      ctx.fillRect(x, y, 1.4, 1.4);
+    }
+
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2, 1);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+
+  // L3 Da Lat Strawberry Compote Bump Texture
+  const compoteBumpTex = useMemo(() => {
+    if (typeof document === "undefined") return null;
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#808080";
+    ctx.fillRect(0, 0, 256, 256);
+
+    let seed = 1337;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+
+    for (let i = 0; i < 140; i++) {
+      const x = rand() * 256;
+      const y = rand() * 256;
+      const r = 4 + rand() * 14;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, "rgba(240,240,240,0.65)");
+      g.addColorStop(1, "rgba(128,128,128,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2, 2);
+    return t;
+  }, []);
+
+  // Deterministic 3D detail placements for L1 crunch flakes, L3 strawberry chunks & L5 Lambeth piping
+  const anatomyDetails = useMemo(() => {
+    let seed = 9001;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+
+    const crunchNibs = Array.from({ length: 34 }, (_, i) => {
+      const ang = (i / 34) * Math.PI * 2 + rand() * 0.14;
+      const r = 0.25 + Math.sqrt(rand()) * 0.96;
+      return {
+        pos: [Math.cos(ang) * r, 0.068 + rand() * 0.014, Math.sin(ang) * r] as [number, number, number],
+        rot: [rand() * 0.6, rand() * Math.PI, rand() * 0.6] as [number, number, number],
+        scale: [0.055 + rand() * 0.04, 0.022 + rand() * 0.015, 0.04 + rand() * 0.03] as [number, number, number],
+        color: i % 3 === 0 ? "#E8C082" : i % 3 === 1 ? "#C98545" : "#9E5B24",
+      };
+    });
+
+    const strawberryChunks = Array.from({ length: 22 }, (_, i) => {
+      const ang = (i / 22) * Math.PI * 2 + rand() * 0.25;
+      const r = i < 6 ? 0.28 + rand() * 0.35 : 0.66 + rand() * 0.44;
+      return {
+        pos: [Math.cos(ang) * r, 0.055 + rand() * 0.022, Math.sin(ang) * r] as [number, number, number],
+        rot: [rand() * 0.7, rand() * Math.PI * 2, rand() * 0.7] as [number, number, number],
+        scale: [0.085 + rand() * 0.045, 0.055 + rand() * 0.025, 0.075 + rand() * 0.04] as [number, number, number],
+        color: i % 2 === 0 ? "#9E0B34" : "#DC1D52",
+      };
+    });
+
+    const makeShellRing = (count: number, radius: number, y: number) =>
+      Array.from({ length: count }, (_, i) => {
+        const a1 = (i / count) * Math.PI * 2;
+        const a2 = ((i + 1) / count) * Math.PI * 2;
+        const x = Math.cos(a1) * radius;
+        const z = Math.sin(a1) * radius;
+        const dx = Math.cos(a2) * radius - x;
+        const dz = Math.sin(a2) * radius - z;
+        return {
+          pos: [x, y, z] as [number, number, number],
+          rotY: Math.atan2(-dz, dx),
+        };
+      });
+
+    const outerLambeth = makeShellRing(26, 1.12, 0.072);
+    const innerLambeth = makeShellRing(24, 0.96, 0.088);
+
+    const sprinkles = Array.from({ length: 14 }, (_, i) => {
+      const ang = (i / 14) * Math.PI * 2 + 0.2;
+      const r = 0.25 + (i % 3) * 0.22;
+      return [Math.cos(ang) * r, 0.085, Math.sin(ang) * r] as [number, number, number];
+    });
+
+    return { crunchNibs, strawberryChunks, outerLambeth, innerLambeth, sprinkles };
+  }, []);
+
   useFrame((state, delta) => {
     const p = scrollProgressRef.current;
     if (!rootRef.current) return;
@@ -569,81 +837,198 @@ function PastryBalletStage({
 
       {/* Chapter 03: Separated 5-Layer Haute Patisserie Anatomy */}
       <group ref={anatomyRef} visible={false}>
-        {/* Porcelain Plate Base */}
-        <mesh position={[0, -1.36, 0]} receiveShadow>
-          <cylinderGeometry args={[1.45, 1.32, 0.07, 64]} />
-          <meshPhysicalMaterial color="#FFFDF9" roughness={0.2} clearcoat={0.7} />
-        </mesh>
+        {/* Gold-Rimmed Porcelain Plate Base */}
+        <group position={[0, -1.36, 0]}>
+          <mesh receiveShadow>
+            <cylinderGeometry args={[1.46, 1.32, 0.07, 64]} />
+            <meshPhysicalMaterial color="#FFFDF9" roughness={0.2} clearcoat={0.75} />
+          </mesh>
+          <mesh position={[0, 0.036, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[1.38, 1.44, 64]} />
+            <meshStandardMaterial color="#DFB848" metalness={0.68} roughness={0.24} />
+          </mesh>
+        </group>
 
-        {/* L1: Almond Feuilletine Praline Base */}
+        {/* L1: Almond Feuilletine Praline Crunch Base */}
         <group ref={(el) => { layerRefs.current[0] = el; }}>
-          <mesh castShadow receiveShadow>
-            <cylinderGeometry args={[1.24, 1.26, 0.14, 64]} />
-            <meshStandardMaterial color="#B67B43" roughness={0.82} />
+          <mesh geometry={layerGeoms.feuilletine} castShadow receiveShadow>
+            <meshStandardMaterial
+              map={feuilletineTex || undefined}
+              bumpMap={feuilletineBumpTex || undefined}
+              bumpScale={0.045}
+              color="#E7BA84"
+              roughness={0.78}
+            />
           </mesh>
+          {anatomyDetails.crunchNibs.map((nib, idx) => (
+            <mesh
+              key={idx}
+              position={nib.pos}
+              rotation={nib.rot}
+              scale={nib.scale}
+              castShadow
+            >
+              <dodecahedronGeometry args={[1, 0]} />
+              <meshStandardMaterial color={nib.color} roughness={0.72} />
+            </mesh>
+          ))}
         </group>
 
-        {/* L2: Madagascar Vanilla Genoise Sponge */}
+        {/* L2: Madagascar Vanilla Bean Genoise Sponge */}
         <group ref={(el) => { layerRefs.current[1] = el; }}>
-          <mesh castShadow receiveShadow>
-            <cylinderGeometry args={[1.22, 1.22, 0.26, 64]} />
-            <meshStandardMaterial color="#F7E4AE" roughness={0.78} />
-          </mesh>
-        </group>
-
-        {/* L3: Wild Da Lat Strawberry Compote Gelee */}
-        <group ref={(el) => { layerRefs.current[2] = el; }}>
-          <mesh castShadow receiveShadow>
-            <cylinderGeometry args={[1.18, 1.18, 0.15, 64]} />
-            <meshPhysicalMaterial
-              color="#D91E5B"
-              roughness={0.08}
-              clearcoat={1}
-              transmission={0.28}
-              thickness={0.8}
+          <mesh geometry={layerGeoms.sponge} castShadow receiveShadow>
+            <meshStandardMaterial
+              map={spongeTex || undefined}
+              bumpMap={crumbBumpMap || undefined}
+              bumpScale={0.036}
+              color="#FFF6DF"
+              roughness={0.86}
             />
           </mesh>
         </group>
 
-        {/* L4: Echire AOP Mascarpone Whipped Cream */}
-        <group ref={(el) => { layerRefs.current[3] = el; }}>
-          <mesh castShadow receiveShadow>
-            <cylinderGeometry args={[1.25, 1.25, 0.24, 64]} />
-            <meshPhysicalMaterial color="#FFF6EE" roughness={0.34} clearcoat={0.18} />
+        {/* L3: Wild Da Lat Strawberry Compote Gelee with Macerated Fruit Chunks */}
+        <group ref={(el) => { layerRefs.current[2] = el; }}>
+          <mesh geometry={layerGeoms.compote} castShadow receiveShadow>
+            <meshPhysicalMaterial
+              color="#C81247"
+              roughness={0.06}
+              clearcoat={1}
+              clearcoatRoughness={0.03}
+              transmission={0.34}
+              thickness={0.85}
+              ior={1.45}
+              attenuationColor="#6B0020"
+              bumpMap={compoteBumpTex || undefined}
+              bumpScale={0.024}
+            />
           </mesh>
+          {anatomyDetails.strawberryChunks.map((chunk, idx) => (
+            <mesh
+              key={idx}
+              position={chunk.pos}
+              rotation={chunk.rot}
+              scale={chunk.scale}
+              castShadow
+            >
+              <dodecahedronGeometry args={[1, 1]} />
+              <meshPhysicalMaterial
+                color={chunk.color}
+                roughness={0.08}
+                clearcoat={1}
+                clearcoatRoughness={0.03}
+                transmission={0.18}
+                thickness={0.5}
+              />
+            </mesh>
+          ))}
         </group>
 
-        {/* L5: Pink Lambeth Piping Ring & Glossy Stemmed Ruby Cherries */}
+        {/* L4: Echire AOP Mascarpone Whipped Cream with Spatula Swirl */}
+        <group ref={(el) => { layerRefs.current[3] = el; }}>
+          <mesh geometry={layerGeoms.cream} castShadow receiveShadow>
+            <meshPhysicalMaterial
+              color="#FFF8F0"
+              roughness={0.3}
+              clearcoat={0.22}
+              clearcoatRoughness={0.35}
+              sheen={0.75}
+              sheenRoughness={0.45}
+              sheenColor="#FFFDF9"
+              bumpMap={frostingBumpMap || undefined}
+              bumpScale={0.026}
+            />
+          </mesh>
+          {[0.38, 0.72, 1.02].map((ringR, idx) => (
+            <mesh
+              key={idx}
+              position={[0, 0.105, 0]}
+              rotation={[Math.PI / 2, 0, 0]}
+              scale={[1, 1, 0.42]}
+            >
+              <torusGeometry args={[ringR, 0.032, 12, 48]} />
+              <meshPhysicalMaterial
+                color="#FFFDF8"
+                roughness={0.28}
+                clearcoat={0.25}
+                sheen={0.7}
+                sheenColor="#FFFFFF"
+              />
+            </mesh>
+          ))}
+        </group>
+
+        {/* L5: Wilton #21 Lambeth Shell Piping Crown, Sky-Blue Trim & Realistic Cherries */}
         <group ref={(el) => { layerRefs.current[4] = el; }}>
-          <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <torusGeometry args={[1.12, 0.11, 24, 64]} />
-            <meshPhysicalMaterial color="#ED3995" roughness={0.32} clearcoat={0.25} />
+          <mesh geometry={layerGeoms.crownBase} castShadow receiveShadow>
+            <meshPhysicalMaterial
+              color="#FFF9F3"
+              roughness={0.3}
+              clearcoat={0.22}
+              sheen={0.7}
+              sheenColor="#FFFFFF"
+              bumpMap={frostingBumpMap || undefined}
+              bumpScale={0.02}
+            />
           </mesh>
-          <mesh position={[0, -0.02, 0]} castShadow>
-            <cylinderGeometry args={[1.12, 1.12, 0.08, 48]} />
-            <meshPhysicalMaterial color="#FFF6EE" roughness={0.32} />
-          </mesh>
+
+          {/* Outer Hot-Pink #ED3995 Fluted Lambeth Shell Border */}
+          {anatomyDetails.outerLambeth.map((shell, idx) => (
+            <mesh
+              key={`outer-${idx}`}
+              geometry={layerGeoms.lambethShell}
+              position={shell.pos}
+              rotation={[0.25, shell.rotY, 0]}
+              castShadow
+            >
+              <meshPhysicalMaterial
+                color="#ED3995"
+                roughness={0.32}
+                clearcoat={0.25}
+                sheen={0.55}
+                sheenColor="#FFE5F3"
+              />
+            </mesh>
+          ))}
+
+          {/* Inner Baby Sky-Blue #5ECAE7 Fluted Trim */}
+          {anatomyDetails.innerLambeth.map((shell, idx) => (
+            <mesh
+              key={`inner-${idx}`}
+              geometry={layerGeoms.innerShell}
+              position={shell.pos}
+              rotation={[0.18, shell.rotY, 0]}
+              castShadow
+            >
+              <meshPhysicalMaterial
+                color="#5ECAE7"
+                roughness={0.3}
+                clearcoat={0.28}
+                sheen={0.5}
+                sheenColor="#E8FAFF"
+              />
+            </mesh>
+          ))}
+
+          {/* Pastel Yellow Pearl Dragees */}
+          {anatomyDetails.sprinkles.map((pos, idx) => (
+            <mesh key={`sprinkle-${idx}`} position={pos} castShadow>
+              <sphereGeometry args={[0.026, 12, 12]} />
+              <meshStandardMaterial color="#FAF076" roughness={0.25} metalness={0.15} />
+            </mesh>
+          ))}
+
+          {/* 6 Realistic Ruby Cherries on Fluted Buttercream Rosettes */}
           {[0, 1, 2, 3, 4, 5].map((i) => {
             const ang = (i / 6) * Math.PI * 2;
-            const cx = Math.cos(ang) * 0.86;
-            const cz = Math.sin(ang) * 0.86;
+            const cx = Math.cos(ang) * 0.72;
+            const cz = Math.sin(ang) * 0.72;
             return (
-              <group key={i} position={[cx, 0.13, cz]}>
-                <mesh castShadow>
-                  <sphereGeometry args={[0.115, 24, 24]} />
-                  <meshPhysicalMaterial
-                    color="#B8002E"
-                    roughness={0.04}
-                    clearcoat={1}
-                    clearcoatRoughness={0.02}
-                  />
-                </mesh>
-                {/* Angled Curved Green Stem */}
-                <mesh position={[0.03, 0.14, 0.01]} rotation={[0.12, 0, -0.32]}>
-                  <cylinderGeometry args={[0.009, 0.013, 0.2, 8]} />
-                  <meshStandardMaterial color="#4A6B22" roughness={0.45} />
-                </mesh>
-              </group>
+              <RealisticCherry
+                key={`cherry-${i}`}
+                position={[cx, 0.085, cz]}
+                scale={0.86}
+              />
             );
           })}
         </group>

@@ -189,7 +189,7 @@ export default function SmartPipingPad({
 
     const pts = currentStrokeRef.current;
     if (pts.length >= 1) {
-      let finalPoints = pts.length === 1 ? pts : filterMinDistance(pts, 2);
+      let finalPoints = pts.length === 1 ? pts : filterMinDistance(pts, 0.008);
 
       // AI Auto-beautification
       if (autoBeautify && finalPoints.length >= 6) {

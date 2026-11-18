@@ -60,15 +60,22 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Main Architectural Navigation Pill */}
-      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-2.5">
-        <div
-          className={`flex items-center justify-between h-14 px-5 rounded-full transition-all duration-300 ${
-            scrolled
-              ? "bg-white/92 backdrop-blur-md shadow-[0_8px_30px_rgba(84,64,19,0.08)] border border-[#544013]/10"
-              : "bg-[#FFF9F5]/88 backdrop-blur-md border border-[#544013]/10"
-          }`}
-        >
+      {/* Main Architectural Navigation Pill with Top Cream Mask */}
+      <div
+        className={`w-full pt-2.5 pb-3 pointer-events-none transition-colors duration-300 ${
+          scrolled
+            ? "bg-gradient-to-b from-[#FFF9F5] from-65% via-[#FFF9F5]/90 via-85% to-transparent"
+            : "bg-gradient-to-b from-[#FFF9F5] from-50% via-[#FFF9F5]/75 via-80% to-transparent"
+        }`}
+      >
+        <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pointer-events-auto">
+          <div
+            className={`flex items-center justify-between h-14 px-5 rounded-full transition-all duration-300 ${
+              scrolled
+                ? "bg-white/95 backdrop-blur-md shadow-[0_8px_30px_rgba(84,64,19,0.08)] border border-[#544013]/10"
+                : "bg-[#FFF9F5]/95 backdrop-blur-md border border-[#544013]/10"
+            }`}
+          >
           {/* Official Brand Logo */}
           <Link href="/" className="flex items-center gap-2 group py-1" aria-label="Wishes Boutique Pastry">
             <div className="relative h-7 w-28 sm:h-8 sm:w-32 transition-transform group-hover:scale-[1.03]">
@@ -186,7 +193,8 @@ export default function Navbar() {
             </Link>
           </div>
         )}
-      </nav>
+        </nav>
+      </div>
     </header>
   );
 }
