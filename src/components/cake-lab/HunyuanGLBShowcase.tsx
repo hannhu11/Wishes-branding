@@ -27,7 +27,7 @@ export const HUNYUAN_3D_MODELS: HunyuanModelEntry[] = [
     priceFormatted: "420.000 VNĐ",
     description:
       "Tác phẩm biểu tượng của Wishes: cốt Genoise vani Madagascar, mứt dâu tây Đà Lạt, ren sò Lambeth Wilton #21 và vòng cherry ruby đọng sương.",
-    image: "/assets/lookbook-v2/cake_01.png",
+    image: "/assets/lookbook-v2/cake_01.png?v=25",
     presetId: "preset-round-lambeth",
     url: "/models/v2/hero-signature-cake.glb",
     scaleSize: 2.3,
@@ -40,7 +40,7 @@ export const HUNYUAN_3D_MODELS: HunyuanModelEntry[] = [
     priceFormatted: "58.000 VNĐ",
     description:
       "Bánh sừng bò 27 lớp bơ Pháp Échiré giòn rụm vàng ươm, thắt nơ lụa xanh baby coquette thủ công mỗi sáng tại Thảo Điền.",
-    image: "/assets/lookbook-v2/cake_07.png",
+    image: "/assets/lookbook-v2/cake_07.png?v=25",
     presetId: "preset-croissant-bow",
     url: "/models/v2/pastry-croissant-bow.glb",
     scaleSize: 1.95,
@@ -53,7 +53,7 @@ export const HUNYUAN_3D_MODELS: HunyuanModelEntry[] = [
     priceFormatted: "60.000 VNĐ",
     description:
       "Bánh quế cuộn Ceylon nướng thơm lừng, phủ kem phô mai mascarpone chảy ngọt dịu và rắc kẹo cốm ngôi sao pastel.",
-    image: "/assets/lookbook-v2/cake_09.png",
+    image: "/assets/lookbook-v2/cake_09.png?v=25",
     presetId: "preset-cinnamon-roll",
     url: "/models/v2/pastry-cinnamon-roll.glb",
     scaleSize: 1.9,
@@ -66,7 +66,7 @@ export const HUNYUAN_3D_MODELS: HunyuanModelEntry[] = [
     priceFormatted: "35.000 VNĐ",
     description:
       "Tart trứng ngàn lớp giòn tan ôm trọn nhân custard kem trứng sữa béo mịn nướng cháy mặt caramen chuẩn phong cách Lisboa.",
-    image: "/assets/lookbook-v2/cake_10.png",
+    image: "/assets/lookbook-v2/cake_10.png?v=25",
     presetId: "preset-egg-tart",
     url: "/models/v2/pastry-egg-tart.glb",
     scaleSize: 1.85,

@@ -781,7 +781,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#4A2E1B",
     },
-    image: "/assets/lookbook-v2/cake_01.png",
+    image: "/assets/lookbook-v2/cake_01.png?v=25",
     description:
       "Tác phẩm biểu tượng của Wishes: cốt Genoise vani, mứt dâu tây mọng, ren sò Lambeth Wilton #21 tiếp tuyến và vòng cherry ruby cuống cong đọng sương.",
     curatorCritique:
@@ -825,7 +825,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "arc-bottom",
       color: "#FF3366",
     },
-    image: "/assets/lookbook-v2/cake_02.png",
+    image: "/assets/lookbook-v2/cake_02.png?v=25",
     description:
       "Bánh tạo hình chú mèo tròn trịa với tai nhọn 3D, mắt kính ngôi sao Y2K cam rực rỡ, họa tiết ngôi sao phun màu airbrush và chân viền hoa kem xanh baby.",
     curatorCritique:
@@ -870,7 +870,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "arc-top",
       color: "#C71585",
     },
-    image: "/assets/lookbook-v2/cake_03.png",
+    image: "/assets/lookbook-v2/cake_03.png?v=25",
     description:
       "Đường viền cong bất đối xứng phong cách Y2K Sweetcore, kết hợp bèo nhún ren số #104 và 2 nơ lụa satin xanh baby chính hãng Wishes.",
     curatorCritique:
@@ -915,7 +915,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#4A2E1B",
     },
-    image: "/assets/lookbook-v2/cake_04.png",
+    image: "/assets/lookbook-v2/cake_04.png?v=25",
     description:
       "Mô hình chú cún kem xù đáng yêu với 2 tai cụp thắt nơ xanh baby, quả cherry bóng trước bàn chân và họa tiết ngôi sao airbrush.",
     curatorCritique:
@@ -959,7 +959,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#4A2E1B",
     },
-    image: "/assets/lookbook-v2/cake_05.png",
+    image: "/assets/lookbook-v2/cake_05.png?v=25",
     description:
       "Đế bánh quy Petit Beurre giòn rụm với chú gấu socola ngủ ngoan đắp tấm chăn kem hồng dập vân bèo nhún và kẹo cốm sao.",
     curatorCritique:
@@ -1004,7 +1004,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "plaque",
       color: "#DAA520",
     },
-    image: "/assets/lookbook-v2/cake_06.png",
+    image: "/assets/lookbook-v2/cake_06.png?v=25",
     description:
       "Tấm bạt tranh 150×200mm phủ men tráng gương socola Valrhona Guanaja, rèm ren kem Lambeth thành bánh và huy hiệu Enamel Pin độc bản trên ribbon thành trước.",
     curatorCritique:
@@ -1047,7 +1047,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#FFFDF5",
     },
-    image: "/assets/lookbook-v2/cake_07.png",
+    image: "/assets/lookbook-v2/cake_07.png?v=25",
     description:
       "Vỏ xốp ngàn lớp gấp từ bơ Tourage Pháp nguyên chất, thắt chiếc nơ lụa satin xanh baby coquette quanh eo bánh quyến rũ.",
     curatorCritique:
@@ -1093,7 +1093,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#4A2E1B",
     },
-    image: "/assets/lookbook-v2/cake_08.png",
+    image: "/assets/lookbook-v2/cake_08.png?v=25",
     description:
       "Đế bánh 20cm vững chắc nâng đỡ tầng ngọn 12cm bằng hệ 4 cọc dowel gỗ chịu lực, rèm kem Lambeth uốn lượn và vương miện mạ vàng lộng lẫy.",
     curatorCritique:
@@ -1136,7 +1136,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#4A2E1B",
     },
-    image: "/assets/lookbook-v2/cake_09.png",
+    image: "/assets/lookbook-v2/cake_09.png?v=25",
     description:
       "Vỏ bánh quế cuộn xoắn ốc vàng nâu caramel, phủ đẫm dòng kem vani cream cheese chảy béo ngậy và rắc kẹo cốm ngôi sao lấp lánh.",
     curatorCritique:
@@ -1177,7 +1177,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#4A2E1B",
     },
-    image: "/assets/lookbook-v2/cake_10.png",
+    image: "/assets/lookbook-v2/cake_10.png?v=25",
     description:
       "Vỏ tart ngàn lớp giòn rụm ôm trọn phần nhân kem trứng custard mềm mượt núng nính, bề mặt caramen đốm cháy đặc trưng phong cách Bồ Đào Nha.",
     curatorCritique:
@@ -1221,7 +1221,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#C71585",
     },
-    image: "/assets/lookbook-v2/cake_11.png",
+    image: "/assets/lookbook-v2/cake_11.png?v=25",
     description:
       "Vòng dâu tây tươi mọng hái sớm từ Đà Lạt xếp thành vòng nguyệt quế trên nền kem bơ Mascarpone và hoa kem bơ hồng phấn.",
     curatorCritique:
@@ -1265,7 +1265,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "arc-top",
       color: "#DAA520",
     },
-    image: "/assets/lookbook-v2/cake_12.png",
+    image: "/assets/lookbook-v2/cake_12.png?v=25",
     description:
       "Tuyệt phẩm socola đen Valrhona Guanaja 70%, kết hợp mứt anh đào đen đun rượu vang Burgundy và bướm giấy gạo dát vàng 24K.",
     curatorCritique:
@@ -1310,7 +1310,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "arc-bottom",
       color: "#C71585",
     },
-    image: "/assets/lookbook-v2/cake_13.png",
+    image: "/assets/lookbook-v2/cake_13.png?v=25",
     description:
       "Mô hình chú thỏ Harajuku tai dài vươn cao với 2 nơ satin hồng đào, vòng hoa cúc daisy kem bơ và má hồng đào ngây thơ.",
     curatorCritique:
@@ -1354,7 +1354,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "arc-bottom",
       color: "#4A2E1B",
     },
-    image: "/assets/lookbook-v2/cake_14.png",
+    image: "/assets/lookbook-v2/cake_14.png?v=25",
     description:
       "Bánh bento 12cm tạo hình gương mặt gấu con màu vàng chanh sunshine ấm áp, tai tròn phúng phính, ngọn nến xoắn pastel thắp sáng điều ước.",
     curatorCritique:
@@ -1398,7 +1398,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#004753",
     },
-    image: "/assets/lookbook-v2/cake_15.png",
+    image: "/assets/lookbook-v2/cake_15.png?v=25",
     description:
       "Sắc xanh cyan băng giá Y2K phối cùng kính mát ngôi sao cam rực rỡ, hiệu ứng đốm sao dạ quang airbrush cực phong cách cho Gen Z.",
     curatorCritique:
@@ -1442,7 +1442,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "arc-top",
       color: "#FFFFFF",
     },
-    image: "/assets/lookbook-v2/cake_16.png",
+    image: "/assets/lookbook-v2/cake_16.png?v=25",
     description:
       "Trái tim Wonky hồng neon Electric Barbie tráng gương bóng lộng lẫy, viền ren xếp ly trắng tuyết và cụm cherry ruby đọng sương mai.",
     curatorCritique:
@@ -1487,7 +1487,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#2D5A43",
     },
-    image: "/assets/lookbook-v2/cake_17.png",
+    image: "/assets/lookbook-v2/cake_17.png?v=25",
     description:
       "Bề mặt phun nhung mịn màng màu xanh mint thảo mộc, nâng đỡ vương miện mạ vàng lấp lánh và đôi bướm giấy gạo dát vàng bay lượn.",
     curatorCritique:
@@ -1532,7 +1532,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#4B286D",
     },
-    image: "/assets/lookbook-v2/cake_18.png",
+    image: "/assets/lookbook-v2/cake_18.png?v=25",
     description:
       "Sắc tím Lavender Dream mộng mơ huyền ảo với sóng kem St. Honoré vát nghiêng, nơ lụa satin và những vì sao airbrush lấp lánh.",
     curatorCritique:
@@ -1577,7 +1577,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#5C3D00",
     },
-    image: "/assets/lookbook-v2/cake_19.png",
+    image: "/assets/lookbook-v2/cake_19.png?v=25",
     description:
       "Dáng gấu bento màu vàng chanh ánh kim tuyến Y2K lấp lánh, vương miện hoa cúc họa mi trắng tinh khôi và nến số phát sáng ngọt ngào.",
     curatorCritique:
@@ -1622,7 +1622,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "arc-top",
       color: "#FFFFFF",
     },
-    image: "/assets/lookbook-v2/cake_20.png",
+    image: "/assets/lookbook-v2/cake_20.png?v=25",
     description:
       "Trái tim Wonky hồng san hô thạch thủy tinh trong suốt căng mọng, điểm xuyết 6 quả cherry đỏ mọng nước chạy vòng tròn và nơ satin đôi.",
     curatorCritique:
@@ -1666,7 +1666,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#FFFDF5",
     },
-    image: "/assets/lookbook-v2/cake_21.png",
+    image: "/assets/lookbook-v2/cake_21.png?v=25",
     description:
       "Kiệt tác Opera cổ điển cách tân: lớp ganache Valrhona Guanaja 70% bóng gương huyền bí, vương miện hoàng gia vàng kim và cherry đọng sương quyến rũ.",
     curatorCritique:
@@ -1710,7 +1710,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#D6336C",
     },
-    image: "/assets/lookbook-v2/cake_22.png",
+    image: "/assets/lookbook-v2/cake_22.png?v=25",
     description:
       "Cốt bánh hình tim wonky mềm mại thắt 3 nơ satin coquette hồng phấn, phủ nhung velvet mịn màng và dâu tây Đà Lạt ngâm đường hữu cơ.",
     curatorCritique:
@@ -1754,7 +1754,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#2E7D32",
     },
-    image: "/assets/lookbook-v2/cake_23.png",
+    image: "/assets/lookbook-v2/cake_23.png?v=25",
     description:
       "Bột trà xanh Uji thượng hạng kết hợp kem mascarpone thanh tao, tạo hình viền cánh hoa St. Honoré uốn lượn như sóng nước vườn thiền Kyoto.",
     curatorCritique:
@@ -1798,7 +1798,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#0288D1",
     },
-    image: "/assets/lookbook-v2/cake_24.png",
+    image: "/assets/lookbook-v2/cake_24.png?v=25",
     description:
       "Tạo hình đầu mèo Harajuku đeo kính mát phi thuyền, viền sao xoắn holographic và pin tráng men kim loại phản quang lộng lẫy.",
     curatorCritique:
@@ -1843,7 +1843,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#4A2E1B",
     },
-    image: "/assets/lookbook-v2/cake_25.png",
+    image: "/assets/lookbook-v2/cake_25.png?v=25",
     description:
       "Hai tầng bánh vững chãi (đế 20cm, đỉnh 12cm) được đính ren sò Lambeth kép, vương miện ngọc trai và dàn cherry tươi bóng loáng.",
     curatorCritique:
@@ -1887,7 +1887,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#4A2E1B",
     },
-    image: "/assets/lookbook-v2/cake_26.png",
+    image: "/assets/lookbook-v2/cake_26.png?v=25",
     description:
       "Tạo hình đầu cún con tai cụp với nơ lụa xanh pastel, cốt bánh Genoise vani quyện sốt xoài chanh leo nhiệt đới bùng nổ vị giác.",
     curatorCritique:
@@ -1931,7 +1931,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#C2185B",
     },
-    image: "/assets/lookbook-v2/cake_27.png",
+    image: "/assets/lookbook-v2/cake_27.png?v=25",
     description:
       "Hình dáng thỏ bông Harajuku phủ nhung trắng hồng, tai dài gắn nơ lụa và hạt cốm sao đa sắc phản quang lấp lánh dưới ánh nến.",
     curatorCritique:
@@ -1975,7 +1975,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#3E2723",
     },
-    image: "/assets/lookbook-v2/cake_28.png",
+    image: "/assets/lookbook-v2/cake_28.png?v=25",
     description:
       "Bánh bento mặt gấu nâu phong cách tiệm bánh Seoul, cốt chiffon cacao đắng quyện ganache chocolate 70% béo ngậy.",
     curatorCritique:
@@ -2019,7 +2019,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#F7E7B4",
     },
-    image: "/assets/lookbook-v2/cake_29.png",
+    image: "/assets/lookbook-v2/cake_29.png?v=25",
     description:
       "Lớp tráng gương bóng bẩy phản chiếu ánh đèn từ 100% chocolate đen Valrhona Guanaja, điểm xuyết vàng lá thực phẩm và cherry ngâm rượu Kirsch.",
     curatorCritique:
@@ -2063,7 +2063,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#D84315",
     },
-    image: "/assets/lookbook-v2/cake_30.png",
+    image: "/assets/lookbook-v2/cake_30.png?v=25",
     description:
       "Sắc cam đào ombre chuyển màu uyển chuyển mô phỏng hoàng hôn mùa hạ, thơm hương đào tươi ép lạnh cùng chút say đắm của rượu Prosecco.",
     curatorCritique:
@@ -2104,7 +2104,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#4A2E1B",
     },
-    image: "/assets/lookbook-v2/cake_31.png",
+    image: "/assets/lookbook-v2/cake_31.png?v=25",
     description:
       "Được cán từ 27 lớp bột ngàn lớp kết hợp bơ vùng Échiré AOP trứ danh nước Pháp, nướng giòn rụm màu hổ phách, ruột bánh tổ ong hoàn hảo.",
     curatorCritique:
@@ -2148,7 +2148,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#880E4F",
     },
-    image: "/assets/lookbook-v2/cake_32.png",
+    image: "/assets/lookbook-v2/cake_32.png?v=25",
     description:
       "Sự kết hợp ngọt ngào giữa kỹ thuật cán bánh sừng bò cổ điển và nghệ thuật thắt nơ lụa coquette, phủ men đường dâu hồng pastel.",
     curatorCritique:
@@ -2191,7 +2191,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#4E342E",
     },
-    image: "/assets/lookbook-v2/cake_33.png",
+    image: "/assets/lookbook-v2/cake_33.png?v=25",
     description:
       "Vòng xoáy quế Ceylon thơm nồng ấm áp, rưới sốt cream cheese chảy ngọt ngào và rắc cốm sao vàng óng ánh.",
     curatorCritique:
@@ -2232,7 +2232,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#E65100",
     },
-    image: "/assets/lookbook-v2/cake_34.png",
+    image: "/assets/lookbook-v2/cake_34.png?v=25",
     description:
       "Vỏ ngàn lớp giòn tan theo công thức tu viện Jerónimos cổ, nhân kem trứng sữa nấu cùng thanh quế và vỏ chanh vàng khè caramen cháy xém mặt.",
     curatorCritique:
@@ -2275,7 +2275,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#3E2723",
     },
-    image: "/assets/lookbook-v2/cake_35.png",
+    image: "/assets/lookbook-v2/cake_35.png?v=25",
     description:
       "Bánh quy Sablé vùng Normandie dùng bơ nâu Beurre Noisette thơm lừng mùi hạt phỉ rang, vẽ mắt mũi bằng chocolate nguyên chất.",
     curatorCritique:
@@ -2316,7 +2316,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#FFFDF5",
     },
-    image: "/assets/lookbook-v2/cake_36.png",
+    image: "/assets/lookbook-v2/cake_36.png?v=25",
     description:
       "Chiếc cookie khổng lồ kiểu Levain Bakery với những tảng chocolate Valrhona tan chảy bên trong ruột dẻo mềm fudgy, rắc muối biển vảy Maldon.",
     curatorCritique:
@@ -2357,7 +2357,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#FFFFFF",
     },
-    image: "/assets/lookbook-v2/cake_37.png",
+    image: "/assets/lookbook-v2/cake_37.png?v=25",
     description:
       "Màu đỏ nhung rực rỡ từ củ dền tự nhiên và cacao nguyên chất, cắn vào để lộ dòng nhân phô mai béo ngậy tan chảy ấm nóng.",
     curatorCritique:
@@ -2398,7 +2398,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#1B5E20",
     },
-    image: "/assets/lookbook-v2/cake_38.png",
+    image: "/assets/lookbook-v2/cake_38.png?v=25",
     description:
       "Sự giao thoa giữa nghệ thuật làm bánh tart Bồ Đào Nha và bột trà xanh thượng hạng từ cố đô Kyoto, phủ caramel đốt khè giòn tan.",
     curatorCritique:
@@ -2442,7 +2442,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#0D47A1",
     },
-    image: "/assets/lookbook-v2/cake_39.png",
+    image: "/assets/lookbook-v2/cake_39.png?v=25",
     description:
       "Lấy cảm hứng từ thời kỳ Rococo hào nhoáng của hoàng hậu Marie Antoinette: ren sò trắng muốt viền quanh nền xanh pastel thanh nhã.",
     curatorCritique:
@@ -2486,7 +2486,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#4A148C",
     },
-    image: "/assets/lookbook-v2/cake_40.png",
+    image: "/assets/lookbook-v2/cake_40.png?v=25",
     description:
       "Vị kem vani tinh tế ủ cùng nụ hoa oải hương Provence, phủ nhung tím mơ màng với hàng trăm ngôi sao đường lấp lánh.",
     curatorCritique:
@@ -2530,7 +2530,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#880E4F",
     },
-    image: "/assets/lookbook-v2/cake_41.png",
+    image: "/assets/lookbook-v2/cake_41.png?v=25",
     description:
       "Hương vị mùa xuân ngập tràn: cốt bánh dâu tây mềm mọng, cánh hoa cúc đường tạo hình hoa anh đào và cherry đỏ đọng mật.",
     curatorCritique:
@@ -2574,7 +2574,7 @@ export const PROPOSAL_PRESETS: ProposalPreset[] = [
       curve: "straight",
       color: "#FF6F00",
     },
-    image: "/assets/lookbook-v2/cake_42.png",
+    image: "/assets/lookbook-v2/cake_42.png?v=25",
     description:
       "Vương miện kim loại vàng đặt trang trọng giữa đệm kem bơ vani Madagascar, đính hàng trăm hạt ngọc trai đường lấp lánh.",
     curatorCritique:

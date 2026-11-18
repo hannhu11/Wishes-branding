@@ -78,7 +78,7 @@ export const metadata: Metadata = {
     locale: "vi_VN",
     images: [
       {
-        url: "/assets/v2-studio/toyhouse-storefront.png",
+        url: "/assets/v2-studio/toyhouse-storefront.png?v=25",
         width: 960,
         height: 960,
         alt: "WISHES Boutique Pastry — The Little Toy House",
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "WISHES — The Toyhouse Pastry Ballet",
     description: "Make a wish, take a bite. Tiệm bánh ngọt 3D tương tác tại 28 Thảo Điền, Sài Gòn.",
-    images: ["/assets/v2-studio/toyhouse-storefront.png"],
+    images: ["/assets/v2-studio/toyhouse-storefront.png?v=25"],
   },
 };
 
@@ -102,7 +102,7 @@ const structuredData = {
       name: "WISHES Boutique Pastry",
       alternateName: "WISHES — The Little Toy House",
       url: "https://wishesvn.store/",
-      image: "https://wishesvn.store/assets/v2-studio/toyhouse-storefront.png",
+      image: "https://wishesvn.store/assets/v2-studio/toyhouse-storefront.png?v=25",
       logo: "https://wishesvn.store/brand/logo-magenta.svg",
       description:
         "Tiệm bánh ngọt thủ công Pháp kết hợp xưởng tùy biến bánh 3D tương tác và bao bì Ngôi Nhà Đồ Chơi độc quyền tại Thảo Điền, TP. Thủ Đức.",
@@ -158,7 +158,7 @@ const structuredData = {
           item: {
             "@type": "Product",
             name: "Parisian Lambeth Cherry Celebration Cake",
-            image: "https://wishesvn.store/assets/lookbook-v2/cake_01.png",
+            image: "https://wishesvn.store/assets/lookbook-v2/cake_01.png?v=25",
             description: "Cốt Genoise vani Madagascar, mứt dâu Đà Lạt và viền kem sò Wilton #21.",
             offers: {
               "@type": "Offer",
@@ -175,7 +175,7 @@ const structuredData = {
           item: {
             "@type": "Product",
             name: "Y2K Cool Cat Star 3D Sculpted Cake",
-            image: "https://wishesvn.store/assets/lookbook-v2/cake_02.png",
+            image: "https://wishesvn.store/assets/lookbook-v2/cake_02.png?v=25",
             description: "Bánh kem điêu khắc linh thú Mèo Ngầu Y2K kính ngôi sao.",
             offers: {
               "@type": "Offer",
@@ -192,7 +192,7 @@ const structuredData = {
           item: {
             "@type": "Product",
             name: "Coquette Satin Ribbon Heart Cake",
-            image: "https://wishesvn.store/assets/lookbook-v2/cake_03.png",
+            image: "https://wishesvn.store/assets/lookbook-v2/cake_03.png?v=25",
             description: "Bánh trái tim bất đối xứng viền bèo nhún #104 thắt nơ lụa hồng phấn.",
             offers: {
               "@type": "Offer",
@@ -209,7 +209,7 @@ const structuredData = {
           item: {
             "@type": "Product",
             name: "Blue Bow French Butter Croissant",
-            image: "https://wishesvn.store/assets/lookbook-v2/cake_07.png",
+            image: "https://wishesvn.store/assets/lookbook-v2/cake_07.png?v=25",
             description: "Bánh sừng bò bơ Pháp Échiré ngàn lớp thắt nơ lụa xanh baby.",
             offers: {
               "@type": "Offer",

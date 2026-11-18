@@ -1170,7 +1170,7 @@ export default function PackagingUnboxing() {
           <div className="p-4 rounded-[24px] bg-white border border-wishes-brown/10 space-y-3">
             <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#FFF3E8]">
               <Image
-                src="/assets/v2-studio/toyhouse-packaging-hero.png"
+                src="/assets/v2-studio/toyhouse-packaging-hero.png?v=25"
                 alt="Hộp quà Ngôi Nhà Nhỏ Wishes thực tế"
                 fill
                 sizes="(max-width: 1024px) 100vw, 400px"

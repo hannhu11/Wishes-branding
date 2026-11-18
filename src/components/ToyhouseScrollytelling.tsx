@@ -40,7 +40,7 @@ const SIGNATURE_CAKE_COLLECTIONS = [
     story: "Bánh kem tạo hình chú mèo kính ngôi sao Y2K phủ kem bơ mộc & cốt vani dâu tây.",
     presetId: "preset-cat-y2k",
     color: "#ED3995",
-    image: "/assets/lookbook-v2/cake_02.png",
+    image: "/assets/lookbook-v2/cake_02.png?v=25",
     price: "485.000đ",
   },
   {
@@ -50,7 +50,7 @@ const SIGNATURE_CAKE_COLLECTIONS = [
     story: "Bánh điêu khắc cún lông xù thủ công từng sợi kem bơ Échiré, điểm cherry ruby tươi.",
     presetId: "preset-puppy-bow",
     color: "#5ECAE7",
-    image: "/assets/lookbook-v2/cake_04.png",
+    image: "/assets/lookbook-v2/cake_04.png?v=25",
     price: "495.000đ",
   },
   {
@@ -60,7 +60,7 @@ const SIGNATURE_CAKE_COLLECTIONS = [
     story: "Cốt nhung dâu tây dịu nhẹ phủ ruy-băng hồng phấn ngọt ngào cho tiệc sinh nhật.",
     presetId: "preset-bunny-harajuku",
     color: "#E188B7",
-    image: "/assets/lookbook-v2/cake_13.png",
+    image: "/assets/lookbook-v2/cake_13.png?v=25",
     price: "485.000đ",
   },
   {
@@ -70,7 +70,7 @@ const SIGNATURE_CAKE_COLLECTIONS = [
     story: "Bánh quy bơ Pháp giòn thơm với chú gấu nhỏ đắp chăn kem đường cốm sao pastel.",
     presetId: "preset-cookie-bear",
     color: "#CBDB2C",
-    image: "/assets/lookbook-v2/cake_05.png",
+    image: "/assets/lookbook-v2/cake_05.png?v=25",
     price: "245.000đ",
   },
 ];
@@ -1205,7 +1205,7 @@ export default function ToyhouseScrollytelling() {
               <div className="absolute inset-0 flex items-center justify-center p-14 pointer-events-none">
                 <div className="relative w-full max-w-[460px] aspect-square rounded-full overflow-hidden shadow-[0_24px_60px_rgba(84,64,19,0.12)] border border-[#544013]/10">
                   <Image
-                    src="/assets/v2-studio/hero-signature-cake.png"
+                    src="/assets/v2-studio/hero-signature-cake.png?v=25"
                     alt="Bánh kem Wishes Signature Lambeth Cherry"
                     fill
                     priority
@@ -1304,7 +1304,7 @@ export default function ToyhouseScrollytelling() {
             <div className="mt-4 rounded-3xl bg-white border border-[#544013]/10 p-2.5 shadow-xs flex flex-col sm:flex-row items-center gap-3.5">
               <div className="relative w-full sm:w-36 aspect-[16/10] sm:aspect-square rounded-2xl overflow-hidden shrink-0 bg-[#FFF3E8]">
                 <Image
-                  src="/assets/v2-studio/toyhouse-storefront.png"
+                  src="/assets/v2-studio/toyhouse-storefront.png?v=25"
                   alt="Tiệm bánh Wishes Ngôi Nhà Nhỏ tại 28 Thảo Điền"
                   fill
                   priority
@@ -1420,7 +1420,7 @@ export default function ToyhouseScrollytelling() {
             <div className="lg:hidden md:col-span-5 md:order-2 pointer-events-auto">
               <div className="relative max-w-md mx-auto aspect-square rounded-3xl overflow-hidden border border-[#544013]/10 bg-white shadow-sm">
                 <Image
-                  src="/assets/v2-studio/hero-signature-cake.png"
+                  src="/assets/v2-studio/hero-signature-cake.png?v=25"
                   alt="Bánh kem Wishes Signature Lambeth Cherry"
                   fill
                   sizes="(max-width: 1024px) 92vw, 440px"
@@ -1538,7 +1538,7 @@ export default function ToyhouseScrollytelling() {
             <div className="lg:hidden md:col-span-5 md:order-2 pointer-events-auto">
               <div className="relative max-w-md mx-auto aspect-square rounded-3xl overflow-hidden border border-[#544013]/10 bg-white shadow-sm">
                 <Image
-                  src="/assets/v2-studio/ingredient-ballet-anatomy.png"
+                  src="/assets/v2-studio/ingredient-ballet-anatomy.png?v=25"
                   alt="Giải phẫu 5 tầng bánh kem Wishes"
                   fill
                   sizes="(max-width: 1024px) 92vw, 440px"
@@ -1655,7 +1655,7 @@ export default function ToyhouseScrollytelling() {
             <div className="lg:hidden md:col-span-5 md:order-2 pointer-events-auto">
               <div className="relative max-w-md mx-auto aspect-square rounded-3xl overflow-hidden border border-[#544013]/10 bg-white shadow-sm">
                 <Image
-                  src="/assets/v2-studio/toyhouse-packaging-hero.png"
+                  src="/assets/v2-studio/toyhouse-packaging-hero.png?v=25"
                   alt="Hộp bánh Ngôi Nhà Nhỏ Wishes và bộ quà tặng"
                   fill
                   sizes="(max-width: 1024px) 92vw, 440px"
@@ -1682,7 +1682,7 @@ export default function ToyhouseScrollytelling() {
               <div className="hidden lg:flex mt-6 items-center gap-4 p-3 rounded-2xl bg-white border border-[#544013]/10 shadow-xs">
                 <div className="relative w-24 h-20 rounded-xl overflow-hidden shrink-0 bg-[#FFF3E8]">
                   <Image
-                    src="/assets/v2-studio/toyhouse-packaging-hero.png"
+                    src="/assets/v2-studio/toyhouse-packaging-hero.png?v=25"
                     alt="Hộp bánh Ngôi Nhà Nhỏ Wishes và bộ quà tặng"
                     fill
                     sizes="96px"

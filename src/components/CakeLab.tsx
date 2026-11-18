@@ -774,7 +774,7 @@ export default function CakeLab() {
     const shapeLabel = shapeLabelMap[shape] || shape;
     const presetImage =
       PROPOSAL_PRESETS.find((p) => p.id === activePresetId)?.image ||
-      "/assets/lookbook-v2/cake_01.png";
+      "/assets/lookbook-v2/cake_01.png?v=25";
     const portionLabel = dailyPortion === 1 ? "1 cái" : `Set ${dailyPortion} cái`;
     const customSummary = isDaily
       ? `${shapeLabel} • ${portionLabel} • Bơ Pháp Échiré AOP`
