@@ -156,28 +156,29 @@ export default function EditorialHero() {
         ref={stageRef}
         className="wishes-pink-stripes relative pt-12 sm:pt-14 pb-16 sm:pb-20 overflow-hidden"
       >
-        <div className="max-w-6xl mx-auto px-10 sm:px-14 lg:px-16 relative">
-          {/* Left Arrow Button */}
-          <button
-            type="button"
-            onClick={() =>
-              setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
-            }
-            aria-label="Slide trước"
-            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/85 hover:bg-white border-2 border-[#FF2E9B]/50 hover:border-[#FF2E9B] text-[#FF2E9B] flex items-center justify-center shadow-sm transition-transform hover:scale-105"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
+        {/* Left Arrow Button */}
+        <button
+          type="button"
+          onClick={() =>
+            setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+          }
+          aria-label="Slide trước"
+          className="absolute left-2 sm:left-3 lg:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/85 hover:bg-white border-2 border-[#FF2E9B]/50 hover:border-[#FF2E9B] text-[#FF2E9B] flex items-center justify-center shadow-sm transition-transform hover:scale-105"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
 
-          {/* Right Arrow Button */}
-          <button
-            type="button"
-            onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
-            aria-label="Slide tiếp theo"
-            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/85 hover:bg-white border-2 border-[#FF2E9B]/50 hover:border-[#FF2E9B] text-[#FF2E9B] flex items-center justify-center shadow-sm transition-transform hover:scale-105"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
+        {/* Right Arrow Button */}
+        <button
+          type="button"
+          onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+          aria-label="Slide tiếp theo"
+          className="absolute right-2 sm:right-3 lg:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/85 hover:bg-white border-2 border-[#FF2E9B]/50 hover:border-[#FF2E9B] text-[#FF2E9B] flex items-center justify-center shadow-sm transition-transform hover:scale-105"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+
+        <div className="max-w-6xl mx-auto px-14 sm:px-20 lg:px-24 relative">
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[420px] sm:min-h-[460px]">
             {/* Left Copy Column */}
@@ -244,31 +245,35 @@ export default function EditorialHero() {
               />
 
               {/* Secondary Cutout */}
-              <div
-                ref={secImgRef}
-                className="hidden sm:block absolute -left-2 lg:left-0 bottom-6 w-36 h-36 sm:w-44 sm:h-44 z-10 pointer-events-none"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={slide.secondaryImage}
-                  alt="Bánh thủ công WISH"
-                  className="w-full h-full object-contain drop-shadow-[0_14px_18px_rgba(30,27,24,0.16)]"
-                />
-              </div>
+              {slide.secondaryImage ? (
+                <div
+                  ref={secImgRef}
+                  className="hidden sm:block absolute -left-2 lg:left-0 bottom-6 w-36 h-36 sm:w-44 sm:h-44 z-10 pointer-events-none"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={slide.secondaryImage}
+                    alt="Bánh thủ công WISH"
+                    className="w-full h-full object-contain drop-shadow-[0_14px_18px_rgba(30,27,24,0.16)]"
+                  />
+                </div>
+              ) : null}
 
               {/* Primary Cutout */}
-              <div
-                ref={mainImgRef}
-                className="relative z-20 w-56 h-56 sm:w-72 sm:h-72 flex items-center justify-center"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={slide.mainImage}
-                  alt={slide.headline}
-                  fetchPriority="high"
-                  className="w-full h-full object-contain drop-shadow-[0_20px_24px_rgba(30,27,24,0.18)] transition-all duration-300"
-                />
-              </div>
+              {slide.mainImage ? (
+                <div
+                  ref={mainImgRef}
+                  className="relative z-20 w-56 h-56 sm:w-72 sm:h-72 flex items-center justify-center"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={slide.mainImage}
+                    alt={slide.headline}
+                    fetchPriority="high"
+                    className="w-full h-full object-contain drop-shadow-[0_20px_24px_rgba(30,27,24,0.18)] transition-all duration-300"
+                  />
+                </div>
+              ) : null}
 
               {/* Price / Info Pill */}
               <div className="absolute bottom-2 right-4 sm:right-10 z-30 px-3.5 py-1.5 rounded-full bg-[#FFF96D] border-2 border-[#1E1B18] text-[11px] font-black text-[#1E1B18] shadow-sm">

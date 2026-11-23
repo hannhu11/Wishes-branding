@@ -179,16 +179,18 @@ export default function CakeLab() {
 
             {/* Real Cake Photo */}
             <div className="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center pointer-events-none">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={activeCake.imageSrc}
-                alt={activeCake.label}
-                className={`w-full h-full ${
-                  activeCake.imageSrc.endsWith(".png")
-                    ? "object-contain drop-shadow-[0_18px_22px_rgba(30,27,24,0.2)]"
-                    : "object-cover rounded-3xl border-4 border-white shadow-lg"
-                }`}
-              />
+              {activeCake.imageSrc ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={activeCake.imageSrc}
+                  alt={activeCake.label}
+                  className={`w-full h-full ${
+                    activeCake.imageSrc.endsWith(".png")
+                      ? "object-contain drop-shadow-[0_18px_22px_rgba(30,27,24,0.2)]"
+                      : "object-cover rounded-3xl border-4 border-white shadow-lg"
+                  }`}
+                />
+              ) : null}
             </div>
 
             {/* Live Wish Ribbon Caption */}
@@ -286,12 +288,14 @@ export default function CakeLab() {
                         : "bg-white border-[#1E1B18]/15 text-[#4A3B32] hover:border-[#FF2E9B]"
                     }`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={cake.imageSrc}
-                      alt={cake.label}
-                      className="w-9 h-9 rounded-lg object-cover shrink-0 bg-white"
-                    />
+                    {cake.imageSrc ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={cake.imageSrc}
+                        alt={cake.label}
+                        className="w-9 h-9 rounded-lg object-cover shrink-0 bg-white"
+                      />
+                    ) : null}
                     <span className="text-[11px] font-bold leading-tight line-clamp-2">
                       {cake.label}
                     </span>

@@ -59,53 +59,56 @@ export default function Navbar() {
             aria-label="Điều hướng chính"
             className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between relative"
           >
-            {/* Mobile Menu Trigger */}
-            <button
-              type="button"
-              onClick={openMobileDrawer}
-              aria-label="Mở menu điều hướng"
-              aria-expanded={drawerOpen}
-              aria-controls="wish-mobile-drawer"
-              className="lg:hidden p-2 rounded-full border border-[#FE82DE]/50 text-[#1E1B18] hover:text-[#FF2E9B] hover:border-[#FF2E9B] transition-colors"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
+            {/* Left Slot: Mobile Menu Trigger + Desktop Left Links */}
+            <div className="flex items-center gap-2 flex-1 min-w-0 justify-start">
+              {/* Mobile Menu Trigger */}
+              <button
+                type="button"
+                onClick={openMobileDrawer}
+                aria-label="Mở menu điều hướng"
+                aria-expanded={drawerOpen}
+                aria-controls="wish-mobile-drawer"
+                className="lg:hidden p-2 rounded-full border border-[#FE82DE]/50 text-[#1E1B18] hover:text-[#FF2E9B] hover:border-[#FF2E9B] transition-colors shrink-0"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
 
-            {/* Left Navigation Links (Desktop) */}
-            <div className="hidden lg:flex items-center gap-2 flex-1 justify-start">
-              {LEFT_LINKS.map((link) => {
-                const active = isActive(link.href);
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={`relative px-4 py-2 text-xs font-bold tracking-wide transition-colors ${
-                      active
-                        ? "text-white"
-                        : "text-[#1E1B18] hover:text-[#FF2E9B]"
-                    }`}
-                  >
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-x-0 -top-5 -bottom-3.5 bg-[#FF2E9B] shadow-pink z-0"
-                        style={{
-                          clipPath:
-                            "polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%)",
-                        }}
-                      />
-                    )}
-                    <span className="relative z-10">{link.label}</span>
-                  </Link>
-                );
-              })}
+              {/* Left Navigation Links (Desktop) */}
+              <div className="hidden lg:flex items-center gap-2">
+                {LEFT_LINKS.map((link) => {
+                  const active = isActive(link.href);
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className={`relative px-4 py-2 text-xs font-bold tracking-wide transition-colors ${
+                        active
+                          ? "text-white"
+                          : "text-[#1E1B18] hover:text-[#FF2E9B]"
+                      }`}
+                    >
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 -top-5 -bottom-3.5 bg-[#FF2E9B] shadow-pink z-0"
+                          style={{
+                            clipPath:
+                              "polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%)",
+                          }}
+                        />
+                      )}
+                      <span className="relative z-10">{link.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Centered Overlapping Logo Medallion */}
             <Link
               href="/"
               aria-label="WISH — Trang chủ"
-              className="relative z-20 flex items-center justify-center group"
+              className="relative z-20 flex items-center justify-center shrink-0 group"
             >
               <div className="relative translate-y-2 sm:translate-y-3 bg-white rounded-full px-5 py-2.5 sm:px-7 sm:py-3 border-2 border-[#FE82DE]/70 shadow-[0_8px_24px_-6px_rgba(255,46,155,0.28)] group-hover:scale-[1.03] transition-transform">
                 <div className="absolute inset-1 rounded-full border border-dashed border-[#00E5FF]/60 pointer-events-none" />
@@ -121,7 +124,7 @@ export default function Navbar() {
             </Link>
 
             {/* Right Navigation Links & Cart Bag */}
-            <div className="flex items-center gap-2 sm:gap-3 flex-1 justify-end">
+            <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 justify-end">
               <div className="hidden lg:flex items-center gap-2 mr-1">
                 {RIGHT_LINKS.map((link) => {
                   const active = isActive(link.href);

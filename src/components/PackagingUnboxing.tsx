@@ -92,12 +92,14 @@ export default function PackagingUnboxing() {
               className="group relative w-full rounded-2xl border-2 border-[#00E5FF]/50 bg-white p-3 overflow-hidden hover:border-[#FF2E9B] transition-colors block text-left"
               aria-label={`Phóng to mẫu hộp ${activeBox.code}`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={activeBox.imageSrc}
-                alt={activeBox.title}
-                className="w-full h-auto rounded-xl object-contain"
-              />
+              {activeBox.imageSrc ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={activeBox.imageSrc}
+                  alt={activeBox.title}
+                  className="w-full h-auto rounded-xl object-contain"
+                />
+              ) : null}
               <span className="absolute bottom-5 right-5 px-3 py-1.5 rounded-full bg-[#1E1B18] text-white text-[11px] font-bold inline-flex items-center gap-1.5 opacity-90 group-hover:bg-[#FF2E9B] transition-colors">
                 <ZoomIn className="w-3.5 h-3.5" />
                 <span>Phóng To Chi Tiết</span>
@@ -359,12 +361,14 @@ export default function PackagingUnboxing() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={zoomedImg.src}
-              alt={zoomedImg.title}
-              className="w-full max-h-[75vh] object-contain rounded-xl"
-            />
+            {zoomedImg.src ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={zoomedImg.src}
+                alt={zoomedImg.title}
+                className="w-full max-h-[75vh] object-contain rounded-xl"
+              />
+            ) : null}
           </div>
         </div>
       )}

@@ -185,7 +185,7 @@ export default function ProductMenu({
           <div
             role="tablist"
             aria-label="Phân loại bánh WISH"
-            className="inline-flex items-center gap-2 p-1.5 rounded-full bg-[#FFF6FB] border border-[#FE82DE]/50 overflow-x-auto max-w-full"
+            className="inline-flex flex-wrap items-center justify-center gap-1 sm:gap-2 p-1.5 rounded-3xl sm:rounded-full bg-[#FFF6FB] border border-[#FE82DE]/50 max-w-full [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
             {[
               { id: "all" as const, label: "Tất Cả" },
@@ -200,7 +200,7 @@ export default function ProductMenu({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 sm:px-5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition-colors ${
+                  className={`px-3 sm:px-5 py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-colors ${
                     selected
                       ? "bg-[#FF2E9B] text-white shadow-pink"
                       : "text-[#1E1B18] hover:text-[#FF2E9B]"
@@ -255,24 +255,26 @@ export default function ProductMenu({
                     className="relative w-full h-full block focus:outline-none cursor-pointer"
                   >
                     {/* Primary Image */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={primaryImg}
-                      alt={product.viName}
-                      loading="lazy"
-                      className={`absolute inset-0 w-full h-full transition-all duration-500 ${
-                        secondaryImg
-                          ? "group-hover:opacity-0 group-hover:scale-[1.04]"
-                          : "group-hover:scale-[1.04]"
-                      } ${
-                        isPrimaryCutout
-                          ? "object-contain p-4"
-                          : "object-cover"
-                      }`}
-                    />
+                    {primaryImg ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={primaryImg}
+                        alt={product.viName}
+                        loading="lazy"
+                        className={`absolute inset-0 w-full h-full transition-all duration-500 ${
+                          secondaryImg
+                            ? "group-hover:opacity-0 group-hover:scale-[1.04]"
+                            : "group-hover:scale-[1.04]"
+                        } ${
+                          isPrimaryCutout
+                            ? "object-contain p-4"
+                            : "object-cover"
+                        }`}
+                      />
+                    ) : null}
 
                     {/* Secondary Hover Crossfade Image */}
-                    {secondaryImg && (
+                    {secondaryImg ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={secondaryImg}
@@ -284,7 +286,7 @@ export default function ProductMenu({
                             : "object-cover"
                         }`}
                       />
-                    )}
+                    ) : null}
                   </button>
                 </div>
 
@@ -455,16 +457,18 @@ export default function ProductMenu({
                       {/* Left Gallery Column: 4:3 Stage + Thumbnail Switcher */}
                       <div className="sm:col-span-6 space-y-2.5">
                         <div className="relative w-full aspect-[4/3] bg-white rounded-2xl border border-[#FE82DE]/50 overflow-hidden flex items-center justify-center">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={activePreview}
-                            alt={activeImgMeta?.alt || selectedProduct.viName}
-                            className={`w-full h-full transition-all duration-300 ${
-                              activePreview.endsWith(".png")
-                                ? "object-contain p-4"
-                                : "object-cover"
-                            }`}
-                          />
+                          {activePreview ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={activePreview}
+                              alt={activeImgMeta?.alt || selectedProduct.viName}
+                              className={`w-full h-full transition-all duration-300 ${
+                                activePreview.endsWith(".png")
+                                  ? "object-contain p-4"
+                                  : "object-cover"
+                              }`}
+                            />
+                          ) : null}
                           {activeImgMeta?.variantTag && (
                             <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/95 border border-[#FE82DE] text-[10px] font-black text-[#1E1B18] shadow-xs">
                               {activeImgMeta.variantTag}
@@ -472,35 +476,39 @@ export default function ProductMenu({
                           )}
                         </div>
 
-                        {selectedProduct.images.length > 1 && (
-                          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                            {selectedProduct.images.map((img) => {
-                              const activeThumb = img.src === activePreview;
-                              return (
-                                <button
-                                  key={img.src}
-                                  type="button"
-                                  onClick={() => handleSelectThumbnail(selectedProduct, img.src)}
-                                  aria-label={`Xem ảnh ${img.variantTag || img.alt}`}
-                                  className={`relative w-16 h-12 rounded-xl overflow-hidden border-2 shrink-0 bg-white transition-all ${
-                                    activeThumb
-                                      ? "border-[#FF2E9B] ring-2 ring-[#FF2E9B]/25"
-                                      : "border-[#FE82DE]/40 hover:border-[#FF2E9B]"
-                                  }`}
-                                >
-                                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                                  <img
-                                    src={img.src}
-                                    alt={img.alt}
-                                    className={`w-full h-full ${
-                                      img.src.endsWith(".png")
-                                        ? "object-contain p-1"
-                                        : "object-cover"
+                        {selectedProduct.images.filter((im) => Boolean(im.src)).length > 1 && (
+                          <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                            {selectedProduct.images
+                              .filter((im) => Boolean(im.src))
+                              .map((img) => {
+                                const activeThumb = img.src === activePreview;
+                                return (
+                                  <button
+                                    key={img.src}
+                                    type="button"
+                                    onClick={() => handleSelectThumbnail(selectedProduct, img.src)}
+                                    aria-label={`Xem ảnh ${img.variantTag || img.alt}`}
+                                    className={`relative w-16 h-12 rounded-xl overflow-hidden border-2 shrink-0 bg-white transition-all ${
+                                      activeThumb
+                                        ? "border-[#FF2E9B] ring-2 ring-[#FF2E9B]/25"
+                                        : "border-[#FE82DE]/40 hover:border-[#FF2E9B]"
                                     }`}
-                                  />
-                                </button>
-                              );
-                            })}
+                                  >
+                                    {img.src ? (
+                                      // eslint-disable-next-line @next/next/no-img-element
+                                      <img
+                                        src={img.src}
+                                        alt={img.alt}
+                                        className={`w-full h-full ${
+                                          img.src.endsWith(".png")
+                                            ? "object-contain p-1"
+                                            : "object-cover"
+                                        }`}
+                                      />
+                                    ) : null}
+                                  </button>
+                                );
+                              })}
                           </div>
                         )}
                       </div>

@@ -450,16 +450,18 @@ export default function StoryCardModal({
               className="relative w-44 h-44 rounded-3xl border-2 border-[#FF2E9B] flex items-center justify-center overflow-hidden p-3"
               style={{ backgroundColor: cakeDetails.frameColor }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={cakeDetails.imageSrc}
-                alt={cakeDetails.cakeLabel}
-                className={`w-full h-full ${
-                  cakeDetails.imageSrc.endsWith(".png")
-                    ? "object-contain"
-                    : "object-cover rounded-2xl border-2 border-white shadow-sm"
-                }`}
-              />
+              {cakeDetails.imageSrc ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={cakeDetails.imageSrc}
+                  alt={cakeDetails.cakeLabel}
+                  className={`w-full h-full ${
+                    cakeDetails.imageSrc.endsWith(".png")
+                      ? "object-contain"
+                      : "object-cover rounded-2xl border-2 border-white shadow-sm"
+                  }`}
+                />
+              ) : null}
               {cakeDetails.stickers.map((st) => (
                 <div
                   key={st.id}
