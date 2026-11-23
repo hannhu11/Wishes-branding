@@ -128,15 +128,22 @@ export default function OrderSuccessModal() {
             <span className="text-[#4A3B32] block text-[10px] font-bold uppercase mb-1">
               Món đã đặt ({lastCompletedOrder.items.reduce((s, i) => s + i.quantity, 0)} món):
             </span>
-            <div className="max-h-24 overflow-y-auto space-y-1 pr-1">
+            <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
               {lastCompletedOrder.items.map((it, idx) => (
-                <div key={idx} className="flex justify-between items-center text-[11px]">
-                  <span className="text-[#1E1B18] truncate max-w-[240px]">
-                    {it.quantity}x {it.name}
-                  </span>
-                  <span className="font-bold text-[#1E1B18]">
-                    {(it.price * it.quantity).toLocaleString("vi-VN")} ₫
-                  </span>
+                <div key={idx} className="space-y-0.5">
+                  <div className="flex justify-between items-center text-[11px] gap-2">
+                    <span className="text-[#1E1B18] font-semibold truncate">
+                      {it.quantity}x {it.name}
+                    </span>
+                    <span className="font-bold text-[#1E1B18] shrink-0">
+                      {(it.price * it.quantity).toLocaleString("vi-VN")} ₫
+                    </span>
+                  </div>
+                  {it.customNote && (
+                    <p className="text-[10px] text-[#007A8C] font-medium leading-snug pl-3">
+                      {it.customNote}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>

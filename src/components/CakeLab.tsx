@@ -1,14 +1,17 @@
 "use client";
 import React, { useState } from "react";
-import { Share2 } from "lucide-react";
-import StoryCardModal from "@/components/StoryCardModal";
-import { WishesStarIcon } from "@/components/icons/WishesIcons";
+import { ShoppingBag } from "lucide-react";
+import { useCart } from "@/context/CartContext";
 import {
-  OrnamentalCardPattern,
-  ORNAMENTAL_PATTERNS,
-  PATTERN_COLORS,
-  PatternId,
-} from "@/components/OrnamentalPatterns";
+  WishesStarIcon,
+  WishesRibbonBowIcon,
+  WishesCandleIcon,
+  WishesCherryIcon,
+  WishesLaceHeartIcon,
+  WishesFlowerIcon,
+  WishesScallopIcon,
+  WishesCakeIcon,
+} from "@/components/icons/WishesIcons";
 
 const CAKE_TEMPLATES = [
   {
@@ -59,43 +62,146 @@ const SIZES = [
   { id: "16cm", label: "16cm (Big Cake)", price: 390000 },
 ];
 
-const FRAME_COLORS = [
-  { id: "white", name: "Trắng Sữa", hex: "#FFFFFF" },
-  { id: "pink", name: "Hồng Pastel", hex: "#FFEAF5" },
-  { id: "cyan", name: "Xanh Ngọc", hex: "#E3F8FF" },
-  { id: "yellow", name: "Vàng Nắng", hex: "#FFFBE0" },
+type PatternId =
+  | "sao-pastel"
+  | "no-lua"
+  | "nen-dieu-uoc"
+  | "cherry-do"
+  | "trai-tim-ren"
+  | "hoa-nhi"
+  | "vien-so"
+  | "tron-toi-gian";
+
+const CAKE_PATTERNS: { id: PatternId; label: string }[] = [
+  { id: "sao-pastel", label: "Sao Pastel" },
+  { id: "no-lua", label: "Nơ Lụa" },
+  { id: "nen-dieu-uoc", label: "Nến Điều Ước" },
+  { id: "cherry-do", label: "Cherry Đỏ" },
+  { id: "trai-tim-ren", label: "Trái Tim Ren" },
+  { id: "hoa-nhi", label: "Hoa Nhí" },
+  { id: "vien-so", label: "Viền Sò Cổ Điển" },
+  { id: "tron-toi-gian", label: "Trơn Tối Giản" },
 ];
 
+const PATTERN_COLORS = [
+  { id: "hong-wish", name: "Hồng WISH", hex: "#FF2E9B" },
+  { id: "xanh-ngoc", name: "Xanh Ngọc", hex: "#5ECAE7" },
+  { id: "vang-sao", name: "Vàng Sao", hex: "#FAF076" },
+  { id: "trang-kem", name: "Trắng Kem", hex: "#FFFFFF" },
+  { id: "nau-cacao", name: "Nâu Cacao", hex: "#544013" },
+  { id: "den-muc", name: "Đen Mực", hex: "#1E1B18" },
+];
+
+function renderPatternChipIcon(id: PatternId, active: boolean) {
+  const colorClass = active ? "text-[#FF2E9B]" : "text-[#4A3B32]";
+  switch (id) {
+    case "sao-pastel":
+      return <WishesStarIcon size={16} className={colorClass} />;
+    case "no-lua":
+      return <WishesRibbonBowIcon size={16} className={colorClass} />;
+    case "nen-dieu-uoc":
+      return (
+        <WishesCandleIcon
+          size={16}
+          className={colorClass}
+          accentColor="#FAF076"
+        />
+      );
+    case "cherry-do":
+      return <WishesCherryIcon size={16} className={colorClass} />;
+    case "trai-tim-ren":
+      return <WishesLaceHeartIcon size={16} className={colorClass} />;
+    case "hoa-nhi":
+      return <WishesFlowerIcon size={16} className={colorClass} />;
+    case "vien-so":
+      return <WishesScallopIcon size={16} className={colorClass} />;
+    case "tron-toi-gian":
+      return <WishesCakeIcon size={16} className={colorClass} />;
+  }
+}
+
 export default function CakeLab() {
+  const { addItem, openCart } = useCart();
+
   const [selectedCakeId, setSelectedCakeId] = useState(CAKE_TEMPLATES[0].id);
   const [selectedSizeId, setSelectedSizeId] = useState(SIZES[1].id);
-  const [frameColorId, setFrameColorId] = useState(FRAME_COLORS[1].id);
-  const [selectedPatternId, setSelectedPatternId] = useState<PatternId>("filigree");
-  const [patternColor, setPatternColor] = useState(PATTERN_COLORS[0].hex);
+  const [selectedPatterns, setSelectedPatterns] = useState<PatternId[]>([
+    "sao-pastel",
+  ]);
+  const [patternColorId, setPatternColorId] = useState(PATTERN_COLORS[0].id);
   const [recipientName, setRecipientName] = useState("");
   const [wishText, setWishText] = useState("Make a wish. Take a bite.");
-  const [storyOpen, setStoryOpen] = useState(false);
 
   const activeCake =
     CAKE_TEMPLATES.find((c) => c.id === selectedCakeId) || CAKE_TEMPLATES[0];
   const activeSize = SIZES.find((s) => s.id === selectedSizeId) || SIZES[1];
-  const activeFrame =
-    FRAME_COLORS.find((f) => f.id === frameColorId) || FRAME_COLORS[1];
-  const activePattern =
-    ORNAMENTAL_PATTERNS.find((p) => p.id === selectedPatternId) ||
-    ORNAMENTAL_PATTERNS[0];
+  const activePatternColor =
+    PATTERN_COLORS.find((c) => c.id === patternColorId) || PATTERN_COLORS[0];
+
+  const isPlain = selectedPatterns.includes("tron-toi-gian");
+  const selectedPatternLabels = CAKE_PATTERNS.filter((p) =>
+    selectedPatterns.includes(p.id)
+  ).map((p) => p.label);
+
+  const togglePattern = (id: PatternId) => {
+    if (id === "tron-toi-gian") {
+      setSelectedPatterns(["tron-toi-gian"]);
+      return;
+    }
+    setSelectedPatterns((prev) => {
+      const withoutPlain = prev.filter((item) => item !== "tron-toi-gian");
+      const exists = withoutPlain.includes(id);
+      const next = exists
+        ? withoutPlain.filter((item) => item !== id)
+        : [...withoutPlain, id];
+      return next.length > 0 ? next : ["tron-toi-gian"];
+    });
+  };
+
+  const handleOrderCustomCake = () => {
+    const cleanWish = wishText.trim() || "Make a wish. Take a bite.";
+    const cleanRecipient = recipientName.trim();
+    const patternNote = isPlain
+      ? `Hoa văn: Trơn Tối Giản • Màu: ${activePatternColor.name}`
+      : `Hoa văn: ${selectedPatternLabels.join(", ")} • Màu: ${activePatternColor.name}`;
+
+    const noteParts = [activeSize.label, patternNote];
+    if (cleanRecipient) {
+      noteParts.push(`Người nhận: ${cleanRecipient}`);
+    }
+    noteParts.push(`Lời chúc: "${cleanWish}"`);
+
+    const uniqueId = `custom-${activeCake.id}-${activeSize.id}-${selectedPatterns.join("+")}-${activePatternColor.id}`;
+
+    addItem(
+      {
+        id: uniqueId,
+        name: `Bánh Kem Custom: ${activeCake.label}`,
+        nameEn: activeCake.enLabel,
+        category: "custom",
+        price: activeSize.price,
+        imageSrc: activeCake.imageSrc,
+      },
+      1,
+      noteParts.join(" • ")
+    );
+
+    openCart();
+  };
 
   return (
     <section
       id="custom-studio"
-      aria-label="Đặt Bánh & Thiệp Điều Ước WISH"
+      aria-label="Đặt Bánh Theo Yêu Cầu WISH"
       className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-8"
     >
       {/* Editorial Studio Header */}
       <div className="text-center max-w-2xl mx-auto mb-10 space-y-2.5">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFEAF6] border border-[#FE82DE] text-[11px] font-black uppercase tracking-wider text-[#FF2E9B]">
-          <WishesStarIcon size={13} className="text-[#FF2E9B] shrink-0" />
-          <span>Tiệm Bánh Thủ Công WISH</span>
+        <div className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[34px] rounded-full bg-[#FFEAF6] border border-[#FE82DE] text-[11px] font-black uppercase tracking-wider text-[#FF2E9B]">
+          <span className="shrink-0 flex items-center justify-center">
+            <WishesStarIcon size={14} className="text-[#FF2E9B]" />
+          </span>
+          <span className="leading-[1.15] pt-[1px]">Tiệm Bánh Thủ Công WISH</span>
         </div>
 
         <h1 className="font-sans font-black text-4xl sm:text-5xl text-[#FF2E9B] tracking-tight">
@@ -103,39 +209,23 @@ export default function CakeLab() {
         </h1>
 
         <p className="text-xs sm:text-sm text-[#4A3B32] leading-relaxed">
-          Chọn màu bánh, kích thước, thêm hoa văn nghệ thuật &amp; viết lời chúc lên thiệp điều ước riêng của bạn.
+          Chọn màu bánh kem, kích thước, hoa văn bắt kem &amp; viết lời chúc trực tiếp lên bánh thủ công của bạn.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* LEFT COLUMN: Artistic Ornamental Wish Card Preview */}
-        <div className="lg:col-span-6 space-y-3">
-          <div
-            className="relative w-full max-w-[440px] mx-auto aspect-[400/520] rounded-3xl border border-[#FE82DE]/80 shadow-editorial overflow-hidden flex flex-col items-center justify-between px-8 pt-10 pb-12 select-none transition-colors duration-300"
-            style={{ backgroundColor: activeFrame.hex }}
-          >
-            {/* Full-Card Symmetrical Ornamental Vector Overlay */}
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={
-                patternColor === "#FFFFFF" && activeFrame.hex === "#FFFFFF"
-                  ? { filter: "drop-shadow(0 1px 1.5px rgba(197, 155, 39, 0.48))" }
-                  : undefined
-              }
-            >
-              <OrnamentalCardPattern
-                patternId={selectedPatternId}
-                color={patternColor}
-              />
+        {/* LEFT COLUMN: Clean Unobstructed Cake Preview Card */}
+        <div className="lg:col-span-6">
+          <div className="w-full max-w-[460px] mx-auto rounded-3xl bg-[#FFEAF5] border border-[#FE82DE]/60 p-5 sm:p-6 shadow-editorial flex flex-col gap-4">
+            {/* Top-left compact size pill */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/95 border border-[#FE82DE]/70 text-[11px] font-black text-[#1E1B18] shadow-xs">
+                {activeSize.label}
+              </span>
             </div>
 
-            {/* Top Size Pill */}
-            <div className="relative z-10 self-start mt-1 ml-6 sm:ml-7 px-3 py-1 rounded-full bg-white/95 border border-[#FE82DE]/80 text-[10px] font-black text-[#1E1B18] shadow-xs">
-              {activeSize.label}
-            </div>
-
-            {/* Real Cake Photo */}
-            <div className="relative z-10 w-48 h-48 sm:w-60 sm:h-60 flex items-center justify-center pointer-events-none my-auto">
+            {/* Clean Rounded Square White Stage — Zero Floating Icons */}
+            <div className="w-full aspect-square max-w-[340px] mx-auto rounded-3xl bg-white p-5 sm:p-7 flex items-center justify-center shadow-xs">
               {activeCake.imageSrc ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -143,32 +233,45 @@ export default function CakeLab() {
                   alt={activeCake.label}
                   className={`w-full h-full ${
                     activeCake.imageSrc.endsWith(".png")
-                      ? "object-contain drop-shadow-[0_18px_22px_rgba(30,27,24,0.2)]"
-                      : "object-cover rounded-3xl border-4 border-white shadow-lg"
+                      ? "object-contain drop-shadow-[0_14px_18px_rgba(30,27,24,0.16)]"
+                      : "object-cover rounded-2xl"
                   }`}
                 />
               ) : null}
             </div>
 
-            {/* Live Wish Ribbon Caption */}
-            <div className="relative z-10 mb-3 px-5 py-2 rounded-2xl bg-white/95 border border-[#FE82DE]/80 text-center w-full max-w-[280px] shadow-sm pointer-events-none">
+            {/* Wish Inscription Pill */}
+            <div className="w-full max-w-[340px] mx-auto px-5 py-2.5 rounded-2xl bg-white/95 border border-[#FE82DE]/70 text-center shadow-xs">
               {recipientName.trim() && (
-                <p className="text-[10px] font-black uppercase tracking-wider text-[#FF2E9B]">
-                  Thân gửi {recipientName}
+                <p className="text-[10px] font-black uppercase tracking-wider text-[#FF2E9B] mb-0.5">
+                  Thân gửi {recipientName.trim()}
                 </p>
               )}
               <p className="text-xs sm:text-sm font-bold italic text-[#1E1B18] line-clamp-2 leading-snug">
-                &ldquo;{wishText || "Make a wish. Take a bite."}&rdquo;
+                &ldquo;{wishText.trim() || "Make a wish. Take a bite."}&rdquo;
               </p>
             </div>
-          </div>
 
-          <p className="text-center text-[11.5px] text-[#4A3B32] font-medium">
-            Hoa văn nghệ thuật tự động căn đối xứng theo khung thiệp • Đổi màu thiệp hoặc màu hoa văn bất kỳ lúc nào.
-          </p>
+            {/* Baker Hand-Piped Pattern Summary Strip */}
+            <div className="w-full rounded-2xl bg-white/90 border border-[#FE82DE]/50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span className="font-extrabold text-[#4A3B32]">
+                Ghi chú hoa văn gửi thợ bánh:
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-black text-[#1E1B18]">
+                <span
+                  className="w-3 h-3 rounded-full border border-[#FE82DE]/70 shrink-0"
+                  style={{ backgroundColor: activePatternColor.hex }}
+                  aria-hidden="true"
+                />
+                <span>
+                  {selectedPatternLabels.join(", ")} ({activePatternColor.name})
+                </span>
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* RIGHT COLUMN: Controls & Customizer Panel */}
+        {/* RIGHT COLUMN: Exact 3-Step Custom Cake Controls */}
         <div className="lg:col-span-6 bg-white rounded-3xl border-2 border-[#FE82DE]/60 p-5 sm:p-6 shadow-editorial space-y-6">
           {/* Step 1: Choose Cake Color Swatch */}
           <div>
@@ -220,163 +323,109 @@ export default function CakeLab() {
             <p className="text-xs font-black uppercase tracking-wider text-[#1E1B18] mb-2.5">
               2. Kích Thước (Size)
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {SIZES.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setSelectedSizeId(s.id)}
-                  aria-pressed={s.id === selectedSizeId}
-                  className={`w-full px-3 py-2.5 rounded-xl border text-xs font-bold flex flex-col items-start justify-between gap-0.5 transition-colors ${
-                    s.id === selectedSizeId
-                      ? "bg-[#FF2E9B] border-[#FF2E9B] text-white shadow-sm"
-                      : "bg-white border-[#FE82DE]/50 text-[#1E1B18] hover:border-[#FF2E9B]"
-                  }`}
-                >
-                  <span>{s.label}</span>
-                  <span className={s.id === selectedSizeId ? "text-white/95" : "text-[#FF2E9B]"}>
-                    {s.price.toLocaleString("vi-VN")}đ
-                  </span>
-                </button>
-              ))}
+            <div className="space-y-2">
+              {SIZES.map((s) => {
+                const active = s.id === selectedSizeId;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSelectedSizeId(s.id)}
+                    aria-pressed={active}
+                    className={`w-full px-4 py-3 rounded-xl border text-xs font-bold flex items-center justify-between transition-colors ${
+                      active
+                        ? "bg-[#FF2E9B] border-[#FF2E9B] text-white shadow-sm"
+                        : "bg-white border-[#FE82DE]/50 text-[#1E1B18] hover:border-[#FF2E9B]"
+                    }`}
+                  >
+                    <span>{s.label}</span>
+                    <span className={active ? "text-white" : "text-[#FF2E9B] font-black"}>
+                      {s.price.toLocaleString("vi-VN")}đ
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Step 3: Artistic Ornamental Patterns & Card Styling */}
+          {/* Step 3: Choose Piping Patterns & Pattern Color */}
           <div className="space-y-4">
-            <p className="text-xs font-black uppercase tracking-wider text-[#1E1B18]">
-              3. Thêm Hoa Văn &amp; Mẫu Thiệp Bạn Muốn
-            </p>
-
-            {/* A. Card Base Color */}
             <div>
-              <p className="text-[11px] font-bold text-[#4A3B32] mb-2">
-                Màu Nền Thiệp:
+              <p className="text-xs font-black uppercase tracking-wider text-[#1E1B18] mb-2.5">
+                3. Chọn Hoa Văn &amp; Màu Hoa Văn
               </p>
-              <div className="flex flex-wrap items-center gap-2">
-                {FRAME_COLORS.map((fc) => {
-                  const active = fc.id === frameColorId;
-                  return (
-                    <button
-                      key={fc.id}
-                      type="button"
-                      onClick={() => setFrameColorId(fc.id)}
-                      aria-label={`Chọn màu nền thiệp ${fc.name}`}
-                      aria-pressed={active}
-                      className={`px-3 py-1.5 rounded-full border text-[11px] font-bold flex items-center gap-1.5 transition-all ${
-                        active
-                          ? "border-[#FF2E9B] bg-[#FFF6FB] ring-2 ring-[#FF2E9B]/25 text-[#FF2E9B]"
-                          : "border-[#FE82DE]/50 bg-white text-[#1E1B18] hover:border-[#FF2E9B]"
-                      }`}
-                    >
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-[#FE82DE]/60"
-                        style={{ backgroundColor: fc.hex }}
-                      />
-                      <span>{fc.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* B. Bespoke Ornamental Patterns */}
-            <div>
-              <p className="text-[11px] font-bold text-[#4A3B32] mb-2">
-                Mẫu Hoa Văn Nghệ Thuật:
-              </p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {ORNAMENTAL_PATTERNS.map((pat) => {
-                  const active = pat.id === selectedPatternId;
-                  const thumbColor =
-                    patternColor === "#FFFFFF" && activeFrame.hex === "#FFFFFF"
-                      ? "#FF2E9B"
-                      : patternColor;
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {CAKE_PATTERNS.map((pat) => {
+                  const active = selectedPatterns.includes(pat.id);
                   return (
                     <button
                       key={pat.id}
                       type="button"
-                      onClick={() => setSelectedPatternId(pat.id)}
+                      onClick={() => togglePattern(pat.id)}
                       aria-pressed={active}
-                      className={`p-2 rounded-2xl border text-center flex flex-col items-center gap-1.5 transition-all ${
+                      className={`px-2.5 py-2.5 rounded-2xl border text-[11px] font-bold flex flex-col items-center justify-center gap-1.5 text-center transition-all ${
                         active
-                          ? "bg-[#FFF6FB] border-[#FF2E9B] ring-2 ring-[#FF2E9B]/25"
-                          : "bg-white border-[#FE82DE]/45 hover:border-[#FF2E9B]"
+                          ? "bg-[#FFF0F8] border-[#FF2E9B] text-[#FF2E9B] ring-1 ring-[#FF2E9B]/25"
+                          : "bg-white border-[#FE82DE]/50 text-[#1E1B18] hover:border-[#FF2E9B]"
                       }`}
                     >
-                      <div
-                        className="w-12 aspect-[400/520] rounded-lg border border-[#FE82DE]/40 overflow-hidden relative flex items-center justify-center"
-                        style={{ backgroundColor: activeFrame.hex }}
-                      >
-                        {pat.id === "none" ? (
-                          <span className="text-[9px] font-bold text-[#4A3B32]/60">
-                            Trơn
-                          </span>
-                        ) : (
-                          <OrnamentalCardPattern
-                            patternId={pat.id}
-                            color={thumbColor}
-                          />
-                        )}
-                      </div>
-                      <span
-                        className={`text-[10px] font-extrabold leading-tight ${
-                          active ? "text-[#FF2E9B]" : "text-[#1E1B18]"
-                        }`}
-                      >
-                        {pat.name}
+                      <span className="shrink-0 flex items-center justify-center">
+                        {renderPatternChipIcon(pat.id, active)}
                       </span>
+                      <span className="leading-tight">{pat.label}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* C. Pattern Color Picker */}
+            {/* Pattern Color Swatches */}
             <div>
-              <p className="text-[11px] font-bold text-[#4A3B32] mb-2">
-                Màu Hoa Văn:
+              <p className="text-[11px] font-bold text-[#4A3B32] mb-2.5">
+                Màu Hoa Văn:{" "}
+                <span className="font-black text-[#FF2E9B]">
+                  {activePatternColor.name}
+                </span>
               </p>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-3">
                 {PATTERN_COLORS.map((pc) => {
-                  const active = pc.hex === patternColor;
+                  const active = pc.id === patternColorId;
                   return (
                     <button
                       key={pc.id}
                       type="button"
-                      onClick={() => setPatternColor(pc.hex)}
+                      onClick={() => setPatternColorId(pc.id)}
+                      title={pc.name}
                       aria-label={`Chọn màu hoa văn ${pc.name}`}
                       aria-pressed={active}
-                      className={`px-3 py-1.5 rounded-full border text-[11px] font-bold flex items-center gap-1.5 transition-all ${
+                      className={`w-9 h-9 rounded-full p-0.5 transition-all flex items-center justify-center ${
                         active
-                          ? "border-[#FF2E9B] bg-[#FFF6FB] ring-2 ring-[#FF2E9B]/25 text-[#FF2E9B]"
-                          : "border-[#FE82DE]/50 bg-white text-[#1E1B18] hover:border-[#FF2E9B]"
+                          ? "ring-2 ring-[#FF2E9B] ring-offset-2 scale-105"
+                          : "border border-[#FE82DE]/60 hover:border-[#FF2E9B] hover:scale-105"
                       }`}
                     >
                       <span
-                        className="w-3.5 h-3.5 rounded-full border border-[#FE82DE]/70"
+                        className="w-full h-full rounded-full border border-[#FE82DE]/50 block"
                         style={{ backgroundColor: pc.hex }}
                       />
-                      <span>{pc.name}</span>
                     </button>
                   );
                 })}
               </div>
-              {patternColor === "#FFFFFF" && activeFrame.hex === "#FFFFFF" && selectedPatternId !== "none" && (
-                <p className="mt-1.5 text-[10.5px] font-semibold text-[#C59B27]">
-                  Mẹo: Hoa văn Trắng Kem nổi bật nhất khi kết hợp nền Hồng Pastel, Xanh Ngọc hoặc Vàng Nắng.
-                </p>
-              )}
             </div>
           </div>
 
-          {/* Wish Message Inputs */}
+          {/* Recipient & Wish Inputs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
-              <label className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1">
-                Người nhận thiệp
+              <label
+                htmlFor="cake-recipient-input"
+                className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1"
+              >
+                Tên người nhận
               </label>
               <input
+                id="cake-recipient-input"
                 type="text"
                 maxLength={24}
                 value={recipientName}
@@ -386,10 +435,14 @@ export default function CakeLab() {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1">
-                Lời chúc điều ước
+              <label
+                htmlFor="cake-wish-input"
+                className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1"
+              >
+                Lời chúc viết trên bánh
               </label>
               <input
+                id="cake-wish-input"
                 type="text"
                 maxLength={45}
                 value={wishText}
@@ -400,11 +453,11 @@ export default function CakeLab() {
             </div>
           </div>
 
-          {/* Final Price & Export Card CTA */}
+          {/* Final Price & Single Primary CTA Button */}
           <div className="pt-4 border-t border-[#FE82DE]/40 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div>
               <span className="text-[11px] text-[#4A3B32] block">
-                Giá bánh tham khảo ({activeSize.label}):
+                Giá bánh ({activeSize.label}):
               </span>
               <span className="text-2xl font-black text-[#FF2E9B]">
                 {activeSize.price.toLocaleString("vi-VN")} VNĐ
@@ -413,33 +466,15 @@ export default function CakeLab() {
 
             <button
               type="button"
-              onClick={() => setStoryOpen(true)}
-              className="w-full sm:w-auto px-6 py-3 rounded-full wishes-btn-pink text-xs font-black inline-flex items-center justify-center gap-2 shadow-pink"
+              onClick={handleOrderCustomCake}
+              className="w-full sm:w-auto px-7 py-3.5 rounded-full wishes-btn-pink text-xs sm:text-sm font-black inline-flex items-center justify-center gap-2 shadow-pink"
             >
-              <Share2 className="w-4 h-4" />
-              <span>Xuất Thiệp 9:16</span>
+              <ShoppingBag className="w-4 h-4" />
+              <span>Đặt Bánh</span>
             </button>
           </div>
         </div>
       </div>
-
-      <StoryCardModal
-        isOpen={storyOpen}
-        onClose={() => setStoryOpen(false)}
-        cakeDetails={{
-          cakeLabel: activeCake.label,
-          imageSrc: activeCake.imageSrc,
-          sizeLabel: activeSize.label,
-          frameColor: activeFrame.hex,
-          frameName: activeFrame.name,
-          patternId: selectedPatternId,
-          patternName: activePattern.name,
-          patternColor,
-          recipientName,
-          wishText,
-          price: activeSize.price,
-        }}
-      />
     </section>
   );
 }

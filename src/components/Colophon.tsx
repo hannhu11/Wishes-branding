@@ -127,7 +127,7 @@ export default function Colophon() {
                   </a>
                 </p>
                 <p className="flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-[#00E5FF] shrink-0" />
+                  <Globe className="w-4 h-4 text-[#FFF96D] shrink-0" />
                   <a
                     href={`https://${BRAND_CONTACT.website}`}
                     target="_blank"

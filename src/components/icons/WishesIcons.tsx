@@ -347,3 +347,72 @@ export function WishesInstagramIcon({
     </svg>
   );
 }
+
+/**
+ * 11. Mini Daisy Blossom (Piping Pattern Chip)
+ */
+export function WishesFlowerIcon({
+  size = 18,
+  className = "",
+  ...props
+}: BrandIconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <circle cx="16" cy="7.5" r="4.2" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="2" />
+      <circle cx="24" cy="13.5" r="4.2" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="2" />
+      <circle cx="21" cy="22.8" r="4.2" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="2" />
+      <circle cx="11" cy="22.8" r="4.2" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="2" />
+      <circle cx="8" cy="13.5" r="4.2" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="2" />
+      <circle cx="16" cy="15.8" r="3.4" fill="currentColor" />
+    </svg>
+  );
+}
+
+/**
+ * 12. Classic Scalloped Piping Border (Piping Pattern Chip)
+ */
+export function WishesScallopIcon({
+  size = 18,
+  className = "",
+  ...props
+}: BrandIconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M4 13C6.5 9.5 9.5 9.5 12 13C14.5 9.5 17.5 9.5 20 13C22.5 9.5 25.5 9.5 28 13"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M4 20.5C6.5 17 9.5 17 12 20.5C14.5 17 17.5 17 20 20.5C22.5 17 25.5 17 28 20.5"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="8" cy="15.2" r="1.3" fill="currentColor" />
+      <circle cx="16" cy="15.2" r="1.3" fill="currentColor" />
+      <circle cx="24" cy="15.2" r="1.3" fill="currentColor" />
+    </svg>
+  );
+}

@@ -183,9 +183,11 @@ export default function EditorialHero() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[420px] sm:min-h-[460px]">
             {/* Left Copy Column */}
             <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#FE82DE] shadow-xs">
-                <WishesStarIcon size={14} className="text-[#FF2E9B] shrink-0" />
-                <span className="text-[11px] font-black uppercase tracking-wider text-[#1E1B18] leading-none">
+              <div className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[34px] rounded-full bg-white border border-[#FE82DE] shadow-xs">
+                <span className="shrink-0 flex items-center justify-center">
+                  <WishesStarIcon size={14} className="text-[#FF2E9B]" />
+                </span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#1E1B18] leading-none pt-[1px]">
                   {slide.tag}
                 </span>
               </div>

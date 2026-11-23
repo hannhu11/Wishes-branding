@@ -78,13 +78,13 @@ export default function Home() {
             >
               <div className="flex-1 min-w-0">
                 <span className="text-[10px] font-black uppercase tracking-widest text-[#FF2E9B]">
-                  Đặt Bánh &amp; Thiệp WISH
+                  Đặt Bánh Thủ Công WISH
                 </span>
                 <h3 className="font-display text-2xl sm:text-3xl text-[#1E1B18] mt-0.5">
-                  Wish Card &amp; Hoa Văn
+                  Đặt Bánh Theo Yêu Cầu
                 </h3>
                 <p className="text-xs text-[#4A3B32] mt-1">
-                  Chọn màu bánh kem, thêm hoa văn nghệ thuật, viết lời chúc và lưu thiệp điều ước.
+                  Chọn màu bánh kem, chọn hoa văn trang trí, viết lời chúc trên bánh và đặt giao tận tay.
                 </p>
               </div>
               <ArrowRight className="w-5 h-5 text-[#FF2E9B] shrink-0 group-hover:translate-x-1 transition-transform" />

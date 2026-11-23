@@ -260,7 +260,7 @@ export default function CartDrawer() {
                             </p>
                           )}
                           {item.customNote && (
-                            <p className="text-[10.5px] text-[#007A8C] font-semibold line-clamp-2 mt-0.5 leading-snug">
+                            <p className="text-[10.5px] text-[#007A8C] font-semibold mt-0.5 leading-snug break-words">
                               {item.customNote}
                             </p>
                           )}
