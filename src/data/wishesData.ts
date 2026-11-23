@@ -595,7 +595,7 @@ export const PACKAGING_ITEMS = [
     code: "Size L",
     title: "Hộp Bánh Kem Lớn (Big Cakes 12–16cm)",
     subtitle: "Thiết Kế Ngôi Nhà Mái Hồng & Sọc Xanh Pastel",
-    imageSrc: "/assets/packaging/packaging-size-l.png",
+    imageSrc: "/assets/packaging/packaging-size-l.png?v=31",
     highlights: [
       "Mặt ngoài nổi bật với sọc trắng xanh tươi sáng, mái nhà hồng đặc trưng cùng ô cửa sổ ngôi sao và vòm mái đáng yêu.",
       "Mặt trong phủ hồng pastel chấm bi xanh, minh họa kệ bánh và chiếc đồng hồ ngôi sao ngọt ngào.",
@@ -607,7 +607,7 @@ export const PACKAGING_ITEMS = [
     code: "Size M",
     title: "Hộp Quà Pastry & Combo (Croissant / Roll / Tart)",
     subtitle: "Hộp Sọc Ngang Viền Ren Trắng & Nốt Nhạc Sao",
-    imageSrc: "/assets/packaging/packaging-size-m.png",
+    imageSrc: "/assets/packaging/packaging-size-m.png?v=31",
     highlights: [
       "Nắp gập hồng rực rỡ kết hợp sọc ngang xanh mát và đường viền ren trắng đồng bộ thẩm mỹ tiệm WISH.",
       "Họa tiết khóa nhạc và những ngôi sao 5 cánh vui mắt chạy dọc thân hộp.",
@@ -619,7 +619,7 @@ export const PACKAGING_ITEMS = [
     code: "Size S & XS",
     title: "Hộp Bánh Mini 10cm (S) & Túi Xách Quà Tặng (XS)",
     subtitle: "Hộp Khay Vàng Chanh Tươi & Túi Cửa Sổ Trái Tim",
-    imageSrc: "/assets/packaging/packaging-size-s-xs.png",
+    imageSrc: "/assets/packaging/packaging-size-s-xs.png?v=31",
     highlights: [
       "Size S: Khay đáy vàng chanh rực rỡ kết hợp viền ren hồng-trắng và ô cửa sổ vòm nhà giữ form bánh 10cm.",
       "Size XS: Túi xách đứng sắc xanh tươi sáng, mái tam giác hồng và ô cửa sổ trái tim có cánh xinh xắn.",
