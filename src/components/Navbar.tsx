@@ -9,13 +9,13 @@ import { WishesStarIcon } from "@/components/icons/WishesIcons";
 
 const LEFT_LINKS = [
   { label: "Trang Chủ", href: "/" },
-  { label: "Về Wishes", href: "/about" },
+  { label: "Về Wish", href: "/about" },
   { label: "Thực Đơn", href: "/menu" },
 ];
 
 const RIGHT_LINKS = [
-  { label: "Tự Dán Bánh", href: "/cake-lab" },
-  { label: "Bao Bì & Quà", href: "/packaging" },
+  { label: "Tự Tạo Bánh", href: "/cake-lab" },
+  { label: "Hộp Quà & Bao Bì", href: "/packaging" },
 ];
 
 export default function Navbar() {
@@ -53,7 +53,7 @@ export default function Navbar() {
           scrolled ? "shadow-[0_6px_24px_-8px_rgba(255,46,155,0.22)]" : ""
         }`}
       >
-        {/* Main Pure White Editorial Bar (Matches Figma Template Node 1-4) */}
+        {/* Main Pure White Editorial Bar */}
         <div className="bg-white border-b border-[#FE82DE]/25">
           <nav
             aria-label="Điều hướng chính"
@@ -65,7 +65,7 @@ export default function Navbar() {
               onClick={openMobileDrawer}
               aria-label="Mở menu điều hướng"
               aria-expanded={drawerOpen}
-              aria-controls="wishes-mobile-drawer"
+              aria-controls="wish-mobile-drawer"
               className="lg:hidden p-2 rounded-full border border-[#FE82DE]/50 text-[#1E1B18] hover:text-[#FF2E9B] hover:border-[#FF2E9B] transition-colors"
             >
               <Menu className="w-5 h-5" />
@@ -101,20 +101,20 @@ export default function Navbar() {
               })}
             </div>
 
-            {/* Centered Overlapping Logo Medallion (Figma Template Signature) */}
+            {/* Centered Overlapping Logo Medallion */}
             <Link
               href="/"
-              aria-label="WISHES — Trang chủ"
+              aria-label="WISH — Trang chủ"
               className="relative z-20 flex items-center justify-center group"
             >
               <div className="relative translate-y-2 sm:translate-y-3 bg-white rounded-full px-5 py-2.5 sm:px-7 sm:py-3 border-2 border-[#FE82DE]/70 shadow-[0_8px_24px_-6px_rgba(255,46,155,0.28)] group-hover:scale-[1.03] transition-transform">
                 <div className="absolute inset-1 rounded-full border border-dashed border-[#00E5FF]/60 pointer-events-none" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/brand/wishes-full-logo.svg"
-                  alt="Wishes Logo"
+                  src="/brand/wish-logo.png"
+                  alt="WISH Pastry"
                   width={126}
-                  height={44}
+                  height={58}
                   className="h-8 sm:h-10 w-auto object-contain"
                 />
               </div>
@@ -135,17 +135,17 @@ export default function Navbar() {
                           : "text-[#1E1B18] hover:text-[#FF2E9B]"
                       }`}
                     >
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-x-0 -top-5 -bottom-3.5 bg-[#FF2E9B] shadow-pink z-0"
-                        style={{
-                          clipPath:
-                            "polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%)",
-                        }}
-                      />
-                    )}
-                    <span className="relative z-10">{link.label}</span>
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 -top-5 -bottom-3.5 bg-[#FF2E9B] shadow-pink z-0"
+                          style={{
+                            clipPath:
+                              "polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%)",
+                          }}
+                        />
+                      )}
+                      <span className="relative z-10">{link.label}</span>
                     </Link>
                   );
                 })}
@@ -180,8 +180,8 @@ export default function Navbar() {
       {/* Accessible Native <dialog> Mobile Navigation Drawer */}
       <dialog
         ref={dialogRef}
-        id="wishes-mobile-drawer"
-        aria-label="Menu điều hướng WISHES"
+        id="wish-mobile-drawer"
+        aria-label="Menu điều hướng WISH"
         onCancel={(e) => {
           e.preventDefault();
           closeMobileDrawer();
@@ -196,11 +196,11 @@ export default function Navbar() {
             <div className="flex items-center justify-between pb-4 border-b border-[#FE82DE]/40">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/brand/wishes-full-logo.svg"
-                alt="Wishes Logo"
+                src="/brand/wish-logo.png"
+                alt="WISH Pastry"
                 width={110}
-                height={38}
-                className="h-8 w-auto"
+                height={51}
+                className="h-8 w-auto object-contain"
               />
               <button
                 type="button"

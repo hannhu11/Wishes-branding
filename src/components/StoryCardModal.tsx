@@ -241,16 +241,16 @@ export default function StoryCardModal({
       ctx.fill();
     }
 
-    // 2. Official WISHES Logo Image (preserve 964:378 aspect ratio)
+    // 2. Official WISH Logo Image (preserve 1000:462 aspect ratio)
     await new Promise<void>((resolve) => {
       const logo = new Image();
       logo.crossOrigin = "anonymous";
       logo.onload = () => {
-        ctx.drawImage(logo, 540 - 155, 68, 310, 122);
+        ctx.drawImage(logo, 540 - 150, 56, 300, 139);
         resolve();
       };
       logo.onerror = () => resolve();
-      logo.src = "/brand/wishes-full-logo.svg";
+      logo.src = "/brand/wish-logo.png";
     });
 
     ctx.textAlign = "center";
@@ -352,7 +352,7 @@ export default function StoryCardModal({
     // 6. Footer Details
     ctx.fillStyle = "#FFFFFF";
     ctx.font = `800 30px ${bodyFont}`;
-    ctx.fillText("WISHES PASTRY • GÒ VẤP", 540, 1755);
+    ctx.fillText("WISH PASTRY • GÒ VẤP", 540, 1755);
     ctx.font = `600 24px ${bodyFont}`;
     ctx.fillText(
       `${BRAND_CONTACT.address} • ${BRAND_CONTACT.website}`,
@@ -374,7 +374,7 @@ export default function StoryCardModal({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `wishes-card-${Date.now().toString().slice(-4)}.png`;
+      a.download = `wish-card-${Date.now().toString().slice(-4)}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -415,7 +415,7 @@ export default function StoryCardModal({
       className="fixed inset-0 z-50 bg-[#1E1B18]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
-      aria-label="Thiệp điều ước WISHES 9:16"
+      aria-label="Thiệp điều ước WISH 9:16"
     >
       <div className="relative w-full max-w-md rounded-3xl bg-white p-5 sm:p-6 border-2 border-[#FE82DE] shadow-2xl flex flex-col items-center my-auto">
         <button
@@ -428,7 +428,7 @@ export default function StoryCardModal({
         </button>
 
         <span className="text-[10px] uppercase font-black tracking-widest text-[#FF2E9B] bg-[#FFEAF6] px-3 py-1 rounded-full border border-[#FE82DE]">
-          Wishes 2D Story Card • 9:16
+          Wish Story Card • 9:16
         </span>
 
         {/* 9:16 Live Preview */}
@@ -436,9 +436,9 @@ export default function StoryCardModal({
           <div className="wishes-pink-stripes py-3 px-4 flex flex-col items-center border-b-2 border-dashed border-[#FF2E9B]/40">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/brand/wishes-full-logo.svg"
-              alt="Wishes Logo"
-              className="h-9 w-auto"
+              src="/brand/wish-logo.png"
+              alt="WISH Pastry"
+              className="h-9 w-auto object-contain"
             />
             <span className="text-[9px] font-black tracking-widest uppercase text-[#1E1B18] mt-1">
               Make a Wish • Take a Bite
@@ -495,7 +495,7 @@ export default function StoryCardModal({
           </div>
 
           <div className="bg-[#FF2E9B] text-white py-2.5 px-3 text-[9px] font-bold">
-            WISHES PASTRY • {BRAND_CONTACT.address} • {BRAND_CONTACT.website}
+            WISH PASTRY • {BRAND_CONTACT.address} • {BRAND_CONTACT.website}
           </div>
         </div>
 

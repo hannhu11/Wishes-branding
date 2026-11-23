@@ -1,7 +1,16 @@
 "use client";
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { ShoppingBag, Check, SlidersHorizontal, X, ArrowRight } from "lucide-react";
+import {
+  ShoppingBag,
+  Check,
+  SlidersHorizontal,
+  X,
+  ArrowRight,
+  Plus,
+  Minus,
+  Images,
+} from "lucide-react";
 import { WISHES_PRODUCTS, WishesProduct, ProductCategory } from "@/data/wishesData";
 import { useCart } from "@/context/CartContext";
 import { ScallopedPriceBadge } from "@/components/PinkLaceBorder";
@@ -24,13 +33,19 @@ export default function ProductMenu({
     return WISHES_PRODUCTS.find((p) => p.id === initialLineId) || null;
   });
   const [selectedChoices, setSelectedChoices] = useState<Record<string, Record<string, string>>>({});
+  const [modalImageSrc, setModalImageSrc] = useState<string | null>(null);
+  const [modalQty, setModalQty] = useState(1);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
   const { addItem, openCart } = useCart();
 
   useEffect(() => {
     if (!initialLineId) return;
     const found = WISHES_PRODUCTS.find((p) => p.id === initialLineId);
-    if (found) setSelectedProduct(found);
+    if (found) {
+      setSelectedProduct(found);
+      setModalImageSrc(null);
+      setModalQty(1);
+    }
   }, [initialLineId]);
 
   useEffect(() => {
@@ -47,7 +62,7 @@ export default function ProductMenu({
     return WISHES_PRODUCTS.filter((p) => p.category === activeTab);
   }, [activeTab]);
 
-  // Helper to resolve current selected choices & dynamic price/image for a product
+  // Resolve current selected choices & dynamic price/image for a product
   const getProductState = (product: WishesProduct) => {
     const productChoices = selectedChoices[product.id] || {};
     let resolvedPrice = product.basePrice;
@@ -79,17 +94,32 @@ export default function ProductMenu({
     };
   };
 
-  const handleSelectChoice = (productId: string, groupLabel: string, choiceId: string) => {
+  const openQuickView = (product: WishesProduct) => {
+    const st = getProductState(product);
+    setSelectedProduct(product);
+    setModalImageSrc(st.imageSrc);
+    setModalQty(1);
+  };
+
+  const handleSelectChoice = (
+    product: WishesProduct,
+    groupLabel: string,
+    choiceId: string,
+    choiceImageSrc?: string
+  ) => {
     setSelectedChoices((prev) => ({
       ...prev,
-      [productId]: {
-        ...(prev[productId] || {}),
+      [product.id]: {
+        ...(prev[product.id] || {}),
         [groupLabel]: choiceId,
       },
     }));
+    if (selectedProduct?.id === product.id && choiceImageSrc) {
+      setModalImageSrc(choiceImageSrc);
+    }
   };
 
-  const handleAddToCart = (product: WishesProduct) => {
+  const handleAddToCart = (product: WishesProduct, qty = 1, customImage?: string) => {
     const state = getProductState(product);
     addItem(
       {
@@ -98,9 +128,9 @@ export default function ProductMenu({
         nameEn: product.displayName,
         category: product.category === "cakes" ? "cake" : "pastry",
         price: state.price,
-        imageSrc: state.imageSrc,
+        imageSrc: customImage || state.imageSrc,
       },
-      1,
+      qty,
       state.summaryNote
     );
     setJustAddedId(product.id);
@@ -110,19 +140,19 @@ export default function ProductMenu({
   return (
     <section
       id="menu"
-      aria-label="Thực đơn 5 dòng bánh WISHES"
+      aria-label="Thực đơn bánh thủ công WISH"
       className="w-full bg-white py-14 sm:py-16 px-4 sm:px-6 lg:px-8"
     >
       <div className="max-w-6xl mx-auto">
-        {/* Figma Template Section Header: { Display Heading } + Subtitle */}
+        {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFEAF6] border border-[#FE82DE]/60 text-[11px] font-black uppercase tracking-wider text-[#FF2E9B]">
             <WishesStarIcon size={13} className="text-[#FF2E9B]" />
-            <span>Thực Đơn Chính Thức (5 Dòng Bánh)</span>
+            <span>Thực Đơn Tiệm Bánh • Nướng Mới Mỗi Ngày</span>
           </div>
 
           <h2 className="font-display text-4xl sm:text-5xl text-[#FF2E9B]">
-            &#123; Most Popular Wishes &#125;
+            &#123; Signature Pastry Menu &#125;
           </h2>
 
           <p className="text-xs sm:text-sm text-[#4A3B32] leading-relaxed">
@@ -130,17 +160,17 @@ export default function ProductMenu({
           </p>
         </div>
 
-        {/* Accessible Tab Filter (modern-web-guidance tabs pattern) */}
+        {/* Accessible Tab Filter */}
         <div className="mt-8 flex justify-center">
           <div
             role="tablist"
-            aria-label="Phân loại dòng bánh WISHES"
+            aria-label="Phân loại bánh WISH"
             className="inline-flex items-center gap-2 p-1.5 rounded-full bg-[#FFF6FB] border border-[#FE82DE]/50 overflow-x-auto max-w-full"
           >
             {[
-              { id: "all" as const, label: "Tất Cả (5 Dòng)" },
-              { id: "baked-goods" as const, label: "Baked Goods (4)" },
-              { id: "cakes" as const, label: "Cakes (Big & Small)" },
+              { id: "all" as const, label: "Tất Cả" },
+              { id: "baked-goods" as const, label: "Baked Goods" },
+              { id: "cakes" as const, label: "Cakes (10–16cm)" },
             ].map((tab) => {
               const selected = activeTab === tab.id;
               return (
@@ -163,21 +193,27 @@ export default function ProductMenu({
           </div>
         </div>
 
-        {/* Figma Template 3-Column Editorial Cutout Grid on Pure White #FFFFFF */}
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+        {/* 3-Column Editorial Gallery Grid on Pure White #FFFFFF */}
+        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
           {filteredProducts.map((product, index) => {
             const state = getProductState(product);
             const isAdded = justAddedId === product.id;
             const badgeTone = index % 2 === 1 ? "cyan" : "pink";
 
+            const primaryImg = state.imageSrc;
+            const secondaryImg =
+              product.images.find((img) => img.src !== primaryImg)?.src || null;
+            const isPrimaryCutout = primaryImg.endsWith(".png");
+            const isSecondaryCutout = secondaryImg ? secondaryImg.endsWith(".png") : false;
+
             return (
               <article
                 key={product.id}
-                className="group flex flex-col items-center text-center bg-white rounded-3xl p-5 border border-[#FE82DE]/35 hover:border-[#FF2E9B] shadow-editorial transition-all"
+                className="group flex flex-col items-center text-center bg-white rounded-3xl p-5 border border-[#FE82DE]/40 hover:border-[#FF2E9B] shadow-editorial transition-all"
               >
-                {/* Cutout Visual + Overlapping Scalloped Price Sticker (Figma Style) */}
-                <div className="relative w-full h-56 flex items-center justify-center mb-4">
-                  <div className="absolute top-0 left-2 z-20">
+                {/* Unified 4:3 Product Visual Stage + Dual-Image Hover Crossfade */}
+                <div className="relative w-full aspect-[4/3] rounded-2xl border border-[#FE82DE]/40 bg-white overflow-hidden mb-4">
+                  <div className="absolute top-2 left-2 z-20 pointer-events-none">
                     <ScallopedPriceBadge
                       priceText={state.price.toLocaleString("vi-VN")}
                       subText="VNĐ"
@@ -185,27 +221,50 @@ export default function ProductMenu({
                     />
                   </div>
 
-                  <span className="absolute top-2 right-2 z-20 px-2.5 py-0.5 rounded-full bg-[#CEFF05] border border-[#1E1B18] text-[10px] font-black text-[#1E1B18]">
-                    #{product.lineNumber}
-                  </span>
+                  {product.images.length > 1 && (
+                    <span className="absolute bottom-2.5 right-2.5 z-20 px-2.5 py-1 rounded-full bg-white/95 border border-[#FE82DE] text-[10px] font-black text-[#1E1B18] inline-flex items-center gap-1 shadow-xs pointer-events-none">
+                      <Images className="w-3 h-3 text-[#FF2E9B]" />
+                      <span>{product.images.length} ảnh</span>
+                    </span>
+                  )}
 
                   <button
                     type="button"
-                    onClick={() => setSelectedProduct(product)}
+                    onClick={() => openQuickView(product)}
                     aria-label={`Xem chi tiết ${product.displayName}`}
-                    className="relative w-48 h-48 flex items-center justify-center focus:outline-none"
+                    className="relative w-full h-full block focus:outline-none cursor-pointer"
                   >
+                    {/* Primary Image */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={state.imageSrc}
+                      src={primaryImg}
                       alt={product.viName}
                       loading="lazy"
-                      className={`w-full h-full ${
-                        state.imageSrc.endsWith(".png")
-                          ? "object-contain cutout-shadow"
-                          : "object-cover rounded-2xl border-2 border-[#FE82DE]/60 shadow-md group-hover:scale-[1.03] transition-transform"
+                      className={`absolute inset-0 w-full h-full transition-all duration-500 ${
+                        secondaryImg
+                          ? "group-hover:opacity-0 group-hover:scale-[1.04]"
+                          : "group-hover:scale-[1.04]"
+                      } ${
+                        isPrimaryCutout
+                          ? "object-contain p-4"
+                          : "object-cover"
                       }`}
                     />
+
+                    {/* Secondary Hover Crossfade Image */}
+                    {secondaryImg && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={secondaryImg}
+                        alt={`${product.viName} — góc chụp khác`}
+                        loading="lazy"
+                        className={`absolute inset-0 w-full h-full opacity-0 group-hover:opacity-100 group-hover:scale-[1.04] transition-all duration-500 ${
+                          isSecondaryCutout
+                            ? "object-contain p-4 bg-white"
+                            : "object-cover"
+                        }`}
+                      />
+                    )}
                   </button>
                 </div>
 
@@ -237,9 +296,10 @@ export default function ProductMenu({
                             type="button"
                             onClick={() =>
                               handleSelectChoice(
-                                product.id,
+                                product,
                                 product.optionGroups[0].label,
-                                choice.id
+                                choice.id,
+                                choice.imageSrc
                               )
                             }
                             className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold border transition-colors ${
@@ -255,10 +315,10 @@ export default function ProductMenu({
                       {product.optionGroups[0].choices.length > 4 && (
                         <button
                           type="button"
-                          onClick={() => setSelectedProduct(product)}
+                          onClick={() => openQuickView(product)}
                           className="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[#FFF96D] border border-[#1E1B18]/40 text-[#1E1B18]"
                         >
-                          +{product.optionGroups[0].choices.length - 4} vị
+                          +{product.optionGroups[0].choices.length - 4} lựa chọn
                         </button>
                       )}
                     </div>
@@ -266,45 +326,47 @@ export default function ProductMenu({
                 )}
 
                 {/* Action Row */}
-                <div className="mt-5 pt-4 border-t border-[#FE82DE]/30 w-full flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProduct(product)}
-                    className="px-3.5 py-2.5 rounded-full wishes-btn-outline text-[11px] inline-flex items-center justify-center gap-1.5"
-                    title="Tùy chọn chi tiết"
-                  >
-                    <SlidersHorizontal className="w-3.5 h-3.5" />
-                    <span>Tùy Chọn</span>
-                  </button>
+                <div className="mt-auto pt-5 w-full">
+                  <div className="pt-4 border-t border-[#FE82DE]/30 w-full flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openQuickView(product)}
+                      className="px-3.5 py-2.5 rounded-full wishes-btn-outline text-[11px] inline-flex items-center justify-center gap-1.5"
+                      title="Xem ảnh & Tùy chọn chi tiết"
+                    >
+                      <SlidersHorizontal className="w-3.5 h-3.5" />
+                      <span>Chi Tiết</span>
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleAddToCart(product)}
-                    className={`flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-all ${
-                      isAdded
-                        ? "bg-[#CEFF05] text-[#1E1B18] border border-[#1E1B18]"
-                        : "wishes-btn-pink"
-                    }`}
-                  >
-                    {isAdded ? (
-                      <>
-                        <Check className="w-4 h-4" />
-                        <span>Đã Thêm Vào Túi!</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag className="w-3.5 h-3.5" />
-                        <span>Thêm ({state.price.toLocaleString("vi-VN")}đ)</span>
-                      </>
-                    )}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => handleAddToCart(product, 1)}
+                      className={`flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-all ${
+                        isAdded
+                          ? "bg-[#CEFF05] text-[#1E1B18] border border-[#1E1B18]"
+                          : "wishes-btn-pink"
+                      }`}
+                    >
+                      {isAdded ? (
+                        <>
+                          <Check className="w-4 h-4" />
+                          <span>Đã Thêm Vào Túi!</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag className="w-3.5 h-3.5" />
+                          <span>Thêm ({state.price.toLocaleString("vi-VN")}đ)</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </article>
             );
           })}
         </div>
 
-        {/* Home CTA link to full catalog + 2D Customizer */}
+        {/* Home CTA link to full catalog + Cart */}
         {compactHomeMode && (
           <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
             <Link
@@ -326,7 +388,7 @@ export default function ProductMenu({
         )}
       </div>
 
-      {/* Product Detail & Full Variant Selector Modal */}
+      {/* Product Quick-View & Multi-Image Gallery Modal */}
       {selectedProduct && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E1B18]/55 backdrop-blur-xs"
@@ -337,11 +399,11 @@ export default function ProductMenu({
             if (e.target === e.currentTarget) setSelectedProduct(null);
           }}
         >
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl border-2 border-[#FE82DE] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+          <div className="relative w-full max-w-3xl bg-white rounded-3xl border-2 border-[#FE82DE] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
             <div className="p-5 sm:p-6 border-b border-[#FE82DE]/40 flex items-center justify-between bg-[#FFF6FB]">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-widest text-[#FF2E9B]">
-                  Line #{selectedProduct.lineNumber} • {selectedProduct.priceRangeLabel}
+                  {selectedProduct.priceRangeLabel}
                 </span>
                 <h3 className="font-display text-3xl text-[#1E1B18] leading-tight">
                   {selectedProduct.displayName}
@@ -361,23 +423,70 @@ export default function ProductMenu({
             <div className="p-5 sm:p-6 overflow-y-auto space-y-5">
               {(() => {
                 const st = getProductState(selectedProduct);
+                const activePreview = modalImageSrc || st.imageSrc;
+                const activeImgMeta = selectedProduct.images.find(
+                  (im) => im.src === activePreview
+                );
+                const totalModalPrice = st.price * modalQty;
+
                 return (
                   <>
-                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
-                      <div className="sm:col-span-5 bg-[#FFF6FB] rounded-2xl p-4 flex items-center justify-center border border-[#FE82DE]/40 h-52 relative">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={st.imageSrc}
-                          alt={selectedProduct.viName}
-                          className={`w-full h-full ${
-                            st.imageSrc.endsWith(".png")
-                              ? "object-contain drop-shadow-md"
-                              : "object-cover rounded-xl"
-                          }`}
-                        />
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+                      {/* Left Gallery Column: 4:3 Stage + Thumbnail Switcher */}
+                      <div className="sm:col-span-6 space-y-2.5">
+                        <div className="relative w-full aspect-[4/3] bg-white rounded-2xl border border-[#FE82DE]/50 overflow-hidden flex items-center justify-center">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={activePreview}
+                            alt={activeImgMeta?.alt || selectedProduct.viName}
+                            className={`w-full h-full transition-all duration-300 ${
+                              activePreview.endsWith(".png")
+                                ? "object-contain p-4"
+                                : "object-cover"
+                            }`}
+                          />
+                          {activeImgMeta?.variantTag && (
+                            <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/95 border border-[#FE82DE] text-[10px] font-black text-[#1E1B18] shadow-xs">
+                              {activeImgMeta.variantTag}
+                            </span>
+                          )}
+                        </div>
+
+                        {selectedProduct.images.length > 1 && (
+                          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                            {selectedProduct.images.map((img) => {
+                              const activeThumb = img.src === activePreview;
+                              return (
+                                <button
+                                  key={img.src}
+                                  type="button"
+                                  onClick={() => setModalImageSrc(img.src)}
+                                  aria-label={`Xem ảnh ${img.variantTag || img.alt}`}
+                                  className={`relative w-16 h-12 rounded-xl overflow-hidden border-2 shrink-0 bg-white transition-all ${
+                                    activeThumb
+                                      ? "border-[#FF2E9B] ring-2 ring-[#FF2E9B]/25"
+                                      : "border-[#FE82DE]/40 hover:border-[#FF2E9B]"
+                                  }`}
+                                >
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={img.src}
+                                    alt={img.alt}
+                                    className={`w-full h-full ${
+                                      img.src.endsWith(".png")
+                                        ? "object-contain p-1"
+                                        : "object-cover"
+                                    }`}
+                                  />
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
 
-                      <div className="sm:col-span-7 space-y-3">
+                      {/* Right Info Column */}
+                      <div className="sm:col-span-6 space-y-3">
                         <p className="text-xs sm:text-sm text-[#1E1B18] leading-relaxed">
                           {selectedProduct.fullDesc}
                         </p>
@@ -395,7 +504,7 @@ export default function ProductMenu({
                           </ul>
                         )}
                         {selectedProduct.notes && (
-                          <div className="p-2.5 rounded-xl bg-[#FFF96D]/45 border border-[#1E1B18]/15 text-[11px] text-[#1E1B18]">
+                          <div className="p-3 rounded-xl bg-[#FFF96D]/45 border border-[#1E1B18]/15 text-[11px] text-[#1E1B18] leading-relaxed">
                             {selectedProduct.notes[0]}
                           </div>
                         )}
@@ -420,9 +529,10 @@ export default function ProductMenu({
                                   type="button"
                                   onClick={() =>
                                     handleSelectChoice(
-                                      selectedProduct.id,
+                                      selectedProduct,
                                       group.label,
-                                      choice.id
+                                      choice.id,
+                                      choice.imageSrc
                                     )
                                   }
                                   className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-all ${
@@ -440,27 +550,52 @@ export default function ProductMenu({
                       ))}
                     </div>
 
-                    <div className="pt-4 border-t border-[#FE82DE]/40 flex flex-col sm:flex-row items-center justify-between gap-3">
-                      <div>
-                        <span className="text-[11px] text-[#4A3B32] block">
-                          Cấu hình đã chọn: {st.summaryNote}
-                        </span>
-                        <span className="text-xl font-black text-[#FF2E9B]">
-                          {st.price.toLocaleString("vi-VN")} VNĐ
-                        </span>
+                    {/* Quantity Stepper + Live VND Total + Add to Box CTA */}
+                    <div className="pt-4 border-t border-[#FE82DE]/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+                      <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-start">
+                        <div>
+                          <span className="text-[11px] text-[#4A3B32] block max-w-xs truncate">
+                            {st.summaryNote}
+                          </span>
+                          <span className="text-xl font-black text-[#FF2E9B]">
+                            {totalModalPrice.toLocaleString("vi-VN")} VNĐ
+                          </span>
+                        </div>
+
+                        <div className="flex items-center border border-[#FE82DE] rounded-full bg-[#FFF6FB] p-1">
+                          <button
+                            type="button"
+                            onClick={() => setModalQty((q) => Math.max(1, q - 1))}
+                            aria-label="Giảm số lượng"
+                            className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white text-[#1E1B18] transition-colors"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="w-8 text-center text-xs font-black text-[#1E1B18] tabular-nums">
+                            {modalQty}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setModalQty((q) => Math.min(20, q + 1))}
+                            aria-label="Tăng số lượng"
+                            className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white text-[#1E1B18] transition-colors"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
 
                       <button
                         type="button"
                         onClick={() => {
-                          handleAddToCart(selectedProduct);
+                          handleAddToCart(selectedProduct, modalQty, activePreview);
                           setSelectedProduct(null);
                           openCart();
                         }}
                         className="w-full sm:w-auto px-7 py-3 rounded-full wishes-btn-pink text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-pink"
                       >
                         <ShoppingBag className="w-4 h-4" />
-                        <span>Thêm &amp; Mở Giỏ Bánh</span>
+                        <span>Thêm vào hộp bánh</span>
                       </button>
                     </div>
                   </>

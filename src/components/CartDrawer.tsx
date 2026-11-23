@@ -91,7 +91,7 @@ export default function CartDrawer() {
     try {
       const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
       const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-      const generatedOrderId = `WISHES-${dateStr}-${randomSuffix}`;
+      const generatedOrderId = `WISH-${dateStr}-${randomSuffix}`;
 
       const orderData: CustomerOrderData = {
         orderId: generatedOrderId,
@@ -102,7 +102,7 @@ export default function CartDrawer() {
         deliveryDate,
         deliveryTimeSlot,
         cakeMessage: cakeMessage.trim(),
-        candlesRequirement: `${candlesRequirement}${includeCard ? " + Thiệp chúc WISHES" : ""}`,
+        candlesRequirement: `${candlesRequirement}${includeCard ? " + Thiệp chúc WISH" : ""}`,
         specialNotes: specialNotes.trim(),
         items: [...items],
         subtotal,
@@ -149,7 +149,7 @@ export default function CartDrawer() {
       className="fixed inset-0 z-50 overflow-hidden"
       role="dialog"
       aria-modal="true"
-      aria-label="Giỏ Bánh WISHES"
+      aria-label="Giỏ Bánh WISH"
     >
       <div
         onClick={closeCart}
@@ -166,7 +166,7 @@ export default function CartDrawer() {
               </div>
               <div>
                 <h2 className="text-lg sm:text-xl font-black text-[#1E1B18] flex items-center gap-2">
-                  <span>Giỏ Bánh WISHES</span>
+                  <span>Giỏ Bánh WISH</span>
                   {totalCount > 0 && (
                     <span className="px-2.5 py-0.5 rounded-full bg-[#FF2E9B] text-white text-[11px] font-bold">
                       {totalCount} món
@@ -300,7 +300,7 @@ export default function CartDrawer() {
                 <div className="p-4 rounded-2xl bg-[#ECFDFF] border border-[#00E5FF]/60 space-y-3">
                   <div className="flex items-center gap-2 text-xs font-black text-[#007A8C] uppercase tracking-wider">
                     <Gift className="w-4 h-4 text-[#FF2E9B]" />
-                    <span>Quà Tặng Kèm Từ WISHES</span>
+                    <span>Quà Tặng Kèm Từ WISH</span>
                   </div>
 
                   <div className="space-y-2 text-xs text-[#1E1B18]">
@@ -312,7 +312,7 @@ export default function CartDrawer() {
                         className="w-4 h-4 rounded accent-[#FF2E9B]"
                       />
                       <span>
-                        Tặng kèm <strong>Thiệp chúc WISHES</strong> &amp; thìa ngôi sao
+                        Tặng kèm <strong>Thiệp chúc WISH</strong> &amp; thìa ngôi sao
                       </span>
                     </label>
 
@@ -474,7 +474,7 @@ export default function CartDrawer() {
                   <div className="p-3 rounded-xl bg-[#FFF6FB] border border-[#FE82DE]/40 text-[11px] space-y-1 text-[#4A3B32]">
                     <p className="flex items-center gap-1.5 font-bold text-[#1E1B18]">
                       <ShieldCheck className="w-4 h-4 text-[#007A8C] shrink-0" />
-                      Quy trình xác nhận đơn hàng WISHES:
+                      Quy trình xác nhận đơn hàng WISH:
                     </p>
                     <p className="pl-5 text-[10.5px] leading-relaxed">
                       Cửa hàng tại {BRAND_CONTACT.address} sẽ gọi xác nhận trong 15 phút và chốt phương thức thanh toán (COD / Chuyển khoản).

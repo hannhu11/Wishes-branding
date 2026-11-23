@@ -3,9 +3,9 @@ import React, { useId } from "react";
 
 interface PinkLaceScallopProps {
   /**
-   * "white-top": Top is solid white (#FFFFFF), bottom scallops hang down over transparent/pink stripe area.
-   * "white-bottom": Bottom is solid white (#FFFFFF), scallops rise up into transparent/pink stripe area.
-   * "pink-bottom": Bottom is filled with Wishes Pink (#FF2E9B), top is transparent (sits at bottom of white canvas leading into footer).
+   * "white-top": Top is solid white, bottom scallops hang down over transparent/pink stripe area.
+   * "white-bottom": Bottom is solid white, scallops rise up into transparent/pink stripe area.
+   * "pink-bottom": Bottom is filled with WISH Pink, top is transparent (sits at bottom of white canvas leading into footer).
    */
   variant?: "white-top" | "white-bottom" | "pink-bottom";
   fillColor?: string;

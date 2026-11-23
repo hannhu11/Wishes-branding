@@ -118,7 +118,7 @@ export default function CakeLab() {
   };
 
   const handleAddCustomOrder = () => {
-    const note = `${activeSize.label} • Cốt ${activeFlavor.label} • ${stickers.length} sticker 2D • Lời chúc: "${wishText || "Make a wish"}"`;
+    const note = `${activeSize.label} • Cốt ${activeFlavor.label} • ${stickers.length} sticker • Lời chúc: "${wishText || "Make a wish"}"`;
     addItem(
       {
         id: `custom-${activeCake.id}-${activeSize.id}-${activeFlavor.id}`,
@@ -146,7 +146,7 @@ export default function CakeLab() {
       <div className="text-center max-w-2xl mx-auto mb-10 space-y-2.5">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFEAF6] border border-[#FE82DE] text-[11px] font-black uppercase tracking-wider text-[#FF2E9B]">
           <WishesStarIcon size={13} className="text-[#FF2E9B]" />
-          <span>2D Sticker &amp; Wish Card Studio (Zero 3D)</span>
+          <span>Xưởng Thiết Kế Bánh &amp; Thiệp Điều Ước</span>
         </div>
 
         <h1 className="font-display text-4xl sm:text-5xl text-[#FF2E9B]">
@@ -154,7 +154,7 @@ export default function CakeLab() {
         </h1>
 
         <p className="text-xs sm:text-sm text-[#4A3B32] leading-relaxed">
-          Chọn mẫu bánh kem thật của WISHES, kéo thả bộ sticker vector độc quyền &amp; viết lời chúc lên thiệp điều ước 2D.
+          Chọn mẫu bánh kem thật của WISH, kéo thả bộ sticker đáng yêu &amp; viết lời chúc lên thiệp điều ước riêng của bạn.
         </p>
       </div>
 
@@ -349,7 +349,7 @@ export default function CakeLab() {
             </div>
           </div>
 
-          {/* Step 4: Frame Color & 2D Brand Stickers */}
+          {/* Step 4: Frame Color & Brand Stickers */}
           <div>
             <p className="text-xs font-black uppercase tracking-wider text-[#1E1B18] mb-2">
               4. Màu Khung Thiệp &amp; Thêm Sticker Độc Quyền

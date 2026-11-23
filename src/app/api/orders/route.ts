@@ -42,10 +42,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // Generate Order ID: WISHES-YYYYMMDD-XXXX
+    // Generate Order ID: WISH-YYYYMMDD-XXXX
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const orderId = `WISHES-${dateStr}-${randomSuffix}`;
+    const orderId = `WISH-${dateStr}-${randomSuffix}`;
 
     const newOrder = {
       orderId,
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       deliveryDate: deliveryDate || new Date().toISOString().slice(0, 10),
       deliveryTimeSlot: deliveryTimeSlot || "Sáng (08:30 - 12:00)",
       cakeMessage: (cakeMessage || "").trim(),
-      candlesRequirement: (candlesRequirement || "Nến tiêu chuẩn Wishes").trim(),
+      candlesRequirement: (candlesRequirement || "Nến tiêu chuẩn WISH").trim(),
       specialNotes: (specialNotes || "").trim(),
       items,
       subtotal: subtotal || 0,
@@ -89,13 +89,13 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: "Đặt bánh thành công! Cửa hàng WISHES sẽ sớm gọi xác nhận.",
+      message: "Đặt bánh thành công! Cửa hàng WISH sẽ sớm gọi xác nhận.",
       order: newOrder,
     });
   } catch (error) {
     console.error("Order processing error:", error);
     return NextResponse.json(
-      { success: false, message: "Có lỗi khi xử lý đơn hàng, vui lòng thử lại hoặc liên hệ wishesbake@gmail.com" },
+      { success: false, message: "Có lỗi khi xử lý đơn hàng, vui lòng thử lại hoặc liên hệ wishbake@gmail.com" },
       { status: 500 }
     );
   }

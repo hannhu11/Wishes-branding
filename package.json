@@ -1,8 +1,8 @@
 {
-  "name": "wishes-branding-showcase",
+  "name": "wish-pastry-store",
   "version": "1.0.0",
   "private": true,
-  "description": "Wishes Pastry Brand - Digital Art & Design Capstone Showcase (GFA26GD60)",
+  "description": "WISH Pastry — Make a Wish. Take a Bite. | Tiệm Bánh Pastry Thủ Công",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

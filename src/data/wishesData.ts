@@ -1,5 +1,11 @@
 export type ProductCategory = "cakes" | "baked-goods";
 
+export interface ProductImage {
+  src: string;
+  alt: string;
+  variantTag?: string;
+}
+
 export interface ProductOptionGroup {
   label: string;
   choices: {
@@ -14,14 +20,14 @@ export interface ProductOptionGroup {
 export interface WishesProduct {
   id: string;
   lineNumber: string;
-  displayName: string; // ASCII for A Butterfly Ona Daffodil
+  displayName: string; // ASCII for display font
   viName: string;
   category: ProductCategory;
   badgeText: string;
   priceRangeLabel: string;
   basePrice: number;
   imageSrc: string;
-  gallery?: { label: string; src: string }[];
+  images: ProductImage[];
   shortDesc: string;
   fullDesc: string;
   highlights?: string[];
@@ -30,24 +36,15 @@ export interface WishesProduct {
 }
 
 export const BRAND_CONTACT = {
-  brandName: "WISHES",
+  brandName: "WISH",
   slogan: "Make a Wish. Take a Bite.",
-  website: "wishesbake.com",
-  email: "wishesbake@gmail.com",
-  instagram: "@wishes.bake",
-  instagramUrl: "https://www.instagram.com/wishes.bake/",
+  website: "wishesvn.store",
+  email: "wishbake@gmail.com",
+  instagram: "@wish.bake",
+  instagramUrl: "https://www.instagram.com/wish.bake/",
   address: "Phan Huy Ích, Gò Vấp, TP. Hồ Chí Minh",
-  hours: "08:00 – 21:30 (Thứ 2 – Chủ Nhật)",
+  hours: "08:30 – 21:00 Daily",
 };
-
-export const BRAND_COLORS = [
-  { name: "Canvas White", hex: "#FFFFFF", role: "Nền chính (Editorial Canvas)" },
-  { name: "Hot Pink", hex: "#FF2E9B", role: "Chủ đạo 1 • Logo • Ren hồng • CTA" },
-  { name: "Soft Pink", hex: "#FE82DE", role: "Ren nền • Điểm nhấn mềm" },
-  { name: "Electric Cyan", hex: "#00E5FF", role: "Chủ đạo 2 • Khung • Tag • Sọc" },
-  { name: "Neon Lime", hex: "#CEFF05", role: "Sticker • Ngôi sao • Điểm sáng" },
-  { name: "Star Yellow", hex: "#FFF96D", role: "Họa tiết sao • Tag nổi bật" },
-];
 
 export const WISHES_PRODUCTS: WishesProduct[] = [
   {
@@ -60,8 +57,25 @@ export const WISHES_PRODUCTS: WishesProduct[] = [
     priceRangeLabel: "55.000 – 65.000 VNĐ",
     basePrice: 55000,
     imageSrc: "/assets/products/croissant-pink.png",
+    images: [
+      {
+        src: "/assets/products/croissant-pink.png",
+        alt: "Croissant phủ sốt hồng và hạt trai ngọt ngào tại WISH",
+        variantTag: "Sốt Hồng Signature",
+      },
+      {
+        src: "/assets/products/croissant-plate.jpg",
+        alt: "Croissant bơ Pháp nướng vàng giòn trên đĩa gốm",
+        variantTag: "Bơ Pháp Nguyên Bản",
+      },
+      {
+        src: "/assets/products/croissant-tray.jpg",
+        alt: "Khay bánh Croissant ngàn lớp mới ra lò tại tiệm WISH",
+        variantTag: "Mẻ Bánh Mới Lò",
+      },
+    ],
     shortDesc:
-      "Bánh ngàn lớp lên men tự nhiên giòn rụm, phủ sốt hồng & hạt trai ngọt ngào.",
+      "Bánh ngàn lớp lên men tự nhiên giòn rụm, thơm lừng bơ Pháp kèm tùy chọn nhân kem & sốt phủ.",
     fullDesc:
       "Croissant là loại bánh ngọt nhẹ nhàng hình lưỡi liềm, làm từ bột cán lớp lên men bằng men nở với bơ gấp lặp lại nhiều tầng. Kết cấu nhiều lớp xốp, giòn rụm đặc trưng kết hợp sốt phủ và nhân kem tùy chọn.",
     highlights: [
@@ -97,9 +111,22 @@ export const WISHES_PRODUCTS: WishesProduct[] = [
     priceRangeLabel: "45.000 VNĐ",
     basePrice: 45000,
     imageSrc: "/assets/products/cinnamon-roll-stars.png",
-    gallery: [
-      { label: "Bánh cuộn cốm sao", src: "/assets/products/cinnamon-roll-stars.png" },
-      { label: "Khay bánh ấm nóng", src: "/assets/products/cinnamon-rolls-tray.jpg" },
+    images: [
+      {
+        src: "/assets/products/cinnamon-roll-stars.png",
+        alt: "Bánh cuộn quế phủ kem đường và cốm sao pastel tại WISH",
+        variantTag: "Cốm Sao Pastel",
+      },
+      {
+        src: "/assets/products/cinnamon-rolls-platter.jpg",
+        alt: "Đĩa bánh cuộn quế phủ kem icing vani ấm nóng",
+        variantTag: "Phủ Kem Ấm Nóng",
+      },
+      {
+        src: "/assets/products/cinnamon-roll-closeup.jpg",
+        alt: "Cận cảnh bánh cuộn quế mềm xốp bên khay nướng",
+        variantTag: "Thơm Nồng Quế Bơ",
+      },
     ],
     shortDesc:
       "Cuộn quế thơm nồng bơ đường, dùng ấm cùng lớp kem đường Vani hoặc Sô-cô-la.",
@@ -130,24 +157,54 @@ export const WISHES_PRODUCTS: WishesProduct[] = [
     priceRangeLabel: "20.000 – 50.000 VNĐ",
     basePrice: 35000,
     imageSrc: "/assets/products/cookie-bear-blanket.png",
-    gallery: [
-      { label: "Gấu đắp chăn xanh hồng", src: "/assets/products/cookie-bear-blanket.png" },
-      { label: "Ngôi sao xoáy & Gấu tím", src: "/assets/products/cookie-star-swirl.png" },
-      { label: "Đôi gấu xanh vàng", src: "/assets/products/cookie-bear-twin.png" },
-      { label: "Sô-cô-la Gấu vàng", src: "/assets/products/cookie-bear-choco.png" },
-      { label: "Gấu hồng bơ giòn", src: "/assets/products/cookie-bear-pink.png" },
+    images: [
+      {
+        src: "/assets/products/cookie-bear-blanket.png",
+        alt: "Bánh quy Gấu Ngủ Đắp Chăn Xanh Hồng thủ công",
+        variantTag: "Gấu Đắp Chăn",
+      },
+      {
+        src: "/assets/products/cookie-assorted-flatlay.jpg",
+        alt: "Bộ sưu tập bánh quy đủ vị hồng dâu, sô-cô-la và bơ sữa",
+        variantTag: "Mix Đủ Vị",
+      },
+      {
+        src: "/assets/products/cookie-seasalt-choco.jpg",
+        alt: "Bánh quy sô-cô-la đen muối biển nướng vàng cạnh",
+        variantTag: "Sô-cô-la Muối Biển",
+      },
+      {
+        src: "/assets/products/cookie-star-swirl.png",
+        alt: "Bánh quy Ngôi Sao Xoáy và Gấu Tím",
+        variantTag: "Sao Vàng & Gấu Tím",
+      },
+      {
+        src: "/assets/products/cookie-bear-twin.png",
+        alt: "Bánh quy Đôi Gấu Xanh Vàng",
+        variantTag: "Đôi Gấu Xanh Vàng",
+      },
+      {
+        src: "/assets/products/cookie-bear-choco.png",
+        alt: "Bánh quy Sô-cô-la Gấu Vàng",
+        variantTag: "Sô-cô-la Gấu Vàng",
+      },
+      {
+        src: "/assets/products/cookie-bear-pink.png",
+        alt: "Bánh quy Gấu Hồng Bơ Giòn",
+        variantTag: "Gấu Hồng Bơ Giòn",
+      },
     ],
     shortDesc:
       "Đa dạng kết cấu từ giòn tan, giòn rụm đến mềm dẻo; dễ tùy chỉnh tạo hình gấu & sao.",
     fullDesc:
-      "Bánh quy nướng nhỏ thủ công với nhiều kết cấu từ giòn tan, giòn rụm đến mềm dẻo tùy phương pháp nướng. Bộ sưu tập tạo hình Gấu đắp chăn xanh hồng, Gấu tím ngôi sao và Gấu sô-cô-la mang lại niềm vui thị giác tức thì.",
+      "Bánh quy nướng nhỏ thủ công với nhiều kết cấu từ giòn tan, giòn rụm đến mềm dẻo tùy phương pháp nướng. Bộ sưu tập tạo hình Gấu đắp chăn xanh hồng, Gấu tím ngôi sao, Gấu sô-cô-la và cookie muối biển mang lại niềm vui vị giác lẫn thị giác.",
     highlights: [
       "Đa dạng hương vị & kết cấu (giòn tan, giòn rụm, mềm dẻo)",
       "Dễ tùy chỉnh tạo hình, tiện lợi làm quà tặng hoặc ăn nhẹ",
-      "Bảo quản được khá lâu trong hộp kín",
+      "Đóng gói hộp kín giúp giữ trọn độ thơm ngon nhiều ngày",
     ],
     notes: [
-      "Lưu ý bảo quản: Bánh có thể giảm độ giòn nếu để ngoài không khí ẩm; dễ vỡ khi va chạm mạnh.",
+      "Bảo quản & thưởng thức: Bánh quy ngon nhất khi giữ trong hộp kín ở nơi khô thoáng và nâng niu nhẹ tay để giữ trọn nét tạo hình gấu xinh xắn.",
     ],
     optionGroups: [
       {
@@ -158,6 +215,18 @@ export const WISHES_PRODUCTS: WishesProduct[] = [
             label: "Gấu Ngủ Đắp Chăn (45.000đ)",
             overridePrice: 45000,
             imageSrc: "/assets/products/cookie-bear-blanket.png",
+          },
+          {
+            id: "seasalt-choco",
+            label: "Sô-cô-la Muối Biển (35.000đ)",
+            overridePrice: 35000,
+            imageSrc: "/assets/products/cookie-seasalt-choco.jpg",
+          },
+          {
+            id: "assorted-box",
+            label: "Combo Cookie Đủ Vị (50.000đ)",
+            overridePrice: 50000,
+            imageSrc: "/assets/products/cookie-assorted-flatlay.jpg",
           },
           {
             id: "star-swirl",
@@ -205,10 +274,22 @@ export const WISHES_PRODUCTS: WishesProduct[] = [
     priceRangeLabel: "25.000 VNĐ",
     basePrice: 25000,
     imageSrc: "/assets/products/egg-tart-plate.jpg",
+    images: [
+      {
+        src: "/assets/products/egg-tart-plate.jpg",
+        alt: "3 chiếc bánh tart trứng nướng vàng giòn trên đĩa",
+        variantTag: "Nướng Cháy Cạnh",
+      },
+      {
+        src: "/assets/products/egg-tart-tray.jpg",
+        alt: "Khay bánh tart trứng Pastel de Nata mới ra lò",
+        variantTag: "Pastel de Nata",
+      },
+    ],
     shortDesc:
       "Vỏ tart ngàn lớp giòn xốp ôm trọn nhân kem trứng nướng cháy cạnh cùng 8 hương vị.",
     fullDesc:
-      "Egg Tart gồm lớp vỏ bánh ngọt/bột ngàn lớp bên ngoài nướng vàng ươm, bên trong là nhân kem trứng mềm tan. Phục vụ đầy đủ 8 hương vị phổ biến được yêu thích nhất tại WISHES.",
+      "Egg Tart gồm lớp vỏ bánh ngọt/bột ngàn lớp bên ngoài nướng vàng ươm, bên trong là nhân kem trứng mềm tan. Phục vụ đầy đủ 8 hương vị phổ biến được yêu thích nhất tại WISH.",
     highlights: [
       "Vỏ bột ngàn lớp giòn thơm, nhân kem trứng béo mịn",
       "8 hương vị phong phú đồng giá 25.000 VNĐ / chiếc",
@@ -239,21 +320,41 @@ export const WISHES_PRODUCTS: WishesProduct[] = [
     priceRangeLabel: "220.000 – 450.000 VNĐ",
     basePrice: 280000,
     imageSrc: "/assets/products/cake-cat-white.png",
-    gallery: [
-      { label: "Mèo Trắng Sao Hồng", src: "/assets/products/cake-cat-white.png" },
-      { label: "Mèo Đen Tai Xoắn", src: "/assets/products/cake-cat-black.png" },
-      { label: "Mèo Sao Cherry", src: "/assets/products/cake-cat-star-white.jpg" },
-      { label: "Mèo Tie-Dye Nơ Hồng", src: "/assets/products/cake-cat-rainbow.jpg" },
-      { label: "Mèo Kính Ngôi Sao", src: "/assets/products/cake-cat-glasses.jpg" },
+    images: [
+      {
+        src: "/assets/products/cake-cat-white.png",
+        alt: "Bánh kem Mèo Trắng Sao Hồng nghệ thuật",
+        variantTag: "Mèo Trắng Sao Hồng",
+      },
+      {
+        src: "/assets/products/cake-cat-black.png",
+        alt: "Bánh kem Mèo Đen Tai Xoắn hồng nổi bật",
+        variantTag: "Mèo Đen Tai Xoắn",
+      },
+      {
+        src: "/assets/products/cake-cat-star-white.jpg",
+        alt: "Bánh kem Mèo Sao Cherry trang trí kem tươi",
+        variantTag: "Mèo Sao Cherry",
+      },
+      {
+        src: "/assets/products/cake-cat-rainbow.jpg",
+        alt: "Bánh kem Mèo Tie-Dye Nơ Hồng rực rỡ",
+        variantTag: "Mèo Tie-Dye Nơ Hồng",
+      },
+      {
+        src: "/assets/products/cake-cat-glasses.jpg",
+        alt: "Bánh kem Mèo Kính Ngôi Sao cá tính",
+        variantTag: "Mèo Kính Ngôi Sao",
+      },
     ],
     shortDesc:
       "Bánh kem tạo hình độc bản 12cm & 16cm với 3 vị Signature (Cheesecake, Tiramisu, Red Velvet) hoặc Custom.",
     fullDesc:
-      "Hiện thực hóa USP 'Visual Cake Artistry' của WISHES: mỗi chiếc Big Cake kích thước 12cm hoặc 16cm mang hình dáng nhân vật mèo độc đáo, bảng màu pop-pastel nổi bật và 3 dòng cốt vị Signature hoặc thiết kế Custom theo điều ước.",
+      "Mỗi chiếc Big Cake kích thước 12cm hoặc 16cm tại WISH được tạo hình chú mèo nghệ thuật độc bản với sắc màu pop-pastel nổi bật, kết hợp cùng 3 dòng cốt vị Signature hoặc thiết kế Custom theo điều ước riêng của bạn.",
     highlights: [
       "2 kích thước tiêu chuẩn: 12cm (220.000–320.000đ) & 16cm (350.000–450.000đ)",
       "3 hương vị Signature: Cheesecake, Tiramisu, Red Velvet + Custom",
-      "Đóng hộp WISHES Size L kèm thìa ngôi sao",
+      "Đóng hộp WISH Size L kèm thìa ngôi sao",
     ],
     optionGroups: [
       {
@@ -314,18 +415,31 @@ export const WISHES_PRODUCTS: WishesProduct[] = [
     priceRangeLabel: "75.000 – 150.000 VNĐ",
     basePrice: 115000,
     imageSrc: "/assets/products/cake-cat-black.png",
-    gallery: [
-      { label: "Mèo Đen Mini 10cm", src: "/assets/products/cake-cat-black.png" },
-      { label: "Mèo Trắng Mini 10cm", src: "/assets/products/cake-cat-white.png" },
+    images: [
+      {
+        src: "/assets/products/cake-cat-black.png",
+        alt: "Bánh kem Mini 10cm Mèo Đen Tai Xoắn",
+        variantTag: "Mèo Đen Mini 10cm",
+      },
+      {
+        src: "/assets/products/cake-cat-white.png",
+        alt: "Bánh kem Mini 10cm Mèo Trắng Sao Hồng",
+        variantTag: "Mèo Trắng Mini 10cm",
+      },
+      {
+        src: "/assets/products/cake-cat-star-white.jpg",
+        alt: "Bánh kem Mini 10cm Mèo Sao Cherry",
+        variantTag: "Mèo Sao Mini",
+      },
     ],
     shortDesc:
       "Phiên bản bánh kem 10cm có sẵn mỗi ngày — ăn bánh bất cứ lúc nào bạn muốn tự thưởng.",
     fullDesc:
-      "Small Cakes kích thước 10cm luôn có sẵn hằng ngày tại tủ bánh WISHES, dành riêng cho những khoảnh khắc không cần dịp đặc biệt: ăn bánh khi vui, khi buồn, khi mệt hoặc chỉ đơn giản là lúc lên cơn thèm.",
+      "Small Cakes kích thước 10cm luôn có sẵn hằng ngày tại tủ bánh WISH, dành riêng cho những khoảnh khắc không cần dịp đặc biệt: ăn bánh khi vui, khi buồn, khi mệt hoặc chỉ đơn giản là lúc lên cơn thèm.",
     highlights: [
-      "Kích thước 10cm gọn xinh — Available Daily (có sẵn hằng ngày)",
+      "Kích thước 10cm gọn xinh — có sẵn hằng ngày",
       "Giá dễ tiếp cận: 75.000 – 150.000 VNĐ",
-      "Đóng hộp WISHES Size S tiện mang về",
+      "Đóng hộp WISH Size S tiện mang về",
     ],
     optionGroups: [
       {
@@ -371,11 +485,11 @@ export const WISHES_PRODUCTS: WishesProduct[] = [
 
 export const BRAND_STORY_DOC = {
   intro:
-    "WISHES là thương hiệu bánh pastry tập trung vào các dòng bánh thủ công gồm bánh kem, cookie, cinnamon roll, egg tart và croissant. Tên gọi WISHES mang ý nghĩa là những điều ước, thể hiện mong muốn biến những niềm vui nhỏ bé trong cuộc sống thành hiện thực qua từng chiếc bánh ngọt.",
+    "WISH là tiệm bánh pastry thủ công chuyên về bánh kem nghệ thuật, cookie, cinnamon roll, egg tart và croissant. Tên gọi WISH mang ý nghĩa là những điều ước, thể hiện mong muốn biến những niềm vui nhỏ bé trong cuộc sống thành hiện thực qua từng chiếc bánh ngọt.",
   story:
-    "WISHES tin rằng những điều ước không nhất thiết phải là những ước mơ lớn lao. Đôi khi, một điều ước đơn giản chỉ là chiếc bánh bạn đang thèm, một hương vị gợi nhớ ký ức thân thương hay một món quà ngọt ngào dành tặng người mình yêu quý.",
+    "WISH tin rằng những điều ước không nhất thiết phải là những ước mơ lớn lao. Đôi khi, một điều ước đơn giản chỉ là chiếc bánh bạn đang thèm, một hương vị gợi nhớ ký ức thân thương hay một món quà ngọt ngào dành tặng người mình yêu quý.",
   bigIdea: {
-    title: "WISH for our WISHES",
+    title: "Wish for Every Sweet Moment",
     subtitle: "The Sweet Revenge of an Adult",
     insight:
       "Khi còn nhỏ, ta thường phải chờ người lớn đồng ý, chờ có tiền hoặc chờ đúng dịp mới được ăn chiếc bánh mình thích. Khi trưởng thành, ta có quyền tự quyết định — nhưng đôi khi vẫn giữ thói quen trì hoãn niềm vui của chính mình.",
@@ -385,34 +499,34 @@ export const BRAND_STORY_DOC = {
       "Bạn không cần một lý do để tự thưởng cho bản thân. Hãy ăn bánh khi vui, khi buồn, khi mệt, hay đơn giản chỉ là lúc thèm bánh.",
   },
   directions: [
-    "Sản phẩm bánh thủ công, tươi mới mỗi ngày.",
-    "Hương vị sáng tạo, kết hợp giữa sự quen thuộc và mới lạ.",
-    "Hình thức sản phẩm được chăm chút, mang tính thẩm mỹ cao.",
+    "Sản phẩm bánh thủ công, nướng tươi mới mỗi ngày.",
+    "Hương vị sáng tạo, kết hợp hài hòa giữa sự quen thuộc và mới lạ.",
+    "Hình thức sản phẩm được chăm chút tỉ mỉ, mang tính thẩm mỹ cao.",
   ],
   coreValues: [
     {
       en: "Creativity",
       vi: "Sáng tạo",
       desc: "Không ngừng khám phá hương vị, kết cấu và ý tưởng trang trí mới.",
-      color: "#FF2E9B",
+      dotClass: "bg-[#FF2E9B]",
     },
     {
       en: "Craftsmanship",
       vi: "Tay nghề thủ công",
       desc: "Chú trọng sự tỉ mỉ và chỉn chu trong từng chiếc bánh.",
-      color: "#00E5FF",
+      dotClass: "bg-[#00E5FF]",
     },
     {
       en: "Freshness",
       vi: "Sự tươi mới",
       desc: "Mang đến những mẻ bánh mới ra lò mỗi ngày, giữ trọn hương vị.",
-      color: "#CEFF05",
+      dotClass: "bg-[#CEFF05]",
     },
     {
       en: "Delight",
       vi: "Sự hân hoan",
       desc: "Tạo nên những niềm vui nhỏ bé qua trải nghiệm thưởng thức bánh.",
-      color: "#FFF96D",
+      dotClass: "bg-[#FFF96D]",
     },
   ],
   personalities: [
@@ -421,55 +535,55 @@ export const BRAND_STORY_DOC = {
     { en: "Playful", vi: "Vui tươi & Diệu kỳ", desc: "Đánh thức sự tò mò và niềm vui bất ngờ." },
     { en: "Charming", vi: "Duyên dáng", desc: "Ngọt ngào kết hợp thẩm mỹ tinh tế." },
   ],
-  usps: [
+  craftHighlights: [
     {
+      badge: "01 • Nghệ Thuật Tạo Hình",
       title: "Visual Cake Artistry",
       viTitle: "Nghệ thuật trang trí bánh kem",
-      desc: "WISHES biến bánh kem thành những tác phẩm nghệ thuật ăn được với tạo hình độc đáo, dễ nhận diện và ghi nhớ ngay từ ánh nhìn đầu tiên.",
+      desc: "WISH biến bánh kem thành những tác phẩm nghệ thuật ăn được với tạo hình chú mèo độc đáo, bảng màu pop-pastel rạng rỡ và dễ ghi nhớ ngay từ ánh nhìn đầu tiên.",
     },
     {
+      badge: "02 • Đa Tầng Hương Vị",
       title: "Flavor Experiences",
       viTitle: "Trải nghiệm hương vị đa tầng",
-      desc: "Kết hợp những hương vị mới lạ, kết cấu tương phản và nguyên liệu bất ngờ trong cùng một chiếc bánh.",
+      desc: "Kết hợp những hương vị mới lạ, độ giòn – mềm tương phản và nguyên liệu tuyển chọn trong từng chiếc bánh nướng mỗi sáng.",
     },
   ],
-  tvcScenes: [
+  storyMoments: [
     {
-      scene: "Scene 01",
+      tag: "Khoảnh Khắc 01",
       title: "After Work",
-      viTitle: "Tan làm mệt mỏi",
-      setting: "Bàn ăn tại nhà — Ánh sáng tối giản",
+      viTitle: "Sau giờ tan làm mệt mỏi",
+      setting: "Góc bàn nhỏ tại nhà",
       summary:
-        "Nhân vật trở về nhà sau ngày dài mệt mỏi, tay ôm đồ đạc và chiếc hộp bánh WISHES. Khi gục xuống bàn ăn, ánh mắt chạm vào khung cửa sổ hộp bánh — mở ra cú whip tilt-up chuyển cảnh.",
-      shots: [
-        "Shot 1.1: Bước vào nhà cùng hộp bánh WISHES trên tay, đặt đồ ngổn ngang lên bàn.",
-        "Shot 1.2–1.3: Thở dài gục xuống bàn, máy lia sang trái hé lộ cửa sổ hộp bánh.",
-        "Shot 1.4: Khoảnh khắc thưởng thức trọn vẹn miếng bánh ngon đầu tiên.",
+        "Trở về nhà sau một ngày dài tất bật cùng chiếc hộp bánh WISH trên tay. Chỉ một ánh nhìn qua ô cửa sổ hộp bánh xinh xắn cũng đủ làm dịu lại mọi mệt nhoài.",
+      notes: [
+        "Mở nắp hộp ngôi nhà hồng & xanh dịu mắt.",
+        "Thưởng thức miếng bánh đầu tiên khi vừa về tới nhà.",
       ],
     },
     {
-      scene: "Scene 02",
+      tag: "Khoảnh Khắc 02",
       title: "A Wish Come True",
-      viTitle: "Điều ước thành hiện thực",
-      setting: "Không gian tiệm bánh bùng nổ sắc màu",
+      viTitle: "Điều ước ngọt ngào thành hiện thực",
+      setting: "Gian bếp đầy sắc màu của WISH",
       summary:
-        "Bật dậy từ dưới bàn bếp trong căn phòng tràn ngập bột mì, phới đánh trứng, cốm ngôi sao bay tung trong không trung cùng bảng màu #FF2E9B, #00E5FF, #CEFF05, #FFF96D.",
-      shots: [
-        "Shot 2.1–2.3: Whip pan up — nhân vật háo hức cầm phới & tô bột.",
-        "Shot 2.4: Khuấy bột nhanh, bột mì bay khắp không gian -> chuyển trắng toàn khung hình.",
-        "Shot 2.5–2.8: Rắc cốm ngôi sao lấp lánh, đặt bánh vào hộp WISHES và xoay 180°.",
+        "Bột mì mịn, kem tươi đánh bông và những hạt cốm ngôi sao lấp lánh hòa quyện tạo nên chiếc bánh kem đúng như điều bạn hằng mong.",
+      notes: [
+        "Trang trí thủ công từng đường kem & cốm sao pastel.",
+        "Đặt gọn ghẽ vào hộp quà WISH kèm thìa ngôi sao.",
       ],
     },
     {
-      scene: "Scene 03",
+      tag: "Khoảnh Khắc 03",
       title: "Enjoy The Moment",
-      viTitle: "Màn trả thù ngọt ngào",
-      setting: "Hiện tại — Tự do thưởng thức",
+      viTitle: "Tự thưởng cho chính mình",
+      setting: "Hiện tại — Tự do tận hưởng",
       summary:
-        "Trở về hiện tại với nụ cười rạng rỡ. Không cần chờ dịp lễ hay sự cho phép của ai — chiếc bánh hôm nay là phần thưởng bạn tự tặng cho chính mình.",
-      shots: [
-        "Thông điệp: You don't need a reason to treat yourself.",
-        "Eat cake when you're happy, sad, tired, or simply craving cake.",
+        "Không cần chờ dịp lễ hay sự cho phép của ai — chiếc bánh hôm nay là món quà nhỏ bạn tự trao cho chính mình.",
+      notes: [
+        "You don't need a reason to treat yourself.",
+        "Ăn bánh khi vui, khi mệt, hoặc đơn giản là lúc thèm.",
       ],
     },
   ],
@@ -480,36 +594,36 @@ export const PACKAGING_ITEMS = [
     id: "size-l",
     code: "Size L",
     title: "Hộp Bánh Kem Lớn (Big Cakes 12–16cm)",
-    subtitle: "Dieline Ngôi Nhà Mái Hồng & Sọc Electric Cyan",
+    subtitle: "Thiết Kế Ngôi Nhà Mái Hồng & Sọc Xanh Pastel",
     imageSrc: "/assets/packaging/packaging-size-l.png",
     highlights: [
-      "Mặt ngoài: sọc trắng – Electric Cyan #00E5FF, mái hồng #FF2E9B, cửa sổ ngôi sao & vòm mái nhà.",
-      "Mặt trong: nền hồng pastel chấm bi cyan, kệ bánh minh họa và đồng hồ ngôi sao.",
-      "In khẩu hiệu 'Make a wish. Take a bite' và thông tin sản xuất WISHES.",
+      "Mặt ngoài nổi bật với sọc trắng xanh tươi sáng, mái nhà hồng đặc trưng cùng ô cửa sổ ngôi sao và vòm mái đáng yêu.",
+      "Mặt trong phủ hồng pastel chấm bi xanh, minh họa kệ bánh và chiếc đồng hồ ngôi sao ngọt ngào.",
+      "In khẩu hiệu 'Make a wish. Take a bite' và tem niêm phong chỉn chu từ tiệm bánh WISH.",
     ],
   },
   {
     id: "size-m",
     code: "Size M",
     title: "Hộp Quà Pastry & Combo (Croissant / Roll / Tart)",
-    subtitle: "Dieline Sọc Ngang Rèm Ren Trắng & Nốt Nhạc Sao",
+    subtitle: "Hộp Sọc Ngang Viền Ren Trắng & Nốt Nhạc Sao",
     imageSrc: "/assets/packaging/packaging-size-m.png",
     highlights: [
-      "Nắp gập #FF2E9B nổi bật kết hợp sọc ngang cyan và viền ren trắng đồng bộ website.",
-      "Họa tiết khóa nhạc & ngôi sao 5 cánh bất đối xứng chạy dọc thân hộp.",
-      "Lót trong #00E5FF đồng bộ, bảo vệ lớp glazing của Croissant và Cinnamon Roll.",
+      "Nắp gập hồng rực rỡ kết hợp sọc ngang xanh mát và đường viền ren trắng đồng bộ thẩm mỹ tiệm WISH.",
+      "Họa tiết khóa nhạc và những ngôi sao 5 cánh vui mắt chạy dọc thân hộp.",
+      "Lớp lót bên trong cứng cáp giúp bảo vệ trọn vẹn lớp sốt và glazing của Croissant cùng Cinnamon Roll.",
     ],
   },
   {
     id: "size-s-xs",
     code: "Size S & XS",
     title: "Hộp Bánh Mini 10cm (S) & Túi Xách Quà Tặng (XS)",
-    subtitle: "Dieline Neon Lime #CEFF05 & Túi Quà Cửa Sổ Trái Tim",
+    subtitle: "Hộp Khay Vàng Chanh Tươi & Túi Cửa Sổ Trái Tim",
     imageSrc: "/assets/packaging/packaging-size-s-xs.png",
     highlights: [
-      "Size S: Khay đáy Neon Lime #CEFF05, viền ren hồng-trắng và cửa sổ vòm nhà.",
-      "Size XS: Túi xách đứng nền #00E5FF, mái tam giác #FF2E9B và cửa sổ trái tim có cánh.",
-      "Thông điệp nhỏ: 'Made with sugar, spice and love' • Phan Huy Ích, Gò Vấp.",
+      "Size S: Khay đáy vàng chanh rực rỡ kết hợp viền ren hồng-trắng và ô cửa sổ vòm nhà giữ form bánh 10cm.",
+      "Size XS: Túi xách đứng sắc xanh tươi sáng, mái tam giác hồng và ô cửa sổ trái tim có cánh xinh xắn.",
+      "Đi kèm thông điệp nhỏ: 'Made with sugar, spice and love' từ cửa hàng Phan Huy Ích, Gò Vấp.",
     ],
   },
 ];

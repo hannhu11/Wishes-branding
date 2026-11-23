@@ -7,8 +7,7 @@ export interface BrandIconProps extends React.SVGProps<SVGSVGElement> {
 }
 
 /**
- * 1. Official WISHES Wonky 5-Point Star (70% PDF Brand Graphic System)
- * Zero generic polygon or emoji stars.
+ * 1. Official WISH Wonky 5-Point Star
  */
 export function WishesStarIcon({
   size = 18,
@@ -41,7 +40,7 @@ export function WishesStarIcon({
 }
 
 /**
- * 2. Asymmetric Roof House Arch (70% PDF Slide 17 Graphic Elements)
+ * 2. Asymmetric Roof House Arch
  */
 export function WishesHouseArchIcon({
   size = 22,
@@ -78,7 +77,7 @@ export function WishesHouseArchIcon({
 }
 
 /**
- * 3. Scalloped Lace Heart (70% PDF Slide 17 Graphic Elements)
+ * 3. Scalloped Lace Heart
  */
 export function WishesLaceHeartIcon({
   size = 20,
@@ -110,7 +109,7 @@ export function WishesLaceHeartIcon({
 }
 
 /**
- * 4. Wishes Star-Handle Spoon (70% PDF Slide 29 Gift)
+ * 4. WISH Star-Handle Spoon
  */
 export function WishesStarSpoonIcon({
   size = 20,

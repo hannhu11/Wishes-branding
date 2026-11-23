@@ -48,7 +48,7 @@ export default function OrderSuccessModal() {
           </span>
 
           <h3 className="text-2xl sm:text-3xl font-black text-[#1E1B18] mt-1">
-            Cảm Ơn Bạn Đã Chọn WISHES!
+            Cảm Ơn Bạn Đã Chọn WISH!
           </h3>
 
           <div className="mt-2 inline-block px-3 py-1 rounded-full bg-[#FFEAF6] border border-[#FE82DE] text-xs font-mono font-bold text-[#1E1B18]">
@@ -60,7 +60,7 @@ export default function OrderSuccessModal() {
           <PhoneCall className="w-5 h-5 text-[#FF2E9B] shrink-0 mt-0.5" />
           <div>
             <p className="font-bold text-[#1E1B18]">
-              WISHES sẽ gọi điện thoại xác nhận trong 15 phút:
+              WISH sẽ gọi điện thoại xác nhận trong 15 phút:
             </p>
             <p className="mt-0.5 text-[#4A3B32]">
               Cửa hàng tại {BRAND_CONTACT.address} sẽ gọi tới số{" "}
@@ -139,7 +139,7 @@ export default function OrderSuccessModal() {
             className="w-full py-3 rounded-full wishes-btn-pink text-xs font-black shadow-pink flex items-center justify-center gap-2"
           >
             <ShoppingBag className="w-4 h-4" />
-            <span>Tiếp Tục Khám Phá WISHES</span>
+            <span>Tiếp Tục Khám Phá WISH</span>
           </button>
         </div>
 

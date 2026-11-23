@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { ZoomIn, X, Layers, RotateCw } from "lucide-react";
+import { ZoomIn, X, Layers, RotateCw, ShieldCheck } from "lucide-react";
 import { PACKAGING_ITEMS } from "@/data/wishesData";
 import {
   WishesHouseBoxIcon,
@@ -27,14 +27,14 @@ export default function PackagingUnboxing() {
 
   return (
     <section
-      aria-label="Hệ thống Bao Bì 2D & Quà Tặng WISHES"
+      aria-label="Hệ thống Hộp Bánh & Quà Tặng WISH"
       className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16"
     >
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#ECFDFF] border border-[#00E5FF] text-[11px] font-black uppercase tracking-wider text-[#007A8C]">
           <WishesHouseBoxIcon size={14} className="text-[#FF2E9B]" />
-          <span>70% Brand Packaging System &amp; CIP</span>
+          <span>Hộp Quà Ngôi Nhà &amp; Phụ Kiện WISH</span>
         </div>
 
         <h1 className="font-display text-4xl sm:text-5xl text-[#FF2E9B]">
@@ -42,16 +42,16 @@ export default function PackagingUnboxing() {
         </h1>
 
         <p className="text-xs sm:text-sm text-[#4A3B32] leading-relaxed">
-          Trình diễn trực tiếp bản vẽ cấn bế kỹ thuật 2D (Dieline) cho hệ hộp <strong>Size L, Size M, Size S, Size XS</strong>, <strong>Thìa Ngôi Sao Độc Quyền</strong> và <strong>Hệ thống CIP</strong> chuẩn báo cáo 70%.
+          Mỗi chiếc bánh từ WISH được nâng niu trong bộ hộp ngôi nhà độc quyền <strong>Size L, Size M, Size S, Túi Quà Size XS</strong> cùng <strong>Thìa Ngôi Sao</strong> xinh xắn sẵn sàng làm quà tặng.
         </p>
       </div>
 
-      {/* Interactive 2D Packaging Dielines */}
+      {/* Interactive Packaging Box Showcase */}
       <div className="bg-white rounded-3xl border-2 border-[#FE82DE]/60 p-6 sm:p-8 shadow-editorial">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#FE82DE]/35">
           <div>
             <span className="text-[11px] font-black uppercase tracking-widest text-[#FF2E9B]">
-              01 • Dieline Kỹ Thuật Thực Tế
+              01 • Bộ Sưu Tập Hộp Bánh Ngôi Nhà
             </span>
             <h2 className="text-xl sm:text-2xl font-black text-[#1E1B18] mt-1">
               {activeBox.title}
@@ -90,7 +90,7 @@ export default function PackagingUnboxing() {
                 setZoomedImg({ src: activeBox.imageSrc, title: activeBox.title })
               }
               className="group relative w-full rounded-2xl border-2 border-[#00E5FF]/50 bg-white p-3 overflow-hidden hover:border-[#FF2E9B] transition-colors block text-left"
-              aria-label={`Phóng to bản vẽ ${activeBox.code}`}
+              aria-label={`Phóng to mẫu hộp ${activeBox.code}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -100,18 +100,18 @@ export default function PackagingUnboxing() {
               />
               <span className="absolute bottom-5 right-5 px-3 py-1.5 rounded-full bg-[#1E1B18] text-white text-[11px] font-bold inline-flex items-center gap-1.5 opacity-90 group-hover:bg-[#FF2E9B] transition-colors">
                 <ZoomIn className="w-3.5 h-3.5" />
-                <span>Soi Chi Tiết Dieline</span>
+                <span>Phóng To Chi Tiết</span>
               </span>
             </button>
           </div>
 
           <div className="lg:col-span-4 space-y-4">
-            {/* Interactive CSS Perspective Flip Card: Exterior <-> Interior */}
+            {/* Interactive Flip Card: Exterior <-> Interior */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-black uppercase tracking-wider text-[#FF2E9B] flex items-center gap-1.5">
                   <Layers className="w-3.5 h-3.5" />
-                  <span>{showInterior ? "Mặt Trong (Interior)" : "Mặt Ngoài (Exterior)"}</span>
+                  <span>{showInterior ? "Mặt Trong Hộp" : "Mặt Ngoài Hộp"}</span>
                 </span>
                 <button
                   type="button"
@@ -148,14 +148,14 @@ export default function PackagingUnboxing() {
                   >
                     <div>
                       <p className="text-[10px] font-black uppercase tracking-widest text-[#FF2E9B]">
-                        Mặt Ngoài (Exterior) • {activeBox.code}
+                        Mặt Ngoài • {activeBox.code}
                       </p>
                       <p className="text-xs font-bold text-[#1E1B18] mt-1.5 leading-relaxed">
                         {activeBox.highlights[0]}
                       </p>
                     </div>
                     <p className="text-[10.5px] font-semibold text-[#4A3B32] border-t border-[#FE82DE]/40 pt-2">
-                      Nhấn để lật xem chi tiết in ấn mặt trong hộp ↻
+                      Nhấn để lật xem chi tiết bên trong hộp ↻
                     </p>
                   </div>
 
@@ -169,7 +169,7 @@ export default function PackagingUnboxing() {
                   >
                     <div>
                       <p className="text-[10px] font-black uppercase tracking-widest text-[#007A8C]">
-                        Mặt Trong (Interior) • {activeBox.code}
+                        Mặt Trong • {activeBox.code}
                       </p>
                       <p className="text-xs font-bold text-[#1E1B18] mt-1.5 leading-relaxed">
                         {activeBox.highlights[1] || activeBox.highlights[0]}
@@ -191,7 +191,7 @@ export default function PackagingUnboxing() {
             <div className="p-4 rounded-2xl bg-[#FFF6FB] border border-[#FE82DE]/60 space-y-2">
               <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#FF2E9B]">
                 <WishesStarIcon size={13} className="text-[#FF2E9B]" />
-                <span>Tóm Tắt Dieline {activeBox.code}</span>
+                <span>Đặc Điểm Hộp {activeBox.code}</span>
               </div>
               <ul className="space-y-1.5 text-[11.5px] text-[#1E1B18] leading-relaxed">
                 {activeBox.highlights.map((h) => (
@@ -209,7 +209,7 @@ export default function PackagingUnboxing() {
         </div>
       </div>
 
-      {/* Exclusive Gift: Star Spoon (70% Slide 29) */}
+      {/* Exclusive Gift: Star Spoon */}
       <div
         id="spoon"
         className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#FFF6FB] rounded-3xl border-2 border-[#FE82DE] p-6 sm:p-8"
@@ -217,16 +217,16 @@ export default function PackagingUnboxing() {
         <div className="lg:col-span-5 space-y-3">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF96D] border border-[#1E1B18] text-[10px] font-black uppercase tracking-wider text-[#1E1B18]">
             <WishesStarSpoonIcon size={13} />
-            <span>Exclusive Gift • Slide 29</span>
+            <span>Quà Tặng Độc Quyền Từ WISH</span>
           </span>
           <h2 className="font-display text-3xl sm:text-4xl text-[#FF2E9B]">
             Star-Handle Spoon
           </h2>
           <p className="text-sm font-extrabold text-[#1E1B18]">
-            Thìa Ngôi Sao Dập Nổi Logo WISHES
+            Thìa Ngôi Sao Dập Nổi Logo WISH
           </p>
           <p className="text-xs sm:text-sm text-[#4A3B32] leading-relaxed">
-            Phụ kiện quà tặng độc quyền đi kèm đơn hàng Big Cakes &amp; Combo bánh ngọt. Thiết kế tay cầm ngôi sao 5 cánh đục rỗng kết hợp logo WISHES dập nổi tinh xảo trên thân thìa.
+            Phụ kiện quà tặng đi kèm mỗi đơn hàng Big Cakes &amp; Combo bánh ngọt. Thiết kế tay cầm ngôi sao 5 cánh đục rỗng xinh xắn kết hợp thân thìa dập nổi tinh xảo để bạn lưu giữ làm kỷ niệm.
           </p>
         </div>
 
@@ -236,7 +236,7 @@ export default function PackagingUnboxing() {
             onClick={() =>
               setZoomedImg({
                 src: "/assets/packaging/gift-star-spoon.png",
-                title: "Thìa Ngôi Sao Độc Quyền WISHES (70% Slide 29)",
+                title: "Thìa Ngôi Sao Độc Quyền WISH",
               })
             }
             className="w-full bg-white rounded-2xl border border-[#FE82DE] p-3 hover:border-[#FF2E9B] transition-colors overflow-hidden"
@@ -244,62 +244,92 @@ export default function PackagingUnboxing() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/assets/packaging/gift-star-spoon.png"
-              alt="Thìa Ngôi Sao WISHES"
+              alt="Thìa Ngôi Sao WISH"
               className="w-full h-auto rounded-xl object-contain"
             />
           </button>
         </div>
       </div>
 
-      {/* CIP System Gallery (70% Slides 21-23) */}
-      <div id="cip" className="space-y-6">
+      {/* Gift Cards & Bakery Packaging Care */}
+      <div id="gift-cards" className="space-y-6">
         <div className="text-center max-w-xl mx-auto">
           <span className="text-[11px] font-black uppercase tracking-widest text-[#007A8C] inline-flex items-center gap-1.5">
             <WishesStarIcon size={14} className="text-[#FF2E9B]" />
-            <span>03 • Corporate Identity Program (CIP)</span>
+            <span>03 • Thiệp Chúc &amp; Chuẩn Đóng Gói Tận Tâm</span>
           </span>
           <h2 className="font-display text-3xl sm:text-4xl text-[#1E1B18] mt-1">
-            Brand Stationery &amp; CIP
+            Gift Stationery &amp; Care
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            {
-              title: "Letterhead & Business Card",
-              desc: "Thông tin chính thức wishesbake.com • wishesbake@gmail.com • Gò Vấp",
-              src: "/assets/packaging/cip-letterhead-card.png",
-            },
-            {
-              title: "Wishes Presentation Folder",
-              desc: "Kẹp hồ sơ họa tiết cửa hàng mái hồng & viền sao nổi bật",
-              src: "/assets/packaging/cip-folder.png",
-            },
-            {
-              title: "Wishes Branded Envelope",
-              desc: "Phong bì thư sọc pastel hồng – xanh dương đồng bộ nhận diện",
-              src: "/assets/packaging/cip-envelope.png",
-            },
-          ].map((cip) => (
-            <button
-              key={cip.title}
-              type="button"
-              onClick={() => setZoomedImg({ src: cip.src, title: cip.title })}
-              className="group bg-white rounded-3xl border border-[#FE82DE]/60 hover:border-[#FF2E9B] p-4 shadow-editorial text-left transition-all"
-            >
-              <div className="rounded-2xl overflow-hidden border border-[#1E1B18]/10 bg-[#FFF6FB] mb-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={cip.src}
-                  alt={cip.title}
-                  loading="lazy"
-                  className="w-full h-44 object-contain group-hover:scale-[1.03] transition-transform"
-                />
+          <button
+            type="button"
+            onClick={() =>
+              setZoomedImg({
+                src: "/assets/packaging/cip-folder.png",
+                title: "Bộ Kẹp Thiệp & Hướng Dẫn Thưởng Thức WISH",
+              })
+            }
+            className="group bg-white rounded-3xl border border-[#FE82DE]/60 hover:border-[#FF2E9B] p-4 shadow-editorial text-left transition-all"
+          >
+            <div className="rounded-2xl overflow-hidden border border-[#1E1B18]/10 bg-[#FFF6FB] mb-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/packaging/cip-folder.png"
+                alt="Bộ kẹp thiệp WISH"
+                loading="lazy"
+                className="w-full h-44 object-contain group-hover:scale-[1.03] transition-transform"
+              />
+            </div>
+            <h3 className="text-sm font-black text-[#1E1B18]">Kẹp Thiệp Mái Ngôi Nhà</h3>
+            <p className="text-xs text-[#4A3B32] mt-1">
+              Thiết kế họa tiết cửa tiệm mái hồng &amp; viền sao giữ thiệp chúc và hóa đơn gọn gàng.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setZoomedImg({
+                src: "/assets/packaging/cip-envelope.png",
+                title: "Phong Bì Thư Quà Tặng WISH",
+              })
+            }
+            className="group bg-white rounded-3xl border border-[#FE82DE]/60 hover:border-[#FF2E9B] p-4 shadow-editorial text-left transition-all"
+          >
+            <div className="rounded-2xl overflow-hidden border border-[#1E1B18]/10 bg-[#FFF6FB] mb-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/packaging/cip-envelope.png"
+                alt="Phong bì thư WISH"
+                loading="lazy"
+                className="w-full h-44 object-contain group-hover:scale-[1.03] transition-transform"
+              />
+            </div>
+            <h3 className="text-sm font-black text-[#1E1B18]">Phong Bì Lời Chúc Pastel</h3>
+            <p className="text-xs text-[#4A3B32] mt-1">
+              Tặng kèm miễn phí trong mọi đơn quà tặng để bạn gửi gắm lời nhắn yêu thương.
+            </p>
+          </button>
+
+          <div className="bg-[#ECFDFF] rounded-3xl border-2 border-[#00E5FF] p-5 flex flex-col justify-between space-y-3">
+            <div className="space-y-2">
+              <div className="w-10 h-10 rounded-xl bg-white border border-[#00E5FF] flex items-center justify-center text-[#007A8C]">
+                <ShieldCheck className="w-5 h-5" />
               </div>
-              <h3 className="text-sm font-black text-[#1E1B18]">{cip.title}</h3>
-              <p className="text-xs text-[#4A3B32] mt-1">{cip.desc}</p>
-            </button>
-          ))}
+              <h3 className="text-sm font-black text-[#1E1B18]">
+                Chuẩn Giao Bánh An Toàn
+              </h3>
+              <p className="text-xs text-[#4A3B32] leading-relaxed">
+                Bánh kem được cố định đế chống trượt và kèm đá gel giữ lạnh suốt quá trình giao nội thành TP.HCM; bánh quy &amp; tart trứng đóng khay riêng giữ trọn độ giòn.
+              </p>
+            </div>
+            <p className="text-[11px] font-bold text-[#007A8C]">
+              Miễn phí giao hàng cho đơn từ 200.000đ • Phan Huy Ích, Gò Vấp
+            </p>
+          </div>
         </div>
       </div>
 

@@ -1,12 +1,11 @@
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowUp, Mail, MapPin, Globe, Check } from "lucide-react";
+import { ArrowUp, Mail, MapPin, Clock, Globe, Check } from "lucide-react";
 import { BRAND_CONTACT } from "@/data/wishesData";
 import { PinkLaceScallop } from "@/components/PinkLaceBorder";
 import {
   WishesInstagramIcon,
-  WishesStarIcon,
   WishesLaceHeartIcon,
 } from "@/components/icons/WishesIcons";
 
@@ -27,7 +26,7 @@ export default function Colophon() {
 
   return (
     <footer className="w-full relative mt-12">
-      {/* Top Pink Scalloped Lace Edge (Matches Figma Template Node 1-4) */}
+      {/* Top Pink Scalloped Lace Edge */}
       <PinkLaceScallop
         variant="pink-bottom"
         fillColor="#FF2E9B"
@@ -37,25 +36,25 @@ export default function Colophon() {
       {/* Pink Striped Footer Canvas */}
       <div className="wishes-pink-footer-stripes text-white pt-10 pb-8 px-4 sm:px-6 lg:px-8 relative">
         <div className="max-w-6xl mx-auto">
-          {/* 4-Column Figma Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10">
-            {/* Column 1: Newsletter / Wish Club */}
+          {/* 3-Column Commercial Bakery Footer Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-10">
+            {/* Column 1: Official WISH Logo + Slogan + Wish Club */}
             <div className="space-y-3">
-              <div className="flex items-center gap-2">
+              <Link href="/" className="inline-block">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/brand/wishes-full-logo-white.svg"
-                  alt="Wishes Logo"
-                  width={118}
-                  height={40}
-                  className="h-9 w-auto"
+                  src="/brand/wish-logo-white.png"
+                  alt="WISH Pastry"
+                  width={130}
+                  height={60}
+                  className="h-10 w-auto object-contain"
                 />
-              </div>
-              <h3 className="text-sm font-black uppercase tracking-wider text-[#FFF96D]">
-                Wish Club
-              </h3>
+              </Link>
+              <p className="text-sm font-black tracking-wide text-[#FFF96D]">
+                {BRAND_CONTACT.slogan}
+              </p>
               <p className="text-xs text-white/90 leading-relaxed">
-                Nhận thông báo mẻ bánh mới mỗi ngày &amp; ưu đãi tự thưởng dành riêng cho bạn tại Gò Vấp.
+                Nhận thông báo mẻ bánh mới ra lò mỗi sáng &amp; ưu đãi ngọt ngào dành riêng cho bạn tại Gò Vấp.
               </p>
 
               <form onSubmit={handleSubscribe} className="flex items-center gap-1.5 pt-1">
@@ -65,7 +64,7 @@ export default function Colophon() {
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="Email của bạn..."
-                  aria-label="Email nhận tin từ WISHES"
+                  aria-label="Email nhận tin từ WISH"
                   className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-white text-[#1E1B18] text-xs font-medium placeholder:text-[#6E5D53] focus:outline-none focus:ring-2 focus:ring-[#00E5FF]"
                 />
                 <button
@@ -77,67 +76,28 @@ export default function Colophon() {
               </form>
               {subscribed && (
                 <p className="text-[11px] font-bold text-[#CEFF05]">
-                  Cảm ơn bạn đã gia nhập WISHES Wish Club!
+                  Cảm ơn bạn đã đăng ký nhận tin từ WISH Pastry!
                 </p>
               )}
             </div>
 
-            {/* Column 2: 5 Product Lines */}
-            <div className="space-y-3">
-              <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-1.5">
-                <WishesStarIcon size={14} className="text-[#FFF96D]" />
-                <span>5 Dòng Bánh Cốt Lõi</span>
-              </h3>
-              <ul className="space-y-2 text-xs text-white/95 font-medium">
-                <li>
-                  <Link href="/menu?line=croissant" className="hover:text-[#FFF96D] transition-colors flex items-center justify-between border-b border-white/15 pb-1.5">
-                    <span>01. Croissant</span>
-                    <span className="font-bold text-[#FFF96D]">55k – 65k</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/menu?line=cinnamon-roll" className="hover:text-[#FFF96D] transition-colors flex items-center justify-between border-b border-white/15 pb-1.5">
-                    <span>02. Cinnamon Roll</span>
-                    <span className="font-bold text-[#FFF96D]">45k</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/menu?line=cookie" className="hover:text-[#FFF96D] transition-colors flex items-center justify-between border-b border-white/15 pb-1.5">
-                    <span>03. Cookie Gấu &amp; Sao</span>
-                    <span className="font-bold text-[#FFF96D]">20k – 50k</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/menu?line=egg-tart" className="hover:text-[#FFF96D] transition-colors flex items-center justify-between border-b border-white/15 pb-1.5">
-                    <span>04. Egg Tart (8 Vị)</span>
-                    <span className="font-bold text-[#FFF96D]">25k</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/menu?line=big-cakes" className="hover:text-[#FFF96D] transition-colors flex items-center justify-between">
-                    <span>05. Big &amp; Small Cakes</span>
-                    <span className="font-bold text-[#FFF96D]">75k – 450k</span>
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Column 3: Tags (Matches Figma Template Boxed Tags) */}
+            {/* Column 2: Quick Discovery Links */}
             <div className="space-y-3">
               <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-1.5">
                 <WishesLaceHeartIcon size={14} className="text-[#00E5FF]" />
-                <span>Khám Phá Nhanh</span>
+                <span>Khám Phá WISH</span>
               </h3>
               <div className="flex flex-wrap gap-2">
                 {[
-                  { label: "Big Cakes 12-16cm", href: "/menu?line=big-cakes" },
-                  { label: "Small Cakes 10cm", href: "/menu?line=small-cakes" },
-                  { label: "Tự Dán Bánh 2D", href: "/cake-lab" },
-                  { label: "TVC Storyboard", href: "/about#tvc" },
-                  { label: "Sweet Revenge", href: "/about" },
-                  { label: "Bao Bì Size L-XS", href: "/packaging" },
+                  { label: "Thực Đơn Bánh", href: "/menu" },
+                  { label: "Bánh Kem 12–16cm", href: "/menu?line=big-cakes" },
+                  { label: "Bánh Kem Mini 10cm", href: "/menu?line=small-cakes" },
+                  { label: "Croissant & Tart Trứng", href: "/menu?line=croissant" },
+                  { label: "Cookie Gấu & Sao", href: "/menu?line=cookie" },
+                  { label: "Tự Tạo Bánh", href: "/cake-lab" },
+                  { label: "Về Wish", href: "/about" },
+                  { label: "Hộp Quà & Bao Bì", href: "/packaging" },
                   { label: "Thìa Ngôi Sao", href: "/packaging#spoon" },
-                  { label: "CIP System", href: "/packaging#cip" },
                 ].map((tag) => (
                   <Link
                     key={tag.label}
@@ -150,15 +110,19 @@ export default function Colophon() {
               </div>
             </div>
 
-            {/* Column 4: Official 70% Address & Contact */}
+            {/* Column 3: Official Store Info & Contact */}
             <div className="space-y-3">
               <h3 className="text-sm font-black uppercase tracking-wider text-white">
-                Liên Hệ Cửa Hàng
+                Cửa Hàng &amp; Liên Hệ
               </h3>
               <div className="space-y-2 text-xs text-white/95 leading-relaxed">
                 <p className="flex items-start gap-2">
                   <MapPin className="w-4 h-4 text-[#FFF96D] shrink-0 mt-0.5" />
                   <span>{BRAND_CONTACT.address}</span>
+                </p>
+                <p className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#FFF96D] shrink-0" />
+                  <span>{BRAND_CONTACT.hours}</span>
                 </p>
                 <p className="flex items-center gap-2">
                   <Mail className="w-4 h-4 text-[#FFF96D] shrink-0" />
@@ -179,13 +143,12 @@ export default function Colophon() {
                 </p>
               </div>
 
-              {/* Clean Custom Social Links (Zero Trash Icons) */}
               <div className="flex items-center gap-2.5 pt-2">
                 <a
                   href={BRAND_CONTACT.instagramUrl}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label="Instagram @wishes.bake"
+                  aria-label={`Instagram ${BRAND_CONTACT.instagram}`}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[#FF2E9B] text-xs font-black hover:bg-[#FFF96D] hover:text-[#1E1B18] transition-colors"
                 >
                   <WishesInstagramIcon size={15} />
@@ -200,21 +163,21 @@ export default function Colophon() {
             <div className="flex flex-wrap items-center justify-center gap-4 font-bold">
               <Link href="/" className="hover:text-[#FFF96D]">Trang Chủ</Link>
               <span>•</span>
-              <Link href="/about" className="hover:text-[#FFF96D]">Về Wishes</Link>
-              <span>•</span>
               <Link href="/menu" className="hover:text-[#FFF96D]">Thực Đơn</Link>
               <span>•</span>
-              <Link href="/cake-lab" className="hover:text-[#FFF96D]">Tự Dán Bánh</Link>
+              <Link href="/about" className="hover:text-[#FFF96D]">Về Wish</Link>
               <span>•</span>
-              <Link href="/packaging" className="hover:text-[#FFF96D]">Bao Bì &amp; Quà</Link>
+              <Link href="/cake-lab" className="hover:text-[#FFF96D]">Tự Tạo Bánh</Link>
+              <span>•</span>
+              <Link href="/packaging" className="hover:text-[#FFF96D]">Hộp Quà &amp; Bao Bì</Link>
             </div>
             <p className="text-center font-medium">
-              © 2026 WISHES Pastry • GFA26GD60 Capstone Project
+              © 2026 WISH Pastry. All rights reserved.
             </p>
           </div>
         </div>
 
-        {/* Centered Upward Tab (Matches Figma Template Footer Triangle) */}
+        {/* Centered Upward Tab */}
         <button
           type="button"
           onClick={scrollToTop}

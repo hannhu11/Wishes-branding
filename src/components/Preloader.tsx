@@ -84,11 +84,11 @@ export default function Preloader({ onComplete }: PreloaderProps) {
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/brand/wishes-full-logo.svg"
-          alt="Wishes Logo"
+          src="/brand/wish-logo.png"
+          alt="WISH Pastry"
           width={220}
-          height={76}
-          className="w-52 sm:w-60 h-auto mb-3"
+          height={102}
+          className="w-48 sm:w-56 h-auto mb-3 object-contain"
         />
 
         <p className="font-display text-2xl sm:text-3xl text-[#1E1B18] mb-6">
@@ -98,7 +98,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
         <div className="w-full space-y-2">
           <div className="flex items-center justify-between text-xs font-bold text-[#4A3B32]">
             <span className="uppercase tracking-widest text-[10px]">
-              Opening Bakery Window
+              Tiệm Bánh Thủ Công WISH
             </span>
             <span className="text-[#FF2E9B] tabular-nums">{progress}%</span>
           </div>

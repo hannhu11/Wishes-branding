@@ -1,5 +1,5 @@
 # ==============================================================================
-# WISHES BOUTIQUE PASTRY — ROBOTS.TXT
+# WISH PASTRY — ROBOTS.TXT
 # Configured for maximum visibility, Top 1 Google Search indexing & AI discovery
 # Domain: wishesvn.store
 # ==============================================================================

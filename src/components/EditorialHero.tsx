@@ -22,12 +22,12 @@ interface HeroSlide {
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: "make-a-wish",
-    tag: "5 Dòng Bánh Thủ Công • Nền Trắng & Ren Hồng",
+    tag: "Tiệm Bánh Thủ Công • Nướng Tươi Mỗi Ngày",
     headline: "Make a Wish. Take a Bite.",
     subHeadline: "Điều ước ngọt ngào bắt đầu từ một chiếc bánh nhỏ",
     description:
-      "Thủ công mỗi ngày với Croissant sốt hồng, Cinnamon Roll cốm sao, Cookie Gấu đắp chăn, Egg Tart 8 vị và Bánh Kem Mèo nghệ thuật.",
-    ctaLabel: "Xem Thực Đơn 5 Dòng Bánh",
+      "Thưởng thức Croissant ngàn lớp, Cinnamon Roll cốm sao, Cookie Gấu đắp chăn, Egg Tart 8 vị và Bánh Kem Mèo nghệ thuật tại Gò Vấp.",
+    ctaLabel: "Khám Phá Thực Đơn",
     ctaHref: "/menu",
     mainImage: "/assets/products/croissant-pink.png",
     secondaryImage: "/assets/products/cake-cat-white.png",
@@ -35,12 +35,12 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: "visual-cakes",
-    tag: "USP 01 • Visual Cake Artistry",
+    tag: "Bánh Kem Tạo Hình • Nghệ Thuật Thủ Công",
     headline: "Sweet Art Cakes",
     subHeadline: "Big Cakes (12cm & 16cm) • Small Cakes (10cm Daily)",
     description:
       "Bánh kem tạo hình chú mèo độc bản phủ kem tươi và sao pastel, sẵn sàng cùng cốt Cheesecake, Tiramisu, Red Velvet hoặc Custom theo yêu cầu.",
-    ctaLabel: "Tự Dán Bánh & Viết Điều Ước",
+    ctaLabel: "Tự Thiết Kế Bánh",
     ctaHref: "/cake-lab",
     mainImage: "/assets/products/cake-cat-white.png",
     secondaryImage: "/assets/products/cake-cat-black.png",
@@ -48,11 +48,11 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: "bear-cookies",
-    tag: "Baked Goods • Dễ Tùy Chỉnh & Bảo Quản Lâu",
+    tag: "Bánh Quy Tạo Hình • Quà Tặng Ngọt Ngào",
     headline: "Playful Bear Cookies",
     subHeadline: "Đa dạng kết cấu: giòn tan, giòn rụm đến mềm dẻo",
     description:
-      "Những chú gấu nhỏ đắp chăn xanh hồng và ngôi sao vàng bơ Pháp — món quà nhỏ nhắn làm bừng sáng một ngày bình thường.",
+      "Những chú gấu nhỏ đắp chăn xanh hồng, cookie sô-cô-la muối biển và ngôi sao vàng bơ Pháp — món quà nhỏ nhắn làm bừng sáng cả ngày dài.",
     ctaLabel: "Chọn Mẫu Cookie",
     ctaHref: "/menu?line=cookie",
     mainImage: "/assets/products/cookie-bear-blanket.png",
@@ -61,12 +61,12 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: "sweet-revenge",
-    tag: "Big Idea • WISH for our WISHES",
+    tag: "Niềm Vui Tự Thưởng • Every Day Pastry",
     headline: "Treat Yourself Today",
     subHeadline: "Màn trả thù ngọt ngào của người lớn",
     description:
       "Bạn không cần lý do hay dịp đặc biệt để tự thưởng cho bản thân. Ăn bánh khi vui, khi buồn, khi mệt hay chỉ đơn giản là lúc lên cơn thèm.",
-    ctaLabel: "Đọc Câu Chuyện & TVC",
+    ctaLabel: "Đọc Câu Chuyện WISH",
     ctaHref: "/about",
     mainImage: "/assets/products/cinnamon-roll-stars.png",
     secondaryImage: "/assets/products/cake-cat-black.png",
@@ -96,7 +96,7 @@ export default function EditorialHero() {
     return () => clearInterval(timer);
   }, [autoPaused]);
 
-  // Subtle 2D mouse parallax (GSAP hardware-accelerated transforms, Zero 3D)
+  // Subtle 2D mouse parallax (GSAP hardware-accelerated transforms)
   useEffect(() => {
     const el = stageRef.current;
     if (
@@ -150,15 +150,14 @@ export default function EditorialHero() {
   const slide = HERO_SLIDES[activeSlide];
 
   return (
-    <section aria-label="Giới thiệu bộ sưu tập bánh WISHES" className="relative w-full">
-      {/* Pink Vertical Striped Hero Banner (Matches Figma Template Node 1-4) */}
+    <section aria-label="Giới thiệu bộ sưu tập bánh WISH" className="relative w-full">
+      {/* Pink Vertical Striped Hero Banner */}
       <div
         ref={stageRef}
         className="wishes-pink-stripes relative pt-12 sm:pt-14 pb-16 sm:pb-20 overflow-hidden"
       >
-        {/* Subtle Decorative Dashed Top & Bottom Trim */}
         <div className="max-w-6xl mx-auto px-10 sm:px-14 lg:px-16 relative">
-          {/* Left Arrow Button (Figma Template Circle Arrow) */}
+          {/* Left Arrow Button */}
           <button
             type="button"
             onClick={() =>
@@ -216,17 +215,17 @@ export default function EditorialHero() {
                   className="px-5 py-3 rounded-full bg-white hover:bg-[#00E5FF] text-[#1E1B18] border-2 border-[#00E5FF] text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors"
                 >
                   <WishesHouseArchIcon size={16} className="text-[#FF2E9B]" />
-                  <span>Tự Dán Bánh 2D</span>
+                  <span>Tự Tạo Bánh</span>
                 </Link>
               </div>
             </div>
 
             {/* Right Cutout Real Pastry Stage */}
             <div className="lg:col-span-6 relative flex items-center justify-center min-h-[300px] sm:min-h-[360px]">
-              {/* Soft White Editorial Halo behind real cutouts */}
+              {/* Soft White Editorial Halo */}
               <div className="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-white/80 border-2 border-dashed border-[#00E5FF]/60 shadow-[0_18px_40px_-14px_rgba(255,46,155,0.22)]" />
 
-              {/* Decorative 70% Wonky Stars */}
+              {/* Decorative Stars */}
               <WishesStarIcon
                 size={28}
                 className="absolute top-6 right-10 sm:right-16 text-[#CEFF05] drop-shadow-sm"
@@ -252,7 +251,7 @@ export default function EditorialHero() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={slide.secondaryImage}
-                  alt="Bánh thủ công WISHES"
+                  alt="Bánh thủ công WISH"
                   className="w-full h-full object-contain drop-shadow-[0_14px_18px_rgba(30,27,24,0.16)]"
                 />
               </div>
@@ -278,7 +277,7 @@ export default function EditorialHero() {
             </div>
           </div>
 
-          {/* Carousel Pagination Dots + WCAG Pause/Play Control */}
+          {/* Carousel Pagination Dots + Pause/Play Control */}
           <div className="mt-6 flex items-center justify-center gap-3">
             <div className="flex items-center gap-2">
               {HERO_SLIDES.map((s, idx) => (
@@ -308,7 +307,7 @@ export default function EditorialHero() {
           </div>
         </div>
 
-        {/* Bottom Scalloped White Lace Border rising into Pink Hero (Matches Figma Template) */}
+        {/* Bottom Scalloped White Lace Border */}
         <div className="absolute bottom-0 left-0 right-0">
           <PinkLaceScallop
             variant="white-bottom"
@@ -318,7 +317,7 @@ export default function EditorialHero() {
         </div>
       </div>
 
-      {/* Crisp Brand Marquee Strip on White Canvas with Pause Mechanism */}
+      {/* Crisp Brand Marquee Strip on White Canvas */}
       <div className="w-full bg-white border-b border-[#FE82DE]/40 py-3 px-4 flex items-center justify-between gap-4 overflow-hidden">
         <div className="flex-1 overflow-hidden">
           <div
@@ -341,7 +340,7 @@ export default function EditorialHero() {
                   <WishesStarIcon size={14} className="text-[#CEFF05]" variant="duo" accentColor="#1E1B18" />
                   THE SWEET REVENGE OF AN ADULT
                 </span>
-                <span>PHAN HUY ÍCH, GÒ VẤP • WISHESBAKE.COM</span>
+                <span>PHAN HUY ÍCH, GÒ VẤP • WISHESVN.STORE</span>
               </div>
             ))}
           </div>

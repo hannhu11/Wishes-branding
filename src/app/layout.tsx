@@ -33,13 +33,13 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://wishesvn.store"),
-  title: "WISHES — Make a Wish. Take a Bite. | Tiệm Bánh Pastry Thủ Công",
+  title: "WISH — Make a Wish. Take a Bite. | Tiệm Bánh Pastry Thủ Công",
   description:
-    "WISHES Pastry (Phan Huy Ích, Gò Vấp, TP. Hồ Chí Minh) — Make a Wish, Take a Bite. Khám phá 5 dòng bánh thủ công Croissant, Cinnamon Roll, Cookie, Egg Tart và Bánh Kem Nghệ Thuật.",
+    "WISH Pastry (Phan Huy Ích, Gò Vấp, TP. Hồ Chí Minh) — Make a Wish. Take a Bite. Tiệm bánh thủ công với Croissant, Cinnamon Roll, Cookie Gấu, Egg Tart 8 vị và Bánh Kem Mèo Nghệ Thuật.",
   keywords: [
-    "Wishes",
-    "Wishes Bake",
-    "Wishes Pastry",
+    "Wish",
+    "Wish Bake",
+    "Wish Pastry",
     "Make a Wish Take a Bite",
     "Bánh kem nghệ thuật Gò Vấp",
     "Croissant thủ công",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     "Cookie gấu",
     "Cinnamon Roll",
   ],
-  authors: [{ name: "WISHES Pastry" }],
+  authors: [{ name: "WISH Pastry" }],
   alternates: {
     canonical: "https://wishesvn.store/",
   },
@@ -57,17 +57,17 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/brand/wishes-logomark.svg", type: "image/svg+xml" },
+      { url: "/brand/wish-logomark.svg", type: "image/svg+xml" },
       { url: "/favicon.ico", sizes: "any" },
     ],
-    apple: "/brand/wishes-logomark.svg",
+    apple: "/brand/wish-icon.png",
   },
   openGraph: {
-    title: "WISHES — Make a Wish. Take a Bite.",
+    title: "WISH — Make a Wish. Take a Bite.",
     description:
-      "Thương hiệu bánh pastry thủ công mang đến những niềm vui nhỏ bé mỗi ngày — Croissant, Cinnamon Roll, Cookie, Egg Tart & Visual Art Cakes.",
+      "Tiệm bánh pastry thủ công mang đến những niềm vui ngọt ngào mỗi ngày — Croissant, Cinnamon Roll, Cookie, Egg Tart & Bánh Kem Nghệ Thuật.",
     url: "https://wishesvn.store/",
-    siteName: "WISHES Pastry",
+    siteName: "WISH Pastry",
     type: "website",
     locale: "vi_VN",
     images: [
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
         url: "/assets/products/cake-cat-star-white.jpg",
         width: 1080,
         height: 1080,
-        alt: "WISHES Pastry — Make a Wish. Take a Bite.",
+        alt: "WISH Pastry — Make a Wish. Take a Bite.",
       },
     ],
   },
@@ -84,12 +84,12 @@ export const metadata: Metadata = {
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "Bakery",
-  name: "WISHES Pastry",
+  name: "WISH Pastry",
   url: "https://wishesvn.store/",
-  email: "wishesbake@gmail.com",
-  logo: "https://wishesvn.store/brand/wishes-full-logo.svg",
+  email: "wishbake@gmail.com",
+  logo: "https://wishesvn.store/brand/wish-logo.png",
   description:
-    "Thương hiệu bánh pastry thủ công tại TP. Hồ Chí Minh với 5 dòng bánh cốt lõi: Croissant, Cinnamon Roll, Cookie, Egg Tart và Bánh Kem Nghệ Thuật.",
+    "Tiệm bánh pastry thủ công tại TP. Hồ Chí Minh với Croissant, Cinnamon Roll, Cookie, Egg Tart và Bánh Kem Nghệ Thuật.",
   address: {
     "@type": "PostalAddress",
     streetAddress: "Phan Huy Ích",
@@ -97,8 +97,9 @@ const structuredData = {
     addressRegion: "TP. Hồ Chí Minh",
     addressCountry: "VN",
   },
+  openingHours: "Mo-Su 08:30-21:00",
   priceRange: "20.000₫ - 450.000₫",
-  sameAs: ["https://www.instagram.com/wishes.bake/"],
+  sameAs: ["https://www.instagram.com/wish.bake/"],
 };
 
 export default function RootLayout({
@@ -112,7 +113,7 @@ export default function RootLayout({
       className={`${displayFont.variable} ${epilogueFont.variable} motion-safe:scroll-smooth`}
     >
       <head>
-        <link rel="icon" href="/brand/wishes-logomark.svg" type="image/svg+xml" />
+        <link rel="icon" href="/brand/wish-logomark.svg" type="image/svg+xml" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

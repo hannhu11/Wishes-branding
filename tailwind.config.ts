@@ -10,7 +10,7 @@ const config: Config = {
     extend: {
       colors: {
         wishes: {
-          // ─── OFFICIAL 70% BRAND COLOR SYSTEM ───
+          // ─── OFFICIAL WISH BRAND COLOR SYSTEM ───
           canvas: "#FFFFFF",
           pink: {
             DEFAULT: "#FF2E9B",
