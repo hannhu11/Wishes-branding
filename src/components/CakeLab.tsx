@@ -111,11 +111,18 @@ export default function CakeLab() {
         {/* LEFT COLUMN: Artistic Ornamental Wish Card Preview */}
         <div className="lg:col-span-6 space-y-3">
           <div
-            className="relative w-full max-w-[440px] mx-auto aspect-[400/520] rounded-3xl border border-[#FE82DE]/80 shadow-editorial overflow-hidden flex flex-col items-center justify-between px-7 py-8 select-none transition-colors duration-300"
+            className="relative w-full max-w-[440px] mx-auto aspect-[400/520] rounded-3xl border border-[#FE82DE]/80 shadow-editorial overflow-hidden flex flex-col items-center justify-between px-8 pt-10 pb-12 select-none transition-colors duration-300"
             style={{ backgroundColor: activeFrame.hex }}
           >
             {/* Full-Card Symmetrical Ornamental Vector Overlay */}
-            <div className="absolute inset-0 pointer-events-none">
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={
+                patternColor === "#FFFFFF" && activeFrame.hex === "#FFFFFF"
+                  ? { filter: "drop-shadow(0 1px 1.5px rgba(197, 155, 39, 0.48))" }
+                  : undefined
+              }
+            >
               <OrnamentalCardPattern
                 patternId={selectedPatternId}
                 color={patternColor}
@@ -123,12 +130,12 @@ export default function CakeLab() {
             </div>
 
             {/* Top Size Pill */}
-            <div className="relative z-10 self-start mt-3 ml-2 px-3 py-1 rounded-full bg-white/95 border border-[#FE82DE]/80 text-[10px] font-black text-[#1E1B18] shadow-xs">
+            <div className="relative z-10 self-start mt-1 ml-6 sm:ml-7 px-3 py-1 rounded-full bg-white/95 border border-[#FE82DE]/80 text-[10px] font-black text-[#1E1B18] shadow-xs">
               {activeSize.label}
             </div>
 
             {/* Real Cake Photo */}
-            <div className="relative z-10 w-52 h-52 sm:w-64 sm:h-64 flex items-center justify-center pointer-events-none my-auto">
+            <div className="relative z-10 w-48 h-48 sm:w-60 sm:h-60 flex items-center justify-center pointer-events-none my-auto">
               {activeCake.imageSrc ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -144,13 +151,13 @@ export default function CakeLab() {
             </div>
 
             {/* Live Wish Ribbon Caption */}
-            <div className="relative z-10 mb-1 px-5 py-2.5 rounded-2xl bg-white/95 border border-[#FE82DE]/80 text-center w-full max-w-[290px] shadow-sm pointer-events-none">
+            <div className="relative z-10 mb-3 px-5 py-2 rounded-2xl bg-white/95 border border-[#FE82DE]/80 text-center w-full max-w-[280px] shadow-sm pointer-events-none">
               {recipientName.trim() && (
                 <p className="text-[10px] font-black uppercase tracking-wider text-[#FF2E9B]">
                   Thân gửi {recipientName}
                 </p>
               )}
-              <p className="text-xs sm:text-sm font-bold italic text-[#1E1B18] line-clamp-2">
+              <p className="text-xs sm:text-sm font-bold italic text-[#1E1B18] line-clamp-2 leading-snug">
                 &ldquo;{wishText || "Make a wish. Take a bite."}&rdquo;
               </p>
             </div>
@@ -355,6 +362,11 @@ export default function CakeLab() {
                   );
                 })}
               </div>
+              {patternColor === "#FFFFFF" && activeFrame.hex === "#FFFFFF" && selectedPatternId !== "none" && (
+                <p className="mt-1.5 text-[10.5px] font-semibold text-[#C59B27]">
+                  Mẹo: Hoa văn Trắng Kem nổi bật nhất khi kết hợp nền Hồng Pastel, Xanh Ngọc hoặc Vàng Nắng.
+                </p>
+              )}
             </div>
           </div>
 

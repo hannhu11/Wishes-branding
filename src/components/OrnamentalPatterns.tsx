@@ -204,40 +204,41 @@ export function getOrnamentalSvgInner(patternId: PatternId, color: string): stri
     }
 
     case "lace": {
-      // Build continuous scalloped lace border paths around (22, 22, 356, 476)
-      let topScallops = "M 36 22 ";
-      let bottomScallops = "M 36 498 ";
-      for (let x = 36; x < 364; x += 24) {
-        topScallops += `Q ${x + 12} 37 ${x + 24} 22 `;
-        bottomScallops += `Q ${x + 12} 483 ${x + 24} 498 `;
-      }
-      let leftScallops = "M 22 40 ";
-      let rightScallops = "M 378 40 ";
-      for (let y = 40; y < 480; y += 24) {
-        leftScallops += `Q 37 ${y + 12} 22 ${y + 24} `;
-        rightScallops += `Q 363 ${y + 12} 378 ${y + 24} `;
+      // Exact symmetric scalloped lace border on 400x520:
+      // Horizontal scallops span x = 44..356 (312px = 13 * 24px -> symmetric 44px margins)
+      // Vertical scallops span y = 44..476 (432px = 18 * 24px -> symmetric 44px margins)
+      let topScallops = "M 44 22 ";
+      let bottomScallops = "M 44 498 ";
+      let eyeletDots = "";
+      for (let i = 0; i < 13; i++) {
+        const x = 44 + i * 24;
+        topScallops += `Q ${x + 12} 36 ${x + 24} 22 `;
+        bottomScallops += `Q ${x + 12} 484 ${x + 24} 498 `;
+        eyeletDots += `<circle cx="${x + 12}" cy="26.5" r="1.4" fill="${color}" opacity="0.85"/>`;
+        eyeletDots += `<circle cx="${x + 12}" cy="493.5" r="1.4" fill="${color}" opacity="0.85"/>`;
       }
 
-      let eyeletDots = "";
-      for (let x = 48; x < 364; x += 24) {
-        eyeletDots += `<circle cx="${x}" cy="26.5" r="1.4" fill="${color}" opacity="0.85"/>`;
-        eyeletDots += `<circle cx="${x}" cy="493.5" r="1.4" fill="${color}" opacity="0.85"/>`;
-      }
-      for (let y = 52; y < 480; y += 24) {
-        eyeletDots += `<circle cx="26.5" cy="${y}" r="1.4" fill="${color}" opacity="0.85"/>`;
-        eyeletDots += `<circle cx="373.5" cy="${y}" r="1.4" fill="${color}" opacity="0.85"/>`;
+      let leftScallops = "M 22 44 ";
+      let rightScallops = "M 378 44 ";
+      for (let i = 0; i < 18; i++) {
+        const y = 44 + i * 24;
+        leftScallops += `Q 36 ${y + 12} 22 ${y + 24} `;
+        rightScallops += `Q 364 ${y + 12} 378 ${y + 24} `;
+        eyeletDots += `<circle cx="26.5" cy="${y + 12}" r="1.4" fill="${color}" opacity="0.85"/>`;
+        eyeletDots += `<circle cx="373.5" cy="${y + 12}" r="1.4" fill="${color}" opacity="0.85"/>`;
       }
 
       const cornerLace = `
-        <path d="M 22 40 C 22 28, 28 22, 40 22" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M 38 56 C 42 42, 42 42, 56 38 C 44 46, 46 44, 38 56 Z" fill="${color}" opacity="0.85"/>
-        <circle cx="29" cy="29" r="2.2" fill="${color}"/>
-        <circle cx="44" cy="44" r="1.4" fill="${color}" opacity="0.8"/>
+        <!-- Smooth baroque corner arc connecting (22,44) to (44,22) -->
+        <path d="M 22 44 C 22 28, 28 22, 44 22" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M 28 52 C 30 34, 34 30, 52 28" fill="none" stroke="${color}" stroke-width="1" stroke-linecap="round" opacity="0.65"/>
+        <circle cx="31" cy="31" r="2.2" fill="${color}"/>
+        <circle cx="44" cy="44" r="1.4" fill="${color}" opacity="0.75"/>
       `;
 
       return `
         <rect x="14" y="14" width="372" height="492" rx="22" fill="none" stroke="${color}" stroke-width="1.3" opacity="0.85"/>
-        <rect x="34" y="34" width="332" height="452" rx="14" fill="none" stroke="${color}" stroke-width="1" stroke-dasharray="2.5 4" opacity="0.6"/>
+        <rect x="34" y="34" width="332" height="452" rx="14" fill="none" stroke="${color}" stroke-width="0.95" stroke-dasharray="2.5 4" opacity="0.55"/>
         <path d="${topScallops}" fill="none" stroke="${color}" stroke-width="1.45" stroke-linecap="round"/>
         <path d="${bottomScallops}" fill="none" stroke="${color}" stroke-width="1.45" stroke-linecap="round"/>
         <path d="${leftScallops}" fill="none" stroke="${color}" stroke-width="1.45" stroke-linecap="round"/>

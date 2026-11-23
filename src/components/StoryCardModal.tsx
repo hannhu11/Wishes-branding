@@ -126,6 +126,9 @@ export default function StoryCardModal({
       cakeDetails.patternId,
       cakeDetails.patternColor
     );
+    const isWhiteOnWhite =
+      cakeDetails.frameColor.toUpperCase() === "#FFFFFF" &&
+      cakeDetails.patternColor.toUpperCase() === "#FFFFFF";
     if (svgDataUrl) {
       await new Promise<void>((resolve) => {
         const svgImg = new Image();
@@ -134,6 +137,11 @@ export default function StoryCardModal({
           ctx.beginPath();
           ctx.roundRect(boxX, boxY, boxW, boxH, 48);
           ctx.clip();
+          if (isWhiteOnWhite) {
+            ctx.shadowColor = "rgba(197, 155, 39, 0.48)";
+            ctx.shadowBlur = 4;
+            ctx.shadowOffsetY = 2;
+          }
           ctx.drawImage(svgImg, boxX, boxY, boxW, boxH);
           ctx.restore();
           resolve();
@@ -143,15 +151,15 @@ export default function StoryCardModal({
       });
     }
 
-    // Top-left Size Pill inside Card
+    // Top-left Size Pill inside Card (clear of corner scrolls & top crest)
     ctx.save();
     ctx.font = `800 22px ${bodyFont}`;
     const sizePillText = cakeDetails.sizeLabel;
     const textW = ctx.measureText(sizePillText).width;
     const pillW = textW + 44;
     const pillH = 48;
-    const pillX = boxX + 76;
-    const pillY = boxY + 90;
+    const pillX = boxX + 122;
+    const pillY = boxY + 96;
     ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
     ctx.beginPath();
     ctx.roundRect(pillX, pillY, pillW, pillH, 24);
@@ -171,8 +179,8 @@ export default function StoryCardModal({
       img.crossOrigin = "anonymous";
       img.onload = () => {
         const aspect = img.width / img.height;
-        const maxW = 540;
-        const maxH = 500;
+        const maxW = 520;
+        const maxH = 460;
         let dw = maxW;
         let dh = dw / aspect;
         if (dh > maxH) {
@@ -180,7 +188,7 @@ export default function StoryCardModal({
           dw = dh * aspect;
         }
         const ix = 540 - dw / 2;
-        const iy = boxY + 145 + (500 - dh) / 2;
+        const iy = boxY + 165 + (470 - dh) / 2;
         if (cakeDetails.imageSrc.endsWith(".jpg")) {
           ctx.save();
           ctx.beginPath();
@@ -202,11 +210,11 @@ export default function StoryCardModal({
       img.src = cakeDetails.imageSrc;
     });
 
-    // Wish Dedication Banner inside the Ornamental Card
-    const wishBoxX = boxX + 100;
-    const wishBoxY = boxY + 780;
-    const wishBoxW = boxW - 200;
-    const wishBoxH = 190;
+    // Wish Dedication Banner inside the Ornamental Card (clear of bottom bow/crest)
+    const wishBoxX = boxX + 115;
+    const wishBoxY = boxY + 748;
+    const wishBoxW = boxW - 230;
+    const wishBoxH = 186;
 
     ctx.save();
     ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
@@ -343,17 +351,25 @@ export default function StoryCardModal({
 
           <div className="p-3.5 flex-1 flex flex-col items-center justify-center gap-2.5">
             <div
-              className="relative w-48 aspect-[400/520] rounded-2xl border border-[#FE82DE] flex flex-col items-center justify-between overflow-hidden px-4 py-5 shadow-xs"
+              className="relative w-48 aspect-[400/520] rounded-2xl border border-[#FE82DE] flex flex-col items-center justify-between overflow-hidden px-5 pt-6 pb-7 shadow-xs"
               style={{ backgroundColor: cakeDetails.frameColor }}
             >
-              <div className="absolute inset-0 pointer-events-none">
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={
+                  cakeDetails.frameColor.toUpperCase() === "#FFFFFF" &&
+                  cakeDetails.patternColor.toUpperCase() === "#FFFFFF"
+                    ? { filter: "drop-shadow(0 1px 1px rgba(197, 155, 39, 0.48))" }
+                    : undefined
+                }
+              >
                 <OrnamentalCardPattern
                   patternId={cakeDetails.patternId}
                   color={cakeDetails.patternColor}
                 />
               </div>
 
-              <div className="relative z-10 self-start px-2 py-0.5 rounded-full bg-white/95 border border-[#FE82DE] text-[8px] font-black text-[#1E1B18]">
+              <div className="relative z-10 self-start ml-2 px-2 py-0.5 rounded-full bg-white/95 border border-[#FE82DE] text-[8px] font-black text-[#1E1B18]">
                 {cakeDetails.sizeLabel}
               </div>
 
@@ -376,7 +392,7 @@ export default function StoryCardModal({
                 <p className="text-[8.5px] font-black text-[#FF2E9B] truncate">
                   Thân gửi {recipient}
                 </p>
-                <p className="text-[9.5px] italic font-semibold text-[#1E1B18] line-clamp-1">
+                <p className="text-[9px] italic font-semibold text-[#1E1B18] line-clamp-2 leading-tight">
                   &ldquo;{wishMessage}&rdquo;
                 </p>
               </div>
