@@ -4,7 +4,7 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ChevronLeft, ChevronRight, Pause, Play, ArrowRight } from "lucide-react";
 import { PinkLaceScallop } from "@/components/PinkLaceBorder";
-import { WishesStarIcon, WishesHouseArchIcon } from "@/components/icons/WishesIcons";
+import { WishesStarIcon } from "@/components/icons/WishesIcons";
 
 interface HeroSlide {
   id: string;
@@ -40,8 +40,8 @@ const HERO_SLIDES: HeroSlide[] = [
     subHeadline: "Big Cakes (12cm & 16cm) • Small Cakes (10cm Daily)",
     description:
       "Bánh kem tạo hình chú mèo độc bản phủ kem tươi và sao pastel, sẵn sàng cùng cốt Cheesecake, Tiramisu, Red Velvet hoặc Custom theo yêu cầu.",
-    ctaLabel: "Tự Thiết Kế Bánh",
-    ctaHref: "/cake-lab",
+    ctaLabel: "Khám Phá Thực Đơn",
+    ctaHref: "/menu",
     mainImage: "/assets/products/cake-cat-white.png",
     secondaryImage: "/assets/products/cake-cat-black.png",
     accentBadge: "75.000đ – 450.000đ",
@@ -53,8 +53,8 @@ const HERO_SLIDES: HeroSlide[] = [
     subHeadline: "Đa dạng kết cấu: giòn tan, giòn rụm đến mềm dẻo",
     description:
       "Những chú gấu nhỏ đắp chăn xanh hồng, cookie sô-cô-la muối biển và ngôi sao vàng bơ Pháp — món quà nhỏ nhắn làm bừng sáng cả ngày dài.",
-    ctaLabel: "Chọn Mẫu Cookie",
-    ctaHref: "/menu?line=cookie",
+    ctaLabel: "Khám Phá Thực Đơn",
+    ctaHref: "/menu",
     mainImage: "/assets/products/cookie-bear-blanket.png",
     secondaryImage: "/assets/products/cookie-star-swirl.png",
     accentBadge: "20.000đ – 50.000đ",
@@ -66,8 +66,8 @@ const HERO_SLIDES: HeroSlide[] = [
     subHeadline: "Màn trả thù ngọt ngào của người lớn",
     description:
       "Bạn không cần lý do hay dịp đặc biệt để tự thưởng cho bản thân. Ăn bánh khi vui, khi buồn, khi mệt hay chỉ đơn giản là lúc lên cơn thèm.",
-    ctaLabel: "Đọc Câu Chuyện WISH",
-    ctaHref: "/about",
+    ctaLabel: "Khám Phá Thực Đơn",
+    ctaHref: "/menu",
     mainImage: "/assets/products/cinnamon-roll-stars.png",
     secondaryImage: "/assets/products/cake-cat-black.png",
     accentBadge: "Phan Huy Ích, Gò Vấp",
@@ -178,14 +178,14 @@ export default function EditorialHero() {
           <ChevronRight className="w-5 h-5" />
         </button>
 
-        <div className="max-w-6xl mx-auto px-14 sm:px-20 lg:px-24 relative">
+        <div className="max-w-[1380px] mx-auto px-14 sm:px-20 lg:px-24 relative">
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[420px] sm:min-h-[460px]">
             {/* Left Copy Column */}
             <div className="lg:col-span-6 space-y-5 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#FE82DE] shadow-xs">
-                <WishesStarIcon size={14} className="text-[#FF2E9B]" />
-                <span className="text-[11px] font-black uppercase tracking-wider text-[#1E1B18]">
+                <WishesStarIcon size={14} className="text-[#FF2E9B] shrink-0" />
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#1E1B18] leading-none">
                   {slide.tag}
                 </span>
               </div>
@@ -204,80 +204,75 @@ export default function EditorialHero() {
 
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
                 <Link
-                  href={slide.ctaHref}
-                  className="px-6 py-3 rounded-full wishes-btn-pink text-xs sm:text-sm inline-flex items-center gap-2 shadow-pink"
+                  href="/menu"
+                  className="px-7 py-3.5 rounded-full wishes-btn-pink text-xs sm:text-sm inline-flex items-center gap-2 shadow-pink"
                 >
-                  <span>{slide.ctaLabel}</span>
+                  <span>Khám Phá Thực Đơn</span>
                   <ArrowRight className="w-4 h-4" />
-                </Link>
-
-                <Link
-                  href="/cake-lab"
-                  className="px-5 py-3 rounded-full bg-white hover:bg-[#00E5FF] text-[#1E1B18] border-2 border-[#00E5FF] text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors"
-                >
-                  <WishesHouseArchIcon size={16} className="text-[#FF2E9B]" />
-                  <span>Tự Tạo Bánh</span>
                 </Link>
               </div>
             </div>
 
             {/* Right Cutout Real Pastry Stage */}
             <div className="lg:col-span-6 relative flex items-center justify-center min-h-[300px] sm:min-h-[360px]">
-              {/* Soft White Editorial Halo */}
-              <div className="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-white/80 border-2 border-dashed border-[#00E5FF]/60 shadow-[0_18px_40px_-14px_rgba(255,46,155,0.22)]" />
+              {/* Symmetric Circle Frame + Anchored Decorative Stars */}
+              <div className="relative w-64 h-64 sm:w-80 sm:h-80 flex items-center justify-center">
+                {/* Soft White Editorial Halo */}
+                <div className="absolute inset-0 rounded-full bg-white/80 border-2 border-dashed border-[#00E5FF]/60 shadow-[0_18px_40px_-14px_rgba(255,46,155,0.22)]" />
 
-              {/* Decorative Stars */}
-              <WishesStarIcon
-                size={28}
-                className="absolute top-6 right-10 sm:right-16 text-[#CEFF05] drop-shadow-sm"
-                variant="duo"
-                accentColor="#1E1B18"
-              />
-              <WishesStarIcon
-                size={22}
-                className="absolute bottom-10 left-8 sm:left-14 text-[#00E5FF]"
-              />
-              <WishesStarIcon
-                size={18}
-                className="absolute top-12 left-10 sm:left-16 text-[#FFF96D]"
-                variant="duo"
-                accentColor="#FF2E9B"
-              />
+                {/* Decorative Stars — Symmetrically Aligned Around Circle Frame */}
+                <WishesStarIcon
+                  size={22}
+                  className="absolute top-2 left-2 z-20 text-[#FFF96D] drop-shadow-xs"
+                  variant="duo"
+                  accentColor="#FF2E9B"
+                />
+                <WishesStarIcon
+                  size={22}
+                  className="absolute top-2 right-2 z-20 text-[#CEFF05] drop-shadow-xs"
+                  variant="duo"
+                  accentColor="#1E1B18"
+                />
+                <WishesStarIcon
+                  size={22}
+                  className="absolute bottom-3 left-2 z-20 text-[#00E5FF]"
+                />
 
-              {/* Secondary Cutout */}
-              {slide.secondaryImage ? (
-                <div
-                  ref={secImgRef}
-                  className="hidden sm:block absolute -left-2 lg:left-0 bottom-6 w-36 h-36 sm:w-44 sm:h-44 z-10 pointer-events-none"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={slide.secondaryImage}
-                    alt="Bánh thủ công WISH"
-                    className="w-full h-full object-contain drop-shadow-[0_14px_18px_rgba(30,27,24,0.16)]"
-                  />
+                {/* Secondary Cutout */}
+                {slide.secondaryImage ? (
+                  <div
+                    ref={secImgRef}
+                    className="hidden sm:block absolute -left-10 -bottom-2 w-32 h-32 sm:w-40 sm:h-40 z-10 pointer-events-none"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={slide.secondaryImage}
+                      alt="Bánh thủ công WISH"
+                      className="w-full h-full object-contain drop-shadow-[0_14px_18px_rgba(30,27,24,0.16)]"
+                    />
+                  </div>
+                ) : null}
+
+                {/* Primary Cutout */}
+                {slide.mainImage ? (
+                  <div
+                    ref={mainImgRef}
+                    className="relative z-20 w-56 h-56 sm:w-72 sm:h-72 flex items-center justify-center"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={slide.mainImage}
+                      alt={slide.headline}
+                      fetchPriority="high"
+                      className="w-full h-full object-contain drop-shadow-[0_20px_24px_rgba(30,27,24,0.18)] transition-all duration-300"
+                    />
+                  </div>
+                ) : null}
+
+                {/* Price / Info Pill */}
+                <div className="absolute bottom-0 right-0 z-30 px-3.5 py-1.5 rounded-full bg-[#FFF96D] border-2 border-[#1E1B18] text-[11px] font-black text-[#1E1B18] shadow-sm">
+                  {slide.accentBadge}
                 </div>
-              ) : null}
-
-              {/* Primary Cutout */}
-              {slide.mainImage ? (
-                <div
-                  ref={mainImgRef}
-                  className="relative z-20 w-56 h-56 sm:w-72 sm:h-72 flex items-center justify-center"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={slide.mainImage}
-                    alt={slide.headline}
-                    fetchPriority="high"
-                    className="w-full h-full object-contain drop-shadow-[0_20px_24px_rgba(30,27,24,0.18)] transition-all duration-300"
-                  />
-                </div>
-              ) : null}
-
-              {/* Price / Info Pill */}
-              <div className="absolute bottom-2 right-4 sm:right-10 z-30 px-3.5 py-1.5 rounded-full bg-[#FFF96D] border-2 border-[#1E1B18] text-[11px] font-black text-[#1E1B18] shadow-sm">
-                {slide.accentBadge}
               </div>
             </div>
           </div>
@@ -324,25 +319,25 @@ export default function EditorialHero() {
 
       {/* Crisp Brand Marquee Strip on White Canvas */}
       <div className="w-full bg-white border-b border-[#FE82DE]/40 py-3 px-4 flex items-center justify-between gap-4 overflow-hidden">
-        <div className="flex-1 overflow-hidden">
+        <div className="flex-1 overflow-hidden w-full">
           <div
-            className={`marquee-track items-center gap-8 text-xs font-extrabold uppercase tracking-widest text-[#1E1B18] ${
-              marqueePaused ? "[animation-play-state:paused]" : ""
+            className={`marquee-track items-center text-xs font-extrabold uppercase tracking-widest text-[#1E1B18] ${
+              marqueePaused ? "is-paused" : ""
             }`}
           >
             {[0, 1].map((dup) => (
               <div
                 key={dup}
                 aria-hidden={dup === 1 ? "true" : undefined}
-                className="flex items-center gap-6 pr-6"
+                className="shrink-0 flex items-center gap-8 pr-8 whitespace-nowrap"
               >
                 <span className="inline-flex items-center gap-2 text-[#FF2E9B]">
-                  <WishesStarIcon size={14} className="text-[#00E5FF]" />
+                  <WishesStarIcon size={14} className="text-[#00E5FF] shrink-0" />
                   MAKE A WISH. TAKE A BITE.
                 </span>
                 <span>CROISSANT • CINNAMON ROLL • COOKIE • EGG TART • CAKES</span>
                 <span className="inline-flex items-center gap-2 text-[#007A8C]">
-                  <WishesStarIcon size={14} className="text-[#CEFF05]" variant="duo" accentColor="#1E1B18" />
+                  <WishesStarIcon size={14} className="text-[#CEFF05] shrink-0" variant="duo" accentColor="#1E1B18" />
                   THE SWEET REVENGE OF AN ADULT
                 </span>
                 <span>PHAN HUY ÍCH, GÒ VẤP • WISHESVN.STORE</span>

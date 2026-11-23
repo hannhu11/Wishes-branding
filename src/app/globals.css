@@ -141,10 +141,24 @@ body {
 }
 
 /* ─── MARQUEE TICKER ─── */
+@keyframes wish-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee 32s linear infinite;
+  will-change: transform;
+  animation: wish-marquee 26s linear infinite;
+}
+.marquee-track:hover,
+.marquee-track.is-paused {
+  animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {

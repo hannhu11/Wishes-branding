@@ -36,9 +36,9 @@ export default function Home() {
         {/* 3. Brand Story Strip: The Sweet Revenge of an Adult */}
         <section
           aria-label="Câu chuyện thương hiệu WISH"
-          className="w-full py-12 px-4 sm:px-6 lg:px-8"
+          className="w-full py-12 px-4 sm:px-6 lg:px-10"
         >
-          <div className="max-w-6xl mx-auto wishes-cyan-stripes rounded-3xl border-2 border-[#00E5FF] p-8 sm:p-10 lg:p-12 shadow-editorial grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="max-w-[1380px] mx-auto wishes-cyan-stripes rounded-3xl border-2 border-[#00E5FF] p-8 sm:p-10 lg:p-12 shadow-editorial grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-3 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF96D] border border-[#1E1B18] text-[10.5px] font-black uppercase tracking-wider text-[#1E1B18]">
                 <WishesStarIcon size={13} className="text-[#FF2E9B]" />
@@ -73,9 +73,9 @@ export default function Home() {
         {/* 4. Two Interactive Feature Gateways */}
         <section
           aria-label="Tính năng thiết kế bánh và hộp quà WISH"
-          className="w-full py-6 px-4 sm:px-6 lg:px-8"
+          className="w-full py-6 px-4 sm:px-6 lg:px-10"
         >
-          <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="max-w-[1380px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
             <Link
               href="/cake-lab"
               className="group bg-[#FFF6FB] rounded-3xl border-2 border-[#FE82DE] hover:border-[#FF2E9B] p-6 sm:p-8 flex items-center gap-5 transition-all shadow-sm"
@@ -85,13 +85,13 @@ export default function Home() {
               </div>
               <div className="flex-1 min-w-0">
                 <span className="text-[10px] font-black uppercase tracking-widest text-[#FF2E9B]">
-                  Xưởng Thiệp &amp; Bánh WISH
+                  Đặt Bánh &amp; Thiệp WISH
                 </span>
                 <h3 className="font-display text-2xl sm:text-3xl text-[#1E1B18] mt-0.5">
                   Stickers &amp; Wish Card
                 </h3>
                 <p className="text-xs text-[#4A3B32] mt-1">
-                  Tự chọn mẫu bánh kem, trang trí sticker xinh xắn, viết lời chúc và lưu thiệp điều ước.
+                  Chọn màu bánh kem, thêm hoa văn xinh xắn, viết lời chúc và lưu thiệp điều ước.
                 </p>
               </div>
               <ArrowRight className="w-5 h-5 text-[#FF2E9B] shrink-0 group-hover:translate-x-1 transition-transform" />

@@ -57,10 +57,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/brand/wish-logomark.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "any" },
+      { url: "/brand/wish-logomark.svg?v=32", type: "image/svg+xml" },
+      { url: "/favicon.ico?v=32", sizes: "any" },
     ],
-    apple: "/brand/wish-icon.png",
+    apple: "/brand/wish-icon.png?v=32",
   },
   openGraph: {
     title: "WISH — Make a Wish. Take a Bite.",
@@ -113,7 +113,7 @@ export default function RootLayout({
       className={`${displayFont.variable} ${epilogueFont.variable} motion-safe:scroll-smooth`}
     >
       <head>
-        <link rel="icon" href="/brand/wish-logomark.svg" type="image/svg+xml" />
+        <link rel="icon" href="/brand/wish-logomark.svg?v=32" type="image/svg+xml" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

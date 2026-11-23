@@ -34,8 +34,8 @@ export default function Colophon() {
       />
 
       {/* Pink Striped Footer Canvas */}
-      <div className="wishes-pink-footer-stripes text-white pt-10 pb-8 px-4 sm:px-6 lg:px-8 relative">
-        <div className="max-w-6xl mx-auto">
+      <div className="wishes-pink-footer-stripes text-white pt-10 pb-8 px-4 sm:px-6 lg:px-10 relative">
+        <div className="max-w-[1380px] mx-auto">
           {/* 3-Column Commercial Bakery Footer Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-10">
             {/* Column 1: Official WISH Logo + Slogan + Wish Club */}
@@ -94,7 +94,7 @@ export default function Colophon() {
                   { label: "Bánh Kem Mini 10cm", href: "/menu?line=small-cakes" },
                   { label: "Croissant & Tart Trứng", href: "/menu?line=croissant" },
                   { label: "Cookie Gấu & Sao", href: "/menu?line=cookie" },
-                  { label: "Tự Tạo Bánh", href: "/cake-lab" },
+                  { label: "Đặt Bánh", href: "/cake-lab" },
                   { label: "Về Wish", href: "/about" },
                   { label: "Hộp Quà & Bao Bì", href: "/packaging" },
                   { label: "Thìa Ngôi Sao", href: "/packaging#spoon" },
@@ -167,7 +167,7 @@ export default function Colophon() {
               <span>•</span>
               <Link href="/about" className="hover:text-[#FFF96D]">Về Wish</Link>
               <span>•</span>
-              <Link href="/cake-lab" className="hover:text-[#FFF96D]">Tự Tạo Bánh</Link>
+              <Link href="/cake-lab" className="hover:text-[#FFF96D]">Đặt Bánh</Link>
               <span>•</span>
               <Link href="/packaging" className="hover:text-[#FFF96D]">Hộp Quà &amp; Bao Bì</Link>
             </div>

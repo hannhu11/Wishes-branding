@@ -9,7 +9,6 @@ import {
   ArrowRight,
   Plus,
   Minus,
-  Images,
 } from "lucide-react";
 import { WISHES_PRODUCTS, WishesProduct, ProductCategory } from "@/data/wishesData";
 import { useCart } from "@/context/CartContext";
@@ -161,16 +160,11 @@ export default function ProductMenu({
     <section
       id="menu"
       aria-label="Thực đơn bánh thủ công WISH"
-      className="w-full bg-white py-14 sm:py-16 px-4 sm:px-6 lg:px-8"
+      className="w-full bg-white py-14 sm:py-16 px-4 sm:px-6 lg:px-10"
     >
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-[1380px] mx-auto">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFEAF6] border border-[#FE82DE]/60 text-[11px] font-black uppercase tracking-wider text-[#FF2E9B]">
-            <WishesStarIcon size={13} className="text-[#FF2E9B]" />
-            <span>Thực Đơn Tiệm Bánh • Nướng Mới Mỗi Ngày</span>
-          </div>
-
           <h2 className="font-display text-[32px] sm:text-5xl text-[#FF2E9B] leading-tight">
             &#123; Signature Pastry Menu &#125;
           </h2>
@@ -240,13 +234,6 @@ export default function ProductMenu({
                       tone={badgeTone}
                     />
                   </div>
-
-                  {product.images.length > 1 && (
-                    <span className="absolute bottom-2.5 right-2.5 z-20 px-2.5 py-1 rounded-full bg-white/95 border border-[#FE82DE] text-[10px] font-black text-[#1E1B18] inline-flex items-center gap-1 shadow-xs pointer-events-none">
-                      <Images className="w-3 h-3 text-[#FF2E9B]" />
-                      <span>{product.images.length} ảnh</span>
-                    </span>
-                  )}
 
                   <button
                     type="button"

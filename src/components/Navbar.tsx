@@ -14,7 +14,7 @@ const LEFT_LINKS = [
 ];
 
 const RIGHT_LINKS = [
-  { label: "Tự Tạo Bánh", href: "/cake-lab" },
+  { label: "Đặt Bánh", href: "/cake-lab" },
   { label: "Hộp Quà & Bao Bì", href: "/packaging" },
 ];
 
@@ -57,7 +57,7 @@ export default function Navbar() {
         <div className="bg-white border-b border-[#FE82DE]/25">
           <nav
             aria-label="Điều hướng chính"
-            className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between relative"
+            className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10 h-16 sm:h-[74px] flex items-center justify-between relative"
           >
             {/* Left Slot: Mobile Menu Trigger + Desktop Left Links */}
             <div className="flex items-center gap-2 flex-1 min-w-0 justify-start">

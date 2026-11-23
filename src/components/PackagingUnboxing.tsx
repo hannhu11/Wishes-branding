@@ -28,7 +28,7 @@ export default function PackagingUnboxing() {
   return (
     <section
       aria-label="Hệ thống Hộp Bánh & Quà Tặng WISH"
-      className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16"
+      className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-8 space-y-16"
     >
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
@@ -137,7 +137,7 @@ export default function PackagingUnboxing() {
                     }
                   }}
                   aria-label="Lật thẻ xem mặt ngoài và mặt trong bao bì"
-                  className="relative w-full min-h-[195px] cursor-pointer transition-transform duration-500 motion-reduce:transition-none"
+                  className="grid w-full cursor-pointer transition-transform duration-500 motion-reduce:transition-none"
                   style={{
                     transformStyle: "preserve-3d",
                     transform: showInterior ? "rotateY(180deg)" : "rotateY(0deg)",
@@ -145,7 +145,7 @@ export default function PackagingUnboxing() {
                 >
                   {/* Front: Exterior */}
                   <div
-                    className="absolute inset-0 rounded-2xl bg-[#FFF6FB] border-2 border-[#FE82DE]/70 p-4 flex flex-col justify-between"
+                    className="col-start-1 row-start-1 rounded-2xl bg-[#FFF6FB] border-2 border-[#FE82DE]/70 p-4 flex flex-col gap-3"
                     style={{ backfaceVisibility: "hidden" }}
                   >
                     <div>
@@ -163,7 +163,7 @@ export default function PackagingUnboxing() {
 
                   {/* Back: Interior */}
                   <div
-                    className="absolute inset-0 rounded-2xl bg-[#ECFDFF] border-2 border-[#00E5FF] p-4 flex flex-col justify-between"
+                    className="col-start-1 row-start-1 rounded-2xl bg-[#ECFDFF] border-2 border-[#00E5FF] p-4 flex flex-col gap-3"
                     style={{
                       backfaceVisibility: "hidden",
                       transform: "rotateY(180deg)",
@@ -191,8 +191,7 @@ export default function PackagingUnboxing() {
             </div>
 
             <div className="p-4 rounded-2xl bg-[#FFF6FB] border border-[#FE82DE]/60 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#FF2E9B]">
-                <WishesStarIcon size={13} className="text-[#FF2E9B]" />
+              <div className="text-xs font-black uppercase tracking-wider text-[#FF2E9B]">
                 <span>Đặc Điểm Hộp {activeBox.code}</span>
               </div>
               <ul className="space-y-1.5 text-[11.5px] text-[#1E1B18] leading-relaxed">
@@ -265,13 +264,13 @@ export default function PackagingUnboxing() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <button
             type="button"
             onClick={() =>
               setZoomedImg({
                 src: "/assets/packaging/cip-folder.png?v=31",
-                title: "Bộ Kẹp Thiệp & Hướng Dẫn Thưởng Thức WISH",
+                title: "Folder Đựng Thiệp & Hướng Dẫn Thưởng Thức WISH",
               })
             }
             className="group bg-white rounded-3xl border border-[#FE82DE]/60 hover:border-[#FF2E9B] p-4 shadow-editorial text-left transition-all"
@@ -280,12 +279,12 @@ export default function PackagingUnboxing() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/packaging/cip-folder.png?v=31"
-                alt="Bộ kẹp thiệp WISH"
+                alt="Folder WISH"
                 loading="lazy"
-                className="w-full h-44 object-contain group-hover:scale-[1.03] transition-transform"
+                className="w-full h-48 object-contain group-hover:scale-[1.03] transition-transform"
               />
             </div>
-            <h3 className="text-sm font-black text-[#1E1B18]">Kẹp Thiệp Mái Ngôi Nhà</h3>
+            <h3 className="text-sm font-black text-[#1E1B18]">Folder</h3>
             <p className="text-xs text-[#4A3B32] mt-1">
               Thiết kế họa tiết cửa tiệm mái hồng &amp; viền sao giữ thiệp chúc và hóa đơn gọn gàng.
             </p>
@@ -296,7 +295,7 @@ export default function PackagingUnboxing() {
             onClick={() =>
               setZoomedImg({
                 src: "/assets/packaging/cip-envelope.png?v=31",
-                title: "Phong Bì Thư Quà Tặng WISH",
+                title: "Bao Thư Quà Tặng WISH",
               })
             }
             className="group bg-white rounded-3xl border border-[#FE82DE]/60 hover:border-[#FF2E9B] p-4 shadow-editorial text-left transition-all"
@@ -305,33 +304,32 @@ export default function PackagingUnboxing() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/packaging/cip-envelope.png?v=31"
-                alt="Phong bì thư WISH"
+                alt="Bao thư WISH"
                 loading="lazy"
-                className="w-full h-44 object-contain group-hover:scale-[1.03] transition-transform"
+                className="w-full h-48 object-contain group-hover:scale-[1.03] transition-transform"
               />
             </div>
-            <h3 className="text-sm font-black text-[#1E1B18]">Phong Bì Lời Chúc Pastel</h3>
+            <h3 className="text-sm font-black text-[#1E1B18]">Bao Thư</h3>
             <p className="text-xs text-[#4A3B32] mt-1">
               Tặng kèm miễn phí trong mọi đơn quà tặng để bạn gửi gắm lời nhắn yêu thương.
             </p>
           </button>
+        </div>
 
-          <div className="bg-[#ECFDFF] rounded-3xl border-2 border-[#00E5FF] p-5 flex flex-col justify-between space-y-3">
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-white border border-[#00E5FF] flex items-center justify-center text-[#007A8C]">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <h3 className="text-sm font-black text-[#1E1B18]">
-                Chuẩn Giao Bánh An Toàn
-              </h3>
-              <p className="text-xs text-[#4A3B32] leading-relaxed">
-                Bánh kem được cố định đế chống trượt và kèm đá gel giữ lạnh suốt quá trình giao nội thành TP.HCM; bánh quy &amp; tart trứng đóng khay riêng giữ trọn độ giòn.
-              </p>
-            </div>
-            <p className="text-[11px] font-bold text-[#007A8C]">
-              Miễn phí giao hàng cho đơn từ 200.000đ • Phan Huy Ích, Gò Vấp
-            </p>
+        {/* Full-Width Unboxed Delivery Care Strip */}
+        <div className="pt-2 space-y-2 text-left">
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="w-5 h-5 text-[#007A8C] shrink-0" />
+            <h3 className="text-sm sm:text-base font-black text-[#1E1B18]">
+              Chuẩn Giao Bánh An Toàn
+            </h3>
           </div>
+          <p className="text-xs sm:text-sm text-[#4A3B32] leading-relaxed">
+            Bánh kem được cố định đế chống trượt và kèm đá gel giữ lạnh suốt quá trình giao nội thành TP.HCM; bánh quy &amp; tart trứng đóng khay riêng giữ trọn độ giòn.
+          </p>
+          <p className="text-xs font-bold text-[#007A8C]">
+            Miễn phí giao hàng cho đơn từ 200.000đ • Phan Huy Ích, Gò Vấp
+          </p>
         </div>
       </div>
 

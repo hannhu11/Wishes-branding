@@ -14,30 +14,40 @@ const CAKE_TEMPLATES = [
     id: "cat-white",
     label: "Mèo Trắng Sao Hồng",
     enLabel: "White Star Cat",
+    colorLabel: "Kem Trắng Sao Hồng",
+    swatchBg: "linear-gradient(135deg, #FFFFFF 45%, #FFD3EE 100%)",
     imageSrc: "/assets/products/cake-cat-white.png",
   },
   {
     id: "cat-black",
     label: "Mèo Đen Tai Xoắn",
     enLabel: "Black Swirl Cat",
+    colorLabel: "Kem Đen Tai Xoắn",
+    swatchBg: "linear-gradient(135deg, #2B2826 50%, #FF2E9B 100%)",
     imageSrc: "/assets/products/cake-cat-black.png",
   },
   {
     id: "cat-star-cherry",
     label: "Mèo Sao Cherry",
     enLabel: "Cherry Star Cat",
+    colorLabel: "Kem Trắng Cherry",
+    swatchBg: "linear-gradient(135deg, #FFFDF8 45%, #FF4D8D 100%)",
     imageSrc: "/assets/products/cake-cat-star-white.jpg",
   },
   {
     id: "cat-rainbow",
     label: "Mèo Tie-Dye Nơ Hồng",
     enLabel: "Rainbow Bow Cat",
+    colorLabel: "Tie-Dye Pastel",
+    swatchBg: "linear-gradient(135deg, #FE82DE 0%, #FFF96D 50%, #00E5FF 100%)",
     imageSrc: "/assets/products/cake-cat-rainbow.jpg",
   },
   {
     id: "cat-glasses",
     label: "Mèo Kính Ngôi Sao",
     enLabel: "Star Glasses Cat",
+    colorLabel: "Kem Vàng Ngôi Sao",
+    swatchBg: "linear-gradient(135deg, #FFF96D 45%, #FE82DE 100%)",
     imageSrc: "/assets/products/cake-cat-glasses.jpg",
   },
 ];
@@ -55,10 +65,10 @@ const FLAVORS = [
 ];
 
 const FRAME_COLORS = [
-  { id: "white", name: "Canvas White", hex: "#FFFFFF" },
-  { id: "pink", name: "Soft Pink", hex: "#FFD3EE" },
-  { id: "cyan", name: "Electric Cyan", hex: "#ECFDFF" },
-  { id: "yellow", name: "Star Yellow", hex: "#FFF96D" },
+  { id: "white", name: "Trắng Sữa", hex: "#FFFFFF" },
+  { id: "pink", name: "Hồng Pastel", hex: "#FFD3EE" },
+  { id: "cyan", name: "Xanh Ngọc", hex: "#ECFDFF" },
+  { id: "yellow", name: "Vàng Nắng", hex: "#FFF96D" },
 ];
 
 const STICKER_PALETTE: { type: StickerType; label: string }[] = [
@@ -139,22 +149,22 @@ export default function CakeLab() {
   return (
     <section
       id="custom-studio"
-      aria-label="Xưởng 2D Tự Dán Bánh & Viết Điều Ước"
-      className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8"
+      aria-label="Đặt Bánh & Thiệp Điều Ước WISH"
+      className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-8"
     >
       {/* Editorial Studio Header */}
       <div className="text-center max-w-2xl mx-auto mb-10 space-y-2.5">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFEAF6] border border-[#FE82DE] text-[11px] font-black uppercase tracking-wider text-[#FF2E9B]">
-          <WishesStarIcon size={13} className="text-[#FF2E9B]" />
-          <span>Xưởng Thiết Kế Bánh &amp; Thiệp Điều Ước</span>
+          <WishesStarIcon size={13} className="text-[#FF2E9B] shrink-0" />
+          <span>Tiệm Bánh Thủ Công WISH</span>
         </div>
 
-        <h1 className="font-display text-4xl sm:text-5xl text-[#FF2E9B]">
-          Design Your Wish Cake
+        <h1 className="font-sans font-black text-4xl sm:text-5xl text-[#FF2E9B] tracking-tight">
+          Đặt Bánh
         </h1>
 
         <p className="text-xs sm:text-sm text-[#4A3B32] leading-relaxed">
-          Chọn mẫu bánh kem thật của WISH, kéo thả bộ sticker đáng yêu &amp; viết lời chúc lên thiệp điều ước riêng của bạn.
+          Chọn màu bánh, kích thước, cốt bánh yêu thích, thêm hoa văn &amp; viết lời chúc lên thiệp điều ước riêng của bạn.
         </p>
       </div>
 
@@ -269,12 +279,12 @@ export default function CakeLab() {
 
         {/* RIGHT COLUMN: Controls & Customizer Panel */}
         <div className="lg:col-span-6 bg-white rounded-3xl border-2 border-[#FE82DE]/60 p-5 sm:p-6 shadow-editorial space-y-5">
-          {/* Step 1: Choose Cake Template */}
+          {/* Step 1: Choose Cake Color Swatch */}
           <div>
-            <p className="text-xs font-black uppercase tracking-wider text-[#1E1B18] mb-2.5">
-              1. Chọn Mẫu Bánh Kem Thật
+            <p className="text-xs font-black uppercase tracking-wider text-[#1E1B18] mb-3">
+              1. Chọn Màu Bánh
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="flex flex-wrap items-center gap-3.5">
               {CAKE_TEMPLATES.map((cake) => {
                 const active = cake.id === selectedCakeId;
                 return (
@@ -282,22 +292,31 @@ export default function CakeLab() {
                     key={cake.id}
                     type="button"
                     onClick={() => setSelectedCakeId(cake.id)}
-                    className={`p-2 rounded-2xl border text-left transition-all flex items-center gap-2 ${
+                    title={cake.colorLabel}
+                    aria-label={cake.colorLabel}
+                    aria-pressed={active}
+                    className={`relative w-14 h-14 rounded-full p-1 transition-all flex items-center justify-center ${
                       active
-                        ? "bg-[#FFEAF6] border-[#FF2E9B] text-[#1E1B18] shadow-xs"
-                        : "bg-white border-[#1E1B18]/15 text-[#4A3B32] hover:border-[#FF2E9B]"
+                        ? "ring-2 ring-[#FF2E9B] ring-offset-2 scale-105 bg-[#FFEAF6]"
+                        : "border border-[#1E1B18]/15 hover:border-[#FF2E9B] bg-white hover:scale-105"
                     }`}
                   >
-                    {cake.imageSrc ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={cake.imageSrc}
-                        alt={cake.label}
-                        className="w-9 h-9 rounded-lg object-cover shrink-0 bg-white"
-                      />
-                    ) : null}
-                    <span className="text-[11px] font-bold leading-tight line-clamp-2">
-                      {cake.label}
+                    <span
+                      className="w-full h-full rounded-full overflow-hidden border border-[#1E1B18]/10 block"
+                      style={{ background: cake.swatchBg }}
+                    >
+                      {cake.imageSrc ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={cake.imageSrc}
+                          alt={cake.colorLabel}
+                          className={`w-full h-full ${
+                            cake.imageSrc.endsWith(".png")
+                              ? "object-contain p-1"
+                              : "object-cover"
+                          }`}
+                        />
+                      ) : null}
                     </span>
                   </button>
                 );
@@ -353,10 +372,10 @@ export default function CakeLab() {
             </div>
           </div>
 
-          {/* Step 4: Frame Color & Brand Stickers */}
+          {/* Step 4: Patterns & Cake Colors */}
           <div>
             <p className="text-xs font-black uppercase tracking-wider text-[#1E1B18] mb-2">
-              4. Màu Khung Thiệp &amp; Thêm Sticker Độc Quyền
+              4. Thêm Hoa Văn &amp; Màu Bánh Bạn Muốn
             </p>
             <div className="flex flex-wrap items-center gap-2 mb-3">
               {FRAME_COLORS.map((fc) => (
