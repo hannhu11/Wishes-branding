@@ -123,7 +123,7 @@ export default function CakeLab() {
             </div>
 
             {/* Top Size Pill */}
-            <div className="relative z-10 self-start mt-1 ml-1 px-3 py-1 rounded-full bg-white/95 border border-[#FE82DE]/80 text-[10px] font-black text-[#1E1B18] shadow-xs">
+            <div className="relative z-10 self-start mt-3 ml-2 px-3 py-1 rounded-full bg-white/95 border border-[#FE82DE]/80 text-[10px] font-black text-[#1E1B18] shadow-xs">
               {activeSize.label}
             </div>
 

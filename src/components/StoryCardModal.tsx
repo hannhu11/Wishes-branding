@@ -150,8 +150,8 @@ export default function StoryCardModal({
     const textW = ctx.measureText(sizePillText).width;
     const pillW = textW + 44;
     const pillH = 48;
-    const pillX = boxX + 66;
-    const pillY = boxY + 62;
+    const pillX = boxX + 76;
+    const pillY = boxY + 90;
     ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
     ctx.beginPath();
     ctx.roundRect(pillX, pillY, pillW, pillH, 24);
