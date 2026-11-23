@@ -1,9 +1,9 @@
 "use client";
 import React, { useEffect } from "react";
-import { PhoneCall, Calendar, MapPin, X, ShoppingBag } from "lucide-react";
+import { Calendar, MapPin, X, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { BRAND_CONTACT } from "@/data/wishesData";
-import { WishesStarIcon, WishesRibbonBowIcon } from "@/components/icons/WishesIcons";
+import { WishesRibbonBowIcon } from "@/components/icons/WishesIcons";
 
 export default function OrderSuccessModal() {
   const { isOrderSuccessOpen, setIsOrderSuccessOpen, lastCompletedOrder } = useCart();
@@ -19,6 +19,18 @@ export default function OrderSuccessModal() {
 
   if (!isOrderSuccessOpen || !lastCompletedOrder) return null;
 
+  const orderSubtotal =
+    typeof lastCompletedOrder.subtotal === "number"
+      ? lastCompletedOrder.subtotal
+      : lastCompletedOrder.items.reduce(
+          (sum, item) => sum + item.price * item.quantity,
+          0
+        );
+  const orderShipping =
+    typeof lastCompletedOrder.shippingFee === "number"
+      ? lastCompletedOrder.shippingFee
+      : Math.max(0, lastCompletedOrder.total - orderSubtotal);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E1B18]/55 backdrop-blur-xs"
@@ -27,8 +39,6 @@ export default function OrderSuccessModal() {
       aria-label="Đặt bánh thành công"
     >
       <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-[#FE82DE] overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#FF2E9B] via-[#00E5FF] to-[#CEFF05]" />
-
         <button
           type="button"
           onClick={() => setIsOrderSuccessOpen(false)}
@@ -38,9 +48,14 @@ export default function OrderSuccessModal() {
           <X className="w-5 h-5" />
         </button>
 
-        <div className="text-center mt-2">
-          <div className="inline-flex p-3.5 rounded-full bg-[#FFF96D] text-[#FF2E9B] mb-3 border border-[#FF2E9B]/25">
-            <WishesStarIcon size={30} className="text-[#FF2E9B]" />
+        <div className="text-center mt-1">
+          <div className="flex justify-center mb-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/wish-logo.png"
+              alt="WISH Pastry"
+              className="h-11 w-auto object-contain"
+            />
           </div>
 
           <span className="block text-[11px] font-black uppercase tracking-widest text-[#FF2E9B]">
@@ -51,22 +66,25 @@ export default function OrderSuccessModal() {
             Cảm Ơn Bạn Đã Chọn WISH!
           </h3>
 
-          <div className="mt-2 inline-block px-3 py-1 rounded-full bg-[#FFEAF6] border border-[#FE82DE] text-xs font-mono font-bold text-[#1E1B18]">
-            Mã đơn: <span className="text-[#FF2E9B] font-black">{lastCompletedOrder.orderId}</span>
-          </div>
+          <p className="mt-2 text-xs font-mono font-bold text-[#1E1B18]">
+            Mã đơn:{" "}
+            <span className="text-[#FF2E9B] font-black">
+              {lastCompletedOrder.orderId}
+            </span>
+          </p>
         </div>
 
-        <div className="mt-5 p-4 rounded-2xl bg-[#ECFDFF] border border-[#00E5FF] flex items-start gap-3 text-xs leading-relaxed text-[#1E1B18]">
-          <PhoneCall className="w-5 h-5 text-[#FF2E9B] shrink-0 mt-0.5" />
-          <div>
-            <p className="font-bold text-[#1E1B18]">
-              WISH sẽ gọi điện thoại xác nhận trong 15 phút:
-            </p>
-            <p className="mt-0.5 text-[#4A3B32]">
-              Cửa hàng tại {BRAND_CONTACT.address} sẽ gọi tới số{" "}
-              <strong className="text-[#FF2E9B] font-black">{lastCompletedOrder.phoneNumber}</strong> để xác nhận chi tiết và thời gian giao bánh.
-            </p>
-          </div>
+        <div className="mt-5 p-4 rounded-2xl bg-[#ECFDFF] border border-[#00E5FF] text-center text-xs leading-relaxed text-[#1E1B18]">
+          <p className="font-bold text-[#1E1B18]">
+            WISH sẽ gọi điện thoại xác nhận trong 15 phút:
+          </p>
+          <p className="mt-0.5 text-[#4A3B32]">
+            Cửa hàng tại {BRAND_CONTACT.address} sẽ gọi tới số{" "}
+            <strong className="text-[#FF2E9B] font-black">
+              {lastCompletedOrder.phoneNumber}
+            </strong>{" "}
+            để xác nhận chi tiết và thời gian giao bánh.
+          </p>
         </div>
 
         <div className="mt-5 p-4 rounded-2xl bg-[#FFF6FB] border border-[#FE82DE]/40 text-xs space-y-2.5">
@@ -124,11 +142,27 @@ export default function OrderSuccessModal() {
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[#1E1B18]/15 flex justify-between items-center text-sm font-black text-[#1E1B18]">
-            <span>Tổng thanh toán:</span>
-            <span className="text-[#FF2E9B] text-base">
-              {lastCompletedOrder.total.toLocaleString("vi-VN")} ₫
-            </span>
+          <div className="pt-2 border-t border-[#1E1B18]/10 space-y-1.5 text-[11px]">
+            <div className="flex justify-between items-center text-[#4A3B32]">
+              <span>Tạm tính:</span>
+              <span className="font-bold text-[#1E1B18]">
+                {orderSubtotal.toLocaleString("vi-VN")} ₫
+              </span>
+            </div>
+            <div className="flex justify-between items-center text-[#4A3B32]">
+              <span>Phí giao hàng:</span>
+              <span className="font-bold text-[#007A8C]">
+                {orderShipping === 0
+                  ? "Miễn phí"
+                  : `${orderShipping.toLocaleString("vi-VN")} ₫`}
+              </span>
+            </div>
+            <div className="pt-1.5 border-t border-[#1E1B18]/15 flex justify-between items-center text-sm font-black text-[#1E1B18]">
+              <span>Tổng thanh toán:</span>
+              <span className="text-[#FF2E9B] text-base">
+                {lastCompletedOrder.total.toLocaleString("vi-VN")} ₫
+              </span>
+            </div>
           </div>
         </div>
 

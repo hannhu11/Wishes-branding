@@ -270,7 +270,7 @@ export default function EditorialHero() {
                 ) : null}
 
                 {/* Price / Info Pill */}
-                <div className="absolute bottom-0 right-0 z-30 px-3.5 py-1.5 rounded-full bg-[#FFF96D] border-2 border-[#1E1B18] text-[11px] font-black text-[#1E1B18] shadow-sm">
+                <div className="absolute bottom-0 right-0 z-30 px-3.5 py-1.5 rounded-full bg-[#FFF96D] border-0 text-[11px] font-black text-[#1E1B18] shadow-sm">
                   {slide.accentBadge}
                 </div>
               </div>

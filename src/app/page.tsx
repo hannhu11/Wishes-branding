@@ -9,11 +9,7 @@ import Navbar from "@/components/Navbar";
 import EditorialHero from "@/components/EditorialHero";
 import ProductMenu from "@/components/ProductMenu";
 import Colophon from "@/components/Colophon";
-import {
-  WishesStarIcon,
-  WishesHouseBoxIcon,
-  WishesRibbonBowIcon,
-} from "@/components/icons/WishesIcons";
+import { WishesStarIcon } from "@/components/icons/WishesIcons";
 
 export default function Home() {
   const [preloaderDone, setPreloaderDone] = useState(false);
@@ -40,7 +36,7 @@ export default function Home() {
         >
           <div className="max-w-[1380px] mx-auto wishes-cyan-stripes rounded-3xl border-2 border-[#00E5FF] p-8 sm:p-10 lg:p-12 shadow-editorial grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-3 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF96D] border border-[#1E1B18] text-[10.5px] font-black uppercase tracking-wider text-[#1E1B18]">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF96D] border-0 text-[10.5px] font-black uppercase tracking-wider text-[#1E1B18]">
                 <WishesStarIcon size={13} className="text-[#FF2E9B]" />
                 <span>Triết Lý Ngọt Ngào • WISH Pastry</span>
               </div>
@@ -78,20 +74,17 @@ export default function Home() {
           <div className="max-w-[1380px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
             <Link
               href="/cake-lab"
-              className="group bg-[#FFF6FB] rounded-3xl border-2 border-[#FE82DE] hover:border-[#FF2E9B] p-6 sm:p-8 flex items-center gap-5 transition-all shadow-sm"
+              className="group bg-[#DFF7FF] rounded-3xl border-0 p-6 sm:p-8 flex items-center justify-between gap-5 transition-transform hover:-translate-y-0.5 shadow-sm"
             >
-              <div className="w-16 h-16 rounded-2xl bg-white border border-[#FE82DE] flex items-center justify-center shrink-0 text-[#FF2E9B] group-hover:scale-105 transition-transform">
-                <WishesRibbonBowIcon size={32} />
-              </div>
               <div className="flex-1 min-w-0">
                 <span className="text-[10px] font-black uppercase tracking-widest text-[#FF2E9B]">
                   Đặt Bánh &amp; Thiệp WISH
                 </span>
                 <h3 className="font-display text-2xl sm:text-3xl text-[#1E1B18] mt-0.5">
-                  Stickers &amp; Wish Card
+                  Wish Card &amp; Hoa Văn
                 </h3>
                 <p className="text-xs text-[#4A3B32] mt-1">
-                  Chọn màu bánh kem, thêm hoa văn xinh xắn, viết lời chúc và lưu thiệp điều ước.
+                  Chọn màu bánh kem, thêm hoa văn nghệ thuật, viết lời chúc và lưu thiệp điều ước.
                 </p>
               </div>
               <ArrowRight className="w-5 h-5 text-[#FF2E9B] shrink-0 group-hover:translate-x-1 transition-transform" />
@@ -99,11 +92,8 @@ export default function Home() {
 
             <Link
               href="/packaging"
-              className="group bg-white rounded-3xl border-2 border-[#00E5FF] hover:border-[#FF2E9B] p-6 sm:p-8 flex items-center gap-5 transition-all shadow-sm"
+              className="group bg-[#DFF7FF] rounded-3xl border-0 p-6 sm:p-8 flex items-center justify-between gap-5 transition-transform hover:-translate-y-0.5 shadow-sm"
             >
-              <div className="w-16 h-16 rounded-2xl bg-[#ECFDFF] border border-[#00E5FF] flex items-center justify-center shrink-0 text-[#007A8C] group-hover:scale-105 transition-transform">
-                <WishesHouseBoxIcon size={32} />
-              </div>
               <div className="flex-1 min-w-0">
                 <span className="text-[10px] font-black uppercase tracking-widest text-[#007A8C]">
                   Hộp Quà Ngôi Nhà WISH

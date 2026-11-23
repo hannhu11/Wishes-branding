@@ -113,7 +113,7 @@ export function ScallopedPriceBadge({
 }) {
   const bg = tone === "cyan" ? "#00E5FF" : "#FF2E9B";
   const textInk = tone === "cyan" ? "#1E1B18" : "#FFFFFF";
-  const ringStroke = tone === "cyan" ? "#1E1B18" : "#FFFFFF";
+  const ringStroke = "#FFFFFF";
 
   // Generate 14-lobe scalloped circular badge path around center (40,40), R_outer=37, R_inner=32
   const lobes = 14;

@@ -33,7 +33,10 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://wishesvn.store"),
-  title: "WISH — Make a Wish. Take a Bite. | Tiệm Bánh Pastry Thủ Công",
+  title: {
+    default: "W — Make a Wish. Take a Bite. | Tiệm Bánh Pastry Thủ Công",
+    template: "%s | W",
+  },
   description:
     "WISH Pastry (Phan Huy Ích, Gò Vấp, TP. Hồ Chí Minh) — Make a Wish. Take a Bite. Tiệm bánh thủ công với Croissant, Cinnamon Roll, Cookie Gấu, Egg Tart 8 vị và Bánh Kem Mèo Nghệ Thuật.",
   keywords: [
@@ -63,7 +66,7 @@ export const metadata: Metadata = {
     apple: "/brand/wish-icon.png?v=32",
   },
   openGraph: {
-    title: "WISH — Make a Wish. Take a Bite.",
+    title: "W — Make a Wish. Take a Bite.",
     description:
       "Tiệm bánh pastry thủ công mang đến những niềm vui ngọt ngào mỗi ngày — Croissant, Cinnamon Roll, Cookie, Egg Tart & Bánh Kem Nghệ Thuật.",
     url: "https://wishesvn.store/",

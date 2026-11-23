@@ -313,8 +313,8 @@ export default function ProductMenu({
                             }
                             className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold border transition-colors ${
                               activeChoice
-                                ? "bg-[#00E5FF] border-[#1E1B18] text-[#1E1B18]"
-                                : "bg-white border-[#1E1B18]/15 text-[#4A3B32] hover:border-[#FF2E9B]"
+                                ? "bg-[#00E5FF] border-transparent text-[#1E1B18]"
+                                : "bg-white border-[#FE82DE]/50 text-[#4A3B32] hover:border-[#FF2E9B]"
                             }`}
                           >
                             {choice.label.split(" (")[0]}
@@ -325,7 +325,7 @@ export default function ProductMenu({
                         <button
                           type="button"
                           onClick={() => openQuickView(product)}
-                          className="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[#FFF96D] border border-[#1E1B18]/40 text-[#1E1B18]"
+                          className="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[#FFF96D] border border-transparent text-[#1E1B18]"
                         >
                           +{product.optionGroups[0].choices.length - 4} lựa chọn
                         </button>
@@ -352,7 +352,7 @@ export default function ProductMenu({
                       onClick={() => handleAddToCart(product, 1)}
                       className={`flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-all ${
                         isAdded
-                          ? "bg-[#CEFF05] text-[#1E1B18] border border-[#1E1B18]"
+                          ? "bg-[#CEFF05] text-[#1E1B18] border border-transparent"
                           : "wishes-btn-pink"
                       }`}
                     >
@@ -388,7 +388,7 @@ export default function ProductMenu({
             <button
               type="button"
               onClick={openCart}
-              className="px-6 py-3.5 rounded-full wishes-btn-cyan text-xs sm:text-sm inline-flex items-center gap-2 border border-[#1E1B18]/15"
+              className="px-6 py-3.5 rounded-full wishes-btn-cyan text-xs sm:text-sm inline-flex items-center gap-2 border-0"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>Mở Giỏ Bánh Ngay</span>
@@ -519,7 +519,7 @@ export default function ProductMenu({
                           </ul>
                         )}
                         {selectedProduct.notes && (
-                          <div className="p-3 rounded-xl bg-[#FFF96D]/45 border border-[#1E1B18]/15 text-[11px] text-[#1E1B18] leading-relaxed">
+                          <div className="p-3 rounded-xl bg-[#FFF96D]/45 border border-[#FE82DE]/40 text-[11px] text-[#1E1B18] leading-relaxed">
                             {selectedProduct.notes[0]}
                           </div>
                         )}
@@ -553,7 +553,7 @@ export default function ProductMenu({
                                   className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-all ${
                                     active
                                       ? "bg-[#FF2E9B] border-[#FF2E9B] text-white shadow-sm"
-                                      : "bg-white border-[#1E1B18]/15 text-[#1E1B18] hover:border-[#FF2E9B]"
+                                      : "bg-white border-[#FE82DE]/50 text-[#1E1B18] hover:border-[#FF2E9B]"
                                   }`}
                                 >
                                   {choice.label}

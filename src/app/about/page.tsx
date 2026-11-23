@@ -106,11 +106,7 @@ export default function AboutPage() {
                   key={item.title}
                   className={`space-y-2 ${idx === 1 ? "md:pl-8" : ""}`}
                 >
-                  <span
-                    className={`text-[10.5px] font-black uppercase tracking-widest block ${
-                      idx === 0 ? "text-[#FF2E9B]" : "text-[#007A8C]"
-                    }`}
-                  >
+                  <span className="text-[10.5px] font-black uppercase tracking-widest block text-[#FF2E9B]">
                     {item.badge}
                   </span>
                   <h3 className="font-display text-2xl sm:text-3xl text-[#1E1B18]">
@@ -183,7 +179,7 @@ export default function AboutPage() {
           className="max-w-[1380px] mx-auto scroll-mt-28 pt-12 sm:pt-14 pb-16 px-4 sm:px-6 lg:px-10 space-y-10"
         >
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF96D] border border-[#1E1B18] text-[10.5px] font-black uppercase tracking-wider text-[#1E1B18]">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF96D] border-0 text-[10.5px] font-black uppercase tracking-wider text-[#1E1B18]">
               <WishesLaceHeartIcon size={13} className="text-[#FF2E9B] shrink-0" />
               <span>Triết Lý Ngọt Ngào • Make a Wish</span>
             </span>
@@ -196,19 +192,13 @@ export default function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-            {BRAND_STORY_DOC.storyMoments.map((moment, idx) => (
+            {BRAND_STORY_DOC.storyMoments.map((moment) => (
               <article
                 key={moment.tag}
-                className={`story-moment-card rounded-3xl border-2 p-6 flex flex-col gap-4 ${
-                  idx === 0
-                    ? "bg-[#F6F6F7] border-[#1E1B18]/20"
-                    : idx === 1
-                    ? "bg-[#DFF7FF] border-transparent"
-                    : "bg-[#ECFDFF] border-[#00E5FF]"
-                }`}
+                className="story-moment-card rounded-3xl border-0 bg-[#DFF7FF] p-6 flex flex-col gap-4"
               >
                 <div className="flex flex-col items-start gap-1.5">
-                  <span className="px-3 py-1 rounded-full bg-white border border-[#1E1B18]/20 text-[10px] font-black uppercase tracking-wider shrink-0">
+                  <span className="px-3 py-1 rounded-full bg-white border-0 text-[10px] font-black uppercase tracking-wider shrink-0 text-[#007A8C]">
                     {moment.tag}
                   </span>
                   <span className="text-[11px] font-bold text-[#4A3B32]">

@@ -1,12 +1,8 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { ZoomIn, X, Layers, RotateCw, ShieldCheck } from "lucide-react";
+import { ZoomIn, X, Layers, RotateCw } from "lucide-react";
 import { PACKAGING_ITEMS } from "@/data/wishesData";
-import {
-  WishesHouseBoxIcon,
-  WishesStarSpoonIcon,
-  WishesStarIcon,
-} from "@/components/icons/WishesIcons";
+import { WishesStarIcon } from "@/components/icons/WishesIcons";
 
 export default function PackagingUnboxing() {
   const [selectedBoxId, setSelectedBoxId] = useState(PACKAGING_ITEMS[0].id);
@@ -32,17 +28,12 @@ export default function PackagingUnboxing() {
     >
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#ECFDFF] border border-[#00E5FF] text-[11px] font-black uppercase tracking-wider text-[#007A8C]">
-          <WishesHouseBoxIcon size={14} className="text-[#FF2E9B]" />
-          <span>Hộp Quà Ngôi Nhà &amp; Phụ Kiện WISH</span>
-        </div>
-
         <h1 className="font-display text-4xl sm:text-5xl text-[#FF2E9B]">
           Packaging &amp; Gift System
         </h1>
 
         <p className="text-xs sm:text-sm text-[#4A3B32] leading-relaxed">
-          Mỗi chiếc bánh từ WISH được nâng niu trong bộ hộp ngôi nhà độc quyền <strong>Size L, Size M, Size S, Túi Quà Size XS</strong> cùng <strong>Thìa Ngôi Sao</strong> xinh xắn sẵn sàng làm quà tặng.
+          Từng chiếc bánh đều được WISH nâng niu và chăm chút cẩn thận, để mỗi lần trao đi đều là một món quà ngọt ngào và đầy yêu thương.
         </p>
       </div>
 
@@ -211,9 +202,8 @@ export default function PackagingUnboxing() {
         className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#FFF6FB] rounded-3xl border-2 border-[#FE82DE] p-6 sm:p-8"
       >
         <div className="lg:col-span-5 space-y-3">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF96D] border border-[#1E1B18] text-[10px] font-black uppercase tracking-wider text-[#1E1B18]">
-            <WishesStarSpoonIcon size={13} />
-            <span>Quà Tặng Độc Quyền Từ WISH</span>
+          <span className="text-[11px] font-black uppercase tracking-widest text-[#FF2E9B] block">
+            02 • Quà Tặng Độc Quyền Từ WISH
           </span>
           <h2 className="font-display text-3xl sm:text-4xl text-[#FF2E9B]">
             Star-Handle Spoon
@@ -309,22 +299,6 @@ export default function PackagingUnboxing() {
               Tặng kèm miễn phí trong mọi đơn quà tặng để bạn gửi gắm lời nhắn yêu thương.
             </p>
           </button>
-        </div>
-
-        {/* Full-Width Unboxed Delivery Care Strip */}
-        <div className="pt-2 space-y-2 text-left">
-          <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-[#007A8C] shrink-0" />
-            <h3 className="text-sm sm:text-base font-black text-[#1E1B18]">
-              Chuẩn Giao Bánh An Toàn
-            </h3>
-          </div>
-          <p className="text-xs sm:text-sm text-[#4A3B32] leading-relaxed">
-            Bánh kem được cố định đế chống trượt và kèm đá gel giữ lạnh suốt quá trình giao nội thành TP.HCM; bánh quy &amp; tart trứng đóng khay riêng giữ trọn độ giòn.
-          </p>
-          <p className="text-xs font-bold text-[#007A8C]">
-            Miễn phí giao hàng cho đơn từ 200.000đ • Phan Huy Ích, Gò Vấp
-          </p>
         </div>
       </div>
 

@@ -4,24 +4,10 @@ import React, { useState, useEffect } from "react";
 import { X, Download, Copy, Check, RefreshCw } from "lucide-react";
 import { BRAND_CONTACT } from "@/data/wishesData";
 import {
-  WishesStarIcon,
-  WishesRibbonBowIcon,
-  WishesCandleIcon,
-  WishesCherryIcon,
-  WishesHouseArchIcon,
-  WishesLaceHeartIcon,
-} from "@/components/icons/WishesIcons";
-
-export type StickerType = "star-pink" | "star-cyan" | "star-lime" | "bow" | "candle" | "cherry" | "house" | "heart";
-
-export interface PlacedSticker {
-  id: string;
-  type: StickerType;
-  xPct: number;
-  yPct: number;
-  scale?: number;
-  rotation?: number;
-}
+  OrnamentalCardPattern,
+  PatternId,
+  getOrnamentalSvgDataUrl,
+} from "@/components/OrnamentalPatterns";
 
 interface StoryCardModalProps {
   isOpen: boolean;
@@ -30,155 +16,15 @@ interface StoryCardModalProps {
     cakeLabel: string;
     imageSrc: string;
     sizeLabel: string;
-    flavorLabel: string;
     frameColor: string;
     frameName: string;
+    patternId: PatternId;
+    patternName: string;
+    patternColor: string;
     recipientName: string;
     wishText: string;
     price: number;
-    stickers: PlacedSticker[];
   };
-}
-
-export function renderStickerIcon(type: StickerType, size = 28) {
-  switch (type) {
-    case "star-pink":
-      return <WishesStarIcon size={size} className="text-[#FF2E9B]" />;
-    case "star-cyan":
-      return <WishesStarIcon size={size} className="text-[#00E5FF]" />;
-    case "star-lime":
-      return <WishesStarIcon size={size} className="text-[#CEFF05]" variant="duo" accentColor="#1E1B18" />;
-    case "bow":
-      return <WishesRibbonBowIcon size={size} className="text-[#FF2E9B]" />;
-    case "candle":
-      return <WishesCandleIcon size={size} className="text-[#FF2E9B]" accentColor="#FFF96D" />;
-    case "cherry":
-      return <WishesCherryIcon size={size} className="text-[#FF2E9B]" />;
-    case "house":
-      return <WishesHouseArchIcon size={size} className="text-[#007A8C]" />;
-    case "heart":
-      return <WishesLaceHeartIcon size={size} className="text-[#FE82DE]" />;
-  }
-}
-
-function drawCanvasSticker(
-  ctx: CanvasRenderingContext2D,
-  type: StickerType,
-  cx: number,
-  cy: number,
-  radius: number
-) {
-  ctx.save();
-  ctx.translate(cx, cy);
-
-  // Subtle white sticker badge backing matching UI
-  ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-  ctx.beginPath();
-  ctx.arc(0, 0, radius + 8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(254, 130, 222, 0.85)";
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  const s = (radius * 2) / 32;
-  ctx.scale(s, s);
-  ctx.translate(-16, -16);
-
-  switch (type) {
-    case "star-pink":
-    case "star-cyan":
-    case "star-lime": {
-      const p = new Path2D(
-        "M15.1 3.2C15.5 2.1 17.1 2.1 17.6 3.2L20.3 9.3C20.5 9.8 21.0 10.1 21.5 10.2L28.1 11.0C29.3 11.2 29.8 12.7 28.9 13.5L24.0 18.0C23.6 18.4 23.4 18.9 23.5 19.4L24.8 26.0C25.0 27.2 23.8 28.1 22.7 27.5L16.9 24.2C16.4 23.9 15.9 23.9 15.4 24.2L9.5 27.4C8.4 28.0 7.2 27.1 7.4 25.9L8.7 19.3C8.8 18.8 8.6 18.3 8.2 17.9L3.4 13.3C2.5 12.5 3.0 11.0 4.2 10.8L10.8 10.1C11.3 10.0 11.8 9.7 12.0 9.2L15.1 3.2Z"
-      );
-      ctx.fillStyle =
-        type === "star-cyan" ? "#00E5FF" : type === "star-lime" ? "#CEFF05" : "#FF2E9B";
-      ctx.fill(p);
-      if (type === "star-lime") {
-        ctx.strokeStyle = "#1E1B18";
-        ctx.lineWidth = 1.8;
-        ctx.stroke(p);
-      }
-      break;
-    }
-    case "bow": {
-      const p = new Path2D(
-        "M16 14.5C12.5 9.2 5.2 7.5 4.2 12.5C3.3 17.1 9.8 18.8 14.8 16.5M16 14.5C19.5 9.2 26.8 7.5 27.8 12.5C28.7 17.1 22.2 18.8 17.2 16.5M14.8 16.8L9.5 26.5L13.2 25.4L15.6 18.5M17.2 16.8L22.5 26.5L18.8 25.4L16.4 18.5"
-      );
-      ctx.fillStyle = "rgba(255, 46, 155, 0.25)";
-      ctx.fill(p);
-      ctx.strokeStyle = "#FF2E9B";
-      ctx.lineWidth = 2.4;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.stroke(p);
-      ctx.fillStyle = "#FF2E9B";
-      ctx.beginPath();
-      ctx.roundRect(13.6, 12.6, 4.8, 4.8, 2.2);
-      ctx.fill();
-      break;
-    }
-    case "candle": {
-      const flame = new Path2D(
-        "M16 3.2C16 3.2 19.8 7.2 19.8 9.8C19.8 11.9 18.1 13.5 16 13.5C13.9 13.5 12.2 11.9 12.2 9.8C12.2 7.2 16 3.2 16 3.2Z"
-      );
-      ctx.fillStyle = "#FFF96D";
-      ctx.fill(flame);
-      ctx.strokeStyle = "#FF2E9B";
-      ctx.lineWidth = 1.9;
-      ctx.stroke(flame);
-      ctx.beginPath();
-      ctx.roundRect(12.5, 15, 7, 13.5, 2.5);
-      ctx.stroke();
-      const stripes = new Path2D("M12.8 19.5L19.2 17.2M12.8 24.2L19.2 21.9");
-      ctx.lineCap = "round";
-      ctx.stroke(stripes);
-      break;
-    }
-    case "cherry": {
-      const stems = new Path2D(
-        "M10.5 18.5C11.2 12.2 15.5 7.5 21.5 5.2M21.5 5.2C19.8 11.2 20.6 15.2 22.2 19.2M21.5 5.2C24.2 4.8 26.5 6.2 27.2 8.2"
-      );
-      ctx.strokeStyle = "#FF2E9B";
-      ctx.lineWidth = 2.2;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.stroke(stems);
-      ctx.fillStyle = "#FF2E9B";
-      ctx.beginPath();
-      ctx.arc(9.8, 22.2, 5.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(22.2, 23.2, 4.8, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    }
-    case "house": {
-      const house = new Path2D(
-        "M5 16L14.5 5.2C15.1 4.5 16.1 4.4 16.9 4.9L31.4 13.4C32.2 13.9 32.1 15.1 31.2 15.4L29 16.1V29.5C29 30.6 28.1 31.5 27 31.5H9C7.9 31.5 7 30.6 7 29.5V16.8L5.5 17.2C4.7 17.4 4.4 16.6 5 16Z"
-      );
-      ctx.fillStyle = "#007A8C";
-      ctx.fill(house);
-      const door = new Path2D(
-        "M14.5 31.5V22.5C14.5 20.6 16.1 19 18 19C19.9 19 21.5 20.6 21.5 22.5V31.5"
-      );
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fill(door);
-      break;
-    }
-    case "heart": {
-      const heart = new Path2D(
-        "M16 27.2C15.5 27.2 5 20.4 5 12.2C5 8.5 7.9 5.8 11.2 5.8C13.3 5.8 15.1 6.9 16 8.5C16.9 6.9 18.7 5.8 20.8 5.8C24.1 5.8 27 8.5 27 12.2C27 20.4 16.5 27.2 16 27.2Z"
-      );
-      ctx.fillStyle = "#FE82DE";
-      ctx.fill(heart);
-      ctx.strokeStyle = "#FF2E9B";
-      ctx.lineWidth = 2;
-      ctx.stroke(heart);
-      break;
-    }
-  }
-  ctx.restore();
 }
 
 export default function StoryCardModal({
@@ -219,25 +65,25 @@ export default function StoryCardModal({
 
     // Top Pink Striped Band
     ctx.fillStyle = "#FFE3F3";
-    ctx.fillRect(0, 0, 1080, 290);
+    ctx.fillRect(0, 0, 1080, 270);
     ctx.fillStyle = "rgba(255,255,255,0.45)";
     for (let x = 0; x < 1080; x += 72) {
-      ctx.fillRect(x, 0, 36, 290);
+      ctx.fillRect(x, 0, 36, 270);
     }
 
-    // Bottom Pink Striped Band
+    // Bottom Pink Band
     ctx.fillStyle = "#FF2E9B";
-    ctx.fillRect(0, 1650, 1080, 270);
+    ctx.fillRect(0, 1670, 1080, 250);
 
     // Scalloped Lace border top & bottom
     ctx.fillStyle = "#FFFFFF";
     for (let x = 0; x <= 1080; x += 60) {
       ctx.beginPath();
-      ctx.arc(x + 30, 290, 32, Math.PI, 0);
+      ctx.arc(x + 30, 270, 32, Math.PI, 0);
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(x + 30, 1650, 32, 0, Math.PI);
+      ctx.arc(x + 30, 1670, 32, 0, Math.PI);
       ctx.fill();
     }
 
@@ -246,7 +92,7 @@ export default function StoryCardModal({
       const logo = new Image();
       logo.crossOrigin = "anonymous";
       logo.onload = () => {
-        ctx.drawImage(logo, 540 - 150, 56, 300, 139);
+        ctx.drawImage(logo, 540 - 140, 46, 280, 129);
         resolve();
       };
       logo.onerror = () => resolve();
@@ -255,30 +101,78 @@ export default function StoryCardModal({
 
     ctx.textAlign = "center";
     ctx.fillStyle = "#1E1B18";
-    ctx.font = `700 26px ${bodyFont}`;
-    ctx.fillText("MAKE A WISH • TAKE A BITE", 540, 228);
+    ctx.font = `700 24px ${bodyFont}`;
+    ctx.fillText("MAKE A WISH • TAKE A BITE", 540, 212);
 
-    // 3. Framed 2D Cake Stage
-    const boxX = 130;
-    const boxY = 360;
-    const boxW = 820;
-    const boxH = 740;
+    // 3. Ornamental Wish Card (exact 400:520 ratio => 840x1092)
+    const boxX = 120;
+    const boxY = 320;
+    const boxW = 840;
+    const boxH = 1092;
+
+    // Card base fill + subtle outer border
+    ctx.save();
     ctx.fillStyle = cakeDetails.frameColor;
     ctx.beginPath();
     ctx.roundRect(boxX, boxY, boxW, boxH, 48);
     ctx.fill();
-    ctx.strokeStyle = "#FF2E9B";
-    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#FE82DE";
+    ctx.lineWidth = 4;
     ctx.stroke();
+    ctx.restore();
 
-    // Draw Real Cake Photo (rounded card clip for .jpg photos)
+    // Draw Bespoke SVG Ornamental Pattern onto the card
+    const svgDataUrl = getOrnamentalSvgDataUrl(
+      cakeDetails.patternId,
+      cakeDetails.patternColor
+    );
+    if (svgDataUrl) {
+      await new Promise<void>((resolve) => {
+        const svgImg = new Image();
+        svgImg.onload = () => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(boxX, boxY, boxW, boxH, 48);
+          ctx.clip();
+          ctx.drawImage(svgImg, boxX, boxY, boxW, boxH);
+          ctx.restore();
+          resolve();
+        };
+        svgImg.onerror = () => resolve();
+        svgImg.src = svgDataUrl;
+      });
+    }
+
+    // Top-left Size Pill inside Card
+    ctx.save();
+    ctx.font = `800 22px ${bodyFont}`;
+    const sizePillText = cakeDetails.sizeLabel;
+    const textW = ctx.measureText(sizePillText).width;
+    const pillW = textW + 44;
+    const pillH = 48;
+    const pillX = boxX + 66;
+    const pillY = boxY + 62;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+    ctx.beginPath();
+    ctx.roundRect(pillX, pillY, pillW, pillH, 24);
+    ctx.fill();
+    ctx.strokeStyle = "#FE82DE";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = "#1E1B18";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(sizePillText, pillX + 22, pillY + pillH / 2 + 1);
+    ctx.restore();
+
+    // Draw Real Cake Photo centered in upper-middle stage
     await new Promise<void>((resolve) => {
       const img = new Image();
       img.crossOrigin = "anonymous";
       img.onload = () => {
         const aspect = img.width / img.height;
-        const maxW = 620;
-        const maxH = 580;
+        const maxW = 540;
+        const maxH = 500;
         let dw = maxW;
         let dh = dw / aspect;
         if (dh > maxH) {
@@ -286,7 +180,7 @@ export default function StoryCardModal({
           dw = dh * aspect;
         }
         const ix = 540 - dw / 2;
-        const iy = boxY + (boxH - dh) / 2;
+        const iy = boxY + 145 + (500 - dh) / 2;
         if (cakeDetails.imageSrc.endsWith(".jpg")) {
           ctx.save();
           ctx.beginPath();
@@ -308,56 +202,58 @@ export default function StoryCardModal({
       img.src = cakeDetails.imageSrc;
     });
 
-    // Draw All Custom 2D Vector Stickers
-    cakeDetails.stickers.forEach((st) => {
-      const sx = boxX + (st.xPct / 100) * boxW;
-      const sy = boxY + (st.yPct / 100) * boxH;
-      drawCanvasSticker(ctx, st.type, sx, sy, 28);
-    });
+    // Wish Dedication Banner inside the Ornamental Card
+    const wishBoxX = boxX + 100;
+    const wishBoxY = boxY + 780;
+    const wishBoxW = boxW - 200;
+    const wishBoxH = 190;
 
-    // 4. Cake Info
-    ctx.fillStyle = "#1E1B18";
-    ctx.font = `800 38px ${bodyFont}`;
-    ctx.fillText(`${cakeDetails.cakeLabel} • ${cakeDetails.sizeLabel}`, 540, 1185);
-
-    ctx.fillStyle = "#007A8C";
-    ctx.font = `700 26px ${bodyFont}`;
-    ctx.fillText(
-      `Hương vị: ${cakeDetails.flavorLabel} • ${cakeDetails.price.toLocaleString("vi-VN")} VNĐ`,
-      540,
-      1235
-    );
-
-    // 5. Wish Dedication Box
-    ctx.fillStyle = "#FFF6FB";
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
     ctx.beginPath();
-    ctx.roundRect(130, 1290, 820, 280, 32);
+    ctx.roundRect(wishBoxX, wishBoxY, wishBoxW, wishBoxH, 32);
     ctx.fill();
     ctx.strokeStyle = "#FE82DE";
     ctx.lineWidth = 3;
     ctx.stroke();
 
+    ctx.textAlign = "center";
     ctx.fillStyle = "#FF2E9B";
-    ctx.font = `800 30px ${bodyFont}`;
-    ctx.fillText(`Thân gửi ${recipient}`, 540, 1360);
+    ctx.font = `800 26px ${bodyFont}`;
+    ctx.fillText(`Thân gửi ${recipient}`, 540, wishBoxY + 66);
 
     ctx.fillStyle = "#1E1B18";
-    ctx.font = `italic 600 34px ${bodyFont}`;
-    ctx.fillText(`“ ${wishMessage} ”`, 540, 1445, 740);
+    ctx.font = `italic 700 32px ${bodyFont}`;
+    ctx.fillText(`“ ${wishMessage} ”`, 540, wishBoxY + 128, wishBoxW - 60);
+    ctx.restore();
+
+    // 4. Cake Info Below Card
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#1E1B18";
+    ctx.font = `800 36px ${bodyFont}`;
+    ctx.fillText(`${cakeDetails.cakeLabel} • ${cakeDetails.sizeLabel}`, 540, 1492);
+
+    ctx.fillStyle = "#007A8C";
+    ctx.font = `700 25px ${bodyFont}`;
+    ctx.fillText(
+      `Mẫu thiệp: ${cakeDetails.patternName} • ${cakeDetails.price.toLocaleString("vi-VN")} VNĐ`,
+      540,
+      1546
+    );
 
     ctx.fillStyle = "#4A3B32";
     ctx.font = `600 22px ${bodyFont}`;
-    ctx.fillText("You don't need a reason to treat yourself.", 540, 1525);
+    ctx.fillText("You don't need a reason to treat yourself.", 540, 1602);
 
-    // 6. Footer Details
+    // 5. Footer Details
     ctx.fillStyle = "#FFFFFF";
     ctx.font = `800 30px ${bodyFont}`;
-    ctx.fillText("WISH PASTRY • GÒ VẤP", 540, 1755);
+    ctx.fillText("WISH PASTRY • GÒ VẤP", 540, 1765);
     ctx.font = `600 24px ${bodyFont}`;
     ctx.fillText(
       `${BRAND_CONTACT.address} • ${BRAND_CONTACT.website}`,
       540,
-      1810
+      1820
     );
 
     return canvas;
@@ -432,49 +328,58 @@ export default function StoryCardModal({
         </span>
 
         {/* 9:16 Live Preview */}
-        <div className="mt-4 w-full aspect-[9/16] max-h-[500px] rounded-2xl bg-white border-2 border-[#FE82DE] shadow-lg overflow-hidden flex flex-col justify-between text-center">
-          <div className="wishes-pink-stripes py-3 px-4 flex flex-col items-center border-b-2 border-dashed border-[#FF2E9B]/40">
+        <div className="mt-4 w-full aspect-[9/16] max-h-[520px] rounded-2xl bg-white border-2 border-[#FE82DE] shadow-lg overflow-hidden flex flex-col justify-between text-center">
+          <div className="wishes-pink-stripes py-2.5 px-4 flex flex-col items-center border-b-2 border-dashed border-[#FF2E9B]/40">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/wish-logo.png"
               alt="WISH Pastry"
-              className="h-9 w-auto object-contain"
+              className="h-8 w-auto object-contain"
             />
-            <span className="text-[9px] font-black tracking-widest uppercase text-[#1E1B18] mt-1">
+            <span className="text-[8.5px] font-black tracking-widest uppercase text-[#1E1B18] mt-1">
               Make a Wish • Take a Bite
             </span>
           </div>
 
-          <div className="p-4 flex-1 flex flex-col items-center justify-center gap-3">
+          <div className="p-3.5 flex-1 flex flex-col items-center justify-center gap-2.5">
             <div
-              className="relative w-44 h-44 rounded-3xl border-2 border-[#FF2E9B] flex items-center justify-center overflow-hidden p-3"
+              className="relative w-48 aspect-[400/520] rounded-2xl border border-[#FE82DE] flex flex-col items-center justify-between overflow-hidden px-4 py-5 shadow-xs"
               style={{ backgroundColor: cakeDetails.frameColor }}
             >
-              {cakeDetails.imageSrc ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={cakeDetails.imageSrc}
-                  alt={cakeDetails.cakeLabel}
-                  className={`w-full h-full ${
-                    cakeDetails.imageSrc.endsWith(".png")
-                      ? "object-contain"
-                      : "object-cover rounded-2xl border-2 border-white shadow-sm"
-                  }`}
+              <div className="absolute inset-0 pointer-events-none">
+                <OrnamentalCardPattern
+                  patternId={cakeDetails.patternId}
+                  color={cakeDetails.patternColor}
                 />
-              ) : null}
-              {cakeDetails.stickers.map((st) => (
-                <div
-                  key={st.id}
-                  className="absolute pointer-events-none"
-                  style={{
-                    left: `${st.xPct}%`,
-                    top: `${st.yPct}%`,
-                    transform: "translate(-50%, -50%)",
-                  }}
-                >
-                  {renderStickerIcon(st.type, 22)}
-                </div>
-              ))}
+              </div>
+
+              <div className="relative z-10 self-start px-2 py-0.5 rounded-full bg-white/95 border border-[#FE82DE] text-[8px] font-black text-[#1E1B18]">
+                {cakeDetails.sizeLabel}
+              </div>
+
+              <div className="relative z-10 w-24 h-24 flex items-center justify-center">
+                {cakeDetails.imageSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={cakeDetails.imageSrc}
+                    alt={cakeDetails.cakeLabel}
+                    className={`w-full h-full ${
+                      cakeDetails.imageSrc.endsWith(".png")
+                        ? "object-contain"
+                        : "object-cover rounded-xl border-2 border-white shadow-sm"
+                    }`}
+                  />
+                ) : null}
+              </div>
+
+              <div className="relative z-10 w-full px-2.5 py-1.5 rounded-xl bg-white/95 border border-[#FE82DE]/80">
+                <p className="text-[8.5px] font-black text-[#FF2E9B] truncate">
+                  Thân gửi {recipient}
+                </p>
+                <p className="text-[9.5px] italic font-semibold text-[#1E1B18] line-clamp-1">
+                  &ldquo;{wishMessage}&rdquo;
+                </p>
+              </div>
             </div>
 
             <div>
@@ -482,21 +387,12 @@ export default function StoryCardModal({
                 {cakeDetails.cakeLabel} • {cakeDetails.sizeLabel}
               </p>
               <p className="text-[10px] font-bold text-[#007A8C]">
-                {cakeDetails.flavorLabel} • {cakeDetails.price.toLocaleString("vi-VN")} VNĐ
-              </p>
-            </div>
-
-            <div className="w-full p-2.5 rounded-2xl bg-[#FFF6FB] border border-[#FE82DE]">
-              <p className="text-[10px] font-black text-[#FF2E9B]">
-                Thân gửi {recipient}
-              </p>
-              <p className="text-[11px] italic font-semibold text-[#1E1B18] mt-0.5 line-clamp-2">
-                &ldquo;{wishMessage}&rdquo;
+                {cakeDetails.patternName} • {cakeDetails.price.toLocaleString("vi-VN")} VNĐ
               </p>
             </div>
           </div>
 
-          <div className="bg-[#FF2E9B] text-white py-2.5 px-3 text-[9px] font-bold">
+          <div className="bg-[#FF2E9B] text-white py-2 px-3 text-[9px] font-bold">
             WISH PASTRY • {BRAND_CONTACT.address} • {BRAND_CONTACT.website}
           </div>
         </div>

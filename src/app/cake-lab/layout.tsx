@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import React from "react";
 
 export const metadata: Metadata = {
-  title: "Đặt Bánh | WISH Pastry",
+  title: "Đặt Bánh",
   description:
-    "Đặt bánh kem thủ công theo màu bánh, kích thước, cốt bánh Signature và thêm hoa văn, lời chúc trên thiệp WISH.",
+    "Đặt bánh kem thủ công theo màu bánh, kích thước và thêm hoa văn nghệ thuật, lời chúc trên thiệp WISH.",
 };
 
 export default function CakeLabLayout({

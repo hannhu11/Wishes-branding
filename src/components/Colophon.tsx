@@ -4,10 +4,7 @@ import Link from "next/link";
 import { ArrowUp, Mail, MapPin, Clock, Globe, Check } from "lucide-react";
 import { BRAND_CONTACT } from "@/data/wishesData";
 import { PinkLaceScallop } from "@/components/PinkLaceBorder";
-import {
-  WishesInstagramIcon,
-  WishesLaceHeartIcon,
-} from "@/components/icons/WishesIcons";
+import { WishesInstagramIcon } from "@/components/icons/WishesIcons";
 
 export default function Colophon() {
   const [emailInput, setEmailInput] = useState("");
@@ -83,8 +80,7 @@ export default function Colophon() {
 
             {/* Column 2: Quick Discovery Links */}
             <div className="space-y-3">
-              <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-1.5">
-                <WishesLaceHeartIcon size={14} className="text-[#00E5FF]" />
+              <h3 className="text-sm font-black uppercase tracking-wider text-white">
                 <span>Khám Phá WISH</span>
               </h3>
               <div className="flex flex-wrap gap-2">
