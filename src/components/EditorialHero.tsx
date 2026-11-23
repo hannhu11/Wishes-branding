@@ -182,7 +182,7 @@ export default function EditorialHero() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[420px] sm:min-h-[460px]">
             {/* Left Copy Column */}
-            <div className="lg:col-span-6 space-y-5 text-center lg:text-left">
+            <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#FE82DE] shadow-xs">
                 <WishesStarIcon size={14} className="text-[#FF2E9B] shrink-0" />
                 <span className="text-[11px] font-black uppercase tracking-wider text-[#1E1B18] leading-none">
@@ -190,7 +190,7 @@ export default function EditorialHero() {
                 </span>
               </div>
 
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl text-[#FF2E9B] leading-[1.15] drop-shadow-[0_2px_0_rgba(255,255,255,0.9)]">
+              <h1 className="font-display text-4xl sm:text-5xl xl:text-[54px] text-[#FF2E9B] leading-[1.15] drop-shadow-[0_2px_0_rgba(255,255,255,0.9)]">
                 {slide.headline}
               </h1>
 
@@ -214,7 +214,7 @@ export default function EditorialHero() {
             </div>
 
             {/* Right Cutout Real Pastry Stage */}
-            <div className="lg:col-span-6 relative flex items-center justify-center min-h-[300px] sm:min-h-[360px]">
+            <div className="lg:col-span-5 relative flex items-center justify-center min-h-[300px] sm:min-h-[360px]">
               {/* Symmetric Circle Frame + Anchored Decorative Stars */}
               <div className="relative w-64 h-64 sm:w-80 sm:h-80 flex items-center justify-center">
                 {/* Soft White Editorial Halo */}
@@ -234,8 +234,8 @@ export default function EditorialHero() {
                   accentColor="#1E1B18"
                 />
                 <WishesStarIcon
-                  size={22}
-                  className="absolute bottom-3 left-2 z-20 text-[#00E5FF]"
+                  size={20}
+                  className="absolute top-1/2 -left-4 -translate-y-1/2 z-20 text-[#00E5FF]"
                 />
 
                 {/* Secondary Cutout */}

@@ -31,13 +31,13 @@ export default function AboutPage() {
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>(".story-moment-card").forEach((card) => {
         gsap.from(card, {
-          y: 28,
-          opacity: 0,
-          duration: 0.65,
+          y: 16,
+          duration: 0.55,
           ease: "power3.out",
+          clearProps: "transform",
           scrollTrigger: {
             trigger: card,
-            start: "top 85%",
+            start: "top 90%",
             once: true,
           },
         });

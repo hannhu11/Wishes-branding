@@ -77,7 +77,7 @@ export default function CartDrawer() {
       return;
     }
     const cleanPhone = phoneNumber.replace(/[\s.-]/g, "");
-    if (!/^(0|\+84)[3|5|7|8|9][0-9]{8}$/.test(cleanPhone) && cleanPhone.length < 9) {
+    if (!/^(0|\+84)[35789][0-9]{8}$/.test(cleanPhone) && cleanPhone.length < 9) {
       setErrorMessage("Số điện thoại chưa đúng định dạng (VD: 0901234567)");
       return;
     }

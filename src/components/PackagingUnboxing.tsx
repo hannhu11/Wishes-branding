@@ -145,7 +145,7 @@ export default function PackagingUnboxing() {
                 >
                   {/* Front: Exterior */}
                   <div
-                    className="col-start-1 row-start-1 rounded-2xl bg-[#FFF6FB] border-2 border-[#FE82DE]/70 p-4 flex flex-col gap-3"
+                    className="col-start-1 row-start-1 rounded-2xl bg-[#FFF6FB] border-2 border-[#FE82DE]/70 p-4 flex flex-col justify-between gap-3"
                     style={{ backfaceVisibility: "hidden" }}
                   >
                     <div>
@@ -163,7 +163,7 @@ export default function PackagingUnboxing() {
 
                   {/* Back: Interior */}
                   <div
-                    className="col-start-1 row-start-1 rounded-2xl bg-[#ECFDFF] border-2 border-[#00E5FF] p-4 flex flex-col gap-3"
+                    className="col-start-1 row-start-1 rounded-2xl bg-[#ECFDFF] border-2 border-[#00E5FF] p-4 flex flex-col justify-between gap-3"
                     style={{
                       backfaceVisibility: "hidden",
                       transform: "rotateY(180deg)",
@@ -176,11 +176,6 @@ export default function PackagingUnboxing() {
                       <p className="text-xs font-bold text-[#1E1B18] mt-1.5 leading-relaxed">
                         {activeBox.highlights[1] || activeBox.highlights[0]}
                       </p>
-                      {activeBox.highlights[2] && (
-                        <p className="text-[11px] text-[#4A3B32] mt-1.5 leading-relaxed">
-                          {activeBox.highlights[2]}
-                        </p>
-                      )}
                     </div>
                     <p className="text-[10.5px] font-semibold text-[#007A8C] border-t border-[#00E5FF]/40 pt-2">
                       Nhấn để lật lại mặt ngoài ↺
