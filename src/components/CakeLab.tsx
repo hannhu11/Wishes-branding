@@ -171,7 +171,10 @@ export default function CakeLab() {
     }
     noteParts.push(`Lời chúc: "${cleanWish}"`);
 
-    const uniqueId = `custom-${activeCake.id}-${activeSize.id}-${selectedPatterns.join("+")}-${activePatternColor.id}`;
+    const canonicalPatternIds = CAKE_PATTERNS.filter((p) =>
+      selectedPatterns.includes(p.id)
+    ).map((p) => p.id);
+    const uniqueId = `custom-${activeCake.id}-${activeSize.id}-${canonicalPatternIds.join("+")}-${activePatternColor.id}`;
 
     addItem(
       {
@@ -196,7 +199,7 @@ export default function CakeLab() {
       className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-8"
     >
       {/* Editorial Studio Header */}
-      <div className="text-center max-w-2xl mx-auto mb-10 space-y-2.5">
+      <div className="text-center max-w-3xl mx-auto mb-10 space-y-2.5">
         <div className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[34px] rounded-full bg-[#FFEAF6] border border-[#FE82DE] text-[11px] font-black uppercase tracking-wider text-[#FF2E9B]">
           <span className="shrink-0 flex items-center justify-center">
             <WishesStarIcon size={14} className="text-[#FF2E9B]" />

@@ -38,7 +38,7 @@ export default function OrderSuccessModal() {
       aria-modal="true"
       aria-label="Đặt bánh thành công"
     >
-      <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-[#FE82DE] overflow-hidden">
+      <div className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-white rounded-3xl p-5 sm:p-8 shadow-2xl border-2 border-[#FE82DE]">
         <button
           type="button"
           onClick={() => setIsOrderSuccessOpen(false)}
@@ -140,7 +140,7 @@ export default function OrderSuccessModal() {
                     </span>
                   </div>
                   {it.customNote && (
-                    <p className="text-[10px] text-[#007A8C] font-medium leading-snug pl-3">
+                    <p className="text-[10px] text-[#007A8C] font-medium leading-snug pl-3 break-words">
                       {it.customNote}
                     </p>
                   )}
