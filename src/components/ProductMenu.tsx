@@ -119,6 +119,26 @@ export default function ProductMenu({
     }
   };
 
+  const handleSelectThumbnail = (product: WishesProduct, imgSrc: string) => {
+    setModalImageSrc(imgSrc);
+    const updates: Record<string, string> = {};
+    product.optionGroups.forEach((group) => {
+      const match = group.choices.find((c) => c.imageSrc === imgSrc);
+      if (match) {
+        updates[group.label] = match.id;
+      }
+    });
+    if (Object.keys(updates).length > 0) {
+      setSelectedChoices((prev) => ({
+        ...prev,
+        [product.id]: {
+          ...(prev[product.id] || {}),
+          ...updates,
+        },
+      }));
+    }
+  };
+
   const handleAddToCart = (product: WishesProduct, qty = 1, customImage?: string) => {
     const state = getProductState(product);
     addItem(
@@ -151,7 +171,7 @@ export default function ProductMenu({
             <span>Thực Đơn Tiệm Bánh • Nướng Mới Mỗi Ngày</span>
           </div>
 
-          <h2 className="font-display text-4xl sm:text-5xl text-[#FF2E9B]">
+          <h2 className="font-display text-[32px] sm:text-5xl text-[#FF2E9B] leading-tight">
             &#123; Signature Pastry Menu &#125;
           </h2>
 
@@ -460,7 +480,7 @@ export default function ProductMenu({
                                 <button
                                   key={img.src}
                                   type="button"
-                                  onClick={() => setModalImageSrc(img.src)}
+                                  onClick={() => handleSelectThumbnail(selectedProduct, img.src)}
                                   aria-label={`Xem ảnh ${img.variantTag || img.alt}`}
                                   className={`relative w-16 h-12 rounded-xl overflow-hidden border-2 shrink-0 bg-white transition-all ${
                                     activeThumb

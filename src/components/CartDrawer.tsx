@@ -230,12 +230,18 @@ export default function CartDrawer() {
                       key={`${item.id}-${item.customNote || ""}`}
                       className="p-3.5 rounded-2xl bg-white border border-[#FE82DE]/40 shadow-sm flex items-start sm:items-center gap-3 hover:border-[#FF2E9B] transition-colors"
                     >
-                      <div className="relative w-16 h-16 rounded-xl bg-[#FFF6FB] overflow-hidden shrink-0 flex items-center justify-center p-1 border border-[#FE82DE]/30">
+                      <div
+                        className={`relative w-16 h-16 rounded-xl bg-[#FFF6FB] overflow-hidden shrink-0 flex items-center justify-center border border-[#FE82DE]/30 ${
+                          item.imageSrc.endsWith(".png") ? "p-1" : ""
+                        }`}
+                      >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={item.imageSrc}
                           alt={item.name}
-                          className="w-full h-full object-contain"
+                          className={`w-full h-full ${
+                            item.imageSrc.endsWith(".png") ? "object-contain" : "object-cover"
+                          }`}
                         />
                       </div>
 

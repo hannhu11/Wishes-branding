@@ -540,7 +540,7 @@ export const BRAND_STORY_DOC = {
       badge: "01 • Nghệ Thuật Tạo Hình",
       title: "Visual Cake Artistry",
       viTitle: "Nghệ thuật trang trí bánh kem",
-      desc: "WISH biến bánh kem thành những tác phẩm nghệ thuật ăn được với tạo hình chú mèo độc đáo, bảng màu pop-pastel rạng rỡ và dễ ghi nhớ ngay từ ánh nhìn đầu tiên.",
+      desc: "WISH biến bánh kem thành những tác phẩm nghệ thuật ăn được với tạo hình chú mèo độc đáo, sắc màu pop-pastel rạng rỡ và dễ ghi nhớ ngay từ ánh nhìn đầu tiên.",
     },
     {
       badge: "02 • Đa Tầng Hương Vị",
