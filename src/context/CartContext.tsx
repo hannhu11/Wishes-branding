@@ -46,8 +46,8 @@ interface CartContextType {
     imageSrc?: string;
     flavorNotes?: string[];
   }, quantity?: number, customNote?: string) => void;
-  removeItem: (id: string) => void;
-  updateQuantity: (id: string, delta: number) => void;
+  removeItem: (id: string, customNote?: string) => void;
+  updateQuantity: (id: string, delta: number, customNote?: string) => void;
   clearCart: () => void;
   totalCount: number;
   subtotal: number;
@@ -124,7 +124,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           nameEn: product.nameEn,
           category: product.category || "cake",
           price: product.price,
-          imageSrc: product.imageSrc || "/assets/pastries/hero-signature-cake.png",
+          imageSrc: product.imageSrc || "/assets/products/cake-cat-white.png",
           quantity,
           customNote,
           flavorNotes: product.flavorNotes,
@@ -133,15 +133,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const removeItem = (id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  const removeItem = (id: string, customNote?: string) => {
+    setItems((prev) =>
+      prev.filter((item) =>
+        customNote === undefined
+          ? item.id !== id
+          : !(item.id === id && (item.customNote || "") === (customNote || ""))
+      )
+    );
   };
 
-  const updateQuantity = (id: string, delta: number) => {
+  const updateQuantity = (id: string, delta: number, customNote?: string) => {
     setItems((prev) =>
       prev
         .map((item) => {
-          if (item.id === id) {
+          const matches =
+            customNote === undefined
+              ? item.id === id
+              : item.id === id && (item.customNote || "") === (customNote || "");
+          if (matches) {
             const newQty = item.quantity + delta;
             return newQty > 0 ? { ...item, quantity: newQty } : null;
           }

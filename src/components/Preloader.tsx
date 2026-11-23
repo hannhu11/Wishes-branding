@@ -1,9 +1,8 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import confetti from "canvas-confetti";
 import { ArrowRight } from "lucide-react";
-import { WishesHouseStarIcon, WishesCandleIcon, WishesStarIcon } from "@/components/icons/WishesIcons";
+import { WishesStarIcon } from "@/components/icons/WishesIcons";
+import { PinkLaceScallop } from "@/components/PinkLaceBorder";
 
 interface PreloaderProps {
   onComplete: () => void;
@@ -11,142 +10,111 @@ interface PreloaderProps {
 
 export default function Preloader({ onComplete }: PreloaderProps) {
   const [progress, setProgress] = useState(0);
-  const [isExtinguished, setIsExtinguished] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      if (window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (
+        window.location.hash ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
         onCompleteRef.current();
         return;
       }
     }
 
-    const onHashChange = () => {
-      if (window.location.hash) {
-        onCompleteRef.current();
-      }
-    };
-    window.addEventListener("hashchange", onHashChange);
-
-    let doneTimeout1: ReturnType<typeof setTimeout> | null = null;
-    let doneTimeout2: ReturnType<typeof setTimeout> | null = null;
+    let t1: ReturnType<typeof setTimeout> | null = null;
+    let t2: ReturnType<typeof setTimeout> | null = null;
 
     const interval = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
-          doneTimeout1 = setTimeout(() => {
+          t1 = setTimeout(() => {
             setFadeOut(true);
-            doneTimeout2 = setTimeout(() => onCompleteRef.current(), 380);
-          }, 180);
+            t2 = setTimeout(() => onCompleteRef.current(), 350);
+          }, 120);
           return 100;
         }
-        const step = prev < 65 ? 6 : prev < 90 ? 4 : 3;
-        return Math.min(100, prev + step);
+        return Math.min(100, prev + 8);
       });
-    }, 28);
+    }, 24);
 
     return () => {
       clearInterval(interval);
-      if (doneTimeout1) clearTimeout(doneTimeout1);
-      if (doneTimeout2) clearTimeout(doneTimeout2);
-      window.removeEventListener("hashchange", onHashChange);
+      if (t1) clearTimeout(t1);
+      if (t2) clearTimeout(t2);
     };
   }, []);
 
-  const triggerWishCelebration = () => {
-    if (isExtinguished) return;
-    setIsExtinguished(true);
-
-    confetti({
-      particleCount: 55,
-      spread: 58,
-      origin: { y: 0.52 },
-      colors: ["#ED3995", "#5ECAE7", "#FAF076", "#CBDB2C", "#FFFFFF"],
-    });
-
-    setTimeout(() => {
-      setFadeOut(true);
-      setTimeout(onComplete, 420);
-    }, 320);
-  };
-
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#FFF9F5] transition-all duration-700 ease-out select-none ${
+      className={`fixed inset-0 z-50 flex flex-col justify-between bg-white transition-all duration-500 ease-out select-none ${
         fadeOut ? "opacity-0 pointer-events-none -translate-y-4" : "opacity-100"
       }`}
     >
-      {/* Subtle architectural hairline frame */}
-      <div className="absolute inset-5 sm:inset-8 border border-[#544013]/10 rounded-[28px] pointer-events-none" />
+      {/* Top Pink Lace Curtain Trim */}
+      <div className="w-full">
+        <div className="h-3 wishes-pink-stripes" />
+        <PinkLaceScallop variant="white-top" fillColor="#FFE3F3" laceStrokeColor="#FF2E9B" />
+      </div>
 
-      {/* Instant Skip Button */}
+      {/* Skip Action */}
       <button
         type="button"
         onClick={() => {
           setFadeOut(true);
-          setTimeout(onComplete, 260);
+          setTimeout(() => onCompleteRef.current(), 200);
         }}
-        className="absolute top-8 right-8 sm:top-12 sm:right-12 z-20 px-4 py-2 rounded-full bg-white border border-[#544013]/15 text-[11px] font-bold text-[#544013]/80 hover:text-[#ED3995] hover:border-[#ED3995]/40 transition-colors flex items-center gap-1.5"
+        className="absolute top-8 right-6 sm:right-10 z-20 px-4 py-2 rounded-full bg-white border border-[#FE82DE] text-xs font-bold text-[#1E1B18] hover:text-[#FF2E9B] hover:border-[#FF2E9B] transition-colors inline-flex items-center gap-1.5 shadow-sm"
       >
         <span>Vào tiệm ngay</span>
         <ArrowRight className="w-3.5 h-3.5" />
       </button>
 
-      {/* Minimalist Editorial Stage */}
-      <div className="relative z-10 max-w-md w-full px-8 flex flex-col items-center text-center">
-        <div className="mb-5 text-[#ED3995] transition-transform duration-500">
-          <WishesHouseStarIcon size={56} variant="duo" accentColor="#FAF076" />
+      {/* Center Official Logo & Brand Slogan */}
+      <div className="max-w-sm w-full mx-auto px-6 flex flex-col items-center text-center">
+        <div className="flex items-center gap-3 mb-4">
+          <WishesStarIcon size={20} className="text-[#00E5FF]" />
+          <WishesStarIcon size={24} className="text-[#CEFF05]" variant="duo" accentColor="#1E1B18" />
+          <WishesStarIcon size={20} className="text-[#FF2E9B]" />
         </div>
 
-        <div className="relative w-44 sm:w-52 h-14 mb-2">
-          <Image
-            src="/brand/logo-magenta.svg?v=3"
-            alt="Wishes Boutique Pastry"
-            fill
-            priority
-            className="object-contain"
-          />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/wishes-full-logo.svg"
+          alt="Wishes Logo"
+          width={220}
+          height={76}
+          className="w-52 sm:w-60 h-auto mb-3"
+        />
 
-        <p className="text-[10px] tracking-[0.28em] uppercase font-bold text-[#544013]/65 mb-8">
-          THE LITTLE TOY HOUSE • SÀI GÒN
+        <p className="font-display text-2xl sm:text-3xl text-[#1E1B18] mb-6">
+          Make a Wish. Take a Bite.
         </p>
 
-        {/* Interactive Wish Candle Trigger */}
-        <button
-          type="button"
-          onClick={triggerWishCelebration}
-          className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white border border-[#ED3995]/25 hover:border-[#ED3995] transition-all shadow-sm mb-8"
-        >
-          <WishesCandleIcon size={18} className="text-[#ED3995]" accentColor="#FAF076" />
-          <span className="text-xs font-bold text-[#544013] group-hover:text-[#ED3995] transition-colors">
-            Chạm thắp điều ước mở cửa tiệm
-          </span>
-          <WishesStarIcon size={13} className="text-[#ED3995]" />
-        </button>
-
-        {/* Kinetic Counter & Hairline Progress */}
-        <div className="w-full max-w-xs space-y-2.5">
-          <div className="flex items-baseline justify-between font-display">
-            <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#544013]/55">
-              Make a wish, take a bite
+        <div className="w-full space-y-2">
+          <div className="flex items-center justify-between text-xs font-bold text-[#4A3B32]">
+            <span className="uppercase tracking-widest text-[10px]">
+              Opening Bakery Window
             </span>
-            <span className="text-2xl font-black text-[#ED3995] tabular-nums">
-              {String(progress).padStart(2, "0")}
-              <span className="text-xs text-[#544013]/45 font-bold ml-0.5">%</span>
-            </span>
+            <span className="text-[#FF2E9B] tabular-nums">{progress}%</span>
           </div>
-          <div className="w-full h-[2px] bg-[#544013]/10 overflow-hidden rounded-full">
+          <div className="w-full h-2 rounded-full bg-[#FFEAF6] overflow-hidden border border-[#FE82DE]/40">
             <div
-              className="h-full bg-[#ED3995] transition-all duration-150 ease-out"
+              className="h-full bg-[#FF2E9B] transition-all duration-100 rounded-full"
               style={{ width: `${progress}%` }}
             />
           </div>
         </div>
+      </div>
+
+      {/* Bottom Pink Lace Curtain Trim */}
+      <div className="w-full">
+        <PinkLaceScallop variant="pink-bottom" fillColor="#FFE3F3" laceStrokeColor="#FF2E9B" />
+        <div className="h-3 wishes-pink-stripes" />
       </div>
     </div>
   );

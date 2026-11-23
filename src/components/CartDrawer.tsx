@@ -1,6 +1,6 @@
 "use client";
-import React, { useState } from "react";
-import Image from "next/image";
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   X,
   ShoppingBag,
@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useCart, CustomerOrderData } from "@/context/CartContext";
+import { BRAND_CONTACT } from "@/data/wishesData";
 import { WishesStarIcon, WishesCakeIcon } from "@/components/icons/WishesIcons";
 
 export default function CartDrawer() {
@@ -33,37 +34,40 @@ export default function CartDrawer() {
     setIsOrderSuccessOpen,
   } = useCart();
 
-  // Form State
   const [customerName, setCustomerName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [deliveryDate, setDeliveryDate] = useState(() => {
-    // Default to tomorrow or today
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     return tomorrow.toISOString().slice(0, 10);
   });
   const [deliveryTimeSlot, setDeliveryTimeSlot] = useState("Chiều (13:00 - 17:00)");
   const [cakeMessage, setCakeMessage] = useState("");
-  const [candlesRequirement, setCandlesRequirement] = useState("Nến sinh nhật vàng ánh sao (Miễn phí)");
+  const [candlesRequirement, setCandlesRequirement] = useState("Nến sinh nhật sao pastel (Miễn phí)");
   const [specialNotes, setSpecialNotes] = useState("");
   const [includeCard, setIncludeCard] = useState(true);
-
-  // Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeCart();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, closeCart]);
+
   if (!isOpen) return null;
 
-  // Shipping calculation
-  const shippingFee = subtotal >= 200000 || subtotal === 0 ? 0 : 30000;
+  const shippingFee = subtotal >= 200000 || subtotal === 0 ? 0 : 25000;
   const finalTotal = subtotal + shippingFee;
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
-    // Validation
     if (!customerName.trim()) {
       setErrorMessage("Vui lòng nhập họ và tên của bạn");
       return;
@@ -93,11 +97,12 @@ export default function CartDrawer() {
         orderId: generatedOrderId,
         customerName: customerName.trim(),
         phoneNumber: phoneNumber.trim(),
-        deliveryAddress: deliveryAddress.trim() || "Nhận trực tiếp tại tiệm 28 Thảo Điền, P. An Khánh, TP. Thủ Đức",
+        deliveryAddress:
+          deliveryAddress.trim() || `Nhận trực tiếp tại ${BRAND_CONTACT.address}`,
         deliveryDate,
         deliveryTimeSlot,
         cakeMessage: cakeMessage.trim(),
-        candlesRequirement: `${candlesRequirement}${includeCard ? " + Thiệp chúc viết tay" : ""}`,
+        candlesRequirement: `${candlesRequirement}${includeCard ? " + Thiệp chúc WISHES" : ""}`,
         specialNotes: specialNotes.trim(),
         items: [...items],
         subtotal,
@@ -107,74 +112,77 @@ export default function CartDrawer() {
         status: "pending_confirmation",
       };
 
-      // Try sending to /api/orders (if server is configured)
-      try {
-        await fetch("/api/orders", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(orderData),
-        });
-      } catch (apiErr) {
-        // Non-blocking fallback
+      if (process.env.NEXT_PUBLIC_ENABLE_ORDER_API === "true") {
+        try {
+          await fetch("/api/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(orderData),
+          });
+        } catch {
+          // Non-blocking fallback
+        }
       }
 
-      // Save order in localStorage for store review & customer history
       try {
         const stored = localStorage.getItem("wishes_store_orders");
         const list = stored ? JSON.parse(stored) : [];
         list.unshift(orderData);
         localStorage.setItem("wishes_store_orders", JSON.stringify(list));
-      } catch (e) {
-        // ignore
+      } catch {
+        // ignore storage errors
       }
 
-      // Set state and launch Success Modal
       setLastCompletedOrder(orderData);
       clearCart();
       closeCart();
       setIsOrderSuccessOpen(true);
-    } catch (err) {
-      console.error(err);
-      setErrorMessage("Có lỗi khi tạo đơn hàng. Vui lòng thử lại hoặc gọi Hotline 1900 6868");
+    } catch {
+      setErrorMessage(`Có lỗi khi tạo đơn hàng. Vui lòng liên hệ ${BRAND_CONTACT.email}`);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
-      {/* Dark Blur Backdrop */}
+    <div
+      className="fixed inset-0 z-50 overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Giỏ Bánh WISHES"
+    >
       <div
         onClick={closeCart}
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity animate-fade-in"
+        className="absolute inset-0 bg-[#1E1B18]/45 backdrop-blur-xs transition-opacity"
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-        <div className="w-screen max-w-xl bg-wishes-cream flex flex-col shadow-2xl border-l border-wishes-magenta/20 overflow-hidden animate-slideLeft">
+        <div className="w-screen max-w-xl bg-white flex flex-col shadow-2xl border-l-2 border-[#FE82DE] overflow-hidden">
           {/* Header */}
-          <div className="p-5 sm:p-6 bg-white border-b border-wishes-brown/10 flex items-center justify-between">
+          <div className="p-5 sm:p-6 bg-white border-b border-[#FE82DE]/40 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-full bg-wishes-magenta/10 text-wishes-magenta">
+              <div className="p-2.5 rounded-full bg-[#FFEAF6] text-[#FF2E9B]">
                 <ShoppingBag className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg sm:text-xl font-black text-wishes-brown font-display flex items-center gap-2">
-                  <span>Giỏ Bánh Wishes</span>
+                <h2 className="text-lg sm:text-xl font-black text-[#1E1B18] flex items-center gap-2">
+                  <span>Giỏ Bánh WISHES</span>
                   {totalCount > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-wishes-magenta text-white text-[11px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FF2E9B] text-white text-[11px] font-bold">
                       {totalCount} món
                     </span>
                   )}
                 </h2>
-                <p className="text-[11px] text-wishes-brown/60 font-sans">
-                  Đặt bánh trực tiếp • Tiệm gọi xác nhận trong 15 phút
+                <p className="text-[11px] text-[#4A3B32]">
+                  Không cần đăng nhập • Tiệm gọi xác nhận trong 15 phút
                 </p>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={closeCart}
-              className="p-2 rounded-full hover:bg-wishes-brown/5 text-wishes-brown/60 hover:text-wishes-brown transition-colors"
+              className="p-2 rounded-full hover:bg-[#FFEAF6] text-[#1E1B18] hover:text-[#FF2E9B] transition-colors"
               aria-label="Đóng giỏ hàng"
             >
               <X className="w-5 h-5" />
@@ -183,38 +191,34 @@ export default function CartDrawer() {
 
           {/* Drawer Body */}
           <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
-            {/* If Cart Empty */}
             {items.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center py-12">
-                <div className="w-24 h-24 rounded-full bg-wishes-magenta/10 flex items-center justify-center mb-4 text-wishes-magenta">
+                <div className="w-24 h-24 rounded-full bg-[#FFEAF6] flex items-center justify-center mb-4 text-[#FF2E9B]">
                   <WishesCakeIcon size={44} />
                 </div>
-                <h3 className="text-lg font-black text-wishes-brown font-display">
+                <h3 className="text-lg font-black text-[#1E1B18]">
                   Giỏ Bánh Đang Trống
                 </h3>
-                <p className="mt-1.5 text-xs text-wishes-brown/60 max-w-xs leading-relaxed font-sans">
-                  Hãy ghé qua thực đơn bánh thủ công Haute Pâtisserie để chọn cho mình một món quà ngọt ngào nhé!
+                <p className="mt-1.5 text-xs text-[#4A3B32] max-w-xs leading-relaxed">
+                  Hãy chọn cho mình một chiếc Croissant, Cinnamon Roll, Cookie Gấu, Egg Tart hoặc Bánh Kem Mèo nhé!
                 </p>
-                <button
-                  onClick={() => {
-                    closeCart();
-                    const el = document.getElementById("menu");
-                    if (el) el.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="mt-6 px-6 py-2.5 rounded-full candy-btn text-xs font-black shadow-magenta hover:scale-105 active:scale-95 transition-transform"
+                <Link
+                  href="/menu"
+                  onClick={closeCart}
+                  className="mt-6 px-6 py-2.5 rounded-full wishes-btn-pink text-xs shadow-pink"
                 >
                   Khám Phá Thực Đơn
-                </button>
+                </Link>
               </div>
             ) : (
               <>
-                {/* 1. Item List */}
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-wishes-brown/10 text-xs font-bold text-wishes-brown/70 uppercase tracking-wider">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#1E1B18]/10 text-xs font-bold text-[#4A3B32] uppercase tracking-wider">
                     <span>Món Đã Chọn ({totalCount})</span>
                     <button
+                      type="button"
                       onClick={clearCart}
-                      className="text-[11px] text-red-500 hover:underline flex items-center gap-1 font-semibold"
+                      className="text-[11px] text-[#FF2E9B] hover:underline flex items-center gap-1 font-bold"
                     >
                       <Trash2 className="w-3 h-3" />
                       Xóa tất cả
@@ -223,54 +227,55 @@ export default function CartDrawer() {
 
                   {items.map((item) => (
                     <div
-                      key={item.id}
-                      className="p-3.5 rounded-2xl bg-white border border-wishes-magenta/15 shadow-sm flex items-start sm:items-center gap-3 group hover:border-wishes-magenta/30 transition-colors"
+                      key={`${item.id}-${item.customNote || ""}`}
+                      className="p-3.5 rounded-2xl bg-white border border-[#FE82DE]/40 shadow-sm flex items-start sm:items-center gap-3 hover:border-[#FF2E9B] transition-colors"
                     >
-                      <div className="relative w-16 h-16 rounded-xl bg-wishes-cream overflow-hidden shrink-0 flex items-center justify-center p-1 border border-wishes-brown/5">
-                        <Image
+                      <div className="relative w-16 h-16 rounded-xl bg-[#FFF6FB] overflow-hidden shrink-0 flex items-center justify-center p-1 border border-[#FE82DE]/30">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
                           src={item.imageSrc}
                           alt={item.name}
-                          fill
-                          className="object-contain p-1"
+                          className="w-full h-full object-contain"
                         />
                       </div>
 
                       <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <h4 className="text-xs sm:text-sm font-black text-wishes-brown line-clamp-2 leading-snug font-display">
+                          <h4 className="text-xs sm:text-sm font-black text-[#1E1B18] line-clamp-2 leading-snug">
                             {item.name}
                           </h4>
                           {item.nameEn && (
-                            <p className="text-[10px] text-wishes-brown/50 truncate uppercase tracking-wider mt-0.5">
+                            <p className="text-[10px] text-[#4A3B32] truncate uppercase tracking-wider mt-0.5">
                               {item.nameEn}
                             </p>
                           )}
                           {item.customNote && (
-                            <p className="text-[10.5px] text-wishes-brown/75 line-clamp-2 mt-0.5 leading-snug">
+                            <p className="text-[10.5px] text-[#007A8C] font-semibold line-clamp-2 mt-0.5 leading-snug">
                               {item.customNote}
                             </p>
                           )}
-                          <p className="mt-1 text-xs font-bold text-wishes-magenta">
+                          <p className="mt-1 text-xs font-black text-[#FF2E9B]">
                             {item.price.toLocaleString("vi-VN")} ₫
                           </p>
                         </div>
 
-                        {/* Quantity Controls */}
                         <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                          <div className="flex items-center border border-wishes-brown/15 rounded-full bg-wishes-cream/80 p-0.5">
+                          <div className="flex items-center border border-[#1E1B18]/15 rounded-full bg-[#FFF6FB] p-0.5">
                             <button
-                              onClick={() => updateQuantity(item.id, -1)}
-                              className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-white text-wishes-brown transition-colors"
+                              type="button"
+                              onClick={() => updateQuantity(item.id, -1, item.customNote)}
+                              className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-white text-[#1E1B18] transition-colors"
                               aria-label="Giảm"
                             >
                               <Minus className="w-3 h-3" />
                             </button>
-                            <span className="w-7 text-center text-xs font-black text-wishes-brown">
+                            <span className="w-7 text-center text-xs font-black text-[#1E1B18]">
                               {item.quantity}
                             </span>
                             <button
-                              onClick={() => updateQuantity(item.id, 1)}
-                              className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-white text-wishes-brown transition-colors"
+                              type="button"
+                              onClick={() => updateQuantity(item.id, 1, item.customNote)}
+                              className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-white text-[#1E1B18] transition-colors"
                               aria-label="Tăng"
                             >
                               <Plus className="w-3 h-3" />
@@ -278,8 +283,9 @@ export default function CartDrawer() {
                           </div>
 
                           <button
-                            onClick={() => removeItem(item.id)}
-                            className="p-1.5 rounded-full text-wishes-brown/30 hover:text-red-500 hover:bg-red-50 transition-colors"
+                            type="button"
+                            onClick={() => removeItem(item.id, item.customNote)}
+                            className="p-1.5 rounded-full text-[#4A3B32] hover:text-[#FF2E9B] hover:bg-[#FFEAF6] transition-colors"
                             aria-label="Xóa món"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -290,38 +296,40 @@ export default function CartDrawer() {
                   ))}
                 </div>
 
-                {/* 2. Complimentary Gifts & Candles Options */}
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-pink-50 to-white border border-wishes-magenta/20 shadow-sm space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-black text-wishes-magenta uppercase tracking-wider">
-                    <Gift className="w-4 h-4 text-wishes-magenta" />
-                    <span>Quà Tặng Kèm Miễn Phí Từ Wishes</span>
+                {/* Complimentary Gift Options */}
+                <div className="p-4 rounded-2xl bg-[#ECFDFF] border border-[#00E5FF]/60 space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-black text-[#007A8C] uppercase tracking-wider">
+                    <Gift className="w-4 h-4 text-[#FF2E9B]" />
+                    <span>Quà Tặng Kèm Từ WISHES</span>
                   </div>
 
-                  <div className="space-y-2 text-xs text-wishes-brown/80">
+                  <div className="space-y-2 text-xs text-[#1E1B18]">
                     <label className="flex items-center gap-2 cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={includeCard}
                         onChange={(e) => setIncludeCard(e.target.checked)}
-                        className="w-4 h-4 rounded text-wishes-magenta focus:ring-wishes-magenta accent-wishes-magenta"
+                        className="w-4 h-4 rounded accent-[#FF2E9B]"
                       />
-                      <span>Tặng kèm <strong>Thiệp chúc viết tay cao cấp</strong> (Wishes Letterpress Card)</span>
+                      <span>
+                        Tặng kèm <strong>Thiệp chúc WISHES</strong> &amp; thìa ngôi sao
+                      </span>
                     </label>
 
                     <div className="pt-1">
-                      <span className="text-[11px] font-bold block text-wishes-brown/70 mb-1">
+                      <span className="text-[11px] font-bold block text-[#4A3B32] mb-1">
                         Chọn loại nến đi kèm:
                       </span>
                       <select
                         value={candlesRequirement}
                         onChange={(e) => setCandlesRequirement(e.target.value)}
-                        className="w-full text-xs font-bold px-3 py-2 rounded-xl bg-white border border-wishes-brown/15 text-wishes-brown focus:border-wishes-magenta focus:outline-none"
+                        className="w-full text-xs font-bold px-3 py-2 rounded-xl bg-white border border-[#1E1B18]/15 text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
                       >
-                        <option value="Nến sinh nhật vàng ánh sao (Miễn phí)">
-                          Nến sinh nhật vàng ánh sao (Set 10 cây xoắn pastel) - Miễn phí
+                        <option value="Nến sinh nhật sao pastel (Miễn phí)">
+                          Nến sinh nhật sao pastel - Miễn phí
                         </option>
-                        <option value="Nến số sinh nhật (Tiệm sẽ gọi hỏi số tuổi)">
-                          Nến số sinh nhật (Tiệm gọi hỏi số tuổi cụ thể) - Miễn phí
+                        <option value="Nến số sinh nhật (Tiệm gọi hỏi số)">
+                          Nến số sinh nhật - Miễn phí
                         </option>
                         <option value="Không cần nến sinh nhật">
                           Không cần nến sinh nhật
@@ -331,99 +339,96 @@ export default function CartDrawer() {
                   </div>
                 </div>
 
-                {/* 3. Customer Information Form (Quick Order - No Login) */}
+                {/* Guest Order Form */}
                 <form id="wishes-order-form" onSubmit={handleSubmitOrder} className="space-y-4 pt-2">
-                  <div className="pb-2 border-b border-wishes-brown/10">
-                    <h3 className="text-sm font-black text-wishes-brown font-display flex items-center gap-2 uppercase tracking-wide">
-                      <User className="w-4 h-4 text-wishes-magenta" />
+                  <div className="pb-2 border-b border-[#1E1B18]/10">
+                    <h3 className="text-sm font-black text-[#1E1B18] flex items-center gap-2 uppercase tracking-wide">
+                      <User className="w-4 h-4 text-[#FF2E9B]" />
                       <span>Thông Tin Đặt Bánh &amp; Nhận Hàng</span>
                     </h3>
-                    <p className="text-[11px] text-wishes-brown/60">
-                      Không cần đăng nhập • Tiệm sẽ gọi điện xác nhận trong 15 phút
+                    <p className="text-[11px] text-[#4A3B32]">
+                      Không cần đăng nhập • Xác nhận trực tiếp qua điện thoại
                     </p>
                   </div>
 
-                  {/* Customer Name & Phone */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-black uppercase text-wishes-brown mb-1">
-                        Họ và tên bạn <span className="text-red-500">*</span>
+                      <label className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1">
+                        Họ và tên bạn <span className="text-[#FF2E9B]">*</span>
                       </label>
                       <div className="relative">
-                        <User className="absolute left-3 top-2.5 w-4 h-4 text-wishes-brown/40" />
+                        <User className="absolute left-3 top-2.5 w-4 h-4 text-[#6E5D53]" />
                         <input
                           type="text"
                           required
                           value={customerName}
                           onChange={(e) => setCustomerName(e.target.value)}
                           placeholder="Ví dụ: Nguyễn Thảo Vy"
-                          className="w-full text-xs font-bold pl-9 pr-3 py-2.5 rounded-xl bg-white border border-wishes-brown/15 text-wishes-brown placeholder:text-wishes-brown/30 focus:border-wishes-magenta focus:ring-1 focus:ring-wishes-magenta focus:outline-none"
+                          className="w-full text-xs font-bold pl-9 pr-3 py-2.5 rounded-xl bg-white border border-[#1E1B18]/15 text-[#1E1B18] placeholder:text-[#6E5D53]/60 focus:border-[#FF2E9B] focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-black uppercase text-wishes-brown mb-1">
-                        Số điện thoại <span className="text-red-500">*</span>
+                      <label className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1">
+                        Số điện thoại <span className="text-[#FF2E9B]">*</span>
                       </label>
                       <div className="relative">
-                        <Phone className="absolute left-3 top-2.5 w-4 h-4 text-wishes-brown/40" />
+                        <Phone className="absolute left-3 top-2.5 w-4 h-4 text-[#6E5D53]" />
                         <input
                           type="tel"
                           required
                           value={phoneNumber}
                           onChange={(e) => setPhoneNumber(e.target.value)}
                           placeholder="0901 234 567"
-                          className="w-full text-xs font-bold pl-9 pr-3 py-2.5 rounded-xl bg-white border border-wishes-brown/15 text-wishes-brown placeholder:text-wishes-brown/30 focus:border-wishes-magenta focus:ring-1 focus:ring-wishes-magenta focus:outline-none"
+                          className="w-full text-xs font-bold pl-9 pr-3 py-2.5 rounded-xl bg-white border border-[#1E1B18]/15 text-[#1E1B18] placeholder:text-[#6E5D53]/60 focus:border-[#FF2E9B] focus:outline-none"
                         />
                       </div>
                     </div>
                   </div>
 
-                  {/* Delivery Address */}
                   <div>
-                    <label className="block text-[11px] font-black uppercase text-wishes-brown mb-1">
+                    <label className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1">
                       Địa chỉ nhận bánh (hoặc ghi &quot;Nhận tại tiệm&quot;)
                     </label>
                     <div className="relative">
-                      <MapPin className="absolute left-3 top-2.5 w-4 h-4 text-wishes-brown/40" />
+                      <MapPin className="absolute left-3 top-2.5 w-4 h-4 text-[#6E5D53]" />
                       <input
                         type="text"
                         value={deliveryAddress}
                         onChange={(e) => setDeliveryAddress(e.target.value)}
-                        placeholder="Số nhà, tên đường, Phường, Quận, TP.HCM..."
-                        className="w-full text-xs font-bold pl-9 pr-3 py-2.5 rounded-xl bg-white border border-wishes-brown/15 text-wishes-brown placeholder:text-wishes-brown/30 focus:border-wishes-magenta focus:ring-1 focus:ring-wishes-magenta focus:outline-none"
+                        placeholder="Số nhà, đường, Phường, Quận, TP.HCM..."
+                        className="w-full text-xs font-bold pl-9 pr-3 py-2.5 rounded-xl bg-white border border-[#1E1B18]/15 text-[#1E1B18] placeholder:text-[#6E5D53]/60 focus:border-[#FF2E9B] focus:outline-none"
                       />
                     </div>
                   </div>
 
-                  {/* Delivery Date & Time Slot */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-black uppercase text-wishes-brown mb-1">
+                      <label className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1">
                         Ngày nhận bánh
                       </label>
                       <div className="relative">
-                        <Calendar className="absolute left-3 top-2.5 w-4 h-4 text-wishes-brown/40 pointer-events-none" />
+                        <Calendar className="absolute left-3 top-2.5 w-4 h-4 text-[#6E5D53] pointer-events-none" />
                         <input
                           type="date"
                           value={deliveryDate}
                           onChange={(e) => setDeliveryDate(e.target.value)}
-                          className="w-full text-xs font-bold pl-9 pr-3 py-2.5 rounded-xl bg-white border border-wishes-brown/15 text-wishes-brown focus:border-wishes-magenta focus:outline-none"
+                          className="w-full text-xs font-bold pl-9 pr-3 py-2.5 rounded-xl bg-white border border-[#1E1B18]/15 text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-black uppercase text-wishes-brown mb-1">
+                      <label className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1">
                         Khung giờ giao
                       </label>
                       <div className="relative">
-                        <Clock className="absolute left-3 top-2.5 w-4 h-4 text-wishes-brown/40 pointer-events-none" />
+                        <Clock className="absolute left-3 top-2.5 w-4 h-4 text-[#6E5D53] pointer-events-none" />
                         <select
                           value={deliveryTimeSlot}
                           onChange={(e) => setDeliveryTimeSlot(e.target.value)}
-                          className="w-full text-xs font-bold pl-9 pr-3 py-2.5 rounded-xl bg-white border border-wishes-brown/15 text-wishes-brown focus:border-wishes-magenta focus:outline-none"
+                          className="w-full text-xs font-bold pl-9 pr-3 py-2.5 rounded-xl bg-white border border-[#1E1B18]/15 text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
                         >
                           <option value="Sáng (08:30 - 12:00)">Sáng: 08:30 - 12:00</option>
                           <option value="Chiều (13:00 - 17:00)">Chiều: 13:00 - 17:00</option>
@@ -433,53 +438,46 @@ export default function CartDrawer() {
                     </div>
                   </div>
 
-                  {/* Cake Custom Message */}
                   <div>
-                    <label className="block text-[11px] font-black uppercase text-wishes-brown mb-1">
-                      Viết chữ lên bánh (Lời nhắn / Tên chủ tiệc)
+                    <label className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1">
+                      Lời chúc viết trên bánh / thiệp
                     </label>
                     <input
                       type="text"
                       maxLength={40}
                       value={cakeMessage}
                       onChange={(e) => setCakeMessage(e.target.value)}
-                      placeholder="VD: Happy 20th Birthday Minh Thu! (Tối đa 40 ký tự)"
-                      className="w-full text-xs font-bold px-3 py-2.5 rounded-xl bg-white border border-wishes-brown/15 text-wishes-brown placeholder:text-wishes-brown/30 focus:border-wishes-magenta focus:ring-1 focus:ring-wishes-magenta focus:outline-none"
+                      placeholder="VD: Make a wish! (Tối đa 40 ký tự)"
+                      className="w-full text-xs font-bold px-3 py-2.5 rounded-xl bg-white border border-[#1E1B18]/15 text-[#1E1B18] placeholder:text-[#6E5D53]/60 focus:border-[#FF2E9B] focus:outline-none"
                     />
                   </div>
 
-                  {/* Special Notes */}
                   <div>
-                    <label className="block text-[11px] font-black uppercase text-wishes-brown mb-1">
+                    <label className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1">
                       Ghi chú thêm cho tiệm bánh
                     </label>
                     <textarea
                       rows={2}
                       value={specialNotes}
                       onChange={(e) => setSpecialNotes(e.target.value)}
-                      placeholder="Dặn dò thêm: ít ngọt, thắt nơ hồng pastel, giao trước 5 giờ..."
-                      className="w-full text-xs font-medium px-3 py-2 rounded-xl bg-white border border-wishes-brown/15 text-wishes-brown placeholder:text-wishes-brown/30 focus:border-wishes-magenta focus:ring-1 focus:ring-wishes-magenta focus:outline-none"
+                      placeholder="Dặn dò thêm về hương vị, giao hàng..."
+                      className="w-full text-xs font-medium px-3 py-2 rounded-xl bg-white border border-[#1E1B18]/15 text-[#1E1B18] placeholder:text-[#6E5D53]/60 focus:border-[#FF2E9B] focus:outline-none"
                     />
                   </div>
 
-                  {/* Error Notification */}
                   {errorMessage && (
-                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold">
+                    <div className="p-3 rounded-xl bg-[#FFEAF6] border border-[#FF2E9B] text-[#C81473] text-xs font-bold">
                       {errorMessage}
                     </div>
                   )}
 
-                  {/* Store Commitment Policy */}
-                  <div className="p-3 rounded-xl bg-white/70 border border-wishes-brown/10 text-[11px] space-y-1 text-wishes-brown/75">
-                    <p className="flex items-center gap-1.5 font-bold text-wishes-brown">
-                      <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                      Quy trình xác nhận đơn hàng Wishes:
+                  <div className="p-3 rounded-xl bg-[#FFF6FB] border border-[#FE82DE]/40 text-[11px] space-y-1 text-[#4A3B32]">
+                    <p className="flex items-center gap-1.5 font-bold text-[#1E1B18]">
+                      <ShieldCheck className="w-4 h-4 text-[#007A8C] shrink-0" />
+                      Quy trình xác nhận đơn hàng WISHES:
                     </p>
-                    <p className="pl-5 text-[10px] leading-relaxed">
-                      1. Bạn nhấn nút Đặt Bánh phía dưới → Đơn chuyển thẳng về bộ phận điều phối.
-                    </p>
-                    <p className="pl-5 text-[10px] leading-relaxed">
-                      2. Cửa hàng sẽ <strong>gọi điện thoại trực tiếp trong 15 phút</strong> để chốt thời gian và phương thức thanh toán (COD hoặc chuyển khoản QR).
+                    <p className="pl-5 text-[10.5px] leading-relaxed">
+                      Cửa hàng tại {BRAND_CONTACT.address} sẽ gọi xác nhận trong 15 phút và chốt phương thức thanh toán (COD / Chuyển khoản).
                     </p>
                   </div>
                 </form>
@@ -487,25 +485,24 @@ export default function CartDrawer() {
             )}
           </div>
 
-          {/* Drawer Footer with Calculation & CTA */}
           {items.length > 0 && (
-            <div className="p-5 sm:p-6 bg-white border-t border-wishes-brown/10 shadow-lg space-y-3">
-              <div className="space-y-1.5 text-xs text-wishes-brown/70">
+            <div className="p-5 sm:p-6 bg-white border-t border-[#FE82DE]/40 shadow-lg space-y-3">
+              <div className="space-y-1.5 text-xs text-[#4A3B32]">
                 <div className="flex justify-between">
                   <span>Tạm tính ({totalCount} món):</span>
-                  <span className="font-bold text-wishes-brown">
+                  <span className="font-bold text-[#1E1B18]">
                     {subtotal.toLocaleString("vi-VN")} ₫
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span>Phí vận chuyển bảo quản lạnh:</span>
-                  <span className="font-bold text-emerald-600">
-                    {shippingFee === 0 ? "MIỄN PHÍ (Freeship)" : `${shippingFee.toLocaleString("vi-VN")} ₫`}
+                  <span>Phí giao hàng nội thành:</span>
+                  <span className="font-bold text-[#007A8C]">
+                    {shippingFee === 0 ? "MIỄN PHÍ (Từ 200k)" : `${shippingFee.toLocaleString("vi-VN")} ₫`}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm sm:text-base font-black text-wishes-brown pt-2 border-t border-wishes-brown/10">
-                  <span className="font-display">Tổng đơn bánh:</span>
-                  <span className="text-wishes-magenta font-display">
+                <div className="flex justify-between text-sm sm:text-base font-black text-[#1E1B18] pt-2 border-t border-[#1E1B18]/10">
+                  <span>Tổng đơn bánh:</span>
+                  <span className="text-[#FF2E9B]">
                     {finalTotal.toLocaleString("vi-VN")} ₫
                   </span>
                 </div>
@@ -515,24 +512,21 @@ export default function CartDrawer() {
                 type="submit"
                 form="wishes-order-form"
                 disabled={isSubmitting}
-                className="w-full py-3.5 rounded-full candy-btn text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-magenta hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-60"
+                className="w-full py-3.5 rounded-full wishes-btn-pink text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-pink disabled:opacity-60"
               >
                 {isSubmitting ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Đang gửi đơn về cửa hàng...</span>
-                  </>
+                  <span>Đang gửi đơn về cửa hàng...</span>
                 ) : (
                   <>
-                    <WishesStarIcon size={16} className="text-[#FAF076]" />
+                    <WishesStarIcon size={16} className="text-[#FFF96D]" />
                     <span>GỬI ĐƠN ĐẶT BÁNH NGAY</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>
 
-              <p className="text-center text-[10px] text-wishes-brown/50">
-                Hotline hỗ trợ gấp: <strong>1900 6868</strong> • 28 Thảo Điền, TP. Thủ Đức
+              <p className="text-center text-[10.5px] text-[#4A3B32]">
+                {BRAND_CONTACT.email} • {BRAND_CONTACT.address}
               </p>
             </div>
           )}

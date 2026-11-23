@@ -2,48 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ═══════════════════════════════════════════════════════
-   WISHES BOUTIQUE PASTRY — DESIGN SYSTEM CSS
-   Brand Colors: #ED3995 (Magenta) · #5ECAE7 (Sky) · #FAF076 (Yellow)
-   Personality: Playful · Warm · Whimsical · Maximalist
-   ═══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════
+   WISHES PASTRY BRAND — 70% BRAND GUIDELINE & FIGMA 2D EDITORIAL CSS
+   Canvas: #FFFFFF | Pink: #FF2E9B & #FE82DE | Blue: #00E5FF
+   Accents: #CEFF05 (Lime) & #FFF96D (Star Yellow) | Ink: #1E1B18
+   ═══════════════════════════════════════════════════════════════════ */
 
 :root {
-  /* Primary Brand */
-  --magenta: #ED3995;
-  --magenta-bright: #FF2E9B;
-  --magenta-light: #FE82DE;
-  --magenta-soft: #E188B7;
-  --magenta-pale: #EFB7E4;
-
-  /* Accent Colors */
-  --sky: #5ECAE7;
-  --sky-light: #A8E8F7;
-  --yellow: #FAF076;
-  --lime: #CBDB2C;
-  --mint: #75C7A1;
-  --orange: #FFA530;
-  --gold: #F4D401;
-
-  /* Base */
-  --cream: #FFF9F5;
-  --cream-warm: #FFF3E8;
-  --brown: #544013;
-  --brown-dark: #3A2A09;
-
-  /* Legacy compat */
-  --color-pink: #ED3995;
-  --color-blue: #5ECAE7;
-  --color-mint: #75C7A1;
-  --color-cream: #FFF9F5;
-  --color-chocolate: #544013;
-  --color-cherry: #ED3995;
+  --wishes-canvas: #FFFFFF;
+  --wishes-pink: #FF2E9B;
+  --wishes-pink-soft: #FE82DE;
+  --wishes-pink-lace: #FFD3EE;
+  --wishes-pink-stripe: #FFEAF6;
+  --wishes-cyan: #00E5FF;
+  --wishes-cyan-deep: #007A8C;
+  --wishes-lime: #CEFF05;
+  --wishes-yellow: #FFF96D;
+  --wishes-ink: #1E1B18;
+  --wishes-ink-soft: #4A3B32;
 }
 
-/* ─── BASE RESET ──────────────────────────────────────── */
-html, body {
-  background-color: var(--cream);
-  color: var(--brown);
+html,
+body {
+  background-color: var(--wishes-canvas);
+  color: var(--wishes-ink);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   overflow-x: clip;
   margin: 0;
@@ -52,288 +34,144 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ─── CUSTOM SCROLLBAR ───────────────────────────────── */
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: var(--cream); }
+/* Custom Editorial Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #ffffff;
+}
 ::-webkit-scrollbar-thumb {
-  background: var(--magenta-light);
+  background: var(--wishes-pink-soft);
   border-radius: 9999px;
-  border: 2px solid var(--cream);
+  border: 2px solid #ffffff;
 }
-::-webkit-scrollbar-thumb:hover { background: var(--magenta); }
+::-webkit-scrollbar-thumb:hover {
+  background: var(--wishes-pink);
+}
 
-/* ─── TEXT SELECTION ─────────────────────────────────── */
 ::selection {
-  background-color: var(--magenta-pale);
-  color: var(--brown);
+  background-color: var(--wishes-pink-lace);
+  color: var(--wishes-ink);
 }
 
-/* ═══════════════════════════════════════════════════════
-   TYPOGRAPHY UTILITIES
-   ═══════════════════════════════════════════════════════ */
-.font-serif-swash {
-  font-family: var(--font-serif), Georgia, serif;
-  font-style: italic;
-}
-.font-display-bubbly {
-  font-family: var(--font-display), 'Montserrat', sans-serif;
-  font-weight: 700;
-}
-
-/* ═══════════════════════════════════════════════════════
-   BROWN TYPOGRAPHY (User specification: Montserrat Bold)
-   Ensures 100% flawless Vietnamese diacritics / zero telex bugs
-   ═══════════════════════════════════════════════════════ */
-.text-wishes-brown,
-[class*="text-wishes-brown"] {
-  font-family: var(--font-display), 'Montserrat', sans-serif;
-  letter-spacing: -0.01em;
+/* ─── FIGMA TEMPLATE VERTICAL STRIPES (PINK & CYAN) ─── */
+.wishes-pink-stripes {
+  background-color: #ffe3f3;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.45) 0px,
+      rgba(255, 255, 255, 0.45) 28px,
+      rgba(254, 130, 222, 0.24) 28px,
+      rgba(254, 130, 222, 0.24) 56px
+    );
 }
 
-h1.text-wishes-brown,
-h2.text-wishes-brown,
-h3.text-wishes-brown,
-h4.text-wishes-brown,
-h5.text-wishes-brown,
-h6.text-wishes-brown,
-.font-display.text-wishes-brown,
-[class*="text-wishes-brown"].font-bold,
-[class*="text-wishes-brown"].font-black,
-[class*="text-wishes-brown"].font-display {
-  font-family: var(--font-display), 'Montserrat', sans-serif !important;
-  font-weight: 700 !important;
+.wishes-pink-footer-stripes {
+  background-color: #ff2e9b;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 28px,
+      rgba(254, 130, 222, 0.14) 28px,
+      rgba(254, 130, 222, 0.14) 56px
+    );
 }
 
-/* ═══════════════════════════════════════════════════════
-   GLASSMORPHISM PANELS
-   ═══════════════════════════════════════════════════════ */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(84, 64, 19, 0.1);
-  box-shadow: 0 6px 24px -4px rgba(237, 57, 149, 0.1);
-  transform: translateZ(0);
+.wishes-cyan-stripes {
+  background-color: #ecfdff;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      #ffffff 0px,
+      #ffffff 24px,
+      rgba(0, 229, 255, 0.16) 24px,
+      rgba(0, 229, 255, 0.16) 48px
+    );
 }
 
-.glass-panel-magenta {
-  background: rgba(237, 57, 149, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(237, 57, 149, 0.2);
-  transform: translateZ(0);
+/* Subtle stitch line inside Figma striped banners */
+.wishes-stitch-divider {
+  border-top: 1.5px dashed rgba(255, 255, 255, 0.65);
 }
 
-.glass-panel-dark {
-  background: rgba(84, 64, 19, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #FFF9F5;
-  transform: translateZ(0);
-}
-
-/* ═══════════════════════════════════════════════════════
-   BUTTONS
-   ═══════════════════════════════════════════════════════ */
-
-/* Primary: Hot Magenta Candy Button */
-.candy-btn {
-  background: linear-gradient(135deg, #ED3995 0%, #FF2E9B 60%, #FE82DE 100%);
+/* ─── BUTTONS & INTERACTIVE PILLS ─── */
+.wishes-btn-pink {
+  background-color: var(--wishes-pink);
   color: #ffffff;
   font-weight: 700;
-  box-shadow: 0 4px 20px rgba(237, 57, 149, 0.45), inset 0 1px 3px rgba(255,255,255,0.4);
-  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transform: translateZ(0);
-  letter-spacing: 0.01em;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-.candy-btn:hover {
-  transform: translateY(-2px) scale(1.04);
-  box-shadow: 0 10px 30px rgba(237, 57, 149, 0.55), inset 0 1px 4px rgba(255,255,255,0.5);
+.wishes-btn-pink:hover {
+  background-color: #e41b83;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -6px rgba(255, 46, 155, 0.45);
 }
-.candy-btn:active {
-  transform: translateY(1px) scale(0.98);
+.wishes-btn-pink:active {
+  transform: translateY(0) scale(0.98);
 }
 
-/* Secondary: Sky Blue Outline */
-.sky-btn {
-  background: transparent;
-  color: var(--sky);
-  border: 2px solid var(--sky);
+.wishes-btn-cyan {
+  background-color: var(--wishes-cyan);
+  color: var(--wishes-ink);
   font-weight: 700;
-  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transform: translateZ(0);
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease;
 }
-.sky-btn:hover {
-  background: var(--sky);
-  color: #fff;
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 8px 24px rgba(94, 202, 231, 0.4);
+.wishes-btn-cyan:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -6px rgba(0, 229, 255, 0.45);
 }
 
-/* Yellow Accent Button */
-.yellow-btn {
-  background: linear-gradient(135deg, #FAF076 0%, #CBDB2C 100%);
-  color: var(--brown);
-  font-weight: 800;
-  box-shadow: 0 4px 16px rgba(250, 240, 118, 0.5);
-  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transform: translateZ(0);
+.wishes-btn-outline {
+  background-color: #ffffff;
+  color: var(--wishes-ink);
+  border: 1.5px solid rgba(30, 27, 24, 0.18);
+  font-weight: 700;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
-.yellow-btn:hover {
-  transform: translateY(-2px) scale(1.04);
-  box-shadow: 0 10px 28px rgba(203, 219, 44, 0.5);
+.wishes-btn-outline:hover {
+  border-color: var(--wishes-pink);
+  color: var(--wishes-pink);
+  transform: translateY(-2px);
 }
 
-/* ═══════════════════════════════════════════════════════
-   MARQUEE TICKER
-   ═══════════════════════════════════════════════════════ */
+/* ─── MARQUEE TICKER ─── */
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee 28s linear infinite;
+  animation: marquee 32s linear infinite;
 }
-@keyframes marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-/* ═══════════════════════════════════════════════════════
-   SECTION DESIGN UTILITIES
-   ═══════════════════════════════════════════════════════ */
-
-/* Striped Boutique Canopy (Magenta + White) */
-.awning-stripes {
-  background: repeating-linear-gradient(
-    45deg,
-    var(--magenta-pale),
-    var(--magenta-pale) 20px,
-    #FFFFFF 20px,
-    #FFFFFF 40px
-  );
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
 }
 
-/* Candy Stripe (Yellow + White) */
-.candy-stripes {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--yellow),
-    var(--yellow) 12px,
-    #FFFFFF 12px,
-    #FFFFFF 24px
-  );
+/* ─── EDITORIAL PRODUCT CUTOUT SHADOW & TILT ─── */
+.cutout-shadow {
+  filter: drop-shadow(0 14px 18px rgba(30, 27, 24, 0.14));
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.36s ease;
+}
+.group:hover .cutout-shadow {
+  transform: translateY(-6px) rotate(-3deg) scale(1.04);
+  filter: drop-shadow(0 22px 24px rgba(255, 46, 155, 0.2));
+}
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .cutout-shadow {
+    transform: none;
+  }
 }
 
-/* Noise Texture Overlay */
-.bg-noise {
-  background-image: radial-gradient(rgba(84, 64, 19, 0.035) 1px, transparent 0);
-  background-size: 24px 24px;
+/* ─── TAB INDICATOR (Accessible non-color indicator) ─── */
+[role="tab"][aria-selected="true"] {
+  outline: 2px solid #1E1B18;
+  outline-offset: 2px;
 }
-
-/* Polka Dot Pattern */
-.bg-polka {
-  background-image: radial-gradient(var(--magenta-pale) 2px, transparent 2px);
-  background-size: 32px 32px;
-}
-
-/* ═══════════════════════════════════════════════════════
-   BRAND BADGE / PILL
-   ═══════════════════════════════════════════════════════ */
-.brand-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 14px;
-  border-radius: 9999px;
-  background: var(--magenta);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.sky-badge {
-  background: var(--sky);
-  color: #fff;
-}
-
-.yellow-badge {
-  background: var(--yellow);
-  color: var(--brown);
-}
-
-/* ═══════════════════════════════════════════════════════
-   CARDS
-   ═══════════════════════════════════════════════════════ */
-.product-card {
-  background: #ffffff;
-  border-radius: 24px;
-  overflow: hidden;
-  box-shadow: 0 4px 24px -4px rgba(237, 57, 149, 0.12), 0 1px 4px rgba(84,64,19,0.06);
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
-  transform: translateZ(0);
-}
-.product-card:hover {
-  transform: translateY(-6px) scale(1.02);
-  box-shadow: 0 16px 40px -8px rgba(237, 57, 149, 0.25);
-}
-
-/* ═══════════════════════════════════════════════════════
-   HORIZONTAL SCROLL TRACK
-   ═══════════════════════════════════════════════════════ */
-.scroll-track {
-  overflow-x: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-}
-.scroll-track::-webkit-scrollbar { display: none; }
-.scroll-snap-item { scroll-snap-align: start; }
-
-/* ═══════════════════════════════════════════════════════
-   GPU COMPOSITING — PERFORMANCE
-   ═══════════════════════════════════════════════════════ */
-.gpu-accelerated {
-  transform: translateZ(0);
-  will-change: transform;
-  backface-visibility: hidden;
-}
-
-/* Canvas touch handling */
-canvas {
-  touch-action: none;
-}
-
-/* ═══════════════════════════════════════════════════════
-   SECTION DIVIDERS
-   ═══════════════════════════════════════════════════════ */
-.section-divider {
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, var(--magenta), var(--sky), var(--yellow), transparent);
-  border-radius: 9999px;
-  opacity: 0.6;
-}
-
-/* ═══════════════════════════════════════════════════════
-   FADE ANIMATIONS
-   ═══════════════════════════════════════════════════════ */
-@keyframes fadeUp {
-  0%   { opacity: 0; transform: translateY(28px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-@keyframes scaleIn {
-  0%   { opacity: 0; transform: scale(0.85); }
-  100% { opacity: 1; transform: scale(1); }
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50%       { transform: translateY(-14px) rotate(1.5deg); }
-}
-@keyframes bounceSoft {
-  0%, 100% { transform: translateY(0); }
-  50%       { transform: translateY(-5px); }
-}
-
-.animate-fade-in { animation: fadeUp 0.5s ease-out forwards; }
-.animate-scale-in { animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }

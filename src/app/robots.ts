@@ -6,17 +6,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
-        userAgent: [
-          "*",
-          "Googlebot",
-          "Googlebot-Image",
-          "AdsBot-Google",
-          "Google-Extended",
-          "GPTBot",
-          "OAI-SearchBot",
-          "ClaudeBot",
-          "PerplexityBot",
-        ],
+        userAgent: "*",
         allow: "/",
       },
     ],

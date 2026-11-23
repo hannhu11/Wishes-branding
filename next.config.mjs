@@ -3,7 +3,7 @@ const nextConfig = {
   output: "export",
   trailingSlash: true,
   reactStrictMode: true,
-  transpilePackages: ["three", "@react-three/fiber", "@react-three/drei", "gsap"],
+  transpilePackages: ["gsap"],
   images: {
     unoptimized: true,
   },

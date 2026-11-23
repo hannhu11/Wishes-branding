@@ -1,190 +1,262 @@
 "use client";
-import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { Menu, X, ShoppingBag, Pause, Play } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Menu, X, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { WishesStarIcon, WishesCakeIcon } from "@/components/icons/WishesIcons";
+import { PinkLaceScallop } from "@/components/PinkLaceBorder";
+import { WishesStarIcon } from "@/components/icons/WishesIcons";
+
+const LEFT_LINKS = [
+  { label: "Trang Chủ", href: "/" },
+  { label: "Về Wishes", href: "/about" },
+  { label: "Thực Đơn", href: "/menu" },
+];
+
+const RIGHT_LINKS = [
+  { label: "Tự Dán Bánh", href: "/cake-lab" },
+  { label: "Bao Bì & Quà", href: "/packaging" },
+];
 
 export default function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname() || "/";
   const [scrolled, setScrolled] = useState(false);
-  const [tickerPaused, setTickerPaused] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const { openCart, totalCount } = useCart();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 18);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const navLinks = [
-    { label: "Ngôi Nhà Nhỏ", href: "/#story" },
-    { label: "Vũ Điệu Vị Giác", href: "/#ballet" },
-    { label: "42 Tuyệt Tác", href: "/#menu" },
-    { label: "3D Cake Lab", href: "/cake-lab" },
-    { label: "Hộp Nhà 3D", href: "/packaging" },
-  ];
+  const openMobileDrawer = () => {
+    setDrawerOpen(true);
+    dialogRef.current?.showModal();
+  };
+
+  const closeMobileDrawer = () => {
+    setDrawerOpen(false);
+    dialogRef.current?.close();
+  };
+
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/" || pathname === "";
+    return pathname.startsWith(href);
+  };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40">
-      {/* Top Boutique Ribbon Ticker (Accessible: pauseable on click or hover + reduced-motion safe) */}
-      <div className="w-full bg-[#ED3995] text-white text-[10.5px] font-bold py-1.5 px-4 overflow-hidden whitespace-nowrap flex items-center justify-between border-b border-black/5">
-        <div
-          className={`marquee-track flex items-center font-display hover:[animation-play-state:paused] motion-reduce:animate-none ${
-            tickerPaused ? "[animation-play-state:paused]" : ""
-          }`}
-        >
-          <span className="pr-12 inline-flex items-center gap-2 tracking-wider">
-            <WishesStarIcon size={13} className="text-[#FAF076] shrink-0" />
-            WISHES HAUTE PÂTISSERIE • THE LITTLE TOY HOUSE • 28 THẢO ĐIỀN, SÀI GÒN • MAKE A WISH, TAKE A BITE • HOTLINE: 1900 6868
-          </span>
-          <span className="pr-12 inline-flex items-center gap-2 tracking-wider" aria-hidden="true">
-            <WishesStarIcon size={13} className="text-[#FAF076] shrink-0" />
-            WISHES HAUTE PÂTISSERIE • THE LITTLE TOY HOUSE • 28 THẢO ĐIỀN, SÀI GÒN • MAKE A WISH, TAKE A BITE • HOTLINE: 1900 6868
-          </span>
-        </div>
-
-        <div className="hidden md:flex items-center gap-2.5 text-[10px] uppercase font-black text-white/95 ml-4 shrink-0">
-          <button
-            type="button"
-            onClick={() => setTickerPaused((p) => !p)}
-            aria-label={tickerPaused ? "Tiếp tục chạy chữ" : "Tạm dừng dòng thông báo"}
-            className="p-1 rounded-full hover:bg-white/15 transition-colors"
-            title={tickerPaused ? "Tiếp tục chạy chữ" : "Tạm dừng chạy chữ"}
-          >
-            {tickerPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
-          </button>
-          <WishesStarIcon size={12} className="text-[#FAF076]" />
-          <span>THE LITTLE TOY HOUSE</span>
-        </div>
-      </div>
-
-      {/* Main Architectural Navigation Pill with Top Cream Mask */}
-      <div
-        className={`w-full pt-2.5 pb-3 pointer-events-none transition-colors duration-300 ${
-          scrolled
-            ? "bg-gradient-to-b from-[#FFF9F5] from-65% via-[#FFF9F5]/90 via-85% to-transparent"
-            : "bg-gradient-to-b from-[#FFF9F5] from-50% via-[#FFF9F5]/75 via-80% to-transparent"
+    <>
+      <header
+        className={`sticky top-0 left-0 right-0 z-40 w-full transition-shadow duration-200 ${
+          scrolled ? "shadow-[0_6px_24px_-8px_rgba(255,46,155,0.22)]" : ""
         }`}
       >
-        <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pointer-events-auto">
-          <div
-            className={`flex items-center justify-between h-14 px-5 rounded-full transition-all duration-300 ${
-              scrolled
-                ? "bg-white/95 backdrop-blur-md shadow-[0_8px_30px_rgba(84,64,19,0.08)] border border-[#544013]/10"
-                : "bg-[#FFF9F5]/95 backdrop-blur-md border border-[#544013]/10"
-            }`}
+        {/* Main Pure White Editorial Bar (Matches Figma Template Node 1-4) */}
+        <div className="bg-white border-b border-[#FE82DE]/25">
+          <nav
+            aria-label="Điều hướng chính"
+            className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between relative"
           >
-          {/* Official Brand Logo */}
-          <Link href="/" className="flex items-center gap-2 group py-1" aria-label="Wishes Boutique Pastry">
-            <div className="relative h-7 w-28 sm:h-8 sm:w-32 transition-transform group-hover:scale-[1.03]">
-              <Image
-                src="/brand/logo-magenta.svg?v=3"
-                alt="Wishes Boutique Pastry Logo"
-                fill
-                priority
-                className="object-contain object-left"
-              />
-            </div>
-          </Link>
-
-          {/* Desktop Navigation Links */}
-          <div className="hidden lg:flex items-center gap-7 text-xs font-bold text-[#544013]/85">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                prefetch={false}
-                className="hover:text-[#ED3995] transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-[#ED3995] hover:after:w-full after:transition-all after:duration-200"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          {/* Action Group */}
-          <div className="flex items-center gap-2">
+            {/* Mobile Menu Trigger */}
             <button
               type="button"
-              onClick={openCart}
-              className="relative p-2.5 rounded-full bg-[#ED3995]/10 hover:bg-[#ED3995] text-[#ED3995] hover:text-white transition-all flex items-center justify-center"
-              aria-label="Mở giỏ hàng"
-              title="Xem giỏ hàng & Đặt bánh"
+              onClick={openMobileDrawer}
+              aria-label="Mở menu điều hướng"
+              aria-expanded={drawerOpen}
+              aria-controls="wishes-mobile-drawer"
+              className="lg:hidden p-2 rounded-full border border-[#FE82DE]/50 text-[#1E1B18] hover:text-[#FF2E9B] hover:border-[#FF2E9B] transition-colors"
             >
-              <ShoppingBag className="w-4 h-4" />
-              {totalCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#ED3995] text-white text-[10px] font-black flex items-center justify-center border-2 border-white">
-                  {totalCount}
-                </span>
-              )}
+              <Menu className="w-5 h-5" />
             </button>
 
-            <div className="hidden sm:flex items-center">
-              <Link
-                href="/cake-lab"
-                prefetch={false}
-                className="px-4 py-2 rounded-full bg-[#ED3995] hover:bg-[#d62880] text-white text-xs font-bold flex items-center gap-1.5 shadow-[0_6px_20px_rgba(237,57,149,0.3)] transition-all hover:-translate-y-0.5"
-              >
-                <WishesCakeIcon size={15} className="text-white" />
-                <span>Tạo Bánh 3D</span>
-              </Link>
+            {/* Left Navigation Links (Desktop) */}
+            <div className="hidden lg:flex items-center gap-2 flex-1 justify-start">
+              {LEFT_LINKS.map((link) => {
+                const active = isActive(link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`relative px-4 py-2 text-xs font-bold tracking-wide transition-colors ${
+                      active
+                        ? "text-white"
+                        : "text-[#1E1B18] hover:text-[#FF2E9B]"
+                    }`}
+                  >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 -top-5 -bottom-3.5 bg-[#FF2E9B] shadow-pink z-0"
+                        style={{
+                          clipPath:
+                            "polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%)",
+                        }}
+                      />
+                    )}
+                    <span className="relative z-10">{link.label}</span>
+                  </Link>
+                );
+              })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="lg:hidden p-2 rounded-full hover:bg-[#ED3995]/10 text-[#544013] transition-colors"
-              aria-label="Mở danh mục"
+            {/* Centered Overlapping Logo Medallion (Figma Template Signature) */}
+            <Link
+              href="/"
+              aria-label="WISHES — Trang chủ"
+              className="relative z-20 flex items-center justify-center group"
             >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
+              <div className="relative translate-y-2 sm:translate-y-3 bg-white rounded-full px-5 py-2.5 sm:px-7 sm:py-3 border-2 border-[#FE82DE]/70 shadow-[0_8px_24px_-6px_rgba(255,46,155,0.28)] group-hover:scale-[1.03] transition-transform">
+                <div className="absolute inset-1 rounded-full border border-dashed border-[#00E5FF]/60 pointer-events-none" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/brand/wishes-full-logo.svg"
+                  alt="Wishes Logo"
+                  width={126}
+                  height={44}
+                  className="h-8 sm:h-10 w-auto object-contain"
+                />
+              </div>
+            </Link>
+
+            {/* Right Navigation Links & Cart Bag */}
+            <div className="flex items-center gap-2 sm:gap-3 flex-1 justify-end">
+              <div className="hidden lg:flex items-center gap-2 mr-1">
+                {RIGHT_LINKS.map((link) => {
+                  const active = isActive(link.href);
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className={`relative px-4 py-2 text-xs font-bold tracking-wide transition-colors ${
+                        active
+                          ? "text-white"
+                          : "text-[#1E1B18] hover:text-[#FF2E9B]"
+                      }`}
+                    >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 -top-5 -bottom-3.5 bg-[#FF2E9B] shadow-pink z-0"
+                        style={{
+                          clipPath:
+                            "polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%)",
+                        }}
+                      />
+                    )}
+                    <span className="relative z-10">{link.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={openCart}
+                aria-label={`Mở giỏ bánh (${totalCount} món)`}
+                className="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#FF2E9B] hover:bg-[#e41b83] text-white text-xs font-bold shadow-pink transition-transform hover:-translate-y-0.5"
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span className="hidden sm:inline">Giỏ Bánh</span>
+                {totalCount > 0 && (
+                  <span className="min-w-[20px] h-5 px-1 rounded-full bg-[#CEFF05] text-[#1E1B18] text-[10px] font-black flex items-center justify-center">
+                    {totalCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          </nav>
         </div>
 
-        {/* Mobile Dropdown Menu */}
-        {mobileOpen && (
-          <div className="lg:hidden mt-2 p-4 rounded-3xl bg-white/95 backdrop-blur-md shadow-xl border border-[#544013]/10 flex flex-col gap-2 text-sm font-bold text-[#544013] animate-fade-in">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="px-3.5 py-2.5 rounded-xl hover:bg-[#ED3995]/10 hover:text-[#ED3995] transition-colors"
+        {/* Hanging Pink Lace Scallop Edge */}
+        <PinkLaceScallop
+          variant="white-top"
+          laceStrokeColor="#FF2E9B"
+          className="-mb-6 relative z-10"
+        />
+      </header>
+
+      {/* Accessible Native <dialog> Mobile Navigation Drawer */}
+      <dialog
+        ref={dialogRef}
+        id="wishes-mobile-drawer"
+        aria-label="Menu điều hướng WISHES"
+        onCancel={(e) => {
+          e.preventDefault();
+          closeMobileDrawer();
+        }}
+        onClick={(e) => {
+          if (e.target === dialogRef.current) closeMobileDrawer();
+        }}
+        className="backdrop:bg-[#1E1B18]/45 backdrop:backdrop-blur-xs bg-transparent p-0 m-0 max-w-none max-h-none w-full h-full open:flex items-stretch justify-start"
+      >
+        <div className="w-[82vw] max-w-xs h-full bg-white border-r-2 border-[#FE82DE] p-6 flex flex-col justify-between shadow-2xl">
+          <div>
+            <div className="flex items-center justify-between pb-4 border-b border-[#FE82DE]/40">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/wishes-full-logo.svg"
+                alt="Wishes Logo"
+                width={110}
+                height={38}
+                className="h-8 w-auto"
+              />
+              <button
+                type="button"
+                onClick={closeMobileDrawer}
+                autoFocus
+                aria-label="Đóng menu"
+                className="p-2 rounded-full text-[#1E1B18] hover:bg-[#FFEAF6] hover:text-[#FF2E9B]"
               >
-                {link.label}
-              </Link>
-            ))}
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <ul className="mt-5 space-y-2">
+              {[...LEFT_LINKS, ...RIGHT_LINKS].map((link) => {
+                const active = isActive(link.href);
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={closeMobileDrawer}
+                      className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition-colors ${
+                        active
+                          ? "bg-[#FF2E9B] text-white shadow-pink"
+                          : "text-[#1E1B18] hover:bg-[#FFEAF6] hover:text-[#FF2E9B]"
+                      }`}
+                    >
+                      <span>{link.label}</span>
+                      <WishesStarIcon
+                        size={14}
+                        className={active ? "text-[#FFF96D]" : "text-[#FE82DE]"}
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div className="pt-4 border-t border-[#FE82DE]/30 space-y-3">
             <button
               type="button"
               onClick={() => {
-                setMobileOpen(false);
+                closeMobileDrawer();
                 openCart();
               }}
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#ED3995]/10 text-[#ED3995] font-black"
+              className="w-full py-3 rounded-full wishes-btn-pink text-xs flex items-center justify-center gap-2"
             >
-              <span className="flex items-center gap-2">
-                <ShoppingBag className="w-4 h-4" />
-                Giỏ Hàng &amp; Đặt Bánh
-              </span>
-              {totalCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-[#ED3995] text-white text-xs">
-                  {totalCount} món
-                </span>
-              )}
+              <ShoppingBag className="w-4 h-4" />
+              <span>Mở Giỏ Bánh ({totalCount})</span>
             </button>
-            <Link
-              href="/cake-lab"
-              onClick={() => setMobileOpen(false)}
-              className="mt-1 py-3 rounded-full bg-[#ED3995] text-white text-center text-xs font-black flex items-center justify-center gap-2"
-            >
-              <WishesCakeIcon size={16} className="text-white" />
-              <span>Mở Xưởng Tạo Bánh 3D</span>
-            </Link>
+            <p className="text-[11px] text-[#4A3B32] text-center">
+              Phan Huy Ích, Gò Vấp, TP.HCM
+            </p>
           </div>
-        )}
-        </nav>
-      </div>
-    </header>
+        </div>
+      </dialog>
+    </>
   );
 }

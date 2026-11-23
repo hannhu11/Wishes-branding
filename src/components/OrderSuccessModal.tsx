@@ -1,112 +1,122 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import { PhoneCall, Calendar, MapPin, X, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { BRAND_CONTACT } from "@/data/wishesData";
 import { WishesStarIcon, WishesRibbonBowIcon } from "@/components/icons/WishesIcons";
 
 export default function OrderSuccessModal() {
   const { isOrderSuccessOpen, setIsOrderSuccessOpen, lastCompletedOrder } = useCart();
 
+  useEffect(() => {
+    if (!isOrderSuccessOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOrderSuccessOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOrderSuccessOpen, setIsOrderSuccessOpen]);
+
   if (!isOrderSuccessOpen || !lastCompletedOrder) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-wishes-magenta/20 overflow-hidden transform transition-all animate-scaleUp">
-        {/* Luxury Awning Accent Top Stripe */}
-        <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-wishes-magenta via-wishes-yellow to-wishes-sky" />
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E1B18]/55 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Đặt bánh thành công"
+    >
+      <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-[#FE82DE] overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#FF2E9B] via-[#00E5FF] to-[#CEFF05]" />
 
-        {/* Close Button */}
         <button
+          type="button"
           onClick={() => setIsOrderSuccessOpen(false)}
-          className="absolute top-4 right-4 p-2 rounded-full text-wishes-brown/40 hover:text-wishes-magenta hover:bg-wishes-magenta/10 transition-colors"
+          className="absolute top-4 right-4 p-2 rounded-full text-[#4A3B32] hover:text-[#FF2E9B] hover:bg-[#FFEAF6] transition-colors"
           aria-label="Đóng"
         >
           <X className="w-5 h-5" />
         </button>
 
-        {/* Success Icon Stage */}
         <div className="text-center mt-2">
-          <div className="inline-flex p-3.5 rounded-full bg-[#FAF076]/35 text-[#ED3995] mb-3 border border-[#ED3995]/20">
-            <WishesStarIcon size={32} className="text-[#ED3995]" />
+          <div className="inline-flex p-3.5 rounded-full bg-[#FFF96D] text-[#FF2E9B] mb-3 border border-[#FF2E9B]/25">
+            <WishesStarIcon size={30} className="text-[#FF2E9B]" />
           </div>
 
-          <span className="block text-[11px] font-black uppercase tracking-widest text-wishes-magenta">
+          <span className="block text-[11px] font-black uppercase tracking-widest text-[#FF2E9B]">
             Đơn Hàng Đã Gửi Thành Công
           </span>
 
-          <h3 className="text-2xl sm:text-3xl font-black text-wishes-brown font-display mt-1">
-            Cảm Ơn Bạn Đã Chọn Wishes!
+          <h3 className="text-2xl sm:text-3xl font-black text-[#1E1B18] mt-1">
+            Cảm Ơn Bạn Đã Chọn WISHES!
           </h3>
 
-          <div className="mt-2 inline-block px-3 py-1 rounded-full bg-wishes-cream border border-wishes-magenta/20 text-xs font-mono font-bold text-wishes-brown">
-            Mã đơn: <span className="text-wishes-magenta font-black">{lastCompletedOrder.orderId}</span>
+          <div className="mt-2 inline-block px-3 py-1 rounded-full bg-[#FFEAF6] border border-[#FE82DE] text-xs font-mono font-bold text-[#1E1B18]">
+            Mã đơn: <span className="text-[#FF2E9B] font-black">{lastCompletedOrder.orderId}</span>
           </div>
         </div>
 
-        {/* Store Confirmation Notice Alert */}
-        <div className="mt-5 p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-3 text-xs leading-relaxed text-amber-950">
-          <PhoneCall className="w-5 h-5 text-wishes-magenta shrink-0 mt-0.5 animate-bounce" />
+        <div className="mt-5 p-4 rounded-2xl bg-[#ECFDFF] border border-[#00E5FF] flex items-start gap-3 text-xs leading-relaxed text-[#1E1B18]">
+          <PhoneCall className="w-5 h-5 text-[#FF2E9B] shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold text-wishes-brown">
-              Tiệm bánh WISHES sẽ gọi điện thoại xác nhận trong 15 phút:
+            <p className="font-bold text-[#1E1B18]">
+              WISHES sẽ gọi điện thoại xác nhận trong 15 phút:
             </p>
-            <p className="mt-0.5 text-amber-900/80">
-              Điều phối viên tiệm bánh tại Thảo Điền sẽ gọi tới số{" "}
-              <strong className="text-wishes-magenta font-black">{lastCompletedOrder.phoneNumber}</strong> để xác nhận chi tiết lời chúc trên bánh và thời gian giao hàng chính xác.
+            <p className="mt-0.5 text-[#4A3B32]">
+              Cửa hàng tại {BRAND_CONTACT.address} sẽ gọi tới số{" "}
+              <strong className="text-[#FF2E9B] font-black">{lastCompletedOrder.phoneNumber}</strong> để xác nhận chi tiết và thời gian giao bánh.
             </p>
           </div>
         </div>
 
-        {/* Order Details Summary */}
-        <div className="mt-5 p-4 rounded-2xl bg-wishes-cream/80 border border-wishes-brown/10 text-xs space-y-2.5">
-          <div className="flex items-center justify-between pb-2 border-b border-wishes-brown/10 font-bold">
-            <span className="text-wishes-brown/70">Người nhận:</span>
-            <span className="text-wishes-brown font-black">{lastCompletedOrder.customerName}</span>
+        <div className="mt-5 p-4 rounded-2xl bg-[#FFF6FB] border border-[#FE82DE]/40 text-xs space-y-2.5">
+          <div className="flex items-center justify-between pb-2 border-b border-[#1E1B18]/10 font-bold">
+            <span className="text-[#4A3B32]">Người nhận:</span>
+            <span className="text-[#1E1B18] font-black">{lastCompletedOrder.customerName}</span>
           </div>
 
-          <div className="flex items-start justify-between pb-2 border-b border-wishes-brown/10 gap-2">
-            <span className="text-wishes-brown/70 shrink-0 flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-wishes-magenta" />
+          <div className="flex items-start justify-between pb-2 border-b border-[#1E1B18]/10 gap-2">
+            <span className="text-[#4A3B32] shrink-0 flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-[#FF2E9B]" />
               Giao đến:
             </span>
-            <span className="text-wishes-brown font-medium text-right text-[11px]">
-              {lastCompletedOrder.deliveryAddress || "Nhận trực tiếp tại tiệm 28 Thảo Điền"}
+            <span className="text-[#1E1B18] font-medium text-right text-[11px]">
+              {lastCompletedOrder.deliveryAddress}
             </span>
           </div>
 
-          <div className="flex items-center justify-between pb-2 border-b border-wishes-brown/10">
-            <span className="text-wishes-brown/70 flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-wishes-sky" />
+          <div className="flex items-center justify-between pb-2 border-b border-[#1E1B18]/10">
+            <span className="text-[#4A3B32] flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5 text-[#007A8C]" />
               Thời gian nhận:
             </span>
-            <span className="text-wishes-brown font-bold text-[11px]">
+            <span className="text-[#1E1B18] font-bold text-[11px]">
               {lastCompletedOrder.deliveryDate} • {lastCompletedOrder.deliveryTimeSlot}
             </span>
           </div>
 
           {lastCompletedOrder.cakeMessage && (
-            <div className="pb-2 border-b border-wishes-brown/10">
-              <span className="text-wishes-brown/70 block text-[10px] font-bold uppercase">
+            <div className="pb-2 border-b border-[#1E1B18]/10">
+              <span className="text-[#4A3B32] block text-[10px] font-bold uppercase">
                 Lời chúc ghi trên bánh:
               </span>
-              <span className="text-wishes-magenta font-bold italic mt-0.5 block">
+              <span className="text-[#FF2E9B] font-bold italic mt-0.5 block">
                 &ldquo;{lastCompletedOrder.cakeMessage}&rdquo;
               </span>
             </div>
           )}
 
-          {/* Items summary */}
           <div className="pt-1">
-            <span className="text-wishes-brown/70 block text-[10px] font-bold uppercase mb-1">
+            <span className="text-[#4A3B32] block text-[10px] font-bold uppercase mb-1">
               Món đã đặt ({lastCompletedOrder.items.reduce((s, i) => s + i.quantity, 0)} món):
             </span>
             <div className="max-h-24 overflow-y-auto space-y-1 pr-1">
               {lastCompletedOrder.items.map((it, idx) => (
                 <div key={idx} className="flex justify-between items-center text-[11px]">
-                  <span className="text-wishes-brown/90 truncate max-w-[240px]">
+                  <span className="text-[#1E1B18] truncate max-w-[240px]">
                     {it.quantity}x {it.name}
                   </span>
-                  <span className="font-bold text-wishes-brown">
+                  <span className="font-bold text-[#1E1B18]">
                     {(it.price * it.quantity).toLocaleString("vi-VN")} ₫
                   </span>
                 </div>
@@ -114,30 +124,29 @@ export default function OrderSuccessModal() {
             </div>
           </div>
 
-          <div className="pt-2 border-t border-wishes-brown/15 flex justify-between items-center text-sm font-black text-wishes-brown">
+          <div className="pt-2 border-t border-[#1E1B18]/15 flex justify-between items-center text-sm font-black text-[#1E1B18]">
             <span>Tổng thanh toán:</span>
-            <span className="text-wishes-magenta text-base font-display">
+            <span className="text-[#FF2E9B] text-base">
               {lastCompletedOrder.total.toLocaleString("vi-VN")} ₫
             </span>
           </div>
         </div>
 
-        {/* Action Button */}
-        <div className="mt-6 flex flex-col sm:flex-row gap-3">
+        <div className="mt-6">
           <button
+            type="button"
             onClick={() => setIsOrderSuccessOpen(false)}
-            className="flex-1 py-3 rounded-full bg-wishes-magenta text-white text-xs font-black shadow-magenta hover:bg-[#d62880] transition-transform hover:scale-[1.02] active:scale-95 text-center flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-full wishes-btn-pink text-xs font-black shadow-pink flex items-center justify-center gap-2"
           >
             <ShoppingBag className="w-4 h-4" />
-            <span>Tiếp Tục Dạo Tiệm Bánh</span>
+            <span>Tiếp Tục Khám Phá WISHES</span>
           </button>
         </div>
 
-        {/* Footer Love Note */}
-        <p className="mt-4 text-center text-[10px] text-wishes-brown/55 font-bold flex items-center justify-center gap-1.5">
+        <p className="mt-4 text-center text-[10px] text-[#4A3B32] font-bold flex items-center justify-center gap-1.5">
           <span>Make A Wish • Take A Bite</span>
-          <WishesRibbonBowIcon size={13} className="text-[#ED3995]" />
-          <span>Wishes Haute Pâtisserie</span>
+          <WishesRibbonBowIcon size={13} className="text-[#FF2E9B]" />
+          <span>{BRAND_CONTACT.website}</span>
         </p>
       </div>
     </div>

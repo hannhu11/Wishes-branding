@@ -95,7 +95,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Order processing error:", error);
     return NextResponse.json(
-      { success: false, message: "Có lỗi khi xử lý đơn hàng, vui lòng thử lại hoặc gọi 1900 6868" },
+      { success: false, message: "Có lỗi khi xử lý đơn hàng, vui lòng thử lại hoặc liên hệ wishesbake@gmail.com" },
       { status: 500 }
     );
   }

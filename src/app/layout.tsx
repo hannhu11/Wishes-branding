@@ -1,31 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import ClientProviders from "@/components/ClientProviders";
 import "./globals.css";
 
-const playfair = Playfair_Display({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-serif",
-  display: "swap",
-  style: ["normal", "italic"],
-});
-
-const montserrat = Montserrat({
-  subsets: ["latin", "vietnamese"],
+const displayFont = localFont({
+  src: "../../public/fonts/AButterflyOnaDaffodil.ttf",
   variable: "--font-display",
   display: "swap",
-  weight: ["400", "500", "600", "700", "800", "900"],
 });
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin", "vietnamese"],
+const epilogueFont = localFont({
+  src: [
+    {
+      path: "../../public/fonts/Epilogue-VariableFont_wght.ttf",
+      style: "normal",
+    },
+    {
+      path: "../../public/fonts/Epilogue-Italic-VariableFont_wght.ttf",
+      style: "italic",
+    },
+  ],
   variable: "--font-sans",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
 });
 
 export const viewport: Viewport = {
-  themeColor: "#ED3995",
+  themeColor: "#FF2E9B",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -33,196 +33,72 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://wishesvn.store"),
-  title: "WISHES — The Little Toy House | Tiệm Bánh Ngọt Thủ Công & 3D Cake Lab Sài Gòn",
+  title: "WISHES — Make a Wish. Take a Bite. | Tiệm Bánh Pastry Thủ Công",
   description:
-    "WISHES Boutique Pastry (28 Thảo Điền, TP. Thủ Đức) — Make a wish, take a bite. Khám phá 42 mẫu bánh kem nghệ thuật Pháp, tùy biến bánh 3D trực tuyến và hộp quà Ngôi Nhà Đồ Chơi độc bản.",
+    "WISHES Pastry (Phan Huy Ích, Gò Vấp, TP. Hồ Chí Minh) — Make a Wish, Take a Bite. Khám phá 5 dòng bánh thủ công Croissant, Cinnamon Roll, Cookie, Egg Tart và Bánh Kem Nghệ Thuật.",
   keywords: [
     "Wishes",
-    "Wishes Boutique Pastry",
-    "The Little Toy House",
-    "Bánh kem sinh nhật Thảo Điền",
-    "Tùy biến bánh kem 3D",
-    "Bánh ngọt Pháp thủ công Sài Gòn",
-    "Haute Patisserie Saigon",
-    "Animal Party Cake",
+    "Wishes Bake",
+    "Wishes Pastry",
+    "Make a Wish Take a Bite",
+    "Bánh kem nghệ thuật Gò Vấp",
+    "Croissant thủ công",
+    "Egg Tart",
+    "Cookie gấu",
+    "Cinnamon Roll",
   ],
-  authors: [{ name: "WISHES Boutique Pastry" }],
+  authors: [{ name: "WISHES Pastry" }],
   alternates: {
     canonical: "https://wishesvn.store/",
   },
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
   },
   icons: {
     icon: [
-      { url: "/brand/logo-icon-magenta.svg?v=3", type: "image/svg+xml" },
-      { url: "/favicon.ico?v=3", sizes: "any" },
+      { url: "/brand/wishes-logomark.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
     ],
-    apple: "/logo-icon.png?v=3",
+    apple: "/brand/wishes-logomark.svg",
   },
   openGraph: {
-    title: "WISHES — The Toyhouse Pastry Ballet | 3D Spatial Bakery",
+    title: "WISHES — Make a Wish. Take a Bite.",
     description:
-      "Make a wish, take a bite. Trải nghiệm tiệm bánh ngọt 3D tương tác, 42 tuyệt tác độc bản và hệ bao bì Ngôi Nhà Đồ Chơi tại Thảo Điền.",
+      "Thương hiệu bánh pastry thủ công mang đến những niềm vui nhỏ bé mỗi ngày — Croissant, Cinnamon Roll, Cookie, Egg Tart & Visual Art Cakes.",
     url: "https://wishesvn.store/",
-    siteName: "WISHES Boutique Pastry",
+    siteName: "WISHES Pastry",
     type: "website",
     locale: "vi_VN",
     images: [
       {
-        url: "/assets/v2-studio/toyhouse-storefront.png?v=25",
-        width: 960,
-        height: 960,
-        alt: "WISHES Boutique Pastry — The Little Toy House",
+        url: "/assets/products/cake-cat-star-white.jpg",
+        width: 1080,
+        height: 1080,
+        alt: "WISHES Pastry — Make a Wish. Take a Bite.",
       },
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "WISHES — The Toyhouse Pastry Ballet",
-    description: "Make a wish, take a bite. Tiệm bánh ngọt 3D tương tác tại 28 Thảo Điền, Sài Gòn.",
-    images: ["/assets/v2-studio/toyhouse-storefront.png?v=25"],
   },
 };
 
 const structuredData = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Bakery",
-      "@id": "https://wishesvn.store/#bakery",
-      name: "WISHES Boutique Pastry",
-      alternateName: "WISHES — The Little Toy House",
-      url: "https://wishesvn.store/",
-      image: "https://wishesvn.store/assets/v2-studio/toyhouse-storefront.png?v=25",
-      logo: "https://wishesvn.store/brand/logo-magenta.svg",
-      description:
-        "Tiệm bánh ngọt thủ công Pháp kết hợp xưởng tùy biến bánh 3D tương tác và bao bì Ngôi Nhà Đồ Chơi độc quyền tại Thảo Điền, TP. Thủ Đức.",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "28 Đường Thảo Điền, Phường An Khánh",
-        addressLocality: "TP. Thủ Đức",
-        addressRegion: "TP. Hồ Chí Minh",
-        postalCode: "700000",
-        addressCountry: "VN",
-      },
-      geo: {
-        "@type": "GeoCoordinates",
-        latitude: 10.8038,
-        longitude: 106.7336,
-      },
-      openingHoursSpecification: [
-        {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday",
-          ],
-          opens: "07:30",
-          closes: "21:30",
-        },
-      ],
-      priceRange: "35.000₫ - 1.095.000₫",
-      servesCuisine: ["French Pâtisserie", "Celebration Cakes", "Artisan Viennoiserie"],
-      telephone: "+84-1900-6868",
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://wishesvn.store/#website",
-      url: "https://wishesvn.store/",
-      name: "WISHES Boutique Pastry",
-      publisher: { "@id": "https://wishesvn.store/#bakery" },
-      inLanguage: "vi-VN",
-    },
-    {
-      "@type": "ItemList",
-      name: "WISHES Signature Celebration Cakes & Artisan Pastries",
-      numberOfItems: 4,
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          item: {
-            "@type": "Product",
-            name: "Parisian Lambeth Cherry Celebration Cake",
-            image: "https://wishesvn.store/assets/lookbook-v2/cake_01.png?v=25",
-            description: "Cốt Genoise vani Madagascar, mứt dâu Đà Lạt và viền kem sò Wilton #21.",
-            offers: {
-              "@type": "Offer",
-              priceCurrency: "VND",
-              price: "420000",
-              availability: "https://schema.org/InStock",
-              url: "https://wishesvn.store/cake-lab/",
-            },
-          },
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          item: {
-            "@type": "Product",
-            name: "Y2K Cool Cat Star 3D Sculpted Cake",
-            image: "https://wishesvn.store/assets/lookbook-v2/cake_02.png?v=25",
-            description: "Bánh kem điêu khắc linh thú Mèo Ngầu Y2K kính ngôi sao.",
-            offers: {
-              "@type": "Offer",
-              priceCurrency: "VND",
-              price: "485000",
-              availability: "https://schema.org/InStock",
-              url: "https://wishesvn.store/cake-lab/",
-            },
-          },
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          item: {
-            "@type": "Product",
-            name: "Coquette Satin Ribbon Heart Cake",
-            image: "https://wishesvn.store/assets/lookbook-v2/cake_03.png?v=25",
-            description: "Bánh trái tim bất đối xứng viền bèo nhún #104 thắt nơ lụa hồng phấn.",
-            offers: {
-              "@type": "Offer",
-              priceCurrency: "VND",
-              price: "468000",
-              availability: "https://schema.org/InStock",
-              url: "https://wishesvn.store/cake-lab/",
-            },
-          },
-        },
-        {
-          "@type": "ListItem",
-          position: 4,
-          item: {
-            "@type": "Product",
-            name: "Blue Bow French Butter Croissant",
-            image: "https://wishesvn.store/assets/lookbook-v2/cake_07.png?v=25",
-            description: "Bánh sừng bò bơ Pháp Échiré ngàn lớp thắt nơ lụa xanh baby.",
-            offers: {
-              "@type": "Offer",
-              priceCurrency: "VND",
-              price: "58000",
-              availability: "https://schema.org/InStock",
-              url: "https://wishesvn.store/#menu",
-            },
-          },
-        },
-      ],
-    },
-  ],
+  "@type": "Bakery",
+  name: "WISHES Pastry",
+  url: "https://wishesvn.store/",
+  email: "wishesbake@gmail.com",
+  logo: "https://wishesvn.store/brand/wishes-full-logo.svg",
+  description:
+    "Thương hiệu bánh pastry thủ công tại TP. Hồ Chí Minh với 5 dòng bánh cốt lõi: Croissant, Cinnamon Roll, Cookie, Egg Tart và Bánh Kem Nghệ Thuật.",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Phan Huy Ích",
+    addressLocality: "Gò Vấp",
+    addressRegion: "TP. Hồ Chí Minh",
+    addressCountry: "VN",
+  },
+  priceRange: "20.000₫ - 450.000₫",
+  sameAs: ["https://www.instagram.com/wishes.bake/"],
 };
 
 export default function RootLayout({
@@ -233,16 +109,16 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${playfair.variable} ${montserrat.variable} ${jakarta.variable} motion-safe:scroll-smooth`}
+      className={`${displayFont.variable} ${epilogueFont.variable} motion-safe:scroll-smooth`}
     >
       <head>
-        <link rel="icon" href="/brand/logo-icon-magenta.svg?v=3" type="image/svg+xml" />
+        <link rel="icon" href="/brand/wishes-logomark.svg" type="image/svg+xml" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
       </head>
-      <body className="bg-wishes-cream text-wishes-brown min-h-screen selection:bg-wishes-magenta/20 selection:text-wishes-magenta bg-noise">
+      <body className="bg-white text-[#1E1B18] font-sans min-h-screen antialiased">
         <ClientProviders>{children}</ClientProviders>
       </body>
     </html>

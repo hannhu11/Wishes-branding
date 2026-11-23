@@ -1,328 +1,475 @@
 "use client";
-
-import React, { useMemo, useState } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
+import { ShoppingBag, Check, SlidersHorizontal, X, ArrowRight } from "lucide-react";
+import { WISHES_PRODUCTS, WishesProduct, ProductCategory } from "@/data/wishesData";
 import { useCart } from "@/context/CartContext";
-import { PROPOSAL_PRESETS, ProposalPreset } from "@/components/cake-lab/types";
-import {
-  WishesCakeIcon,
-  WishesCroissantIcon,
-  WishesRibbonBowIcon,
-  WishesStarIcon,
-} from "@/components/icons/WishesIcons";
+import { ScallopedPriceBadge } from "@/components/PinkLaceBorder";
+import { WishesStarIcon } from "@/components/icons/WishesIcons";
 
-type LookbookFilter = "all" | "celebration" | "daily" | "mascot" | "coquette" | "royal";
-
-function parseVndPrice(priceStr: string): number {
-  const digits = priceStr.replace(/[^0-9]/g, "");
-  const parsed = parseInt(digits, 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 450000;
+interface ProductMenuProps {
+  initialFilter?: "all" | ProductCategory;
+  initialLineId?: string | null;
+  compactHomeMode?: boolean;
 }
 
-export default function ProductMenu() {
-  const [activeFilter, setActiveFilter] = useState<LookbookFilter>("all");
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [showAll, setShowAll] = useState<boolean>(false);
-  const [lastAdded, setLastAdded] = useState<string | null>(null);
-  const { addItem, openCart, totalCount } = useCart();
+export default function ProductMenu({
+  initialFilter = "all",
+  initialLineId = null,
+  compactHomeMode = false,
+}: ProductMenuProps) {
+  const [activeTab, setActiveTab] = useState<"all" | ProductCategory>(initialFilter);
+  const [selectedProduct, setSelectedProduct] = useState<WishesProduct | null>(() => {
+    if (!initialLineId) return null;
+    return WISHES_PRODUCTS.find((p) => p.id === initialLineId) || null;
+  });
+  const [selectedChoices, setSelectedChoices] = useState<Record<string, Record<string, string>>>({});
+  const [justAddedId, setJustAddedId] = useState<string | null>(null);
+  const { addItem, openCart } = useCart();
 
-  const filteredPresets = useMemo(() => {
-    return PROPOSAL_PRESETS.filter((preset) => {
-      if (activeFilter === "celebration" && preset.category !== "celebration") return false;
-      if (activeFilter === "daily" && preset.category !== "daily") return false;
-      if (
-        activeFilter === "mascot" &&
-        !["cat-y2k", "puppy-bow", "bunny-bow", "bear-face", "cookie-bear"].includes(preset.shape)
-      ) {
-        return false;
-      }
-      if (
-        activeFilter === "coquette" &&
-        preset.shape !== "heart" &&
-        !preset.title.toLowerCase().includes("coquette")
-      ) {
-        return false;
-      }
-      if (
-        activeFilter === "royal" &&
-        !["two-tier", "rectangle"].includes(preset.shape) &&
-        !preset.title.toLowerCase().includes("valrhona") &&
-        !preset.title.toLowerCase().includes("crown")
-      ) {
-        return false;
-      }
+  useEffect(() => {
+    if (!initialLineId) return;
+    const found = WISHES_PRODUCTS.find((p) => p.id === initialLineId);
+    if (found) setSelectedProduct(found);
+  }, [initialLineId]);
 
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        return (
-          preset.title.toLowerCase().includes(q) ||
-          preset.subtitle.toLowerCase().includes(q) ||
-          preset.description.toLowerCase().includes(q)
-        );
+  useEffect(() => {
+    if (!selectedProduct) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedProduct(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedProduct]);
+
+  const filteredProducts = useMemo(() => {
+    if (activeTab === "all") return WISHES_PRODUCTS;
+    return WISHES_PRODUCTS.filter((p) => p.category === activeTab);
+  }, [activeTab]);
+
+  // Helper to resolve current selected choices & dynamic price/image for a product
+  const getProductState = (product: WishesProduct) => {
+    const productChoices = selectedChoices[product.id] || {};
+    let resolvedPrice = product.basePrice;
+    let resolvedImage = product.imageSrc;
+    const summaryLabels: string[] = [];
+
+    product.optionGroups.forEach((group) => {
+      const chosenId = productChoices[group.label] || group.choices[0]?.id;
+      const choice = group.choices.find((c) => c.id === chosenId) || group.choices[0];
+      if (choice) {
+        summaryLabels.push(choice.label);
+        if (typeof choice.overridePrice === "number") {
+          resolvedPrice = choice.overridePrice;
+        }
+        if (typeof choice.priceDelta === "number") {
+          resolvedPrice += choice.priceDelta;
+        }
+        if (choice.imageSrc) {
+          resolvedImage = choice.imageSrc;
+        }
       }
-      return true;
     });
-  }, [activeFilter, searchQuery]);
 
-  const visiblePresets =
-    showAll || activeFilter !== "all" || searchQuery.trim() !== ""
-      ? filteredPresets
-      : filteredPresets.slice(0, 12);
-
-  const handleAddPresetToCart = (preset: ProposalPreset) => {
-    addItem({
-      id: preset.id,
-      name: preset.title.replace(/^\d+\.\s*/, ""),
-      nameEn: preset.subtitle,
-      category: preset.category === "celebration" ? "cake" : "pastry",
-      price: parseVndPrice(preset.price),
-      imageSrc: preset.image,
-      flavorNotes: [
-        `Size ${preset.size}cm`,
-        preset.sponge.replace("-", " "),
-        preset.mousse.replace("-", " "),
-      ],
-    });
-    setLastAdded(preset.title);
-    setTimeout(() => setLastAdded(null), 2600);
+    return {
+      price: resolvedPrice,
+      imageSrc: resolvedImage,
+      summaryNote: summaryLabels.join(" • "),
+      choicesMap: productChoices,
+    };
   };
 
-  const filterTabs: { key: LookbookFilter; label: string; count: number }[] = [
-    { key: "all", label: "Trọn Bộ sưu tập", count: PROPOSAL_PRESETS.length },
-    {
-      key: "celebration",
-      label: "Bánh Kem Kỷ Niệm",
-      count: PROPOSAL_PRESETS.filter((p) => p.category === "celebration").length,
-    },
-    {
-      key: "daily",
-      label: "Bánh Nướng Mỗi Sáng",
-      count: PROPOSAL_PRESETS.filter((p) => p.category === "daily").length,
-    },
-    {
-      key: "mascot",
-      label: "Animal Party 3D",
-      count: PROPOSAL_PRESETS.filter((p) =>
-        ["cat-y2k", "puppy-bow", "bunny-bow", "bear-face", "cookie-bear"].includes(p.shape)
-      ).length,
-    },
-    {
-      key: "coquette",
-      label: "Trái Tim Coquette",
-      count: PROPOSAL_PRESETS.filter(
-        (p) => p.shape === "heart" || p.title.toLowerCase().includes("coquette")
-      ).length,
-    },
-    {
-      key: "royal",
-      label: "Hoàng Gia & Valrhona",
-      count: PROPOSAL_PRESETS.filter(
-        (p) =>
-          ["two-tier", "rectangle"].includes(p.shape) ||
-          p.title.toLowerCase().includes("valrhona") ||
-          p.title.toLowerCase().includes("crown")
-      ).length,
-    },
-  ];
+  const handleSelectChoice = (productId: string, groupLabel: string, choiceId: string) => {
+    setSelectedChoices((prev) => ({
+      ...prev,
+      [productId]: {
+        ...(prev[productId] || {}),
+        [groupLabel]: choiceId,
+      },
+    }));
+  };
+
+  const handleAddToCart = (product: WishesProduct) => {
+    const state = getProductState(product);
+    addItem(
+      {
+        id: `${product.id}-${state.summaryNote}`,
+        name: `${product.displayName} (${product.viName})`,
+        nameEn: product.displayName,
+        category: product.category === "cakes" ? "cake" : "pastry",
+        price: state.price,
+        imageSrc: state.imageSrc,
+      },
+      1,
+      state.summaryNote
+    );
+    setJustAddedId(product.id);
+    setTimeout(() => setJustAddedId(null), 1600);
+  };
 
   return (
     <section
       id="menu"
-      className="relative py-28 px-4 sm:px-6 lg:px-10 bg-[#FFF9F5] border-t border-[#544013]/10"
+      aria-label="Thực đơn 5 dòng bánh WISHES"
+      className="w-full bg-white py-14 sm:py-16 px-4 sm:px-6 lg:px-8"
     >
-      {/* Toast Notification */}
-      {lastAdded && (
-        <div className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-full bg-[#544013] text-[#FFF9F5] text-xs font-bold shadow-xl flex items-center gap-2">
-          <Check className="w-4 h-4 text-[#CBDB2C]" />
-          <span>Đã thêm “{lastAdded}” vào giỏ bánh!</span>
-        </div>
-      )}
-
-      <div className="max-w-7xl mx-auto">
-        {/* Clean Editorial Header (High Breathing Space — Zero Clutter) */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-[#ED3995] mb-3">
-              <WishesStarIcon size={14} className="text-[#ED3995]" />
-              <span>CURATED LOOKBOOK • 42 TUYỆT TÁC ĐỘC BẢN</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#544013] font-display tracking-tight leading-[1.08]">
-              Thực Đơn Nghệ Thuật Wishes.
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-[#544013]/70 leading-relaxed font-sans">
-              42 tạo tác bánh sinh nhật điêu khắc &amp; bánh nướng bơ Pháp mỗi sáng — mỗi mẫu sở hữu hồ sơ hương vị, hình ảnh studio riêng biệt và liên thông trực tiếp với Xưởng Tùy Biến 3D.
-            </p>
+      <div className="max-w-6xl mx-auto">
+        {/* Figma Template Section Header: { Display Heading } + Subtitle */}
+        <div className="text-center max-w-2xl mx-auto space-y-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFEAF6] border border-[#FE82DE]/60 text-[11px] font-black uppercase tracking-wider text-[#FF2E9B]">
+            <WishesStarIcon size={13} className="text-[#FF2E9B]" />
+            <span>Thực Đơn Chính Thức (5 Dòng Bánh)</span>
           </div>
 
-          {/* Search & Cart Trigger */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="relative">
-              <Search className="w-4 h-4 text-[#544013]/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm mèo Y2K, dâu tây, matcha..."
-                className="w-full sm:w-64 pl-9 pr-4 py-2.5 rounded-full bg-white border border-[#544013]/15 text-xs font-bold text-[#544013] placeholder:text-[#544013]/35 focus:border-[#ED3995] focus:outline-none"
-              />
-            </div>
+          <h2 className="font-display text-4xl sm:text-5xl text-[#FF2E9B]">
+            &#123; Most Popular Wishes &#125;
+          </h2>
 
-            <button
-              type="button"
-              onClick={openCart}
-              className="inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-full bg-white border border-[#ED3995]/30 hover:border-[#ED3995] text-xs font-bold text-[#544013] hover:text-[#ED3995] transition-all shrink-0"
-            >
-              <span>{totalCount > 0 ? `Giỏ bánh (${totalCount})` : "Giỏ hàng rỗng"}</span>
-              <span className="p-1.5 rounded-full bg-[#ED3995]/10 text-[#ED3995]">
-                <ShoppingBag className="w-3.5 h-3.5" />
-              </span>
-            </button>
-          </div>
+          <p className="text-xs sm:text-sm text-[#4A3B32] leading-relaxed">
+            Bánh nướng tươi mỗi ngày gồm <strong>Baked Goods</strong> (Croissant, Cinnamon Roll, Cookie, Egg Tart) và <strong>Cakes</strong> (Big Cakes 12–16cm &amp; Small Cakes 10cm).
+          </p>
         </div>
 
-        {/* Filter Pills Bar */}
-        <div className="flex flex-wrap items-center gap-2 pb-8 mb-10 border-b border-[#544013]/10">
-          {filterTabs.map((tab) => {
-            const active = activeFilter === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setActiveFilter(tab.key)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all inline-flex items-center gap-1.5 ${
-                  active
-                    ? "bg-[#ED3995] text-white shadow-[0_6px_18px_rgba(237,57,149,0.28)]"
-                    : "bg-white text-[#544013]/75 border border-[#544013]/10 hover:border-[#ED3995]/40 hover:text-[#ED3995]"
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span
-                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                    active ? "bg-white/20 text-white" : "bg-[#FFF9F5] text-[#544013]/60"
+        {/* Accessible Tab Filter (modern-web-guidance tabs pattern) */}
+        <div className="mt-8 flex justify-center">
+          <div
+            role="tablist"
+            aria-label="Phân loại dòng bánh WISHES"
+            className="inline-flex items-center gap-2 p-1.5 rounded-full bg-[#FFF6FB] border border-[#FE82DE]/50 overflow-x-auto max-w-full"
+          >
+            {[
+              { id: "all" as const, label: "Tất Cả (5 Dòng)" },
+              { id: "baked-goods" as const, label: "Baked Goods (4)" },
+              { id: "cakes" as const, label: "Cakes (Big & Small)" },
+            ].map((tab) => {
+              const selected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-4 sm:px-5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition-colors ${
+                    selected
+                      ? "bg-[#FF2E9B] text-white shadow-pink"
+                      : "text-[#1E1B18] hover:text-[#FF2E9B]"
                   }`}
                 >
-                  {tab.count}
-                </span>
-              </button>
-            );
-          })}
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* 42-Item Breathable Editorial Grid (content-visibility: auto for offscreen cards) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {visiblePresets.map((preset) => {
-            const isCelebration = preset.category === "celebration";
+        {/* Figma Template 3-Column Editorial Cutout Grid on Pure White #FFFFFF */}
+        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+          {filteredProducts.map((product, index) => {
+            const state = getProductState(product);
+            const isAdded = justAddedId === product.id;
+            const badgeTone = index % 2 === 1 ? "cyan" : "pink";
+
             return (
               <article
-                key={preset.id}
-                style={{ contentVisibility: "auto", containIntrinsicSize: "auto 420px" }}
-                className="group rounded-[26px] bg-white border border-[#544013]/10 hover:border-[#ED3995]/45 transition-all duration-300 overflow-hidden flex flex-col justify-between shadow-[0_4px_20px_rgba(84,64,19,0.04)] hover:shadow-[0_14px_34px_rgba(237,57,149,0.12)]"
+                key={product.id}
+                className="group flex flex-col items-center text-center bg-white rounded-3xl p-5 border border-[#FE82DE]/35 hover:border-[#FF2E9B] shadow-editorial transition-all"
               >
-                {/* Clean Square Studio Image Stage */}
-                <div className="relative aspect-square w-full overflow-hidden bg-[#FFF3E8]">
-                  <img
-                    src={preset.image}
-                    alt={preset.title}
-                    loading="lazy"
-                    decoding="async"
-                    width={800}
-                    height={800}
-                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                  />
-
-                  {/* Subtle Top Category Pill */}
-                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                    <span
-                      className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider backdrop-blur-md ${
-                        isCelebration
-                          ? "bg-white/90 text-[#ED3995]"
-                          : "bg-[#544013]/88 text-[#FAF076]"
-                      }`}
-                    >
-                      {isCelebration ? `Ø ${preset.size}cm` : "Daily Baked"}
-                    </span>
-
-                    <span
-                      className="w-5 h-5 rounded-full border-2 border-white shadow-xs"
-                      style={{ backgroundColor: preset.frostingColor }}
-                      title={`Sắc kem chủ đạo: ${preset.frostingColor}`}
+                {/* Cutout Visual + Overlapping Scalloped Price Sticker (Figma Style) */}
+                <div className="relative w-full h-56 flex items-center justify-center mb-4">
+                  <div className="absolute top-0 left-2 z-20">
+                    <ScallopedPriceBadge
+                      priceText={state.price.toLocaleString("vi-VN")}
+                      subText="VNĐ"
+                      tone={badgeTone}
                     />
                   </div>
+
+                  <span className="absolute top-2 right-2 z-20 px-2.5 py-0.5 rounded-full bg-[#CEFF05] border border-[#1E1B18] text-[10px] font-black text-[#1E1B18]">
+                    #{product.lineNumber}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProduct(product)}
+                    aria-label={`Xem chi tiết ${product.displayName}`}
+                    className="relative w-48 h-48 flex items-center justify-center focus:outline-none"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={state.imageSrc}
+                      alt={product.viName}
+                      loading="lazy"
+                      className={`w-full h-full ${
+                        state.imageSrc.endsWith(".png")
+                          ? "object-contain cutout-shadow"
+                          : "object-cover rounded-2xl border-2 border-[#FE82DE]/60 shadow-md group-hover:scale-[1.03] transition-transform"
+                      }`}
+                    />
+                  </button>
                 </div>
 
-                {/* Minimalist Editorial Card Copy & Dual Action */}
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#544013]/50">
-                      {isCelebration ? (
-                        <WishesCakeIcon size={12} className="text-[#ED3995]" />
-                      ) : (
-                        <WishesCroissantIcon size={12} className="text-[#5ECAE7]" />
-                      )}
-                      <span className="truncate">{preset.subtitle}</span>
-                    </div>
+                {/* Title in Official Display Font + Vietnamese Name */}
+                <h3 className="font-display text-3xl text-[#FF2E9B] leading-tight">
+                  {product.displayName}
+                </h3>
+                <p className="text-xs font-extrabold text-[#1E1B18] mt-0.5">
+                  {product.viName}
+                </p>
+                <p className="mt-2 text-xs text-[#4A3B32] leading-relaxed line-clamp-2 max-w-xs">
+                  {product.shortDesc}
+                </p>
 
-                    <h3 className="mt-1 text-sm sm:text-[15px] font-black text-[#544013] font-display group-hover:text-[#ED3995] transition-colors line-clamp-1">
-                      {preset.title}
-                    </h3>
-
-                    <p className="mt-1.5 text-xs text-[#544013]/65 leading-relaxed line-clamp-2">
-                      {preset.description}
+                {/* Inline Quick Variant Pills (First Option Group) */}
+                {product.optionGroups[0] && (
+                  <div className="mt-4 w-full">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#6E5D53] mb-1.5">
+                      {product.optionGroups[0].label}:
                     </p>
-                  </div>
-
-                  <div className="mt-4 pt-3.5 border-t border-[#544013]/10 flex items-center justify-between gap-2">
-                    <span className="text-sm font-black text-[#544013] font-display">
-                      {preset.price}
-                    </span>
-
-                    <div className="flex items-center gap-1.5">
-                      <Link
-                        href={`/cake-lab/?preset=${encodeURIComponent(preset.id)}`}
-                        prefetch={false}
-                        className="p-2 rounded-full bg-[#FFF9F5] hover:bg-[#5ECAE7] text-[#544013] hover:text-white border border-[#544013]/12 hover:border-[#5ECAE7] transition-colors"
-                        title="Tùy biến mẫu này trong Phòng 3D Cake Lab"
-                        aria-label={`Tùy biến 3D ${preset.title}`}
-                      >
-                        <SlidersHorizontal className="w-3.5 h-3.5" />
-                      </Link>
-
-                      <button
-                        type="button"
-                        onClick={() => handleAddPresetToCart(preset)}
-                        className="px-3.5 py-2 rounded-full bg-[#ED3995] hover:bg-[#d62880] text-white text-[11px] font-black inline-flex items-center gap-1.5 transition-all"
-                      >
-                        <ShoppingBag className="w-3 h-3" />
-                        <span>Đặt Bánh</span>
-                      </button>
+                    <div className="flex flex-wrap items-center justify-center gap-1.5">
+                      {product.optionGroups[0].choices.slice(0, 4).map((choice) => {
+                        const activeChoice =
+                          (state.choicesMap[product.optionGroups[0].label] ||
+                            product.optionGroups[0].choices[0].id) === choice.id;
+                        return (
+                          <button
+                            key={choice.id}
+                            type="button"
+                            onClick={() =>
+                              handleSelectChoice(
+                                product.id,
+                                product.optionGroups[0].label,
+                                choice.id
+                              )
+                            }
+                            className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold border transition-colors ${
+                              activeChoice
+                                ? "bg-[#00E5FF] border-[#1E1B18] text-[#1E1B18]"
+                                : "bg-white border-[#1E1B18]/15 text-[#4A3B32] hover:border-[#FF2E9B]"
+                            }`}
+                          >
+                            {choice.label.split(" (")[0]}
+                          </button>
+                        );
+                      })}
+                      {product.optionGroups[0].choices.length > 4 && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedProduct(product)}
+                          className="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[#FFF96D] border border-[#1E1B18]/40 text-[#1E1B18]"
+                        >
+                          +{product.optionGroups[0].choices.length - 4} vị
+                        </button>
+                      )}
                     </div>
                   </div>
+                )}
+
+                {/* Action Row */}
+                <div className="mt-5 pt-4 border-t border-[#FE82DE]/30 w-full flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProduct(product)}
+                    className="px-3.5 py-2.5 rounded-full wishes-btn-outline text-[11px] inline-flex items-center justify-center gap-1.5"
+                    title="Tùy chọn chi tiết"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>Tùy Chọn</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleAddToCart(product)}
+                    className={`flex-1 py-2.5 px-4 rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-all ${
+                      isAdded
+                        ? "bg-[#CEFF05] text-[#1E1B18] border border-[#1E1B18]"
+                        : "wishes-btn-pink"
+                    }`}
+                  >
+                    {isAdded ? (
+                      <>
+                        <Check className="w-4 h-4" />
+                        <span>Đã Thêm Vào Túi!</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag className="w-3.5 h-3.5" />
+                        <span>Thêm ({state.price.toLocaleString("vi-VN")}đ)</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </article>
             );
           })}
         </div>
 
-        {/* Progressive Toggle to Expand All 42 Unique Cakes */}
-        {activeFilter === "all" && searchQuery.trim() === "" && filteredPresets.length > 12 && (
-          <div className="mt-12 text-center">
+        {/* Home CTA link to full catalog + 2D Customizer */}
+        {compactHomeMode && (
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+            <Link
+              href="/menu"
+              className="px-7 py-3.5 rounded-full wishes-btn-pink text-xs sm:text-sm inline-flex items-center gap-2 shadow-pink"
+            >
+              <span>Xem Đầy Đủ Thực Đơn &amp; Biến Thể</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
             <button
               type="button"
-              onClick={() => setShowAll((prev) => !prev)}
-              className="px-7 py-3.5 rounded-full bg-white hover:bg-[#544013] text-[#544013] hover:text-[#FFF9F5] border border-[#544013]/20 text-xs sm:text-sm font-black inline-flex items-center gap-2 transition-all shadow-xs"
+              onClick={openCart}
+              className="px-6 py-3.5 rounded-full wishes-btn-cyan text-xs sm:text-sm inline-flex items-center gap-2 border border-[#1E1B18]/15"
             >
-              <WishesRibbonBowIcon size={16} className="text-[#ED3995]" />
-              <span>
-                {showAll
-                  ? "Thu gọn danh mục (Hiển thị 12 mẫu tiêu biểu)"
-                  : `Xem Trọn Bộ ${PROPOSAL_PRESETS.length} Mẫu Bánh Nghệ Thuật`}
-              </span>
-              <ArrowRight className={`w-4 h-4 transition-transform ${showAll ? "-rotate-90" : ""}`} />
+              <ShoppingBag className="w-4 h-4" />
+              <span>Mở Giỏ Bánh Ngay</span>
             </button>
           </div>
         )}
       </div>
+
+      {/* Product Detail & Full Variant Selector Modal */}
+      {selectedProduct && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E1B18]/55 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Chi tiết ${selectedProduct.displayName}`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedProduct(null);
+          }}
+        >
+          <div className="relative w-full max-w-2xl bg-white rounded-3xl border-2 border-[#FE82DE] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="p-5 sm:p-6 border-b border-[#FE82DE]/40 flex items-center justify-between bg-[#FFF6FB]">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-[#FF2E9B]">
+                  Line #{selectedProduct.lineNumber} • {selectedProduct.priceRangeLabel}
+                </span>
+                <h3 className="font-display text-3xl text-[#1E1B18] leading-tight">
+                  {selectedProduct.displayName}
+                </h3>
+                <p className="text-xs font-bold text-[#4A3B32]">{selectedProduct.viName}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedProduct(null)}
+                aria-label="Đóng chi tiết bánh"
+                className="p-2 rounded-full bg-white border border-[#FE82DE] text-[#1E1B18] hover:text-[#FF2E9B]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 sm:p-6 overflow-y-auto space-y-5">
+              {(() => {
+                const st = getProductState(selectedProduct);
+                return (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+                      <div className="sm:col-span-5 bg-[#FFF6FB] rounded-2xl p-4 flex items-center justify-center border border-[#FE82DE]/40 h-52 relative">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={st.imageSrc}
+                          alt={selectedProduct.viName}
+                          className={`w-full h-full ${
+                            st.imageSrc.endsWith(".png")
+                              ? "object-contain drop-shadow-md"
+                              : "object-cover rounded-xl"
+                          }`}
+                        />
+                      </div>
+
+                      <div className="sm:col-span-7 space-y-3">
+                        <p className="text-xs sm:text-sm text-[#1E1B18] leading-relaxed">
+                          {selectedProduct.fullDesc}
+                        </p>
+                        {selectedProduct.highlights && (
+                          <ul className="space-y-1.5 text-xs text-[#4A3B32]">
+                            {selectedProduct.highlights.map((h) => (
+                              <li key={h} className="flex items-start gap-2">
+                                <WishesStarIcon
+                                  size={12}
+                                  className="text-[#FF2E9B] shrink-0 mt-1"
+                                />
+                                <span>{h}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {selectedProduct.notes && (
+                          <div className="p-2.5 rounded-xl bg-[#FFF96D]/45 border border-[#1E1B18]/15 text-[11px] text-[#1E1B18]">
+                            {selectedProduct.notes[0]}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* All Option Groups */}
+                    <div className="space-y-4 pt-2 border-t border-[#1E1B18]/10">
+                      {selectedProduct.optionGroups.map((group) => (
+                        <div key={group.label}>
+                          <p className="text-xs font-black uppercase tracking-wider text-[#1E1B18] mb-2">
+                            {group.label}
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {group.choices.map((choice) => {
+                              const active =
+                                (st.choicesMap[group.label] || group.choices[0].id) ===
+                                choice.id;
+                              return (
+                                <button
+                                  key={choice.id}
+                                  type="button"
+                                  onClick={() =>
+                                    handleSelectChoice(
+                                      selectedProduct.id,
+                                      group.label,
+                                      choice.id
+                                    )
+                                  }
+                                  className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-all ${
+                                    active
+                                      ? "bg-[#FF2E9B] border-[#FF2E9B] text-white shadow-sm"
+                                      : "bg-white border-[#1E1B18]/15 text-[#1E1B18] hover:border-[#FF2E9B]"
+                                  }`}
+                                >
+                                  {choice.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="pt-4 border-t border-[#FE82DE]/40 flex flex-col sm:flex-row items-center justify-between gap-3">
+                      <div>
+                        <span className="text-[11px] text-[#4A3B32] block">
+                          Cấu hình đã chọn: {st.summaryNote}
+                        </span>
+                        <span className="text-xl font-black text-[#FF2E9B]">
+                          {st.price.toLocaleString("vi-VN")} VNĐ
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleAddToCart(selectedProduct);
+                          setSelectedProduct(null);
+                          openCart();
+                        }}
+                        className="w-full sm:w-auto px-7 py-3 rounded-full wishes-btn-pink text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-pink"
+                      >
+                        <ShoppingBag className="w-4 h-4" />
+                        <span>Thêm &amp; Mở Giỏ Bánh</span>
+                      </button>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
