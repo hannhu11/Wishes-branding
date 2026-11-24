@@ -84,12 +84,14 @@ const CAKE_PATTERNS: { id: PatternId; label: string }[] = [
 ];
 
 const PATTERN_COLORS = [
-  { id: "hong-wish", name: "Hồng WISH", hex: "#FF2E9B" },
-  { id: "xanh-ngoc", name: "Xanh Ngọc", hex: "#5ECAE7" },
-  { id: "vang-sao", name: "Vàng Sao", hex: "#FAF076" },
-  { id: "trang-kem", name: "Trắng Kem", hex: "#FFFFFF" },
-  { id: "nau-cacao", name: "Nâu Cacao", hex: "#544013" },
-  { id: "den-muc", name: "Đen Mực", hex: "#1E1B18" },
+  { id: "hong", name: "Hồng", hex: "#FF2E9B" },
+  { id: "do", name: "Đỏ", hex: "#E63946" },
+  { id: "xanh", name: "Xanh", hex: "#5ECAE7" },
+  { id: "vang", name: "Vàng", hex: "#FAF076" },
+  { id: "tim", name: "Tím", hex: "#B388EB" },
+  { id: "trang", name: "Trắng", hex: "#FFFFFF" },
+  { id: "nau", name: "Nâu", hex: "#544013" },
+  { id: "den", name: "Đen", hex: "#1E1B18" },
 ];
 
 function renderPatternChipIcon(id: PatternId, active: boolean) {
@@ -199,19 +201,14 @@ export default function CakeLab() {
       className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-8"
     >
       {/* Editorial Studio Header */}
-      <div className="text-center max-w-3xl mx-auto mb-10 space-y-2.5">
-        <div className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[34px] rounded-full bg-[#FFEAF6] border border-[#FE82DE] text-[11px] font-black uppercase tracking-wider text-[#FF2E9B]">
-          <span className="shrink-0 flex items-center justify-center">
-            <WishesStarIcon size={14} className="text-[#FF2E9B]" />
-          </span>
-          <span className="leading-[1.15] pt-[1px]">Tiệm Bánh Thủ Công WISH</span>
-        </div>
-
-        <h1 className="font-sans font-black text-4xl sm:text-5xl text-[#FF2E9B] tracking-tight">
-          Đặt Bánh
+      <div className="text-center max-w-3xl mx-auto mb-10 space-y-2">
+        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl text-[#FF2E9B] tracking-wide mb-1">
+          Order Your Cake
         </h1>
-
-        <p className="text-xs sm:text-sm text-[#4A3B32] leading-relaxed">
+        <h2 className="font-sans font-bold text-lg sm:text-xl text-[#1E1B18] mb-2">
+          Đặt Bánh Theo Yêu Cầu
+        </h2>
+        <p className="text-xs sm:text-sm text-[#4A3B32] leading-relaxed max-w-xl mx-auto">
           Chọn màu bánh kem, kích thước, hoa văn bắt kem &amp; viết lời chúc trực tiếp lên bánh thủ công của bạn.
         </p>
       </div>
@@ -385,7 +382,6 @@ export default function CakeLab() {
             {/* Pattern Color Swatches */}
             <div>
               <p className="text-[11px] font-bold text-[#4A3B32] mb-2.5">
-                Màu Hoa Văn:{" "}
                 <span className="font-black text-[#FF2E9B]">
                   {activePatternColor.name}
                 </span>
@@ -399,7 +395,7 @@ export default function CakeLab() {
                       type="button"
                       onClick={() => setPatternColorId(pc.id)}
                       title={pc.name}
-                      aria-label={`Chọn màu hoa văn ${pc.name}`}
+                      aria-label={`Chọn màu ${pc.name}`}
                       aria-pressed={active}
                       className={`w-9 h-9 rounded-full p-0.5 transition-all flex items-center justify-center ${
                         active
