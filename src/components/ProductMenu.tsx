@@ -178,11 +178,20 @@ export default function ProductMenu({
 
   const handleBuyFromModal = (product: WishesProduct, qty: number, previewImg?: string) => {
     const state = getProductState(product);
+    const resolvedSizeMatch = state.summaryNote.match(/ø\d+cm/);
+    const cartTitleVi =
+      resolvedSizeMatch && product.cardTitle
+        ? product.cardTitle.replace(/ø\d+cm/, resolvedSizeMatch[0])
+        : product.cardTitle || `${product.displayName} (${product.viName})`;
+    const cartTitleEn =
+      resolvedSizeMatch && product.cardTitleEn
+        ? product.cardTitleEn.replace(/ø\d+cm/, resolvedSizeMatch[0])
+        : product.cardTitleEn || product.displayName;
     addItem(
       {
         id: `${product.id}-${state.summaryNote}`,
-        name: product.cardTitle || `${product.displayName} (${product.viName})`,
-        nameEn: product.cardTitleEn || product.displayName,
+        name: cartTitleVi,
+        nameEn: cartTitleEn,
         category:
           product.category === "cakes"
             ? "cake"
