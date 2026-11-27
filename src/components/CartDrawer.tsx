@@ -19,6 +19,10 @@ import {
 import { useCart, CustomerOrderData } from "@/context/CartContext";
 import { BRAND_CONTACT } from "@/data/wishesData";
 import { WishesStarIcon, WishesCakeIcon } from "@/components/icons/WishesIcons";
+import {
+  resolveValidCartImage,
+  handleSafeImageError,
+} from "@/lib/cartMigration";
 
 export default function CartDrawer() {
   const {
@@ -225,23 +229,30 @@ export default function CartDrawer() {
                     </button>
                   </div>
 
-                  {items.map((item) => (
+                  {items.map((item) => {
+                    const resolvedThumbSrc = resolveValidCartImage(
+                      item.imageSrc,
+                      item.id,
+                      item.name
+                    );
+                    return (
                     <div
                       key={`${item.id}-${item.customNote || ""}`}
                       className="p-3.5 rounded-2xl bg-white border border-[#FE82DE]/40 shadow-sm flex items-start sm:items-center gap-3 hover:border-[#FF2E9B] transition-colors"
                     >
                       <div
                         className={`relative w-16 h-16 rounded-xl bg-[#FFF6FB] overflow-hidden shrink-0 flex items-center justify-center border border-[#FE82DE]/30 ${
-                          item.imageSrc?.endsWith(".png") ? "p-1" : ""
+                          resolvedThumbSrc.endsWith(".png") ? "p-1" : ""
                         }`}
                       >
-                        {item.imageSrc ? (
+                        {resolvedThumbSrc ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={item.imageSrc}
+                            src={resolvedThumbSrc}
                             alt={item.name}
+                            onError={(e) => handleSafeImageError(e)}
                             className={`w-full h-full ${
-                              item.imageSrc.endsWith(".png") ? "object-contain" : "object-cover"
+                              resolvedThumbSrc.endsWith(".png") ? "object-contain" : "object-cover"
                             }`}
                           />
                         ) : (
@@ -303,7 +314,8 @@ export default function CartDrawer() {
                         </div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {/* Complimentary Gift Options */}

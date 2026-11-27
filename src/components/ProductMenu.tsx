@@ -11,6 +11,7 @@ import {
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { WishesStarIcon } from "@/components/icons/WishesIcons";
+import { handleSafeImageError } from "@/lib/cartMigration";
 
 interface ProductMenuProps {
   initialFilter?: "all" | MenuShelfId;
@@ -338,6 +339,7 @@ export default function ProductMenu({
                                   <img
                                     src={product.comboPairImages[0]}
                                     alt={`${displayTitle} — 1`}
+                                    onError={(e) => handleSafeImageError(e)}
                                     className={`w-full h-full ${
                                       product.comboPairImages[0].endsWith(".png")
                                         ? "object-contain p-2 drop-shadow-[0_6px_10px_rgba(30,27,24,0.12)]"
@@ -350,6 +352,7 @@ export default function ProductMenu({
                                   <img
                                     src={product.comboPairImages[1]}
                                     alt={`${displayTitle} — 2`}
+                                    onError={(e) => handleSafeImageError(e)}
                                     className={`w-full h-full ${
                                       product.comboPairImages[1].endsWith(".png")
                                         ? "object-contain p-2 drop-shadow-[0_6px_10px_rgba(255,46,155,0.14)]"
@@ -365,6 +368,7 @@ export default function ProductMenu({
                                 <img
                                   src={primaryImg}
                                   alt={displayTitle}
+                                  onError={(e) => handleSafeImageError(e)}
                                   className={`absolute inset-0 w-full h-full transition-all duration-500 ${
                                     secondaryImg
                                       ? "group-hover:opacity-0 group-hover:scale-[1.04]"
@@ -382,6 +386,7 @@ export default function ProductMenu({
                                   <img
                                     src={secondaryImg}
                                     alt={`${displayTitle} — hover view`}
+                                    onError={(e) => handleSafeImageError(e)}
                                     className={`absolute inset-0 w-full h-full opacity-0 group-hover:opacity-100 group-hover:scale-[1.04] transition-all duration-500 ${
                                       isSecondaryCutout
                                         ? "object-contain p-5 sm:p-7 bg-[#FFF8FB]"
@@ -466,6 +471,7 @@ export default function ProductMenu({
                         src={activePreview}
                         alt={activeImgMeta?.alt || titleText}
                         fetchPriority="high"
+                        onError={(e) => handleSafeImageError(e)}
                         className={`w-full h-full transition-all duration-300 ${
                           activePreview.endsWith(".png")
                             ? "object-contain p-6 sm:p-8"
@@ -499,6 +505,7 @@ export default function ProductMenu({
                                 <img
                                   src={img.src}
                                   alt={img.alt}
+                                  onError={(e) => handleSafeImageError(e)}
                                   className={`w-full h-full ${
                                     img.src.endsWith(".png")
                                       ? "object-contain p-1.5"

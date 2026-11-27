@@ -1,5 +1,11 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import {
+  WISH_CART_STORAGE_KEY,
+  purgeLegacyCartStorage,
+  sanitizeCartItems,
+  resolveValidCartImage,
+} from "@/lib/cartMigration";
 
 export interface CartItem {
   id: string;
@@ -59,8 +65,6 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const CART_STORAGE_KEY = "wishes_cart_items_v2";
-
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -68,12 +72,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [lastCompletedOrder, setLastCompletedOrder] = useState<CustomerOrderData | null>(null);
   const [isOrderSuccessOpen, setIsOrderSuccessOpen] = useState(false);
 
-  // Load from localStorage on mount
+  // Purge stale unversioned/old keys and hydrate validated v4 items
   useEffect(() => {
+    purgeLegacyCartStorage();
     try {
-      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      const saved = localStorage.getItem(WISH_CART_STORAGE_KEY);
       if (saved) {
-        setItems(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        setItems(sanitizeCartItems(parsed));
       }
     } catch (e) {
       console.warn("Failed to load cart from localStorage", e);
@@ -82,11 +88,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Save to localStorage whenever items change
+  // Save to versioned storage key whenever items change
   useEffect(() => {
     if (!isLoaded) return;
     try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      localStorage.setItem(WISH_CART_STORAGE_KEY, JSON.stringify(items));
     } catch (e) {
       console.warn("Failed to save cart to localStorage", e);
     }
@@ -109,11 +115,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     quantity: number = 1,
     customNote?: string
   ) => {
+    const safeImage = resolveValidCartImage(
+      product.imageSrc,
+      product.id,
+      product.name
+    );
     setItems((prev) => {
       const existingIndex = prev.findIndex((item) => item.id === product.id && item.customNote === customNote);
       if (existingIndex > -1) {
         const updated = [...prev];
         updated[existingIndex].quantity += quantity;
+        updated[existingIndex].imageSrc = safeImage;
         return updated;
       }
       return [
@@ -124,7 +136,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           nameEn: product.nameEn,
           category: product.category || "cake",
           price: product.price,
-          imageSrc: product.imageSrc || "/assets/products/cake-cat-white.png",
+          imageSrc: safeImage,
           quantity,
           customNote,
           flavorNotes: product.flavorNotes,
@@ -163,8 +175,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearCart = () => {
     setItems([]);
+    purgeLegacyCartStorage();
     try {
-      localStorage.removeItem(CART_STORAGE_KEY);
+      localStorage.removeItem(WISH_CART_STORAGE_KEY);
     } catch (e) {
       // ignore
     }
