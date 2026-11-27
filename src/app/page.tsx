@@ -9,10 +9,12 @@ import Navbar from "@/components/Navbar";
 import EditorialHero from "@/components/EditorialHero";
 import ProductMenu from "@/components/ProductMenu";
 import Colophon from "@/components/Colophon";
-import { WishesStarIcon } from "@/components/icons/WishesIcons";
+import { BRAND_CONTACT } from "@/data/wishesData";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Home() {
   const [preloaderDone, setPreloaderDone] = useState(false);
+  const { lang } = useLanguage();
 
   return (
     <div className="min-h-screen bg-white text-[#1E1B18]">
@@ -23,90 +25,89 @@ export default function Home() {
       <Navbar />
 
       <main>
-        {/* 1. Pink Striped & Scalloped Lace Hero */}
+        {/* 1. Editorial Campaign Poster Hero (Auto-advancing, zero arrows/dots clutter) */}
         <EditorialHero />
 
-        {/* 2. Pure White Editorial Shelf: Menu */}
+        {/* 2. Pure White Minimalist 4-Column Menu Showcase */}
         <ProductMenu compactHomeMode />
 
-        {/* 3. Brand Story Strip: The Sweet Revenge of an Adult */}
+        {/* 3. Visit Our Store Block: GHÉ THĂM CỬA HÀNG CỦA WISH */}
         <section
-          aria-label="Câu chuyện thương hiệu WISH"
-          className="w-full py-12 px-4 sm:px-6 lg:px-10"
+          aria-label={
+            lang === "vi" ? "Ghé thăm cửa hàng của WISH" : "Visit Our WISH Store"
+          }
+          className="w-full py-12 sm:py-16 px-4 sm:px-6 lg:px-10 border-t border-[#F7E5EE]"
         >
-          <div className="max-w-[1380px] mx-auto wishes-cyan-stripes rounded-3xl border-2 border-[#00E5FF] p-8 sm:p-10 lg:p-12 shadow-editorial grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8 space-y-3 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF96D] border-0 text-[10.5px] font-black uppercase tracking-wider text-[#1E1B18]">
-                <WishesStarIcon size={13} className="text-[#FF2E9B]" />
-                <span>Triết Lý Ngọt Ngào • WISH Pastry</span>
-              </div>
-
-              <h2 className="font-display text-3xl sm:text-5xl text-[#FF2E9B] leading-tight">
-                The Sweet Revenge of an Adult
+          <div className="max-w-[920px] mx-auto text-center space-y-6">
+            <div>
+              <h2 className="text-sm sm:text-base font-black uppercase tracking-[0.18em] text-[#C81473]">
+                {lang === "vi"
+                  ? "GHÉ THĂM CỬA HÀNG CỦA WISH"
+                  : "VISIT OUR STORE"}
               </h2>
+              <div
+                aria-hidden="true"
+                className="w-8 h-[1.5px] bg-[#FE82DE] mx-auto mt-2.5"
+              />
+            </div>
 
-              <p className="text-sm sm:text-base font-bold text-[#1E1B18]">
-                &ldquo;Bạn không cần một lý do để tự thưởng cho bản thân. Hãy ăn bánh khi vui, khi buồn, khi mệt, hay đơn giản chỉ là lúc thèm bánh.&rdquo;
+            {/* Clean Architectural Boutique Storefront Photo */}
+            <div className="relative w-full max-w-[680px] mx-auto aspect-[16/10] rounded-2xl overflow-hidden border border-[#F3DCE7] shadow-[0_18px_40px_-16px_rgba(255,46,155,0.16)] bg-[#FFF8FB]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/store/wish-govap-store.jpg"
+                alt="Không gian tiệm bánh thủ công WISH Gò Vấp"
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            {/* Crisp Store Info Typography */}
+            <div className="space-y-1.5 pt-1">
+              <p className="text-sm sm:text-base font-black uppercase tracking-wider text-[#1E1B18]">
+                {lang === "vi" ? "WISH GÒ VẤP" : "WISH GO VAP"}
               </p>
-
-              <p className="text-xs sm:text-sm text-[#4A3B32] leading-relaxed">
-                Khám phá câu chuyện ra đời của tiệm bánh thủ công WISH cùng 4 giá trị cốt lõi (Creativity, Craftsmanship, Freshness, Delight).
+              <p className="text-xs sm:text-sm text-[#4A3B32]">
+                {lang === "vi"
+                  ? BRAND_CONTACT.addressFullVi
+                  : BRAND_CONTACT.addressFullEn}
+              </p>
+              <p className="text-xs sm:text-sm font-bold text-[#1E1B18] pt-1">
+                {lang === "vi" ? "Mở cửa mỗi ngày" : "Open daily"}
+              </p>
+              <p className="text-xs sm:text-sm font-black text-[#FF2E9B] tabular-nums">
+                {BRAND_CONTACT.hoursShort}
               </p>
             </div>
 
-            <div className="lg:col-span-4 flex justify-center lg:justify-end">
+            {/* Minimal Understated Quick Links to Custom Studio & Packaging */}
+            <div className="pt-3 flex flex-wrap items-center justify-center gap-6 text-xs font-extrabold">
               <Link
-                href="/about"
-                className="px-7 py-3.5 rounded-full wishes-btn-pink text-xs sm:text-sm inline-flex items-center gap-2 shadow-pink"
+                href="/cake-lab"
+                className="inline-flex items-center gap-1.5 text-[#FF2E9B] hover:text-[#1E1B18] transition-colors group"
               >
-                <span>Khám Phá Câu Chuyện WISH</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>
+                  {lang === "vi"
+                    ? "Đặt Bánh Theo Yêu Cầu"
+                    : "Order Custom Cake"}
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <span aria-hidden="true" className="text-[#FE82DE]">
+                •
+              </span>
+              <Link
+                href="/packaging"
+                className="inline-flex items-center gap-1.5 text-[#007A8C] hover:text-[#1E1B18] transition-colors group"
+              >
+                <span>
+                  {lang === "vi"
+                    ? "Hộp Quà Ngôi Nhà & Thìa Ngôi Sao"
+                    : "House Gift Boxes & Star Spoon"}
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
-          </div>
-        </section>
-
-        {/* 4. Two Interactive Feature Gateways */}
-        <section
-          aria-label="Tính năng thiết kế bánh và hộp quà WISH"
-          className="w-full py-6 px-4 sm:px-6 lg:px-10"
-        >
-          <div className="max-w-[1380px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Link
-              href="/cake-lab"
-              className="group bg-[#DFF7FF] rounded-3xl border-0 p-6 sm:p-8 flex items-center justify-between gap-5 transition-transform hover:-translate-y-0.5 shadow-sm"
-            >
-              <div className="flex-1 min-w-0">
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#FF2E9B]">
-                  Đặt Bánh Thủ Công WISH
-                </span>
-                <h3 className="font-display text-2xl sm:text-3xl text-[#1E1B18] mt-0.5">
-                  Đặt Bánh Theo Yêu Cầu
-                </h3>
-                <p className="text-xs text-[#4A3B32] mt-1">
-                  Chọn màu bánh kem, chọn hoa văn trang trí, viết lời chúc trên bánh và đặt giao tận tay.
-                </p>
-              </div>
-              <ArrowRight className="w-5 h-5 text-[#FF2E9B] shrink-0 group-hover:translate-x-1 transition-transform" />
-            </Link>
-
-            <Link
-              href="/packaging"
-              className="group bg-[#DFF7FF] rounded-3xl border-0 p-6 sm:p-8 flex items-center justify-between gap-5 transition-transform hover:-translate-y-0.5 shadow-sm"
-            >
-              <div className="flex-1 min-w-0">
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#007A8C]">
-                  Hộp Quà Ngôi Nhà WISH
-                </span>
-                <h3 className="font-display text-2xl sm:text-3xl text-[#1E1B18] mt-0.5">
-                  Packaging &amp; Star Spoon
-                </h3>
-                <p className="text-xs text-[#4A3B32] mt-1">
-                  Khám phá bộ hộp bánh Size L, M, S, XS, túi quà trái tim và Thìa Ngôi Sao tặng kèm.
-                </p>
-              </div>
-              <ArrowRight className="w-5 h-5 text-[#007A8C] shrink-0 group-hover:translate-x-1 transition-transform" />
-            </Link>
           </div>
         </section>
       </main>

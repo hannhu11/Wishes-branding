@@ -182,6 +182,22 @@ body {
   }
 }
 
+/* ─── ACCESSIBLE MODAL DIALOG & ACCORDION PATTERNS ─── */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
 /* ─── TAB INDICATOR (Accessible keyboard focus indicator) ─── */
 [role="tab"]:focus-visible {
   outline: 2px solid #FF2E9B;

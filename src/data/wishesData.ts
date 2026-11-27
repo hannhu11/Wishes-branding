@@ -1,4 +1,5 @@
-export type ProductCategory = "cakes" | "baked-goods";
+export type ProductCategory = "cakes" | "baked-goods" | "combo";
+export type MenuShelfId = "cakes-big" | "cakes-small" | "combo" | "baked-goods";
 
 export interface ProductImage {
   src: string;
@@ -8,6 +9,7 @@ export interface ProductImage {
 
 export interface ProductOptionGroup {
   label: string;
+  labelEn?: string;
   choices: {
     id: string;
     label: string;
@@ -23,6 +25,12 @@ export interface WishesProduct {
   displayName: string; // ASCII for display font
   viName: string;
   category: ProductCategory;
+  shelfId?: MenuShelfId;
+  cardTitle?: string;
+  cardTitleEn?: string;
+  sizeBadge?: string;
+  statusTag?: "NEW IN" | "SIGNATURE";
+  comboPairImages?: [string, string];
   badgeText: string;
   priceRangeLabel: string;
   basePrice: number;
@@ -30,9 +38,18 @@ export interface WishesProduct {
   images: ProductImage[];
   shortDesc: string;
   fullDesc: string;
+  fullDescEn?: string;
   highlights?: string[];
   notes?: string[];
   optionGroups: ProductOptionGroup[];
+}
+
+export interface MenuShelfSectionMeta {
+  id: MenuShelfId;
+  titleVi: string;
+  titleEn: string;
+  subtitleVi: string;
+  subtitleEn: string;
 }
 
 export const BRAND_CONTACT = {
@@ -43,7 +60,10 @@ export const BRAND_CONTACT = {
   instagram: "@wish.bake",
   instagramUrl: "https://www.instagram.com/wish.bake/",
   address: "Phan Huy Ích, Gò Vấp, TP. Hồ Chí Minh",
-  hours: "08:30 – 21:00 Daily",
+  addressFullVi: "Phan Huy Ích, Gò Vấp, Hồ Chí Minh, Việt Nam",
+  addressFullEn: "Phan Huy Ich, Go Vap, Ho Chi Minh City, Vietnam",
+  hours: "8:00 am – 9:00 pm mỗi ngày",
+  hoursShort: "8:00 am - 9:00 pm",
 };
 
 export const WISHES_PRODUCTS: WishesProduct[] = [
@@ -480,6 +500,747 @@ export const WISHES_PRODUCTS: WishesProduct[] = [
         ],
       },
     ],
+  },
+];
+
+export const MENU_SHELF_SECTIONS: MenuShelfSectionMeta[] = [
+  {
+    id: "cakes-big",
+    titleVi: "BÁNH KEM - BÁNH SINH NHẬT",
+    titleEn: "CELEBRATION & BIG CAKES",
+    subtitleVi: "Bánh kem tạo hình nghệ thuật kích thước 12cm & 16cm",
+    subtitleEn: "Hand-sculpted cat celebration cakes in 12cm & 16cm",
+  },
+  {
+    id: "cakes-small",
+    titleVi: "BÁNH KEM NHỎ",
+    titleEn: "DAILY SMALL CAKES",
+    subtitleVi: "Bánh kem 10cm có sẵn mỗi ngày — tự thưởng bất cứ lúc nào",
+    subtitleEn: "Daily 10cm petite cakes ready to sweeten any moment",
+  },
+  {
+    id: "combo",
+    titleVi: "COMBO",
+    titleEn: "CURATED GIFT COMBOS",
+    subtitleVi: "Bộ đôi ngọt ngào ghép chuẩn từ 5 dòng bánh thủ công WISH",
+    subtitleEn: "Thoughtful pairings crafted from our 5 artisan pastry lines",
+  },
+  {
+    id: "baked-goods",
+    titleVi: "BÁNH NƯỚNG",
+    titleEn: "FRESH BAKED GOODS",
+    subtitleVi: "Croissant, Cinnamon Roll, Cookie & Egg Tart nướng mới mỗi sáng",
+    subtitleEn: "Croissant, Cinnamon Roll, Cookie & Egg Tart baked fresh daily",
+  },
+];
+
+const CROISSANT_ITEM = WISHES_PRODUCTS.find((p) => p.id === "croissant")!;
+const CINNAMON_ITEM = WISHES_PRODUCTS.find((p) => p.id === "cinnamon-roll")!;
+const COOKIE_ITEM = WISHES_PRODUCTS.find((p) => p.id === "cookie")!;
+const EGG_TART_ITEM = WISHES_PRODUCTS.find((p) => p.id === "egg-tart")!;
+
+export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
+  // ── 1. BÁNH KEM - BÁNH SINH NHẬT (4 cards) ──
+  {
+    id: "big-cat-white",
+    lineNumber: "05A-1",
+    displayName: "White Star Cat Cake",
+    viName: "Bánh Kem Mèo Trắng Sao Hồng",
+    cardTitle: "Bánh Kem Mèo Trắng Sao Hồng | ø12cm",
+    cardTitleEn: "White Star Cat Cake | ø12cm",
+    category: "cakes",
+    shelfId: "cakes-big",
+    statusTag: "NEW IN",
+    badgeText: "220.000đ",
+    priceRangeLabel: "220.000 – 450.000 VNĐ",
+    basePrice: 220000,
+    imageSrc: "/assets/products/cake-cat-white.png",
+    images: [
+      {
+        src: "/assets/products/cake-cat-white.png",
+        alt: "Bánh kem Mèo Trắng Sao Hồng | ø12cm",
+        variantTag: "Mèo Trắng Sao Hồng",
+      },
+      {
+        src: "/assets/products/cake-cat-star-white.jpg",
+        alt: "Bánh kem tạo hình mèo sao pastel góc cận",
+        variantTag: "Chi tiết sao pastel",
+      },
+      {
+        src: "/assets/packaging/packaging-size-l.png",
+        alt: "Hộp quà ngôi nhà WISH Size L cho Big Cake",
+        variantTag: "Đóng hộp Size L",
+      },
+    ],
+    shortDesc: "Bánh kem tạo hình mèo trắng phủ kem bơ Pháp và sao hồng pastel.",
+    fullDesc:
+      "Tác phẩm bánh kem tạo hình chú mèo trắng tai nhọn đặc trưng nhà WISH, phủ kem tươi bơ Pháp béo mịn và điểm xuyết sao hồng pastel. Chọn size 12cm hoặc 16cm cùng cốt bánh Cheesecake, Tiramisu hoặc Red Velvet.",
+    fullDescEn:
+      "WISH's iconic hand-piped White Star Cat celebration cake with silky French buttercream and pastel stars. Available in 12cm or 16cm with Cheesecake, Tiramisu, Red Velvet, or Custom styling.",
+    highlights: [
+      "Kích thước tiêu chuẩn: 12cm (220.000đ) hoặc 16cm (380.000đ)",
+      "3 cốt bánh Signature: Cheesecake, Tiramisu, Red Velvet + Custom",
+      "Đóng hộp Ngôi Nhà WISH Size L kèm Thìa Ngôi Sao",
+    ],
+    notes: [
+      "Bảo quản lạnh ở 2°C – 6°C và dùng ngon nhất trong 48 giờ. Đặt trước 4 tiếng đối với phiên bản Custom.",
+    ],
+    optionGroups: [
+      {
+        label: "Kích thước (Size)",
+        labelEn: "Cake Size",
+        choices: [
+          { id: "12cm", label: "ø12cm — 220.000đ", overridePrice: 220000 },
+          { id: "16cm", label: "ø16cm — 380.000đ", overridePrice: 380000 },
+        ],
+      },
+      {
+        label: "Hương vị cốt bánh (Flavor)",
+        labelEn: "Cake Flavor",
+        choices: [
+          { id: "cheesecake", label: "Signature: Cheesecake" },
+          { id: "tiramisu", label: "Signature: Tiramisu" },
+          { id: "red-velvet", label: "Signature: Red Velvet" },
+          { id: "custom", label: "Custom (+70.000đ)", priceDelta: 70000 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "big-cat-black",
+    lineNumber: "05A-2",
+    displayName: "Black Swirl Cat Cake",
+    viName: "Bánh Kem Mèo Đen Tai Xoắn",
+    cardTitle: "Bánh Kem Mèo Đen Tai Xoắn | ø12cm",
+    cardTitleEn: "Black Swirl Cat Cake | ø12cm",
+    category: "cakes",
+    shelfId: "cakes-big",
+    statusTag: "SIGNATURE",
+    badgeText: "240.000đ",
+    priceRangeLabel: "240.000 – 450.000 VNĐ",
+    basePrice: 240000,
+    imageSrc: "/assets/products/cake-cat-black.png",
+    images: [
+      {
+        src: "/assets/products/cake-cat-black.png",
+        alt: "Bánh kem Mèo Đen Tai Xoắn hồng cá tính",
+        variantTag: "Mèo Đen Tai Xoắn",
+      },
+      {
+        src: "/assets/products/cake-cat-white.png",
+        alt: "So sánh cùng phiên bản Mèo Trắng Sao Hồng",
+        variantTag: "Đôi Mèo WISH",
+      },
+      {
+        src: "/assets/packaging/packaging-size-l.png",
+        alt: "Hộp quà Ngôi Nhà WISH Size L",
+        variantTag: "Đóng hộp Size L",
+      },
+    ],
+    shortDesc: "Bánh kem Mèo Đen huyền bí với tai xoắn hồng Y2K và viền sò xanh pastel.",
+    fullDesc:
+      "Thiết kế Mèo Đen cá tính phủ lớp kem cacao đen tuyền mượt mà, nhấn nhá tai kem xoắn hồng rực rỡ và đường viền sò xanh bơ tươi — điểm nhấn khó quên trên mọi bàn tiệc sinh nhật.",
+    fullDescEn:
+      "Bold black cocoa buttercream sculpted into WISH's playful Y2K cat silhouette with hot pink swirl ears and sky-blue piped scallops.",
+    highlights: [
+      "Màu đen cacao tự nhiên ít ngọt, hòa quyện vị béo nhẹ của kem tươi",
+      "Tùy chọn kích thước 12cm & 16cm cùng 3 vị cốt bánh Signature",
+      "Kèm thiệp điều ước WISH & bộ nến sao pastel",
+    ],
+    notes: [
+      "Bảo quản ngăn mát tủ lạnh ngay sau khi nhận bánh; dùng thìa ngôi sao kèm hộp để thưởng thức trọn vẹn.",
+    ],
+    optionGroups: [
+      {
+        label: "Kích thước (Size)",
+        labelEn: "Cake Size",
+        choices: [
+          { id: "12cm", label: "ø12cm — 240.000đ", overridePrice: 240000 },
+          { id: "16cm", label: "ø16cm — 390.000đ", overridePrice: 390000 },
+        ],
+      },
+      {
+        label: "Hương vị cốt bánh (Flavor)",
+        labelEn: "Cake Flavor",
+        choices: [
+          { id: "tiramisu", label: "Signature: Tiramisu" },
+          { id: "cheesecake", label: "Signature: Cheesecake" },
+          { id: "red-velvet", label: "Signature: Red Velvet" },
+          { id: "custom", label: "Custom (+60.000đ)", priceDelta: 60000 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "big-cat-star-cherry",
+    lineNumber: "05A-3",
+    displayName: "Cherry Star Cat Cake",
+    viName: "Bánh Kem Mèo Sao Cherry",
+    cardTitle: "Bánh Kem Mèo Sao Cherry | ø16cm",
+    cardTitleEn: "Cherry Star Cat Cake | ø16cm",
+    category: "cakes",
+    shelfId: "cakes-big",
+    statusTag: "NEW IN",
+    badgeText: "380.000đ",
+    priceRangeLabel: "280.000 – 450.000 VNĐ",
+    basePrice: 380000,
+    imageSrc: "/assets/products/cake-cat-star-white.jpg",
+    images: [
+      {
+        src: "/assets/products/cake-cat-star-white.jpg",
+        alt: "Bánh kem Mèo Sao Cherry trang trí airbrush hồng vàng",
+        variantTag: "Mèo Sao Cherry",
+      },
+      {
+        src: "/assets/products/cake-cat-glasses.jpg",
+        alt: "Phiên bản Mèo Kính Ngôi Sao nghệ thuật",
+        variantTag: "Mèo Kính Ngôi Sao",
+      },
+    ],
+    shortDesc: "Phiên bản tiệc lớn ø16cm phun airbrush sao neon kèm trái cherry mọng nước.",
+    fullDesc:
+      "Bánh kem sinh nhật cỡ lớn 16cm nổi bật với kỹ thuật phun màu airbrush ngôi sao nhiều tầng, vương miện kem xoáy xanh cam cùng trái cherry đỏ căng mọng ở đỉnh bánh.",
+    fullDescEn:
+      "Celebration 16cm statement cake finished with neon airbrushed star motifs, piped pastel ribbons, and a glossy red maraschino cherry crown.",
+    highlights: [
+      "Kích thước lớn ø16cm phù hợp 6–10 người thưởng thức",
+      "Kỹ thuật airbrush tạo hình ngôi sao chuyển sắc sống động",
+      "Kèm đầy đủ hộp Size L, thìa ngôi sao và bộ nến WISH",
+    ],
+    optionGroups: [
+      {
+        label: "Kích thước (Size)",
+        labelEn: "Cake Size",
+        choices: [
+          { id: "16cm", label: "ø16cm — 380.000đ", overridePrice: 380000 },
+          { id: "12cm", label: "ø12cm — 280.000đ", overridePrice: 280000 },
+        ],
+      },
+      {
+        label: "Hương vị cốt bánh (Flavor)",
+        labelEn: "Cake Flavor",
+        choices: [
+          { id: "red-velvet", label: "Signature: Red Velvet" },
+          { id: "cheesecake", label: "Signature: Cheesecake" },
+          { id: "tiramisu", label: "Signature: Tiramisu" },
+          { id: "custom", label: "Custom (+70.000đ)", priceDelta: 70000 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "big-cat-rainbow",
+    lineNumber: "05A-4",
+    displayName: "Tie-Dye Bow Cat Cake",
+    viName: "Bánh Kem Mèo Tie-Dye Nơ Hồng",
+    cardTitle: "Bánh Kem Mèo Tie-Dye Nơ Hồng | ø12cm",
+    cardTitleEn: "Tie-Dye Bow Cat Cake | ø12cm",
+    category: "cakes",
+    shelfId: "cakes-big",
+    statusTag: "SIGNATURE",
+    badgeText: "260.000đ",
+    priceRangeLabel: "260.000 – 450.000 VNĐ",
+    basePrice: 260000,
+    imageSrc: "/assets/products/cake-cat-rainbow.jpg",
+    images: [
+      {
+        src: "/assets/products/cake-cat-rainbow.jpg",
+        alt: "Bánh kem Mèo Tie-Dye Nơ Hồng pastel rực rỡ",
+        variantTag: "Mèo Tie-Dye Nơ Hồng",
+      },
+      {
+        src: "/assets/products/cake-cat-glasses.jpg",
+        alt: "Mèo Kính Ngôi Sao cùng bộ sưu tập tiệc",
+        variantTag: "Mèo Kính Ngôi Sao",
+      },
+    ],
+    shortDesc: "Sắc màu tie-dye cầu vồng pastel kết hợp cặp nơ lụa hồng rực rỡ trên đôi tai mèo.",
+    fullDesc:
+      "Bánh kem tạo hình đậm tinh thần Y2K Sweetcore: nền kem loang màu tie-dye hồng-xanh-vàng mộng mơ, đính đôi cánh thiên thần ngọc trai và hai chiếc nơ lụa hồng WISH.",
+    fullDescEn:
+      "Dreamy rainbow tie-dye pastel frosting crowned with twin silk pink bows and pearlescent fondant angel wings.",
+    highlights: [
+      "Bảng màu tie-dye thủ công độc bản cho từng chiếc bánh",
+      "3 cốt bánh Signature (Cheesecake / Tiramisu / Red Velvet)",
+      "Có thể nâng cấp kích thước 16cm hoặc tùy biến màu sắc",
+    ],
+    optionGroups: [
+      {
+        label: "Kích thước (Size)",
+        labelEn: "Cake Size",
+        choices: [
+          { id: "12cm", label: "ø12cm — 260.000đ", overridePrice: 260000 },
+          { id: "16cm", label: "ø16cm — 410.000đ", overridePrice: 410000 },
+        ],
+      },
+      {
+        label: "Hương vị cốt bánh (Flavor)",
+        labelEn: "Cake Flavor",
+        choices: [
+          { id: "cheesecake", label: "Signature: Cheesecake" },
+          { id: "red-velvet", label: "Signature: Red Velvet" },
+          { id: "tiramisu", label: "Signature: Tiramisu" },
+          { id: "custom", label: "Custom (+40.000đ)", priceDelta: 40000 },
+        ],
+      },
+    ],
+  },
+
+  // ── 2. BÁNH KEM NHỎ — 10cm Daily (4 cards) ──
+  {
+    id: "small-cat-black",
+    lineNumber: "05B-1",
+    displayName: "Petite Black Cat Cake",
+    viName: "Bánh Kem Mèo Đen Mini",
+    cardTitle: "Bánh Kem Mèo Đen Mini | ø10cm",
+    cardTitleEn: "Petite Black Cat Cake | ø10cm",
+    category: "cakes",
+    shelfId: "cakes-small",
+    statusTag: "SIGNATURE",
+    badgeText: "115.000đ",
+    priceRangeLabel: "115.000 VNĐ",
+    basePrice: 115000,
+    imageSrc: "/assets/products/cake-cat-black.png",
+    images: [
+      {
+        src: "/assets/products/cake-cat-black.png",
+        alt: "Bánh kem mini 10cm Mèo Đen Tai Xoắn",
+        variantTag: "Mini ø10cm",
+      },
+      {
+        src: "/assets/packaging/packaging-size-s-xs.png",
+        alt: "Hộp bánh Size S nhỏ xinh kèm túi quà",
+        variantTag: "Hộp Size S",
+      },
+    ],
+    shortDesc: "Bánh kem size 10cm có sẵn mỗi ngày dành cho một buổi chiều tự thưởng.",
+    fullDesc:
+      "Phiên bản thu nhỏ 10cm gọn xinh của chiếc bánh Mèo Đen Tai Xoắn, luôn có sẵn hằng ngày trong tủ bánh WISH để bạn tự thưởng cho mình bất cứ lúc nào thèm ngọt.",
+    fullDescEn:
+      "A petite 10cm daily edition of our signature Black Swirl Cat cake—baked fresh every morning for spontaneous self-treats.",
+    highlights: [
+      "Kích thước 10cm (1–2 người ăn), có sẵn hằng ngày tại Gò Vấp",
+      "Đóng hộp WISH Size S khay vàng chanh kèm Thìa Ngôi Sao",
+    ],
+    optionGroups: [
+      {
+        label: "Hương vị cốt bánh (Flavor)",
+        labelEn: "Cake Flavor",
+        choices: [
+          { id: "tiramisu", label: "Tiramisu" },
+          { id: "cheesecake", label: "Cheesecake" },
+          { id: "red-velvet", label: "Red Velvet" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "small-cat-white",
+    lineNumber: "05B-2",
+    displayName: "Petite White Cat Cake",
+    viName: "Bánh Kem Mèo Trắng Mini",
+    cardTitle: "Bánh Kem Mèo Trắng Mini | ø10cm",
+    cardTitleEn: "Petite White Cat Cake | ø10cm",
+    category: "cakes",
+    shelfId: "cakes-small",
+    statusTag: "NEW IN",
+    badgeText: "125.000đ",
+    priceRangeLabel: "125.000 VNĐ",
+    basePrice: 125000,
+    imageSrc: "/assets/products/cake-cat-white.png",
+    images: [
+      {
+        src: "/assets/products/cake-cat-white.png",
+        alt: "Bánh kem mini 10cm Mèo Trắng Sao Hồng",
+        variantTag: "Mini ø10cm",
+      },
+      {
+        src: "/assets/packaging/packaging-size-s-xs.png",
+        alt: "Hộp bánh Mini Size S WISH",
+        variantTag: "Hộp Size S",
+      },
+    ],
+    shortDesc: "Mèo trắng sao hồng cỡ nhỏ 10cm — ngọt dịu kem tươi bơ Pháp mỗi ngày.",
+    fullDesc:
+      "Chiếc bánh kem nhỏ 10cm chuẩn form tạo hình mèo trắng sao hồng với cốt bánh mềm ẩm và lớp kem tươi thanh nhẹ, gói gọn trong chiếc hộp ngôi nhà Size S.",
+    fullDescEn:
+      "Daily 10cm White Star Cat cake layered with airy vanilla cream and nestled in WISH's lemon-yellow window box.",
+    highlights: [
+      "Có sẵn mỗi ngày (Available Daily) — giao nhanh trong ngày",
+      "Lựa chọn 3 cốt bánh chuẩn vị WISH",
+    ],
+    optionGroups: [
+      {
+        label: "Hương vị cốt bánh (Flavor)",
+        labelEn: "Cake Flavor",
+        choices: [
+          { id: "cheesecake", label: "Cheesecake" },
+          { id: "tiramisu", label: "Tiramisu" },
+          { id: "red-velvet", label: "Red Velvet" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "small-cat-glasses",
+    lineNumber: "05B-3",
+    displayName: "Star Glasses Mini Cat",
+    viName: "Bánh Kem Mèo Kính Sao Mini",
+    cardTitle: "Bánh Kem Mèo Kính Sao Mini | ø10cm",
+    cardTitleEn: "Star Glasses Mini Cat | ø10cm",
+    category: "cakes",
+    shelfId: "cakes-small",
+    statusTag: "NEW IN",
+    badgeText: "150.000đ",
+    priceRangeLabel: "150.000 VNĐ",
+    basePrice: 150000,
+    imageSrc: "/assets/products/cake-cat-glasses.jpg",
+    images: [
+      {
+        src: "/assets/products/cake-cat-glasses.jpg",
+        alt: "Bánh kem Mèo Kính Ngôi Sao 10cm cá tính",
+        variantTag: "Mèo Kính Sao",
+      },
+      {
+        src: "/assets/products/cake-cat-rainbow.jpg",
+        alt: "Phiên bản màu pastel nổi bật",
+        variantTag: "Pastel Mix",
+      },
+    ],
+    shortDesc: "Phiên bản mini 10cm với cặp kính ngôi sao Y2K nổi bật làm quà tặng cực chất.",
+    fullDesc:
+      "Mẫu bánh Small Cake phiên bản giới hạn hằng ngày với cặp kính ngôi sao đỏ rực rỡ, xoáy màu xanh vàng vui mắt và đôi nến điều ước — lựa chọn tinh nghịch để tặng bạn thân.",
+    fullDescEn:
+      "Playful 10cm cake featuring sculpted Y2K star sunglasses, hand-painted swirls, and wish candles ready for gifting.",
+    highlights: [
+      "Thiết kế Mèo Kính Sao ấn tượng — chụp ảnh check-in cực xinh",
+      "Giá ưu đãi dòng Small Cakes Custom: 150.000đ",
+    ],
+    optionGroups: [
+      {
+        label: "Hương vị cốt bánh (Flavor)",
+        labelEn: "Cake Flavor",
+        choices: [
+          { id: "red-velvet", label: "Red Velvet" },
+          { id: "cheesecake", label: "Cheesecake" },
+          { id: "tiramisu", label: "Tiramisu" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "small-daily-box",
+    lineNumber: "05B-4",
+    displayName: "Daily Petite Treat Cake",
+    viName: "Bánh Kem Mini Tự Thưởng",
+    cardTitle: "Bánh Kem Mini Tự Thưởng | ø10cm",
+    cardTitleEn: "Daily Petite Treat Cake | ø10cm",
+    category: "cakes",
+    shelfId: "cakes-small",
+    statusTag: "SIGNATURE",
+    badgeText: "75.000đ",
+    priceRangeLabel: "75.000 VNĐ",
+    basePrice: 75000,
+    imageSrc: "/assets/products/cake-cat-star-white.jpg",
+    images: [
+      {
+        src: "/assets/products/cake-cat-star-white.jpg",
+        alt: "Bánh kem Mini Tự Thưởng 75.000đ có sẵn hằng ngày",
+        variantTag: "Daily Box 75k",
+      },
+      {
+        src: "/assets/products/cake-cat-white.png",
+        alt: "Tùy chọn kem trắng sao pastel",
+        variantTag: "Vani Sao Pastel",
+      },
+    ],
+    shortDesc: "Phần bánh kem nhỏ gọn 75.000đ — không cần dịp đặc biệt, thích là ăn ngay.",
+    fullDesc:
+      "Dành riêng cho triết lý 'The Sweet Revenge of an Adult' của WISH: phần bánh kem 10cm nhẹ nhàng với giá chỉ 75.000đ để bạn ghé lấy nhanh sau giờ tan làm.",
+    fullDescEn:
+      "Embodying WISH's philosophy 'no occasion needed to treat yourself'—our accessible 75,000 VND daily mini cake box.",
+    highlights: [
+      "Khẩu phần gọn vừa 1 người thưởng thức, mức giá thân thiện 75.000đ",
+      "Sẵn sàng đóng gói nhanh chóng với thìa ngôi sao",
+    ],
+    optionGroups: [
+      {
+        label: "Hương vị cốt bánh (Flavor)",
+        labelEn: "Cake Flavor",
+        choices: [
+          { id: "cheesecake", label: "Cheesecake" },
+          { id: "tiramisu", label: "Tiramisu" },
+          { id: "red-velvet", label: "Red Velvet" },
+        ],
+      },
+    ],
+  },
+
+  // ── 3. COMBO — Strict combinations of WISH's 5 core pastry lines (4 cards) ──
+  {
+    id: "combo-tra-chieu",
+    lineNumber: "C-01",
+    displayName: "Afternoon Tea Combo",
+    viName: "Combo Trà Chiều (Croissant + Egg Tart)",
+    cardTitle: "Combo Trà Chiều (Croissant + Egg Tart)",
+    cardTitleEn: "Afternoon Tea Combo (Croissant + Egg Tart)",
+    category: "combo",
+    shelfId: "combo",
+    statusTag: "NEW IN",
+    comboPairImages: [
+      "/assets/products/croissant-pink.png",
+      "/assets/products/egg-tart-plate.jpg",
+    ],
+    badgeText: "75.000đ",
+    priceRangeLabel: "75.000 VNĐ",
+    basePrice: 75000,
+    imageSrc: "/assets/products/croissant-plate.jpg",
+    images: [
+      {
+        src: "/assets/products/croissant-plate.jpg",
+        alt: "Croissant bơ Pháp giòn rụm trong Combo Trà Chiều",
+        variantTag: "1 Croissant",
+      },
+      {
+        src: "/assets/products/egg-tart-plate.jpg",
+        alt: "Egg Tart kem trứng nướng vàng giòn",
+        variantTag: "1 Egg Tart",
+      },
+    ],
+    shortDesc: "1 Croissant ngàn lớp + 1 Egg Tart tùy chọn hương vị — tiết kiệm hơn cho buổi trà chiều.",
+    fullDesc:
+      "Bộ đôi bánh nướng kinh điển kết hợp giữa Croissant bơ Pháp ngàn lớp và chiếc Egg Tart kem trứng nướng thơm lừng, đóng trong hộp quà pastry Size M giữ trọn độ giòn.",
+    fullDescEn:
+      "Our crisp French-butter Croissant paired with one baked-to-order Egg Tart in your choice of 8 flavors, packed warm in our Size M pastry box.",
+    highlights: [
+      "Gồm: 01 Croissant (Tùy chọn sốt Vani/Sô-cô-la) + 01 Egg Tart (Chọn 8 vị)",
+      "Tiết kiệm hơn so với mua lẻ — đóng hộp WISH Size M chỉn chu",
+    ],
+    optionGroups: [
+      {
+        label: "Nhân & Sốt Croissant",
+        labelEn: "Croissant Option",
+        choices: [
+          { id: "none-vani", label: "Không nhân + Sốt Kem Vani", overridePrice: 75000 },
+          { id: "vani-cream", label: "Nhân Vani + Sốt Vani (+10.000đ)", overridePrice: 85000 },
+          { id: "choco-cream", label: "Nhân Sô-cô-la + Sốt Sô-cô-la (+10.000đ)", overridePrice: 85000 },
+        ],
+      },
+      {
+        label: "Hương vị Egg Tart",
+        labelEn: "Egg Tart Flavor",
+        choices: EGG_TART_ITEM.optionGroups[0].choices,
+      },
+    ],
+  },
+  {
+    id: "combo-que-ngot",
+    lineNumber: "C-02",
+    displayName: "Sweet Cinnamon & Bear Combo",
+    viName: "Combo Quế Ngọt (Cinnamon Roll + Cookie Gấu)",
+    cardTitle: "Combo Quế Ngọt (Cinnamon Roll + Cookie Gấu)",
+    cardTitleEn: "Sweet Cinnamon & Bear Combo",
+    category: "combo",
+    shelfId: "combo",
+    statusTag: "SIGNATURE",
+    comboPairImages: [
+      "/assets/products/cinnamon-roll-stars.png",
+      "/assets/products/cookie-bear-blanket.png",
+    ],
+    badgeText: "85.000đ",
+    priceRangeLabel: "85.000 VNĐ",
+    basePrice: 85000,
+    imageSrc: "/assets/products/cinnamon-roll-stars.png",
+    images: [
+      {
+        src: "/assets/products/cinnamon-roll-stars.png",
+        alt: "Bánh cuộn quế cốm sao pastel ấm nóng",
+        variantTag: "1 Cinnamon Roll",
+      },
+      {
+        src: "/assets/products/cookie-bear-blanket.png",
+        alt: "Cookie Gấu Ngủ Đắp Chăn xanh hồng",
+        variantTag: "1 Cookie Gấu",
+      },
+    ],
+    shortDesc: "1 Bánh Cuộn Quế phủ kem ấm + 1 Cookie Gấu Ngủ đắp chăn cực dễ thương.",
+    fullDesc:
+      "Sự hòa quyện giữa vị quế nồng ấm phủ icing Vani/Sô-cô-la cùng chiếc bánh quy Gấu Ngủ Đắp Chăn giòn bơ — món quà nhỏ hoàn hảo để làm ngọt lòng người thương.",
+    fullDescEn:
+      "One warm glazed Cinnamon Roll paired with our signature Sleeping Bear Blanket Cookie—ready for cozy afternoon cravings or thoughtful gifting.",
+    highlights: [
+      "Gồm: 01 Cinnamon Roll + 01 Cookie Tạo Hình Gấu Ngủ Đắp Chăn",
+      "Lựa chọn lớp icing Kem Vani hoặc Kem Sô-cô-la",
+    ],
+    optionGroups: [
+      {
+        label: "Kem phủ Cinnamon Roll",
+        labelEn: "Cinnamon Roll Glaze",
+        choices: CINNAMON_ITEM.optionGroups[0].choices,
+      },
+      {
+        label: "Mẫu Cookie chọn kèm",
+        labelEn: "Cookie Choice",
+        choices: [
+          { id: "bear-blanket", label: "Gấu Ngủ Đắp Chăn" },
+          { id: "star-swirl", label: "Sao Vàng & Gấu Tím" },
+          { id: "seasalt-choco", label: "Sô-cô-la Muối Biển" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "combo-tu-thuong",
+    lineNumber: "C-03",
+    displayName: "Self-Reward Bento Combo",
+    viName: "Combo Tự Thưởng (Bánh Mini + Egg Tart)",
+    cardTitle: "Combo Tự Thưởng (Bánh Mini 10cm + Egg Tart)",
+    cardTitleEn: "Self-Reward Combo (Mini Cake + Egg Tart)",
+    category: "combo",
+    shelfId: "combo",
+    statusTag: "SIGNATURE",
+    comboPairImages: [
+      "/assets/products/cake-cat-black.png",
+      "/assets/products/egg-tart-tray.jpg",
+    ],
+    badgeText: "135.000đ",
+    priceRangeLabel: "135.000 VNĐ",
+    basePrice: 135000,
+    imageSrc: "/assets/products/cake-cat-black.png",
+    images: [
+      {
+        src: "/assets/products/cake-cat-black.png",
+        alt: "Bánh kem Mini 10cm Mèo Đen",
+        variantTag: "1 Bánh Mini 10cm",
+      },
+      {
+        src: "/assets/products/egg-tart-tray.jpg",
+        alt: "Bánh Egg Tart mới nướng vàng giòn",
+        variantTag: "1 Egg Tart",
+      },
+    ],
+    shortDesc: "1 Bánh Kem Mini 10cm + 1 Egg Tart nóng giòn — gói trọn niềm vui sau giờ tan làm.",
+    fullDesc:
+      "Set bánh tự thưởng được yêu thích nhất tại WISH Gò Vấp: một chiếc bánh kem mini 10cm tạo hình mèo xinh xắn đi cùng một chiếc Egg Tart kem trứng nướng cháy cạnh.",
+    fullDescEn:
+      "WISH's fan-favorite after-work box combining a 10cm Petite Cat Cake with a freshly baked Pastel de Nata Egg Tart.",
+    highlights: [
+      "Gồm: 01 Small Cake 10cm + 01 Egg Tart hương vị tự chọn",
+      "Tặng kèm Thìa Ngôi Sao & Thiệp điều ước WISH",
+    ],
+    optionGroups: [
+      {
+        label: "Mẫu Bánh Mini 10cm",
+        labelEn: "Mini Cake Design",
+        choices: [
+          { id: "black-cat", label: "Mèo Đen Tai Xoắn (Cheesecake / Tiramisu)", overridePrice: 135000 },
+          { id: "white-cat", label: "Mèo Trắng Sao Hồng", overridePrice: 145000 },
+        ],
+      },
+      {
+        label: "Hương vị Egg Tart",
+        labelEn: "Egg Tart Flavor",
+        choices: EGG_TART_ITEM.optionGroups[0].choices,
+      },
+    ],
+  },
+  {
+    id: "combo-tiec-meo",
+    lineNumber: "C-04",
+    displayName: "Cat Party Celebration Combo",
+    viName: "Combo Tiệc Mèo (Bánh Kem 12cm + 2 Croissant)",
+    cardTitle: "Combo Tiệc Mèo (Bánh Kem 12cm + 2 Croissant)",
+    cardTitleEn: "Party Combo (12cm Cake + 2 Croissants)",
+    category: "combo",
+    shelfId: "combo",
+    statusTag: "NEW IN",
+    comboPairImages: [
+      "/assets/products/cake-cat-white.png",
+      "/assets/products/croissant-pink.png",
+    ],
+    badgeText: "320.000đ",
+    priceRangeLabel: "320.000 VNĐ",
+    basePrice: 320000,
+    imageSrc: "/assets/products/cake-cat-white.png",
+    images: [
+      {
+        src: "/assets/products/cake-cat-white.png",
+        alt: "Bánh kem sinh nhật ø12cm",
+        variantTag: "Bánh Kem ø12cm",
+      },
+      {
+        src: "/assets/products/croissant-tray.jpg",
+        alt: "Hai chiếc Croissant bơ Pháp ngàn lớp",
+        variantTag: "2 Croissant",
+      },
+    ],
+    shortDesc: "1 Big Cake ø12cm + 2 Croissant bơ Pháp — chuẩn bị tiệc sinh nhật gọn lẹ cho nhóm bạn.",
+    fullDesc:
+      "Bộ tiệc sinh nhật hoàn chỉnh từ WISH gồm một chiếc Big Cake Mèo 12cm cùng 2 chiếc Croissant ngàn lớp bơ Pháp. Tặng đầy đủ hộp Size L, thìa ngôi sao, nến và thiệp chúc.",
+    fullDescEn:
+      "Complete celebration bundle featuring one 12cm Big Cat Cake and two golden French-butter Croissants, packed with House Box, star spoons & candles.",
+    highlights: [
+      "Gồm: 01 Big Cake ø12cm + 02 Croissant Thủ Công",
+      "Đầy đủ bộ phụ kiện tiệc sinh nhật WISH miễn phí",
+    ],
+    optionGroups: [
+      {
+        label: "Hương vị Bánh Kem 12cm",
+        labelEn: "Celebration Cake Flavor",
+        choices: [
+          { id: "cheesecake", label: "Signature: Cheesecake" },
+          { id: "tiramisu", label: "Signature: Tiramisu" },
+          { id: "red-velvet", label: "Signature: Red Velvet" },
+        ],
+      },
+      {
+        label: "Nhân 2 Croissant kèm",
+        labelEn: "Croissant Fill-in",
+        choices: [
+          { id: "vanilla", label: "Nhân Kem Vani", overridePrice: 320000 },
+          { id: "chocolate", label: "Nhân Kem Sô-cô-la", overridePrice: 320000 },
+          { id: "none", label: "Không nhân nguyên bản", overridePrice: 300000 },
+        ],
+      },
+    ],
+  },
+
+  // ── 4. BÁNH NƯỚNG — Exact 4 baked lines from thong tin banh.docx (4 cards) ──
+  {
+    ...CROISSANT_ITEM,
+    cardTitle: "Croissant Bơ Pháp Thủ Công | Ngàn Lớp",
+    cardTitleEn: "Artisanal French Butter Croissant",
+    shelfId: "baked-goods",
+    statusTag: "SIGNATURE",
+    fullDescEn:
+      "Crescent-shaped laminated pastry fermented with natural yeast and folded repeatedly with French butter for crisp honeycomb layers, paired with your choice of cream fill-in & sauce.",
+  },
+  {
+    ...CINNAMON_ITEM,
+    cardTitle: "Cinnamon Roll Cốm Sao Pastel | Nóng Giòn",
+    cardTitleEn: "Pastel Star Cinnamon Roll",
+    shelfId: "baked-goods",
+    statusTag: "NEW IN",
+    fullDescEn:
+      "Fluffy fermented dough swirled with aromatic cinnamon, butter, and sugar, served warm with smooth Vanilla or Chocolate icing and pastel star sprinkles.",
+  },
+  {
+    ...COOKIE_ITEM,
+    cardTitle: "Cookie Tạo Hình Gấu & Sao | Thủ Công",
+    cardTitleEn: "Artisanal Bear & Star Cookies",
+    shelfId: "baked-goods",
+    statusTag: "SIGNATURE",
+    fullDescEn:
+      "Small-batch handcrafted cookies available from crisp & crunchy to soft & chewy—featuring iconic Sleeping Bear, Twin Bear, Star Swirl, and Sea-Salt Chocolate designs.",
+  },
+  {
+    ...EGG_TART_ITEM,
+    cardTitle: "Egg Tart Kem Trứng | 8 Hương Vị",
+    cardTitleEn: "Flaky Egg Tart | 8 Flavors",
+    shelfId: "baked-goods",
+    statusTag: "SIGNATURE",
+    fullDescEn:
+      "Blistered golden puff pastry shells cradling silky baked egg custard across 8 irresistible flavors from Classic Custard & Pastel de Nata to Matcha & Cheese.",
   },
 ];
 

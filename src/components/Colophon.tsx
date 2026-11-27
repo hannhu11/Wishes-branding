@@ -3,18 +3,20 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowUp, Mail, MapPin, Clock, Globe, Check } from "lucide-react";
 import { BRAND_CONTACT } from "@/data/wishesData";
+import { useLanguage } from "@/context/LanguageContext";
 import { PinkLaceScallop } from "@/components/PinkLaceBorder";
-import { WishesInstagramIcon } from "@/components/icons/WishesIcons";
+import { WishesInstagramIcon, WishesStarIcon } from "@/components/icons/WishesIcons";
 
 export default function Colophon() {
-  const [emailInput, setEmailInput] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
+  const { lang } = useLanguage();
+  const [clubContact, setClubContact] = useState("");
+  const [joined, setJoined] = useState(false);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleJoinClub = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!emailInput.trim()) return;
-    setSubscribed(true);
-    setEmailInput("");
+    if (!clubContact.trim()) return;
+    setJoined(true);
+    setClubContact("");
   };
 
   const scrollToTop = () => {
@@ -22,167 +24,238 @@ export default function Colophon() {
   };
 
   return (
-    <footer className="w-full relative mt-12">
-      {/* Top Pink Scalloped Lace Edge */}
+    <footer className="w-full relative mt-10">
+      {/* Signature Pink Lace Border Trimming Top Edge of Footer */}
       <PinkLaceScallop
         variant="pink-bottom"
-        fillColor="#FF2E9B"
-        laceStrokeColor="#FFFFFF"
+        fillColor="#FFF7FA"
+        laceStrokeColor="#FF2E9B"
       />
 
-      {/* Pink Striped Footer Canvas */}
-      <div className="wishes-pink-footer-stripes text-white pt-10 pb-8 px-4 sm:px-6 lg:px-10 relative">
-        <div className="max-w-[1380px] mx-auto">
-          {/* 3-Column Commercial Bakery Footer Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-10">
-            {/* Column 1: Official WISH Logo + Slogan + Wish Club */}
-            <div className="space-y-3">
+      {/* Asymmetric 2-Zone WISH Footer (~62% Clean Soft Blush White / ~38% Bold Hot Pink Wish Club) */}
+      <div className="w-full grid grid-cols-1 lg:grid-cols-12 border-t border-[#FE82DE]/40">
+        {/* LEFT ZONE (~62% / 7 cols): Soft Blush-White Canvas with High-Contrast Charcoal Ink */}
+        <div className="lg:col-span-7 bg-[#FFF7FA] text-[#1E1B18] py-10 sm:py-12 px-6 sm:px-10 lg:px-14 flex flex-col justify-between gap-10">
+          <div className="space-y-8">
+            {/* Official WISH Logo */}
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <Link href="/" className="inline-block">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/brand/wish-logo-white.png"
+                  src="/brand/wish-logo.png"
                   alt="WISH Pastry"
                   width={130}
                   height={60}
-                  className="h-10 w-auto object-contain"
+                  className="h-9 w-auto object-contain"
                 />
               </Link>
-              <p className="text-sm font-black tracking-wide text-[#FFF96D]">
+              <span className="text-xs font-extrabold italic text-[#FF2E9B]">
                 {BRAND_CONTACT.slogan}
-              </p>
-              <p className="text-xs text-white/90 leading-relaxed">
-                Nhận thông báo mẻ bánh mới ra lò mỗi sáng &amp; ưu đãi ngọt ngào dành riêng cho bạn tại Gò Vấp.
-              </p>
-
-              <form onSubmit={handleSubscribe} className="flex items-center gap-1.5 pt-1">
-                <input
-                  type="email"
-                  required
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  placeholder="Email của bạn..."
-                  aria-label="Email nhận tin từ WISH"
-                  className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-white text-[#1E1B18] text-xs font-medium placeholder:text-[#6E5D53] focus:outline-none focus:ring-2 focus:ring-[#00E5FF]"
-                />
-                <button
-                  type="submit"
-                  className="px-3.5 py-2 rounded-lg bg-[#FFF96D] hover:bg-[#CEFF05] text-[#1E1B18] text-xs font-black transition-colors shrink-0"
-                >
-                  {subscribed ? <Check className="w-4 h-4" /> : "GỬI"}
-                </button>
-              </form>
-              {subscribed && (
-                <p className="text-[11px] font-bold text-[#CEFF05]">
-                  Cảm ơn bạn đã đăng ký nhận tin từ WISH Pastry!
-                </p>
-              )}
+              </span>
             </div>
 
-            {/* Column 2: Quick Discovery Links */}
-            <div className="space-y-3">
-              <h3 className="text-sm font-black uppercase tracking-wider text-white">
-                <span>Khám Phá WISH</span>
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { label: "Thực Đơn Bánh", href: "/menu" },
-                  { label: "Bánh Kem 12–16cm", href: "/menu?line=big-cakes" },
-                  { label: "Bánh Kem Mini 10cm", href: "/menu?line=small-cakes" },
-                  { label: "Croissant & Tart Trứng", href: "/menu?line=croissant" },
-                  { label: "Cookie Gấu & Sao", href: "/menu?line=cookie" },
-                  { label: "Đặt Bánh", href: "/cake-lab" },
-                  { label: "Về Wish", href: "/about" },
-                  { label: "Hộp Quà & Bao Bì", href: "/packaging" },
-                  { label: "Thìa Ngôi Sao", href: "/packaging#spoon" },
-                ].map((tag) => (
-                  <Link
-                    key={tag.label}
-                    href={tag.href}
-                    className="px-2.5 py-1 rounded border border-white/55 bg-white/10 hover:bg-white hover:text-[#FF2E9B] text-[11px] font-bold transition-colors"
-                  >
-                    {tag.label}
-                  </Link>
-                ))}
+            {/* 3 Balanced Directory Columns */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-7 text-xs">
+              {/* Column 1: VỀ WISH */}
+              <div className="space-y-3">
+                <h3 className="text-[11px] font-black uppercase tracking-[0.14em] text-[#C81473]">
+                  {lang === "vi" ? "Về WISH" : "About WISH"}
+                </h3>
+                <p className="text-[#4A3B32] leading-relaxed">
+                  {lang === "vi"
+                    ? "Tiệm bánh pastry thủ công mang đến niềm vui ngọt ngào mỗi ngày qua từng chiếc bánh nướng tươi tại Sài Gòn."
+                    : "Handcrafted Saigon pastry boutique bringing everyday joy through sculptural cakes and fresh French-butter bakes."}
+                </p>
+                <ul className="space-y-1.5 font-bold text-[#1E1B18]">
+                  <li>
+                    <Link href="/about" className="hover:text-[#FF2E9B] transition-colors">
+                      {lang === "vi" ? "Câu Chuyện Thương Hiệu" : "Brand Story"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/packaging" className="hover:text-[#FF2E9B] transition-colors">
+                      {lang === "vi" ? "Hộp Quà & Bao Bì" : "Packaging & Gift Box"}
+                    </Link>
+                  </li>
+                </ul>
               </div>
-            </div>
 
-            {/* Column 3: Official Store Info & Contact */}
-            <div className="space-y-3">
-              <h3 className="text-sm font-black uppercase tracking-wider text-white">
-                Cửa Hàng &amp; Liên Hệ
-              </h3>
-              <div className="space-y-2 text-xs text-white/95 leading-relaxed">
-                <p className="flex items-start gap-2">
-                  <MapPin className="w-4 h-4 text-[#FFF96D] shrink-0 mt-0.5" />
-                  <span>{BRAND_CONTACT.address}</span>
-                </p>
-                <p className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#FFF96D] shrink-0" />
-                  <span>{BRAND_CONTACT.hours}</span>
-                </p>
-                <p className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-[#FFF96D] shrink-0" />
-                  <a href={`mailto:${BRAND_CONTACT.email}`} className="hover:underline">
-                    {BRAND_CONTACT.email}
-                  </a>
-                </p>
-                <p className="flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-[#FFF96D] shrink-0" />
+              {/* Column 2: KHÁM PHÁ & CHÍNH SÁCH */}
+              <div className="space-y-3">
+                <h3 className="text-[11px] font-black uppercase tracking-[0.14em] text-[#C81473]">
+                  {lang === "vi" ? "Khám Phá" : "Explore Menu"}
+                </h3>
+                <ul className="space-y-2 font-bold text-[#1E1B18]">
+                  <li>
+                    <Link href="/menu#cakes-big" className="hover:text-[#FF2E9B] transition-colors">
+                      {lang === "vi" ? "Bánh Kem - Sinh Nhật" : "Big Cakes (12–16cm)"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/menu#cakes-small" className="hover:text-[#FF2E9B] transition-colors">
+                      {lang === "vi" ? "Bánh Kem Nhỏ (10cm)" : "Small Cakes (10cm)"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/menu#baked-goods" className="hover:text-[#FF2E9B] transition-colors">
+                      {lang === "vi" ? "Bánh Nướng Mỗi Ngày" : "Fresh Baked Goods"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/menu#combo" className="hover:text-[#FF2E9B] transition-colors">
+                      {lang === "vi" ? "Combo Tiết Kiệm" : "Curated Combos"}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/cake-lab" className="text-[#FF2E9B] hover:underline">
+                      {lang === "vi" ? "Đặt Bánh Theo Yêu Cầu" : "Custom Cake Order"}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Column 3: LIÊN HỆ */}
+              <div className="space-y-3">
+                <h3 className="text-[11px] font-black uppercase tracking-[0.14em] text-[#C81473]">
+                  {lang === "vi" ? "Liên Hệ" : "Contact"}
+                </h3>
+                <div className="space-y-2 text-[#4A3B32]">
+                  <p className="flex items-start gap-2">
+                    <MapPin className="w-3.5 h-3.5 text-[#FF2E9B] shrink-0 mt-0.5" />
+                    <span>{BRAND_CONTACT.address}</span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Clock className="w-3.5 h-3.5 text-[#FF2E9B] shrink-0" />
+                    <span>{BRAND_CONTACT.hoursShort}</span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Mail className="w-3.5 h-3.5 text-[#FF2E9B] shrink-0" />
+                    <a
+                      href={`mailto:${BRAND_CONTACT.email}`}
+                      className="hover:text-[#FF2E9B] font-semibold"
+                    >
+                      {BRAND_CONTACT.email}
+                    </a>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Globe className="w-3.5 h-3.5 text-[#FF2E9B] shrink-0" />
+                    <a
+                      href={`https://${BRAND_CONTACT.website}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-[#FF2E9B] font-bold"
+                    >
+                      {BRAND_CONTACT.website}
+                    </a>
+                  </p>
+                </div>
+
+                <div className="pt-1">
                   <a
-                    href={`https://${BRAND_CONTACT.website}`}
+                    href={BRAND_CONTACT.instagramUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="hover:underline font-bold"
+                    aria-label={`Instagram ${BRAND_CONTACT.instagram}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#FE82DE] text-[#FF2E9B] text-[11px] font-black hover:bg-[#FF2E9B] hover:text-white transition-colors"
                   >
-                    {BRAND_CONTACT.website}
+                    <WishesInstagramIcon size={14} />
+                    <span>{BRAND_CONTACT.instagram}</span>
                   </a>
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2.5 pt-2">
-                <a
-                  href={BRAND_CONTACT.instagramUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Instagram ${BRAND_CONTACT.instagram}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[#FF2E9B] text-xs font-black hover:bg-[#FFF96D] hover:text-[#1E1B18] transition-colors"
-                >
-                  <WishesInstagramIcon size={15} />
-                  <span>{BRAND_CONTACT.instagram}</span>
-                </a>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Dashed Divider & Bottom Copyright Strip */}
-          <div className="wishes-stitch-divider pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-white/90">
-            <div className="flex flex-wrap items-center justify-center gap-4 font-bold">
-              <Link href="/" className="hover:text-[#FFF96D]">Trang Chủ</Link>
-              <span>•</span>
-              <Link href="/menu" className="hover:text-[#FFF96D]">Thực Đơn</Link>
-              <span>•</span>
-              <Link href="/about" className="hover:text-[#FFF96D]">Về Wish</Link>
-              <span>•</span>
-              <Link href="/cake-lab" className="hover:text-[#FFF96D]">Đặt Bánh</Link>
-              <span>•</span>
-              <Link href="/packaging" className="hover:text-[#FFF96D]">Hộp Quà &amp; Bao Bì</Link>
-            </div>
-            <p className="text-center font-medium">
-              © 2026 WISH Pastry. All rights reserved.
+          {/* Left Footer Bottom Copyright */}
+          <div className="pt-5 border-t border-[#F3D8E6] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#6E5D53]">
+            <p className="font-semibold">
+              © 2026 WISH Pastry. Make a Wish. Take a Bite.
             </p>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              aria-label={lang === "vi" ? "Cuộn lên đầu trang" : "Back to top"}
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#FF2E9B] hover:text-[#1E1B18] transition-colors"
+            >
+              <span>{lang === "vi" ? "Lên đầu trang" : "Top"}</span>
+              <ArrowUp className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
 
-        {/* Centered Upward Tab */}
-        <button
-          type="button"
-          onClick={scrollToTop}
-          aria-label="Cuộn lên đầu trang"
-          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-10 h-6 bg-white text-[#FF2E9B] flex items-center justify-center hover:bg-[#FFF96D] hover:text-[#1E1B18] transition-colors"
-          style={{ clipPath: "polygon(50% 0%, 100% 100%, 0% 100%)" }}
+        {/* RIGHT ZONE (~38% / 5 cols, Deep Luminous WISH Pink #C81473/#D4167A WCAG AA): Tham gia Wish Club */}
+        <div
+          id="wish-club"
+          className="lg:col-span-5 bg-gradient-to-br from-[#D8167D] to-[#C81473] text-white py-10 sm:py-12 px-6 sm:px-10 lg:px-12 flex flex-col justify-between gap-6 scroll-mt-24"
         >
-          <ArrowUp className="w-3.5 h-3.5 mt-1.5" />
-        </button>
+          <div className="space-y-4">
+            <div className="inline-flex items-center gap-2 text-[#FFF96D] text-[11px] font-black uppercase tracking-[0.16em]">
+              <WishesStarIcon size={14} className="text-[#FFF96D] shrink-0" />
+              <span>{lang === "vi" ? "THẺ THÀNH VIÊN WISH" : "WISH MEMBERSHIP"}</span>
+            </div>
+
+            <h2 className="font-display text-4xl sm:text-5xl text-white leading-[1.08]">
+              {lang === "vi" ? "Tham gia Wish Club" : "Join Wish Club"}
+            </h2>
+
+            <p className="text-xs sm:text-sm text-white/95 leading-relaxed max-w-md font-medium">
+              {lang === "vi"
+                ? "Nhận ưu đãi ngọt ngào, tích điểm thành viên & thông báo bộ sưu tập bánh mới sớm nhất từ WISH."
+                : "Unlock birthday perks, member points, and first access to fresh seasonal cake drops from WISH."}
+            </p>
+
+            <form onSubmit={handleJoinClub} className="pt-2 space-y-2.5">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  required
+                  value={clubContact}
+                  onChange={(e) => {
+                    setClubContact(e.target.value);
+                    if (joined) setJoined(false);
+                  }}
+                  placeholder={
+                    lang === "vi"
+                      ? "Email hoặc số điện thoại của bạn..."
+                      : "Your email or phone number..."
+                  }
+                  aria-label={
+                    lang === "vi"
+                      ? "Email hoặc số điện thoại tham gia Wish Club"
+                      : "Email or phone for Wish Club"
+                  }
+                  className="flex-1 min-w-0 px-4 py-3 rounded-xl bg-white text-[#1E1B18] text-xs font-semibold placeholder:text-[#6E5D53] focus:outline-none focus:ring-2 focus:ring-[#FFF96D]"
+                />
+                <button
+                  type="submit"
+                  className="px-6 py-3 rounded-xl bg-[#FFF96D] hover:bg-[#CEFF05] text-[#1E1B18] text-xs font-black uppercase tracking-wider transition-colors shrink-0 inline-flex items-center justify-center gap-1.5"
+                >
+                  {joined ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      <span>{lang === "vi" ? "ĐÃ GỬI" : "JOINED"}</span>
+                    </>
+                  ) : (
+                    <span>{lang === "vi" ? "ĐĂNG KÝ" : "JOIN NOW"}</span>
+                  )}
+                </button>
+              </div>
+
+              {joined && (
+                <p className="text-xs font-bold text-[#FFF96D]">
+                  {lang === "vi"
+                    ? "★ Chào mừng bạn gia nhập Wish Club! Hẹn gặp bạn tại Phan Huy Ích, Gò Vấp."
+                    : "★ Welcome to Wish Club! See you at WISH Go Vap."}
+                </p>
+              )}
+            </form>
+          </div>
+
+          <div className="pt-4 border-t border-white/25 flex items-center justify-between text-[11px] text-white/90 font-semibold">
+            <span>WISH GÒ VẤP • {BRAND_CONTACT.hoursShort}</span>
+            <span>@wish.bake</span>
+          </div>
+        </div>
       </div>
     </footer>
   );
