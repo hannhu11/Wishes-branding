@@ -56,13 +56,24 @@ export default function ProductMenu({
     }
   }, [initialLineId]);
 
-  // Open / close native <dialog> declaratively without touching body overflow
+  // Open / close native <dialog> declaratively + pre-warm gallery & variant images
   useEffect(() => {
     const dialog = modalDialogRef.current;
     if (!dialog) return;
     if (selectedProduct) {
       if (!dialog.open) {
         dialog.showModal();
+      }
+      if (typeof window !== "undefined") {
+        const urls = new Set<string>();
+        selectedProduct.images.forEach((im) => im.src && urls.add(im.src));
+        selectedProduct.optionGroups.forEach((g) =>
+          g.choices.forEach((c) => c.imageSrc && urls.add(c.imageSrc))
+        );
+        urls.forEach((url) => {
+          const preload = new window.Image();
+          preload.src = url;
+        });
       }
     } else if (dialog.open) {
       dialog.close();
@@ -73,11 +84,12 @@ export default function ProductMenu({
     setSelectedProduct(null);
   };
 
-  // Resolve active choices, computed VND price & image for a product
+  // Resolve active choices, computed VND price, size label & image for a product
   const getProductState = (product: WishesProduct) => {
     const productChoices = selectedChoices[product.id] || {};
     let resolvedPrice = product.basePrice;
     let resolvedImage = product.imageSrc;
+    let activeSizeToken: string | null = null;
     const summaryLabels: string[] = [];
 
     product.optionGroups.forEach((group) => {
@@ -85,6 +97,10 @@ export default function ProductMenu({
       const choice = group.choices.find((c) => c.id === chosenId) || group.choices[0];
       if (choice) {
         summaryLabels.push(choice.label);
+        const sizeMatch = choice.label.match(/ø\d+cm/);
+        if (sizeMatch) {
+          activeSizeToken = sizeMatch[0];
+        }
         if (typeof choice.overridePrice === "number") {
           resolvedPrice = choice.overridePrice;
         }
@@ -97,9 +113,18 @@ export default function ProductMenu({
       }
     });
 
+    const baseCardTitle =
+      lang === "vi"
+        ? product.cardTitle || product.viName
+        : product.cardTitleEn || product.displayName;
+    const resolvedTitle = activeSizeToken
+      ? baseCardTitle.replace(/ø\d+cm/, activeSizeToken)
+      : baseCardTitle;
+
     return {
       price: resolvedPrice,
       imageSrc: resolvedImage,
+      resolvedTitle,
       summaryNote: summaryLabels.join(" • "),
       choicesMap: productChoices,
     };
@@ -271,10 +296,7 @@ export default function ProductMenu({
                     const isSecondaryCutout = secondaryImg
                       ? secondaryImg.endsWith(".png")
                       : false;
-                    const displayTitle =
-                      lang === "vi"
-                        ? product.cardTitle || product.viName
-                        : product.cardTitleEn || product.displayName;
+                    const displayTitle = state.resolvedTitle;
 
                     return (
                       <article key={product.id} className="group flex flex-col">
@@ -300,31 +322,32 @@ export default function ProductMenu({
                             )}
 
                             {product.comboPairImages ? (
-                              /* Curated Studio Pair Composition for COMBO items */
-                              <div className="relative w-full h-full p-4 flex items-center justify-center transition-transform duration-500 group-hover:scale-[1.04]">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                  src={product.comboPairImages[0]}
-                                  alt=""
-                                  aria-hidden="true"
-                                  loading="lazy"
-                                  className={`w-[54%] h-[54%] -translate-x-4 -translate-y-4 z-10 rounded-lg ${
-                                    product.comboPairImages[0].endsWith(".png")
-                                      ? "object-contain drop-shadow-[0_10px_14px_rgba(30,27,24,0.14)]"
-                                      : "object-cover shadow-md border-2 border-white"
-                                  }`}
-                                />
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                  src={product.comboPairImages[1]}
-                                  alt={displayTitle}
-                                  loading="lazy"
-                                  className={`w-[54%] h-[54%] translate-x-4 translate-y-4 -ml-[26%] z-20 rounded-lg ${
-                                    product.comboPairImages[1].endsWith(".png")
-                                      ? "object-contain drop-shadow-[0_12px_16px_rgba(255,46,155,0.18)]"
-                                      : "object-cover shadow-md border-2 border-white"
-                                  }`}
-                                />
+                              /* Clean Symmetric 2-Tile Editorial Diptych for COMBO items */
+                              <div className="grid grid-cols-2 gap-2 p-2.5 sm:p-3 w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
+                                <div className="relative w-full h-full bg-white rounded-lg border border-[#F5E4ED] overflow-hidden flex items-center justify-center">
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={product.comboPairImages[0]}
+                                    alt={`${displayTitle} — 1`}
+                                    className={`w-full h-full ${
+                                      product.comboPairImages[0].endsWith(".png")
+                                        ? "object-contain p-2 drop-shadow-[0_6px_10px_rgba(30,27,24,0.12)]"
+                                        : "object-cover"
+                                    }`}
+                                  />
+                                </div>
+                                <div className="relative w-full h-full bg-white rounded-lg border border-[#F5E4ED] overflow-hidden flex items-center justify-center">
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={product.comboPairImages[1]}
+                                    alt={`${displayTitle} — 2`}
+                                    className={`w-full h-full ${
+                                      product.comboPairImages[1].endsWith(".png")
+                                        ? "object-contain p-2 drop-shadow-[0_6px_10px_rgba(255,46,155,0.14)]"
+                                        : "object-cover"
+                                    }`}
+                                  />
+                                </div>
                               </div>
                             ) : (
                               <>
@@ -333,7 +356,6 @@ export default function ProductMenu({
                                 <img
                                   src={primaryImg}
                                   alt={displayTitle}
-                                  loading="lazy"
                                   className={`absolute inset-0 w-full h-full transition-all duration-500 ${
                                     secondaryImg
                                       ? "group-hover:opacity-0 group-hover:scale-[1.04]"
@@ -351,7 +373,6 @@ export default function ProductMenu({
                                   <img
                                     src={secondaryImg}
                                     alt={`${displayTitle} — hover view`}
-                                    loading="lazy"
                                     className={`absolute inset-0 w-full h-full opacity-0 group-hover:opacity-100 group-hover:scale-[1.04] transition-all duration-500 ${
                                       isSecondaryCutout
                                         ? "object-contain p-5 sm:p-7 bg-[#FFF8FB]"
@@ -383,7 +404,7 @@ export default function ProductMenu({
         </div>
       </div>
 
-      {/* 2-Column Bakes-Inspired Native <dialog> Product Detail Modal */}
+      {/* 2-Column Bakes-Inspired Native <dialog> Product Detail Modal (Single clean scrollbar) */}
       <dialog
         ref={modalDialogRef}
         {...({ closedby: "any" } as Record<string, string>)}
@@ -398,7 +419,7 @@ export default function ProductMenu({
           }
           pointerDownOutsideRef.current = false;
         }}
-        className="backdrop:bg-[#1E1B18]/50 backdrop:backdrop-blur-xs bg-transparent p-3 sm:p-6 m-auto max-w-4xl w-full max-h-[92vh] border-0 focus:outline-none"
+        className="backdrop:bg-[#1E1B18]/50 backdrop:backdrop-blur-xs bg-white rounded-3xl border border-[#FE82DE]/70 shadow-[0_24px_60px_-14px_rgba(30,27,24,0.28)] p-0 m-auto max-w-4xl w-[calc(100%-24px)] sm:w-full max-h-[88vh] overflow-y-auto focus:outline-none"
       >
         {selectedProduct &&
           (() => {
@@ -408,17 +429,14 @@ export default function ProductMenu({
               (im) => im.src === activePreview
             );
             const totalModalPrice = st.price * modalQty;
-            const titleText =
-              lang === "vi"
-                ? selectedProduct.cardTitle || selectedProduct.viName
-                : selectedProduct.cardTitleEn || selectedProduct.displayName;
+            const titleText = st.resolvedTitle;
             const descText =
               lang === "en" && selectedProduct.fullDescEn
                 ? selectedProduct.fullDescEn
                 : selectedProduct.fullDesc;
 
             return (
-              <div className="relative w-full bg-white rounded-3xl border border-[#FE82DE]/70 shadow-[0_24px_60px_-14px_rgba(30,27,24,0.28)] overflow-y-auto max-h-[88vh]">
+              <div className="relative w-full">
                 {/* Close Icon Button */}
                 <button
                   type="button"
@@ -435,8 +453,10 @@ export default function ProductMenu({
                     <div className="relative w-full aspect-square bg-[#FFF8FB] rounded-2xl border border-[#F3DCE7] overflow-hidden flex items-center justify-center">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
+                        key={activePreview}
                         src={activePreview}
                         alt={activeImgMeta?.alt || titleText}
+                        fetchPriority="high"
                         className={`w-full h-full transition-all duration-300 ${
                           activePreview.endsWith(".png")
                             ? "object-contain p-6 sm:p-8"

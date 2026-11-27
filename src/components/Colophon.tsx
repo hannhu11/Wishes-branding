@@ -25,15 +25,26 @@ export default function Colophon() {
 
   return (
     <footer className="w-full relative mt-10">
-      {/* Signature Pink Lace Border Trimming Top Edge of Footer */}
-      <PinkLaceScallop
-        variant="pink-bottom"
-        fillColor="#FFF7FA"
-        laceStrokeColor="#FF2E9B"
-      />
+      {/* Split Two-Tone Pink Lace Border seamlessly matching Left Blush & Right Pink columns */}
+      <div className="w-full grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+        <div className="lg:col-span-7">
+          <PinkLaceScallop
+            variant="pink-bottom"
+            fillColor="#FFF7FA"
+            laceStrokeColor="#FF2E9B"
+          />
+        </div>
+        <div className="hidden lg:block lg:col-span-5">
+          <PinkLaceScallop
+            variant="pink-bottom"
+            fillColor="#D8167D"
+            laceStrokeColor="#FFFFFF"
+          />
+        </div>
+      </div>
 
       {/* Asymmetric 2-Zone WISH Footer (~62% Clean Soft Blush White / ~38% Bold Hot Pink Wish Club) */}
-      <div className="w-full grid grid-cols-1 lg:grid-cols-12 border-t border-[#FE82DE]/40">
+      <div className="w-full grid grid-cols-1 lg:grid-cols-12">
         {/* LEFT ZONE (~62% / 7 cols): Soft Blush-White Canvas with High-Contrast Charcoal Ink */}
         <div className="lg:col-span-7 bg-[#FFF7FA] text-[#1E1B18] py-10 sm:py-12 px-6 sm:px-10 lg:px-14 flex flex-col justify-between gap-10">
           <div className="space-y-8">
@@ -251,7 +262,7 @@ export default function Colophon() {
             </form>
           </div>
 
-          <div className="pt-4 border-t border-white/25 flex items-center justify-between text-[11px] text-white/90 font-semibold">
+          <div className="pt-4 border-t border-white/25 flex items-center justify-between gap-4 pr-14 sm:pr-28 lg:pr-32 text-[11px] text-white/95 font-semibold">
             <span>WISH GÒ VẤP • {BRAND_CONTACT.hoursShort}</span>
             <span>@wish.bake</span>
           </div>

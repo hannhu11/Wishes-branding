@@ -16,6 +16,8 @@ export default function Navbar() {
   const [occasionsOpen, setOccasionsOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const dropdownWrapRef = useRef<HTMLDivElement>(null);
+  const hoveredAtRef = useRef<number>(0);
+  const suppressHoverRef = useRef<boolean>(false);
   const { openCart, totalCount } = useCart();
 
   useEffect(() => {
@@ -186,12 +188,29 @@ export default function Navbar() {
               <div
                 ref={dropdownWrapRef}
                 className="relative"
-                onMouseEnter={() => setOccasionsOpen(true)}
-                onMouseLeave={() => setOccasionsOpen(false)}
+                onMouseEnter={() => {
+                  if (!suppressHoverRef.current) {
+                    hoveredAtRef.current = Date.now();
+                    setOccasionsOpen(true);
+                  }
+                }}
+                onMouseLeave={() => {
+                  suppressHoverRef.current = false;
+                  setOccasionsOpen(false);
+                }}
               >
                 <button
                   type="button"
-                  onClick={() => setOccasionsOpen((prev) => !prev)}
+                  onClick={() => {
+                    const justHovered = Date.now() - hoveredAtRef.current < 300;
+                    if (!occasionsOpen) {
+                      suppressHoverRef.current = false;
+                      setOccasionsOpen(true);
+                    } else if (!justHovered) {
+                      suppressHoverRef.current = true;
+                      setOccasionsOpen(false);
+                    }
+                  }}
                   aria-expanded={occasionsOpen}
                   className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-bold tracking-wide transition-colors ${
                     isMenuActive
