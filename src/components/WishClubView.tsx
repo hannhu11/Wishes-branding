@@ -7,7 +7,6 @@ import {
   Copy,
   Gift,
   ShieldCheck,
-  Sparkles,
   Store,
   Smartphone,
 } from "lucide-react";
@@ -63,7 +62,7 @@ const TIERS: {
     imageAltEn:
       "Ode to Wish member making a wish over Melon Cheesecake and the WISH House Box",
     bgClass: "bg-[#FFF7FA]",
-    borderClass: "border-[#FE82DE]",
+    borderClass: "border-[#FF2E9B]/[0.12]",
     perksVi: [
       "Tặng 10% OFF cho hóa đơn đầu tiên",
       "Tích điểm cho mọi hóa đơn khi mua bánh kem, bánh sinh nhật, bánh ngọt (10.000đ = 1 Point)",
@@ -88,7 +87,7 @@ const TIERS: {
     secondaryAltVi: "Khoảnh khắc Wish-Chu cùng muỗng nĩa khổng lồ hồng & xanh đặc trưng tại WISH",
     secondaryAltEn: "Wish-Chu showcase with signature pink fork and blue star spoon at WISH",
     bgClass: "bg-white",
-    borderClass: "border-[#FF2E9B]",
+    borderClass: "border-[#FF2E9B]/[0.12]",
     isTopTier: true,
     perksVi: [
       "Quà lên hạng: 25% OFF 1 hóa đơn (tối đa 100.000đ)",
@@ -228,7 +227,7 @@ export default function WishClubView() {
         <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-5 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#FE82DE] text-[#C81473] text-[11px] font-black uppercase tracking-[0.16em] shadow-xs">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#FF2E9B]/15 text-[#C81473] text-[11px] font-black uppercase tracking-[0.16em] shadow-sm">
                 <WishesStarIcon size={13} className="text-[#FF2E9B] shrink-0" />
                 <span>
                   {lang === "vi"
@@ -259,7 +258,7 @@ export default function WishClubView() {
                 </a>
                 <Link
                   href="/menu"
-                  className="px-6 py-3.5 rounded-full bg-white border-2 border-[#FE82DE] hover:border-[#FF2E9B] text-xs sm:text-sm font-extrabold text-[#1E1B18] hover:text-[#FF2E9B] transition-colors inline-flex items-center gap-2"
+                  className="px-6 py-3.5 rounded-full bg-white border border-[#FF2E9B]/15 hover:border-[#FF2E9B]/40 text-xs sm:text-sm font-extrabold text-[#1E1B18] hover:text-[#FF2E9B] transition-colors inline-flex items-center gap-2"
                 >
                   <span>{lang === "vi" ? "Xem Thực Đơn Bánh" : "Explore Menu"}</span>
                 </Link>
@@ -267,7 +266,7 @@ export default function WishClubView() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative rounded-3xl overflow-hidden border-2 border-[#FE82DE] bg-white p-2.5 shadow-[0_22px_50px_-16px_rgba(255,46,155,0.28)]">
+              <div className="relative rounded-3xl overflow-hidden border border-[#FF2E9B]/10 bg-white p-2.5 shadow-[0_16px_44px_rgba(255,46,155,0.10)]">
                 <div className="aspect-[5/4] rounded-2xl overflow-hidden bg-[#FFF6FB]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -313,8 +312,8 @@ export default function WishClubView() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="rounded-3xl bg-[#FFF7FA] border border-[#FE82DE]/60 p-6 space-y-3">
-            <div className="w-11 h-11 rounded-2xl bg-white border border-[#FE82DE] flex items-center justify-center text-[#FF2E9B]">
+          <div className="rounded-3xl bg-[#FFF7FA] border border-[#FF2E9B]/[0.12] p-6 space-y-3 shadow-[0_10px_28px_rgba(30,27,24,0.04)]">
+            <div className="w-11 h-11 rounded-2xl bg-white border border-[#FF2E9B]/15 flex items-center justify-center text-[#FF2E9B]">
               <Store className="w-5 h-5" />
             </div>
             <p className="text-[11px] font-black uppercase tracking-wider text-[#C81473]">
@@ -332,8 +331,8 @@ export default function WishClubView() {
             </p>
           </div>
 
-          <div className="rounded-3xl bg-[#ECFDFF] border border-[#5ECAE7]/65 p-6 space-y-3">
-            <div className="w-11 h-11 rounded-2xl bg-white border border-[#5ECAE7] flex items-center justify-center text-[#007A8C]">
+          <div className="rounded-3xl bg-[#ECFDFF] border border-[#00E5FF]/20 p-6 space-y-3 shadow-[0_10px_28px_rgba(30,27,24,0.04)]">
+            <div className="w-11 h-11 rounded-2xl bg-white border border-[#00E5FF]/25 flex items-center justify-center text-[#007A8C]">
               <Smartphone className="w-5 h-5" />
             </div>
             <p className="text-[11px] font-black uppercase tracking-wider text-[#007A8C]">
@@ -351,8 +350,8 @@ export default function WishClubView() {
             </p>
           </div>
 
-          <div className="rounded-3xl bg-[#FFFDF0] border border-[#FAF076] p-6 space-y-3">
-            <div className="w-11 h-11 rounded-2xl bg-white border border-[#F0D948] flex items-center justify-center text-[#C81473]">
+          <div className="rounded-3xl bg-[#FFFDF0] border border-[#F0D948]/40 p-6 space-y-3 shadow-[0_10px_28px_rgba(30,27,24,0.04)]">
+            <div className="w-11 h-11 rounded-2xl bg-white border border-[#F0D948]/45 flex items-center justify-center text-[#C81473]">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <p className="text-[11px] font-black uppercase tracking-wider text-[#7A6A00]">
@@ -372,9 +371,9 @@ export default function WishClubView() {
         </div>
 
         {/* Highlight Strip: CHÍNH SÁCH THÀNH VIÊN — 10.000đ = 1 Point */}
-        <div className="rounded-3xl bg-[#ECFDFF] border-2 border-[#5ECAE7] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="rounded-3xl bg-[#ECFDFF] border border-[#00E5FF]/25 shadow-[0_10px_28px_rgba(0,229,255,0.05)] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-8 space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#5ECAE7] text-[11px] font-black uppercase tracking-widest text-[#007A8C]">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#00E5FF]/25 text-[11px] font-black uppercase tracking-widest text-[#007A8C]">
               <Gift className="w-3.5 h-3.5" />
               <span>
                 {lang === "vi" ? "CHÍNH SÁCH THÀNH VIÊN" : "POINTS POLICY"}
@@ -385,7 +384,7 @@ export default function WishClubView() {
               <span className="font-display text-3xl sm:text-4xl text-[#FF2E9B]">
                 10.000đ = 1 Point
               </span>
-              <span className="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#FFF96D] text-[#1E1B18] border border-[#F0D948]">
+              <span className="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#FFF96D] text-[#1E1B18] border border-[#F0D948]/45">
                 {lang === "vi"
                   ? "Nâng hạng & Đổi Merchandise"
                   : "Tier Upgrades & Wish Merchandise"}
@@ -400,7 +399,7 @@ export default function WishClubView() {
           </div>
 
           <div className="lg:col-span-4 flex justify-center lg:justify-end">
-            <div className="w-full max-w-[230px] aspect-[4/5] rounded-2xl overflow-hidden border-2 border-white shadow-editorial bg-white">
+            <div className="w-full max-w-[230px] aspect-[4/5] rounded-2xl overflow-hidden border-0 shadow-[0_14px_36px_rgba(30,27,24,0.08)] bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/wish-club/club-wish-chu.jpg"
@@ -417,7 +416,7 @@ export default function WishClubView() {
       </section>
 
       {/* 3. Two Membership Tiers: Ode to Wish & Wish-Chu */}
-      <section className="w-full bg-[#FFF7FA] border-y border-[#F5D6E6] py-14 sm:py-16 px-4 sm:px-6 lg:px-10">
+      <section className="w-full bg-[#FFF7FA] border-y border-[#FF2E9B]/10 py-14 sm:py-16 px-4 sm:px-6 lg:px-10">
         <div className="max-w-[1380px] mx-auto space-y-10">
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <p className="font-display text-3xl sm:text-4xl text-[#FF2E9B] leading-tight">
@@ -451,11 +450,11 @@ export default function WishClubView() {
               return (
                 <article
                   key={tier.id}
-                  className={`rounded-3xl border-2 ${tier.borderClass} ${tier.bgClass} overflow-hidden flex flex-col shadow-xs`}
+                  className={`rounded-3xl border ${tier.borderClass} ${tier.bgClass} overflow-hidden flex flex-col shadow-[0_14px_40px_rgba(255,46,155,0.08)]`}
                 >
                   {/* Top Header Band */}
                   <div
-                    className={`p-6 border-b border-[#F2DCE6] ${
+                    className={`p-6 border-b border-[#FF2E9B]/10 ${
                       tier.isTopTier ? "bg-[#D4167A] text-white" : "bg-white"
                     }`}
                   >
@@ -496,7 +495,7 @@ export default function WishClubView() {
 
                   {/* Artwork Stage (4:5 aspect ratio matched across both cards) */}
                   <div className="px-6 pt-6">
-                    <div className="w-full max-w-[300px] mx-auto aspect-[4/5] rounded-2xl overflow-hidden border border-[#F2DCE6] bg-white shadow-xs">
+                    <div className="w-full max-w-[300px] mx-auto aspect-[4/5] rounded-2xl overflow-hidden border-0 bg-white shadow-[0_8px_24px_rgba(30,27,24,0.06)]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={activeImageSrc}
@@ -514,7 +513,7 @@ export default function WishClubView() {
                           className={`px-3 py-1 rounded-full text-[11px] font-extrabold transition-colors ${
                             wishChuVisual === "badge"
                               ? "bg-[#FF2E9B] text-white"
-                              : "bg-[#FFF7FA] border border-[#FE82DE] text-[#C81473] hover:border-[#FF2E9B]"
+                              : "bg-[#FFF7FA] border border-[#FF2E9B]/15 text-[#C81473] hover:border-[#FF2E9B]/40"
                           }`}
                         >
                           {lang === "vi" ? "Huy Hiệu Wish-Chu" : "Badge Artwork"}
@@ -526,7 +525,7 @@ export default function WishClubView() {
                           className={`px-3 py-1 rounded-full text-[11px] font-extrabold transition-colors ${
                             wishChuVisual === "lookbook"
                               ? "bg-[#FF2E9B] text-white"
-                              : "bg-[#FFF7FA] border border-[#FE82DE] text-[#C81473] hover:border-[#FF2E9B]"
+                              : "bg-[#FFF7FA] border border-[#FF2E9B]/15 text-[#C81473] hover:border-[#FF2E9B]/40"
                           }`}
                         >
                           {lang === "vi" ? "Lookbook Wish-Chu" : "Wish-Chu Moment"}
@@ -564,7 +563,7 @@ export default function WishClubView() {
                       className={`w-full py-3 rounded-full text-xs font-black uppercase tracking-wider text-center transition-colors ${
                         tier.isTopTier
                           ? "wishes-btn-pink shadow-pink"
-                          : "bg-white border border-[#FE82DE] text-[#C81473] hover:bg-[#FF2E9B] hover:text-white"
+                          : "bg-white border border-[#FF2E9B]/20 text-[#C81473] hover:bg-[#FF2E9B] hover:border-[#FF2E9B] hover:text-white"
                       }`}
                     >
                       {lang === "vi"
@@ -588,8 +587,8 @@ export default function WishClubView() {
         id="register-club"
         className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-16 scroll-mt-24"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center bg-white rounded-3xl border-2 border-[#FE82DE]/70 p-6 sm:p-10 shadow-editorial">
-          {/* Left Column: Canva Pro Backdrop + Generated HTML/CSS Digital Member Card */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center bg-white rounded-3xl border border-[#FF2E9B]/10 p-6 sm:p-10 shadow-[0_16px_44px_rgba(255,46,155,0.07)]">
+          {/* Left Column: Unified Digital Member Card over Blurred Hero Photo */}
           <div className="lg:col-span-5 space-y-4">
             {/* Interactive Card Tier Preview Switcher */}
             <div className="flex items-center justify-between gap-2">
@@ -603,7 +602,7 @@ export default function WishClubView() {
                     ? "Chọn hạng thẻ xem trước"
                     : "Select membership tier preview"
                 }
-                className="inline-flex items-center rounded-full border border-[#FE82DE] bg-[#FFF7FA] p-0.5 text-[11px] font-black"
+                className="inline-flex items-center rounded-full border border-[#FF2E9B]/15 bg-[#FFF7FA] p-0.5 text-[11px] font-black"
               >
                 <button
                   type="button"
@@ -632,24 +631,21 @@ export default function WishClubView() {
               </div>
             </div>
 
-            {/* Canva Pro Backdrop Frame */}
-            <div className="relative rounded-3xl overflow-hidden border-2 border-[#FE82DE] p-5 sm:p-7 min-h-[330px] flex items-center justify-center shadow-pink">
+            {/* Unified Single-Frame Digital WISH Club Member Card */}
+            <div className="relative w-full rounded-[28px] overflow-hidden border border-[#FF2E9B]/10 shadow-[0_18px_48px_rgba(30,27,24,0.09)] p-6 sm:p-7">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/wish-club/canva-club-frame.jpg"
+                src="/assets/wish-club/club-hero-table.jpg"
                 alt=""
                 aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover blur-[7px] scale-110 pointer-events-none select-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-white/[0.84] backdrop-blur-[2px] pointer-events-none"
               />
 
-              {/* Digital WISH Club Member Card */}
-              <div
-                className={`relative z-10 w-full max-w-[350px] rounded-2xl p-5 border space-y-4 shadow-editorial backdrop-blur-xs ${
-                  isWishChuPreview
-                    ? "bg-[#FFF9FC]/95 border-[#FF2E9B]"
-                    : "bg-white/95 border-[#FE82DE]"
-                }`}
-              >
+              <div className="relative z-10 space-y-5">
                 <div className="flex items-center justify-between gap-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -657,15 +653,8 @@ export default function WishClubView() {
                     alt="WISH Club Card"
                     className="h-7 w-auto object-contain"
                   />
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1 ${
-                      isWishChuPreview
-                        ? "bg-[#D4167A] text-[#FFF96D]"
-                        : "bg-[#FFF0F7] text-[#C81473] border border-[#FE82DE]"
-                    }`}
-                  >
-                    <Sparkles className="w-3 h-3 shrink-0" />
-                    <span>{isWishChuPreview ? "Wish-Chu" : "Ode to Wish"}</span>
+                  <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#D4167A]">
+                    {isWishChuPreview ? "WISH-CHU" : "ODE TO WISH"}
                   </span>
                 </div>
 
@@ -694,12 +683,12 @@ export default function WishClubView() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 pt-3 border-t border-dashed border-[#FE82DE] text-[11px]">
+                <div className="grid grid-cols-2 gap-3 pt-3 border-t border-dashed border-[#1E1B18]/15 text-[11px]">
                   <div>
                     <span className="text-[#6E5D53] block">
                       {lang === "vi" ? "Điểm tích lũy" : "Points Balance"}
                     </span>
-                    <span className="text-sm font-black text-[#007A8C] tabular-nums">
+                    <span className="text-sm font-black text-[#1E1B18] tabular-nums">
                       {isWishChuPreview
                         ? "400+ Points"
                         : `${memberCard ? memberCard.points : 0} Points`}
@@ -715,7 +704,7 @@ export default function WishClubView() {
                   </div>
                 </div>
 
-                <div className="text-[11px] bg-[#FFF7FA] rounded-xl p-2.5 border border-[#FE82DE]/40 text-[#4A3B32] truncate">
+                <div className="text-[11px] bg-white/65 rounded-xl px-3 py-2.5 text-[#4A3B32] truncate">
                   <span className="font-bold text-[#1E1B18]">
                     {lang === "vi" ? "Món yêu thích: " : "Favorite Treat: "}
                   </span>
@@ -729,7 +718,7 @@ export default function WishClubView() {
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="px-4 py-2 rounded-full bg-white border border-[#FE82DE] text-xs font-black text-[#FF2E9B] hover:bg-[#FF2E9B] hover:text-white transition-colors inline-flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-full bg-white border border-[#FF2E9B]/20 text-xs font-black text-[#FF2E9B] hover:bg-[#FF2E9B] hover:border-[#FF2E9B] hover:text-white transition-colors inline-flex items-center gap-1.5"
                 >
                   {copied ? (
                     <Check className="w-3.5 h-3.5" />
@@ -925,7 +914,7 @@ export default function WishClubView() {
           {FAQS.map((faq) => (
             <details
               key={faq.qEn}
-              className="group rounded-2xl border border-[#F2DCE6] bg-[#FFF8FB] px-5 py-4 transition-colors open:border-[#FF2E9B]"
+              className="group rounded-2xl border border-[#FF2E9B]/10 bg-[#FFF8FB] px-5 py-4 transition-colors open:border-[#FF2E9B]/25 shadow-[0_6px_18px_rgba(30,27,24,0.03)]"
             >
               <summary className="list-none flex items-center gap-3 cursor-pointer text-xs sm:text-sm font-extrabold text-[#1E1B18] hover:text-[#FF2E9B] [&::-webkit-details-marker]:hidden">
                 <span
