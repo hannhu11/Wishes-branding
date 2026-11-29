@@ -486,14 +486,14 @@ export default function CartDrawer() {
                     </div>
                   )}
 
-                  <div className="p-3.5 rounded-xl bg-[#FFF6FB] border border-[#FE82DE]/40 text-[11px] space-y-1 text-[#4A3B32]">
+                  <div className="pt-3.5 border-t border-[#EBE6E9] text-[11px] space-y-1 text-[#4A3B32]">
                     <p className="font-bold text-[#1E1B18]">
                       Quy trình xác nhận đơn hàng WISH:
                     </p>
                     <p className="text-[10.5px] leading-relaxed">
                       Cửa hàng tại {BRAND_CONTACT.address} sẽ gọi xác nhận trong 15 phút và chốt phương thức thanh toán (COD / Chuyển khoản).
                     </p>
-                    <p className="text-[10.5px] font-semibold text-[#C81473] leading-relaxed">
+                    <p className="text-[10.5px] font-semibold text-[#4A3B32] leading-relaxed">
                       Bánh kem sinh nhật: đặt trước tối thiểu 2 ngày • Giao phạm vi 12km (dưới 10km: 30.000đ | 10–12km: 50.000đ).
                     </p>
                   </div>
@@ -513,7 +513,7 @@ export default function CartDrawer() {
                 </div>
                 <div className="flex justify-between items-center">
                   <span>Phí giao hàng nội thành:</span>
-                  <span className="font-bold text-[#007A8C]">
+                  <span className="font-bold text-[#1E1B18] tabular-nums">
                     {hasBirthdayCake
                       ? "Từ 30.000 ₫ (Dưới 10km)"
                       : shippingFee === 0

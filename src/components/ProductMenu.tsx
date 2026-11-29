@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { ShoppingBag, X, Plus, Minus, ChevronDown } from "lucide-react";
+import { ShoppingBag, X, Plus, Minus, ChevronDown, Check } from "lucide-react";
 import {
   STOREFRONT_MENU_ITEMS,
   MENU_SHELF_SECTIONS,
@@ -53,9 +53,26 @@ export default function ProductMenu({
   const [selectedChoices, setSelectedChoices] = useState<Record<string, Record<string, string>>>({});
   const [modalImageSrc, setModalImageSrc] = useState<string | null>(null);
   const [modalQty, setModalQty] = useState(1);
+  const [isAddedToCart, setIsAddedToCart] = useState(false);
 
   const modalDialogRef = useRef<HTMLDialogElement>(null);
   const pointerDownOutsideRef = useRef(false);
+  const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearAddedTimer = () => {
+    if (addedTimerRef.current) {
+      clearTimeout(addedTimerRef.current);
+      addedTimerRef.current = null;
+    }
+  };
+
+  // Clear confirmation timer & feedback on unmount / modal close / product change
+  useEffect(() => {
+    setIsAddedToCart(false);
+    return () => {
+      clearAddedTimer();
+    };
+  }, [selectedProduct?.id]);
 
   // Support deep link /menu?line=...
   useEffect(() => {
@@ -94,6 +111,8 @@ export default function ProductMenu({
   }, [selectedProduct]);
 
   const closeQuickView = () => {
+    clearAddedTimer();
+    setIsAddedToCart(false);
     setSelectedProduct(null);
   };
 
@@ -191,7 +210,11 @@ export default function ProductMenu({
     }
   };
 
-  const handleBuyFromModal = (product: WishesProduct, qty: number, previewImg?: string) => {
+  const addProductFromModal = (
+    product: WishesProduct,
+    qty: number,
+    previewImg?: string
+  ) => {
     const state = getProductState(product);
     const resolvedSizeMatch = state.summaryNote.match(/ø\d+cm/);
     const cartTitleVi =
@@ -219,6 +242,28 @@ export default function ProductMenu({
       qty,
       state.summaryNote || undefined
     );
+  };
+
+  const handleAddToCartFromModal = (
+    product: WishesProduct,
+    qty: number,
+    previewImg?: string
+  ) => {
+    addProductFromModal(product, qty, previewImg);
+    clearAddedTimer();
+    setIsAddedToCart(true);
+    addedTimerRef.current = setTimeout(() => {
+      setIsAddedToCart(false);
+      addedTimerRef.current = null;
+    }, 1200);
+  };
+
+  const handleBuyFromModal = (
+    product: WishesProduct,
+    qty: number,
+    previewImg?: string
+  ) => {
+    addProductFromModal(product, qty, previewImg);
     closeQuickView();
     openCart();
   };
@@ -449,7 +494,11 @@ export default function ProductMenu({
         ref={modalDialogRef}
         {...({ closedby: "any" } as Record<string, string>)}
         aria-labelledby="wish-product-modal-title"
-        onClose={() => setSelectedProduct(null)}
+        onClose={() => {
+          clearAddedTimer();
+          setIsAddedToCart(false);
+          setSelectedProduct(null);
+        }}
         onPointerDown={(e) => {
           pointerDownOutsideRef.current = isPointerOutsideDialog(e);
         }}
@@ -459,7 +508,7 @@ export default function ProductMenu({
           }
           pointerDownOutsideRef.current = false;
         }}
-        className="backdrop:bg-[#1E1B18]/50 backdrop:backdrop-blur-xs bg-white rounded-3xl border border-[#FE82DE]/70 shadow-[0_24px_60px_-14px_rgba(30,27,24,0.28)] p-0 m-auto max-w-4xl w-[calc(100%-24px)] sm:w-full max-h-[88vh] overflow-y-auto focus:outline-none"
+        className="backdrop:bg-[#1E1B18]/50 backdrop:backdrop-blur-xs bg-white rounded-3xl border border-[#FE82DE]/70 shadow-[0_24px_60px_-14px_rgba(30,27,24,0.28)] p-0 m-auto max-w-4xl w-[calc(100%-24px)] sm:w-full max-h-[88vh] overflow-y-auto overscroll-contain focus:outline-none"
       >
         {selectedProduct &&
           (() => {
@@ -648,22 +697,56 @@ export default function ProductMenu({
                       })}
                     </div>
 
-                    {/* Full-Width WISH Hot Pink Primary Buy CTA */}
-                    <div className="space-y-2.5 pt-1">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleBuyFromModal(selectedProduct, modalQty, activePreview)
-                        }
-                        className="w-full py-3.5 px-6 rounded-xl wishes-btn-pink text-xs sm:text-[13px] font-black uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-pink"
-                      >
-                        <ShoppingBag className="w-4 h-4" />
-                        <span>
-                          {lang === "vi"
-                            ? `MUA NGAY • ${totalModalPrice.toLocaleString("vi-VN")}đ`
-                            : `BUY NOW • ${totalModalPrice.toLocaleString("vi-VN")} VND`}
-                        </span>
-                      </button>
+                    {/* Balanced 2-Button CTA Pair: Add to Cart + Buy Now */}
+                    <div className="space-y-2.5">
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleAddToCartFromModal(selectedProduct, modalQty, activePreview)
+                          }
+                          className="w-full min-h-[46px] py-3 px-3 rounded-xl bg-white border-2 border-[#D4167A] text-[#D4167A] hover:bg-[#FFF5FA] transition-colors text-[11px] font-black uppercase tracking-normal whitespace-nowrap inline-flex items-center justify-center gap-1.5"
+                        >
+                          {isAddedToCart ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>
+                                {lang === "vi" ? "ĐÃ THÊM VÀO GIỎ" : "ADDED TO CART"}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>
+                                {lang === "vi" ? "THÊM VÀO GIỎ HÀNG" : "ADD TO CART"}
+                              </span>
+                            </>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleBuyFromModal(selectedProduct, modalQty, activePreview)
+                          }
+                          className="w-full min-h-[46px] py-3 px-3 rounded-xl wishes-btn-pink text-[11px] font-black uppercase tracking-normal whitespace-nowrap inline-flex items-center justify-center gap-1.5 shadow-pink"
+                        >
+                          <ShoppingBag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span className="tabular-nums">
+                            {lang === "vi"
+                              ? `MUA NGAY • ${totalModalPrice.toLocaleString("vi-VN")}đ`
+                              : `BUY NOW • ${totalModalPrice.toLocaleString("vi-VN")} VND`}
+                          </span>
+                        </button>
+                      </div>
+
+                      <p className="sr-only" aria-live="polite" role="status">
+                        {isAddedToCart
+                          ? lang === "vi"
+                            ? `Đã thêm ${modalQty} ${titleText} vào giỏ hàng.`
+                            : `Added ${modalQty} ${titleText} to cart.`
+                          : ""}
+                      </p>
 
                       {selectedProduct.category === "cakes" && (
                         <div className="text-center">
@@ -727,7 +810,7 @@ export default function ProductMenu({
                         )}
                         {((lang === "en" && selectedProduct.notesEn) ||
                           selectedProduct.notes) && (
-                          <p className="p-3 rounded-xl bg-[#FFF8FB] border border-[#FE82DE]/40 text-[11px] text-[#4A3B32] leading-relaxed">
+                          <p className="border-0 bg-transparent p-0 rounded-none text-[11px] text-[#6B5B63] leading-relaxed mt-2">
                             {
                               ((lang === "en" && selectedProduct.notesEn) ||
                                 selectedProduct.notes ||

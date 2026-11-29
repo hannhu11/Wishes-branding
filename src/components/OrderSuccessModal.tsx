@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect } from "react";
-import { Calendar, MapPin, X, ShoppingBag } from "lucide-react";
+import { Calendar, MapPin, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { BRAND_CONTACT } from "@/data/wishesData";
 import { WishesRibbonBowIcon } from "@/components/icons/WishesIcons";
@@ -77,7 +77,7 @@ export default function OrderSuccessModal() {
           </p>
         </div>
 
-        <div className="mt-5 p-4 rounded-2xl bg-[#ECFDFF] border border-[#00E5FF] text-center text-xs leading-relaxed text-[#1E1B18]">
+        <div className="mt-4 px-2 text-center text-xs leading-relaxed text-[#1E1B18]">
           <p className="font-bold text-[#1E1B18]">
             WISH sẽ gọi điện thoại xác nhận trong 15 phút:
           </p>
@@ -161,7 +161,7 @@ export default function OrderSuccessModal() {
             </div>
             <div className="flex justify-between items-center text-[#4A3B32]">
               <span>Phí giao hàng:</span>
-              <span className="font-bold text-[#007A8C] tabular-nums">
+              <span className="font-bold text-[#1E1B18] tabular-nums">
                 {orderShipping === 0
                   ? "Miễn phí"
                   : `${orderShipping.toLocaleString("vi-VN")} ₫`}
@@ -180,9 +180,8 @@ export default function OrderSuccessModal() {
           <button
             type="button"
             onClick={() => setIsOrderSuccessOpen(false)}
-            className="w-full py-3 rounded-full wishes-btn-pink text-xs font-black shadow-pink flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-full wishes-btn-pink text-xs font-black shadow-pink flex items-center justify-center"
           >
-            <ShoppingBag className="w-4 h-4" />
             <span>Tiếp Tục Khám Phá WISH</span>
           </button>
         </div>
