@@ -6,10 +6,6 @@ import { BRAND_CONTACT } from "@/data/wishesData";
 import { useLanguage } from "@/context/LanguageContext";
 import { WishesInstagramIcon, WishesStarIcon } from "@/components/icons/WishesIcons";
 
-const SCALLOP_MASK_SVG = encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="24" viewBox="0 0 36 24"><path d="M 0 15 Q 18 1 36 15 L 36 24 L 0 24 Z" fill="black"/></svg>`
-);
-
 export default function Colophon() {
   const { lang } = useLanguage();
   const [clubContact, setClubContact] = useState("");
@@ -24,91 +20,10 @@ export default function Colophon() {
 
   return (
     <footer className="w-full relative mt-10">
-      {/* Unbroken Continuous Scalloped Lace Seam Spanning Both Footer Zones */}
-      <div className="relative w-full h-6 overflow-hidden" aria-hidden="true">
-        <div
-          className="w-full h-full bg-[#FFF7FA] lg:bg-[linear-gradient(90deg,#FFF7FA_0%,#FFF7FA_58.333333%,#D8167D_58.333333%,#D8167D_100%)]"
-          style={{
-            WebkitMaskImage: `url("data:image/svg+xml,${SCALLOP_MASK_SVG}")`,
-            maskImage: `url("data:image/svg+xml,${SCALLOP_MASK_SVG}")`,
-            WebkitMaskRepeat: "repeat-x",
-            maskRepeat: "repeat-x",
-            WebkitMaskSize: "36px 24px",
-            maskSize: "36px 24px",
-            WebkitMaskPosition: "0 0",
-            maskPosition: "0 0",
-          }}
-        />
-        <svg
-          className="pointer-events-none absolute inset-0 w-full h-full"
-          preserveAspectRatio="none"
-        >
-          <defs>
-            <pattern
-              id="wish-footer-seam-left"
-              width="36"
-              height="24"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d="M 0 15 Q 18 1 36 15"
-                fill="none"
-                stroke="#FF2E9B"
-                strokeWidth="1.6"
-              />
-              <circle cx="18" cy="12" r="1.4" fill="#FE82DE" />
-            </pattern>
-            <pattern
-              id="wish-footer-seam-right"
-              width="36"
-              height="24"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d="M 0 15 Q 18 1 36 15"
-                fill="none"
-                stroke="#FFFFFF"
-                strokeOpacity="0.4"
-                strokeWidth="1.35"
-              />
-              <circle cx="18" cy="12" r="1.3" fill="#FFFFFF" fillOpacity="0.45" />
-            </pattern>
-            <clipPath id="wish-clip-left" clipPathUnits="objectBoundingBox">
-              <rect x="0" y="0" width="0.583333" height="1" />
-            </clipPath>
-            <clipPath id="wish-clip-right" clipPathUnits="objectBoundingBox">
-              <rect x="0.583333" y="0" width="0.416667" height="1" />
-            </clipPath>
-          </defs>
-          {/* Mobile / Tablet: continuous #FF2E9B lace edge across full width */}
-          <rect
-            width="100%"
-            height="24"
-            fill="url(#wish-footer-seam-left)"
-            className="lg:hidden"
-          />
-          {/* Desktop: synchronized dual-split phase-locked stitch at x=0 */}
-          <rect
-            width="100%"
-            height="24"
-            fill="url(#wish-footer-seam-left)"
-            clipPath="url(#wish-clip-left)"
-            className="hidden lg:block"
-          />
-          <rect
-            width="100%"
-            height="24"
-            fill="url(#wish-footer-seam-right)"
-            clipPath="url(#wish-clip-right)"
-            className="hidden lg:block"
-          />
-        </svg>
-      </div>
-
       {/* Asymmetric 2-Zone WISH Footer (~58.3% Soft Blush White / ~41.7% Deep WISH Pink) */}
       <div className="w-full grid grid-cols-1 lg:grid-cols-12">
         {/* LEFT ZONE (7 cols): Soft Blush-White Canvas with High-Contrast Ink */}
-        <div className="lg:col-span-7 bg-[#FFF7FA] text-[#1E1B18] py-10 sm:py-12 px-6 sm:px-10 lg:px-14 flex flex-col justify-between gap-10">
+        <div className="lg:col-span-7 bg-[#FFF7FA] border-t border-[#FF2E9B]/15 text-[#1E1B18] py-10 sm:py-12 px-6 sm:px-10 lg:px-14 flex flex-col justify-between gap-10">
           <div className="space-y-8">
             {/* Official WISH Logo */}
             <div>

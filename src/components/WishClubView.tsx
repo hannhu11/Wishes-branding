@@ -1,15 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Check,
-  Copy,
-  Gift,
-  ShieldCheck,
-  Store,
-  Smartphone,
-} from "lucide-react";
+import { ArrowRight, Check, Copy } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { BRAND_CONTACT } from "@/data/wishesData";
 import { PinkLaceScallop } from "@/components/PinkLaceBorder";
@@ -32,20 +24,57 @@ interface SavedMemberCard {
 const CLUB_STORAGE_KEY = "wish_club_member_v2";
 const LEGACY_CLUB_STORAGE_KEY = "wish_club_member_v1";
 
+const GUIDE_CARDS: {
+  step: string;
+  tagVi: string;
+  tagEn: string;
+  titleVi: string;
+  titleEn: string;
+  bodyVi: string;
+  bodyEn: string;
+}[] = [
+  {
+    step: "01",
+    tagVi: "TẠI CỬA HÀNG",
+    tagEn: "IN-STORE",
+    titleVi: "Mua bánh tại cửa hàng",
+    titleEn: "At Wish Store",
+    bodyVi:
+      "Khi hoàn thành hóa đơn đầu tiên tại cửa hàng WISH Gò Vấp, nhân viên sẽ hỗ trợ đăng ký tài khoản hội viên bằng số điện thoại của bạn để bắt đầu tích điểm ngay.",
+    bodyEn:
+      "Upon completing your first invoice at WISH Go Vap, our store staff will register your membership account with your phone number so you start earning points.",
+  },
+  {
+    step: "02",
+    tagVi: "ĐẶT BÁNH ONLINE",
+    tagEn: "ONLINE ORDERS",
+    titleVi: "Trên hệ thống của Wish",
+    titleEn: "On Wish’s System",
+    bodyVi:
+      "Khi đặt đơn bánh đầu tiên trên hệ thống của Wish, tài khoản thành viên sẽ tự động được tạo theo số điện thoại đặt hàng ở hạng Ode to Wish trong Wish Club.",
+    bodyEn:
+      "When placing your first order on Wish’s system, your account is automatically created from your phone number under the Ode to Wish tier in Wish Club.",
+  },
+  {
+    step: "03",
+    tagVi: "ĐỊNH DANH HỘI VIÊN",
+    tagEn: "VERIFICATION",
+    titleVi: "Số điện thoại chính chủ",
+    titleEn: "Registered Phone",
+    bodyVi:
+      "Ưu đãi và điểm tích lũy chỉ áp dụng khi dùng đúng số điện thoại chính chủ đã đăng ký. Cửa hàng có quyền xác minh với chủ sở hữu trước khi áp dụng ưu đãi.",
+    bodyEn:
+      "Rewards and accumulated points apply only to your own registered phone number. Store staff may verify ownership with the account holder before redeeming.",
+  },
+];
+
 const TIERS: {
   id: TierId;
   name: string;
   badgeText: string;
+  pointsLabel: string;
   thresholdVi: string;
   thresholdEn: string;
-  imageSrc: string;
-  imageAltVi: string;
-  imageAltEn: string;
-  secondaryImageSrc?: string;
-  secondaryAltVi?: string;
-  secondaryAltEn?: string;
-  bgClass: string;
-  borderClass: string;
   isTopTier?: boolean;
   perksVi: string[];
   perksEn: string[];
@@ -54,15 +83,9 @@ const TIERS: {
     id: "ode-to-wish",
     name: "Ode to Wish",
     badgeText: "TIER 01",
+    pointsLabel: "0 – 399 Points",
     thresholdVi: "Tích lũy dưới 4.000.000đ hoặc dưới 400 điểm",
     thresholdEn: "Accumulated under 4,000,000 VND or under 400 Points",
-    imageSrc: "/assets/wish-club/club-ode-to-wish.jpg",
-    imageAltVi:
-      "Thành viên Ode to Wish ước điều ngọt ngào bên bánh Melon Cheesecake và hộp ngôi nhà WISH",
-    imageAltEn:
-      "Ode to Wish member making a wish over Melon Cheesecake and the WISH House Box",
-    bgClass: "bg-[#FFF7FA]",
-    borderClass: "border-[#FF2E9B]/[0.12]",
     perksVi: [
       "Tặng 10% OFF cho hóa đơn đầu tiên",
       "Tích điểm cho mọi hóa đơn khi mua bánh kem, bánh sinh nhật, bánh ngọt (10.000đ = 1 Point)",
@@ -78,16 +101,9 @@ const TIERS: {
     id: "wish-chu",
     name: "Wish-Chu",
     badgeText: "TIER 02",
+    pointsLabel: "400+ Points",
     thresholdVi: "Tích lũy từ 4.000.000đ hoặc 400 điểm trở lên",
     thresholdEn: "Accumulated from 4,000,000 VND or 400+ Points",
-    imageSrc: "/assets/wish-club/canva-tier-badge.jpg",
-    imageAltVi: "Huy hiệu hạng Wish-Chu với nơ hồng ruy-băng, cupcake và đũa phép ngôi sao",
-    imageAltEn: "Wish-Chu tier badge artwork with pink ribbon bow, cupcake, and star wand",
-    secondaryImageSrc: "/assets/wish-club/club-wish-chu.jpg",
-    secondaryAltVi: "Khoảnh khắc Wish-Chu cùng muỗng nĩa khổng lồ hồng & xanh đặc trưng tại WISH",
-    secondaryAltEn: "Wish-Chu showcase with signature pink fork and blue star spoon at WISH",
-    bgClass: "bg-white",
-    borderClass: "border-[#FF2E9B]/[0.12]",
     isTopTier: true,
     perksVi: [
       "Quà lên hạng: 25% OFF 1 hóa đơn (tối đa 100.000đ)",
@@ -153,7 +169,6 @@ export default function WishClubView() {
   const [favoriteTreat, setFavoriteTreat] = useState(FAVORITE_TREAT_OPTIONS[0]);
   const [memberCard, setMemberCard] = useState<SavedMemberCard | null>(null);
   const [previewTier, setPreviewTier] = useState<TierId>("ode-to-wish");
-  const [wishChuVisual, setWishChuVisual] = useState<"badge" | "lookbook">("badge");
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -240,7 +255,7 @@ export default function WishClubView() {
                 Join Wish Club
               </h1>
 
-              <p className="text-sm sm:text-base font-bold text-[#1E1B18] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              <p className="font-sans font-normal text-sm sm:text-base text-[#3B2E35] max-w-xl mx-auto lg:mx-0 leading-relaxed">
                 {lang === "vi"
                   ? "Cảm ơn bạn đã lựa chọn Wish cho ngày thường và những dịp đặc biệt. Wish Club là chương trình dành cho khách hàng thân thiết, giúp bạn tích điểm khi mua bánh, đổi quà, nhận ưu đãi sinh nhật và nhận nhiều ưu đãi khi đặt bánh tại Wish."
                   : "Thank you for choosing Wish for everyday cravings and special celebrations. Wish Club is our loyalty program helping you collect points on every cake order, redeem Wish merchandise, and enjoy birthday vouchers."}
@@ -294,248 +309,126 @@ export default function WishClubView() {
       </section>
 
       {/* 2. KHÁCH HÀNG THÀNH VIÊN & CHÍNH SÁCH THÀNH VIÊN */}
-      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-16 space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <p className="font-display text-3xl sm:text-4xl text-[#FF2E9B] leading-tight">
-            Membership Guide
-          </p>
-          <h2 className="text-xs sm:text-[13px] font-black uppercase tracking-[0.18em] text-[#C81473]">
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-16 space-y-12">
+        <div className="text-center max-w-2xl mx-auto">
+          <h2 className="font-sans text-sm sm:text-base font-bold uppercase tracking-[0.14em] text-[#D4167A]">
             {lang === "vi"
               ? "KHÁCH HÀNG THÀNH VIÊN & ĐỊNH DANH"
-              : "HOW TO JOIN & VERIFY"}
+              : "MEMBERSHIP GUIDE"}
           </h2>
-          <p className="text-xs sm:text-sm text-[#4A3B32] pt-1">
+          <div
+            aria-hidden="true"
+            className="w-8 h-[1.5px] bg-[#FF2E9B]/25 mx-auto mt-2.5"
+          />
+          <p className="font-sans font-normal text-xs sm:text-sm text-[#4A3B32] leading-relaxed mt-3">
             {lang === "vi"
               ? "Đăng ký nhanh gọn bằng số điện thoại chính chủ khi mua trực tiếp hoặc đặt online."
               : "Seamless registration with your own phone number in-store or online."}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="rounded-3xl bg-[#FFF7FA] border border-[#FF2E9B]/[0.12] p-6 space-y-3 shadow-[0_10px_28px_rgba(30,27,24,0.04)]">
-            <div className="w-11 h-11 rounded-2xl bg-white border border-[#FF2E9B]/15 flex items-center justify-center text-[#FF2E9B]">
-              <Store className="w-5 h-5" />
-            </div>
-            <p className="text-[11px] font-black uppercase tracking-wider text-[#C81473]">
-              01 • {lang === "vi" ? "TẠI CỬA HÀNG" : "IN-STORE"}
-            </p>
-            <h3 className="text-base font-black text-[#1E1B18]">
-              {lang === "vi"
-                ? "Mua bánh tại cửa hàng"
-                : "Purchases at Wish Store"}
-            </h3>
-            <p className="text-xs text-[#4A3B32] leading-relaxed">
-              {lang === "vi"
-                ? "Khi hoàn thành hóa đơn đầu tiên tại Wish, nhân viên sẽ hỗ trợ đăng ký tài khoản thành viên bằng số điện thoại của bạn."
-                : "Upon completing your first invoice at Wish, our staff will register your membership account using your phone number."}
-            </p>
-          </div>
-
-          <div className="rounded-3xl bg-[#ECFDFF] border border-[#00E5FF]/20 p-6 space-y-3 shadow-[0_10px_28px_rgba(30,27,24,0.04)]">
-            <div className="w-11 h-11 rounded-2xl bg-white border border-[#00E5FF]/25 flex items-center justify-center text-[#007A8C]">
-              <Smartphone className="w-5 h-5" />
-            </div>
-            <p className="text-[11px] font-black uppercase tracking-wider text-[#007A8C]">
-              02 • {lang === "vi" ? "ĐẶT BÁNH ONLINE" : "ONLINE ORDERS"}
-            </p>
-            <h3 className="text-base font-black text-[#1E1B18]">
-              {lang === "vi"
-                ? "Trên hệ thống của Wish"
-                : "Automatic Ode to Wish Signup"}
-            </h3>
-            <p className="text-xs text-[#4A3B32] leading-relaxed">
-              {lang === "vi"
-                ? "Khi đặt đơn bánh lần đầu trên hệ thống của Wish, tài khoản thành viên sẽ được tự động tạo dựa trên số điện thoại đặt hàng. Sau khi đăng ký, bạn sẽ trở thành thành viên Ode to Wish trong Wish Club."
-                : "When placing your first order on Wish's system, your account is automatically created from your phone number—welcoming you as an Ode to Wish member."}
-            </p>
-          </div>
-
-          <div className="rounded-3xl bg-[#FFFDF0] border border-[#F0D948]/40 p-6 space-y-3 shadow-[0_10px_28px_rgba(30,27,24,0.04)]">
-            <div className="w-11 h-11 rounded-2xl bg-white border border-[#F0D948]/45 flex items-center justify-center text-[#C81473]">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <p className="text-[11px] font-black uppercase tracking-wider text-[#7A6A00]">
-              03 • {lang === "vi" ? "ĐỊNH DANH HỘI VIÊN" : "MEMBER VERIFICATION"}
-            </p>
-            <h3 className="text-base font-black text-[#1E1B18]">
-              {lang === "vi"
-                ? "Số điện thoại chính chủ"
-                : "Registered Phone Ownership"}
-            </h3>
-            <p className="text-xs text-[#4A3B32] leading-relaxed">
-              {lang === "vi"
-                ? "Để bảo mật thông tin và đảm bảo quyền lợi tích lũy, các ưu đãi Wish Club chỉ được áp dụng khi Quý khách sử dụng đúng số điện thoại chính chủ đã đăng ký. Trong trường hợp có dấu hiệu sử dụng số điện thoại của người khác, nhân viên cửa hàng có quyền yêu cầu xác minh với chủ sở hữu trước khi áp dụng ưu đãi."
-                : "To protect account security and accumulated points, Wish Club benefits only apply when using your own registered phone number. Store staff may request verification with the account owner if unauthorized phone usage is suspected."}
-            </p>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          {GUIDE_CARDS.map((card) => (
+            <article
+              key={card.step}
+              className="bg-[#E3F8FF] rounded-[28px] p-4 sm:p-5 flex flex-col"
+            >
+              <div className="bg-white rounded-[20px] p-6 flex-1 flex flex-col space-y-2.5 shadow-[0_4px_14px_rgba(30,27,24,0.03)]">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007A8C]">
+                  {card.step} • {lang === "vi" ? card.tagVi : card.tagEn}
+                </p>
+                <h3 className="text-base font-black text-[#1E1B18]">
+                  {lang === "vi" ? card.titleVi : card.titleEn}
+                </h3>
+                <p className="font-sans font-normal text-xs sm:text-[13px] text-[#4A3B32] leading-relaxed">
+                  {lang === "vi" ? card.bodyVi : card.bodyEn}
+                </p>
+              </div>
+            </article>
+          ))}
         </div>
 
-        {/* Highlight Strip: CHÍNH SÁCH THÀNH VIÊN — 10.000đ = 1 Point */}
-        <div className="rounded-3xl bg-[#ECFDFF] border border-[#00E5FF]/25 shadow-[0_10px_28px_rgba(0,229,255,0.05)] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-8 space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#00E5FF]/25 text-[11px] font-black uppercase tracking-widest text-[#007A8C]">
-              <Gift className="w-3.5 h-3.5" />
-              <span>
-                {lang === "vi" ? "CHÍNH SÁCH THÀNH VIÊN" : "POINTS POLICY"}
-              </span>
-            </div>
+        {/* Borderless Editorial Typography Band: CHÍNH SÁCH THÀNH VIÊN — 10.000đ = 1 Point */}
+        <div className="max-w-2xl mx-auto text-center py-10 border-y border-[#FF2E9B]/10 space-y-3">
+          <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#D4167A]">
+            {lang === "vi" ? "CHÍNH SÁCH THÀNH VIÊN" : "MEMBERSHIP POLICY"}
+          </h3>
 
-            <div className="flex flex-wrap items-baseline gap-3">
-              <span className="font-display text-3xl sm:text-4xl text-[#FF2E9B]">
-                10.000đ = 1 Point
-              </span>
-              <span className="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#FFF96D] text-[#1E1B18] border border-[#F0D948]/45">
-                {lang === "vi"
-                  ? "Nâng hạng & Đổi Merchandise"
-                  : "Tier Upgrades & Wish Merchandise"}
-              </span>
-            </div>
+          <p className="font-sans text-3xl sm:text-4xl font-black tracking-tight text-[#FF2E9B] tabular-nums">
+            {lang === "vi" ? "10.000đ = 1 Point" : "10,000 VND = 1 Point"}
+          </p>
 
-            <p className="text-xs sm:text-sm text-[#1E1B18] font-medium leading-relaxed max-w-2xl">
-              {lang === "vi"
-                ? "Khi mua sắm tại hệ thống cửa hàng hoặc đặt bánh online tại Wish, khách hàng thành viên sẽ được tích điểm theo giá trị hóa đơn. Điểm tích lũy có thể dùng để nâng hạng thành viên hoặc đổi merchandise từ Wish."
-                : "When shopping in-store or ordering online at Wish, members earn 1 Point per 10,000 VND spent on each invoice. Accumulated points can be used to advance tiers or redeem Wish merchandise."}
-            </p>
-          </div>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6E5D53]">
+            {lang === "vi"
+              ? "Nâng hạng & Đổi Merchandise"
+              : "Upgrade Tiers & Redeem Merchandise"}
+          </p>
 
-          <div className="lg:col-span-4 flex justify-center lg:justify-end">
-            <div className="w-full max-w-[230px] aspect-[4/5] rounded-2xl overflow-hidden border-0 shadow-[0_14px_36px_rgba(30,27,24,0.08)] bg-white">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/assets/wish-club/club-wish-chu.jpg"
-                alt={
-                  lang === "vi"
-                    ? "Trải nghiệm ngọt ngào dành cho thành viên Wish Club"
-                    : "Wish Club celebratory moments with signature props"
-                }
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
+          <p className="font-sans font-normal text-sm text-[#4A3B32] leading-relaxed max-w-xl mx-auto">
+            {lang === "vi"
+              ? "Khi mua sắm tại hệ thống cửa hàng hoặc đặt bánh online tại Wish, khách hàng thành viên sẽ được tích điểm theo giá trị hóa đơn. Điểm tích lũy có thể dùng để nâng hạng thành viên hoặc đổi merchandise từ Wish."
+              : "When shopping in-store or ordering online at Wish, members earn 1 Point per 10,000 VND spent on each invoice. Accumulated points can be used to advance tiers or redeem Wish merchandise."}
+          </p>
         </div>
       </section>
 
       {/* 3. Two Membership Tiers: Ode to Wish & Wish-Chu */}
-      <section className="w-full bg-[#FFF7FA] border-y border-[#FF2E9B]/10 py-14 sm:py-16 px-4 sm:px-6 lg:px-10">
+      <section className="w-full bg-white border-t border-[#FF2E9B]/10 py-14 sm:py-16 px-4 sm:px-6 lg:px-10">
         <div className="max-w-[1380px] mx-auto space-y-10">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <p className="font-display text-3xl sm:text-4xl text-[#FF2E9B] leading-tight">
-              2 Membership Tiers
-            </p>
-            <h2 className="text-xs sm:text-[13px] font-black uppercase tracking-[0.18em] text-[#C81473]">
+          <div className="text-center max-w-2xl mx-auto">
+            <h2 className="font-sans text-sm sm:text-base font-bold uppercase tracking-[0.14em] text-[#D4167A]">
               {lang === "vi"
-                ? "ODE TO WISH & WISH-CHU"
-                : "TWO SWEET LEVELS OF PERKS"}
+                ? "HẠNG THÀNH VIÊN WISH CLUB"
+                : "2 MEMBERSHIP TIERS"}
             </h2>
+            <div
+              aria-hidden="true"
+              className="w-8 h-[1.5px] bg-[#FF2E9B]/25 mx-auto mt-2.5"
+            />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 max-w-5xl mx-auto gap-8 items-stretch">
             {TIERS.map((tier) => {
               const perks = lang === "vi" ? tier.perksVi : tier.perksEn;
-              const showingSecondary =
-                tier.id === "wish-chu" &&
-                wishChuVisual === "lookbook" &&
-                Boolean(tier.secondaryImageSrc);
-              const activeImageSrc = showingSecondary
-                ? tier.secondaryImageSrc!
-                : tier.imageSrc;
-              const activeImageAlt = showingSecondary
-                ? lang === "vi"
-                  ? tier.secondaryAltVi || tier.imageAltVi
-                  : tier.secondaryAltEn || tier.imageAltEn
-                : lang === "vi"
-                  ? tier.imageAltVi
-                  : tier.imageAltEn;
 
               return (
                 <article
                   key={tier.id}
-                  className={`rounded-3xl border ${tier.borderClass} ${tier.bgClass} overflow-hidden flex flex-col shadow-[0_14px_40px_rgba(255,46,155,0.08)]`}
+                  className={`rounded-[28px] bg-white border border-[#FF2E9B]/10 shadow-[0_12px_36px_rgba(30,27,24,0.06)] overflow-hidden flex flex-col justify-between ${
+                    tier.isTopTier ? "border-t-4 border-t-[#D4167A]" : ""
+                  }`}
                 >
-                  {/* Top Header Band */}
-                  <div
-                    className={`p-6 border-b border-[#FF2E9B]/10 ${
-                      tier.isTopTier ? "bg-[#D4167A] text-white" : "bg-white"
-                    }`}
-                  >
+                  {/* Pure White Header Band */}
+                  <div className="bg-white p-6 sm:p-7 border-b border-[#FF2E9B]/10">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${
                           tier.isTopTier
-                            ? "bg-[#FFF96D] text-[#1E1B18]"
+                            ? "bg-[#D4167A] text-white"
                             : "bg-[#FFF0F7] text-[#C81473]"
                         }`}
                       >
                         {tier.badgeText}
                       </span>
-                      <span
-                        className={`text-xs font-black tabular-nums ${
-                          tier.isTopTier ? "text-[#FFF96D]" : "text-[#C81473]"
-                        }`}
-                      >
-                        {tier.id === "ode-to-wish" ? "0 – 399 Points" : "400+ Points"}
+                      <span className="text-xs font-black text-[#1E1B18] tabular-nums">
+                        {tier.pointsLabel}
                       </span>
                     </div>
 
                     <h3
                       className={`font-display text-3xl sm:text-4xl mt-3 ${
-                        tier.isTopTier ? "text-white" : "text-[#FF2E9B]"
+                        tier.isTopTier ? "text-[#D4167A]" : "text-[#FF2E9B]"
                       }`}
                     >
                       {tier.name}
                     </h3>
-                    <p
-                      className={`text-xs font-bold mt-1 ${
-                        tier.isTopTier ? "text-white/95" : "text-[#4A3B32]"
-                      }`}
-                    >
+                    <p className="text-xs font-bold text-[#4A3B32] mt-1">
                       {lang === "vi" ? tier.thresholdVi : tier.thresholdEn}
                     </p>
                   </div>
 
-                  {/* Artwork Stage (4:5 aspect ratio matched across both cards) */}
-                  <div className="px-6 pt-6">
-                    <div className="w-full max-w-[300px] mx-auto aspect-[4/5] rounded-2xl overflow-hidden border-0 bg-white shadow-[0_8px_24px_rgba(30,27,24,0.06)]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={activeImageSrc}
-                        alt={activeImageAlt}
-                        className="w-full h-full object-cover object-center"
-                      />
-                    </div>
-
-                    {tier.secondaryImageSrc && (
-                      <div className="flex justify-center gap-2 mt-3">
-                        <button
-                          type="button"
-                          onClick={() => setWishChuVisual("badge")}
-                          aria-pressed={wishChuVisual === "badge"}
-                          className={`px-3 py-1 rounded-full text-[11px] font-extrabold transition-colors ${
-                            wishChuVisual === "badge"
-                              ? "bg-[#FF2E9B] text-white"
-                              : "bg-[#FFF7FA] border border-[#FF2E9B]/15 text-[#C81473] hover:border-[#FF2E9B]/40"
-                          }`}
-                        >
-                          {lang === "vi" ? "Huy Hiệu Wish-Chu" : "Badge Artwork"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setWishChuVisual("lookbook")}
-                          aria-pressed={wishChuVisual === "lookbook"}
-                          className={`px-3 py-1 rounded-full text-[11px] font-extrabold transition-colors ${
-                            wishChuVisual === "lookbook"
-                              ? "bg-[#FF2E9B] text-white"
-                              : "bg-[#FFF7FA] border border-[#FF2E9B]/15 text-[#C81473] hover:border-[#FF2E9B]/40"
-                          }`}
-                        >
-                          {lang === "vi" ? "Lookbook Wish-Chu" : "Wish-Chu Moment"}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
                   {/* Perks & CTA */}
-                  <div className="p-6 flex-1 flex flex-col justify-between gap-6">
+                  <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-6">
                     <div className="space-y-3">
                       <p className="text-[11px] font-black uppercase tracking-wider text-[#C81473]">
                         {lang === "vi" ? "Quyền lợi hội viên" : "Member Benefits"}
@@ -757,14 +650,20 @@ export default function WishClubView() {
           {/* Right Column: Registration Form */}
           <div className="lg:col-span-7 space-y-5">
             <div>
-              <p className="font-display text-3xl sm:text-4xl text-[#FF2E9B]">
-                Create Your Member Card
-              </p>
-              <h2 className="text-lg sm:text-xl font-black text-[#1E1B18] mt-0.5">
+              <h2 className="font-sans text-sm sm:text-base font-bold uppercase tracking-[0.14em] text-[#D4167A]">
                 {lang === "vi"
-                  ? "Đăng Ký Thẻ Ode to Wish — Tích Điểm 10.000đ = 1 Point"
-                  : "Register Ode to Wish & Earn 1 Point per 10,000 VND"}
+                  ? "ĐĂNG KÝ THẺ ODE TO WISH"
+                  : "CREATE YOUR MEMBER CARD"}
               </h2>
+              <div
+                aria-hidden="true"
+                className="w-8 h-[1.5px] bg-[#FF2E9B]/25 mt-2.5"
+              />
+              <p className="font-sans font-normal text-xs sm:text-sm text-[#4A3B32] mt-3 leading-relaxed">
+                {lang === "vi"
+                  ? "Tích điểm 10.000đ = 1 Point cho mọi hóa đơn & nhận 10% OFF hóa đơn đầu tiên."
+                  : "Earn 1 Point per 10,000 VND on every invoice & enjoy 10% OFF your first order."}
+              </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -898,16 +797,17 @@ export default function WishClubView() {
         aria-labelledby="wish-club-faq-heading"
         className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-10 pb-16 space-y-6"
       >
-        <div className="text-center space-y-1">
-          <p className="font-display text-3xl sm:text-4xl text-[#FF2E9B]">
-            Questions &amp; Answers
-          </p>
+        <div className="text-center">
           <h2
             id="wish-club-faq-heading"
-            className="text-xs sm:text-[13px] font-black uppercase tracking-[0.18em] text-[#C81473]"
+            className="font-sans text-sm sm:text-base font-bold uppercase tracking-[0.14em] text-[#D4167A]"
           >
             {lang === "vi" ? "CÂU HỎI THƯỜNG GẶP VỀ WISH CLUB" : "WISH CLUB FAQ"}
           </h2>
+          <div
+            aria-hidden="true"
+            className="w-8 h-[1.5px] bg-[#FF2E9B]/25 mx-auto mt-2.5"
+          />
         </div>
 
         <div className="space-y-3">

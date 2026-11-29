@@ -36,6 +36,13 @@ const LEGACY_LINE_ALIASES: Record<string, string> = {
   "combo-tiec-ngot": "wishes-cookie",
 };
 
+const SHELF_TITLE_EN: Record<MenuShelfId, string> = {
+  "cakes-big": "CELEBRATION CAKES",
+  "cakes-small": "PETITE CAKES",
+  combo: "COMBO",
+  "baked-goods": "DAILY BAKES",
+};
+
 export default function ProductMenu({
   initialFilter = "all",
   initialLineId = null,
@@ -345,30 +352,19 @@ export default function ProductMenu({
 
             return (
               <div key={shelf.id} id={shelf.id} className="scroll-mt-28">
-                {/* Editorial Shelf Header: Script Display Title + Crisp Vietnamese/English Heading */}
+                {/* Editorial Shelf Header: Single-Language Epilogue Heading */}
                 <div className="text-center mb-8 sm:mb-10">
-                  <p className="font-display text-3xl sm:text-4xl lg:text-[42px] text-[#FF2E9B] leading-tight">
-                    {shelf.displayTitle}
-                  </p>
-                  <h2 className="text-xs sm:text-[13px] font-black uppercase tracking-[0.18em] text-[#C81473] mt-1">
-                    {lang === "vi" ? shelf.titleVi : shelf.titleEn}
+                  <h2 className="font-sans text-sm sm:text-base font-bold uppercase tracking-[0.14em] text-[#D4167A]">
+                    {lang === "vi" ? shelf.titleVi : SHELF_TITLE_EN[shelf.id]}
                   </h2>
                   <div
                     aria-hidden="true"
-                    className="w-8 h-[1.5px] bg-[#FE82DE] mx-auto mt-2.5"
+                    className="w-8 h-[1.5px] bg-[#FF2E9B]/25 mx-auto mt-2.5"
                   />
-                  {shelf.id === "cakes-big" ? (
-                    <div className="mt-3 flex justify-center">
-                      <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-1.5 rounded-full bg-[#FFF7FA] border border-[#FE82DE]/60 text-[11px] sm:text-xs font-semibold text-[#C81473]">
-                        {lang === "vi" ? shelf.subtitleVi : shelf.subtitleEn}
-                      </p>
-                    </div>
-                  ) : (
-                    !compactHomeMode && (
-                      <p className="text-xs text-[#6E5D53] mt-2">
-                        {lang === "vi" ? shelf.subtitleVi : shelf.subtitleEn}
-                      </p>
-                    )
+                  {(shelf.id === "cakes-big" || !compactHomeMode) && (
+                    <p className="text-xs sm:text-sm font-normal text-[#6B5B63] leading-relaxed mt-2 max-w-2xl mx-auto">
+                      {lang === "vi" ? shelf.subtitleVi : shelf.subtitleEn}
+                    </p>
                   )}
                 </div>
 
