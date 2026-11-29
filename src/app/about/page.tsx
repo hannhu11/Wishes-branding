@@ -8,10 +8,7 @@ import Navbar from "@/components/Navbar";
 import Colophon from "@/components/Colophon";
 import CustomCursor from "@/components/CustomCursor";
 import { BRAND_STORY_DOC } from "@/data/wishesData";
-import {
-  WishesStarIcon,
-  WishesLaceHeartIcon,
-} from "@/components/icons/WishesIcons";
+import { WishesStarIcon } from "@/components/icons/WishesIcons";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -91,7 +88,9 @@ export default function AboutPage() {
                 <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-[#1E1B18]">
                   {BRAND_STORY_DOC.directions.map((dir) => (
                     <li key={dir} className="flex items-start gap-2.5">
-                      <WishesStarIcon size={14} className="text-[#FF2E9B] shrink-0 mt-1" />
+                      <span className="h-[1.45em] inline-flex items-center shrink-0">
+                        <WishesStarIcon size={14} className="text-[#FF2E9B]" />
+                      </span>
                       <span>{dir}</span>
                     </li>
                   ))}
@@ -179,10 +178,6 @@ export default function AboutPage() {
           className="max-w-[1380px] mx-auto scroll-mt-28 pt-12 sm:pt-14 pb-16 px-4 sm:px-6 lg:px-10 space-y-10"
         >
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF96D] border-0 text-[10.5px] font-black uppercase tracking-wider text-[#1E1B18]">
-              <WishesLaceHeartIcon size={13} className="text-[#FF2E9B] shrink-0" />
-              <span>Triết Lý Ngọt Ngào • Make a Wish</span>
-            </span>
             <h2 className="font-display text-4xl sm:text-5xl text-[#FF2E9B]">
               {BRAND_STORY_DOC.bigIdea.subtitle}
             </h2>
@@ -197,15 +192,6 @@ export default function AboutPage() {
                 key={moment.tag}
                 className="story-moment-card rounded-3xl border-0 bg-[#DFF7FF] p-6 flex flex-col gap-4"
               >
-                <div className="flex flex-col items-start gap-1.5">
-                  <span className="px-3 py-1 rounded-full bg-white border-0 text-[10px] font-black uppercase tracking-wider shrink-0 text-[#007A8C]">
-                    {moment.tag}
-                  </span>
-                  <span className="text-[11px] font-bold text-[#4A3B32]">
-                    {moment.setting}
-                  </span>
-                </div>
-
                 <div className="flex-1 bg-white/85 rounded-2xl p-4 space-y-2 border border-white/70">
                   <h3 className="font-display text-3xl text-[#FF2E9B]">
                     {moment.title}
@@ -219,10 +205,9 @@ export default function AboutPage() {
                 <ul className="space-y-1.5 text-[11px] text-[#4A3B32] bg-white/80 rounded-xl p-3">
                   {moment.notes.map((note) => (
                     <li key={note} className="flex items-start gap-2">
-                      <WishesStarIcon
-                        size={11}
-                        className="text-[#FF2E9B] shrink-0 mt-0.5"
-                      />
+                      <span className="h-[1.45em] inline-flex items-center shrink-0">
+                        <WishesStarIcon size={11} className="text-[#FF2E9B]" />
+                      </span>
                       <span>{note}</span>
                     </li>
                   ))}

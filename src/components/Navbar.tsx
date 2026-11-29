@@ -65,11 +65,12 @@ export default function Navbar() {
     pathname.startsWith("/menu") ||
     pathname.startsWith("/cake-lab") ||
     pathname.startsWith("/packaging");
+  const isWishClubActive = pathname.startsWith("/wish-club");
   const isAboutActive = pathname.startsWith("/about");
 
   const copy = {
     occasions: lang === "vi" ? "Bánh Cho Mọi Dịp" : "Cakes & Treats",
-    wishClub: "Wish Club",
+    wishClub: lang === "vi" ? "Tham Gia Wish Club" : "Join Wish Club",
     about: lang === "vi" ? "Về Wish" : "About Wish",
     cartAria:
       lang === "vi"
@@ -80,20 +81,20 @@ export default function Navbar() {
         label:
           lang === "vi"
             ? "Bánh Kem - Bánh Sinh Nhật"
-            : "Celebration & Big Cakes",
+            : "Celebration & Birthday Cakes",
         href: "/menu#cakes-big",
       },
       {
-        label: lang === "vi" ? "Bánh Kem Nhỏ (10cm)" : "Daily Small Cakes (10cm)",
+        label: lang === "vi" ? "Bánh Kem Nhỏ" : "Petite Cakes & Slices",
         href: "/menu#cakes-small",
       },
       {
-        label: lang === "vi" ? "Bánh Nướng Mỗi Ngày" : "Fresh Baked Goods",
-        href: "/menu#baked-goods",
+        label: lang === "vi" ? "Combo" : "Curated Gift Combos",
+        href: "/menu#combo",
       },
       {
-        label: lang === "vi" ? "Combo Tiết Kiệm" : "Curated Gift Combos",
-        href: "/menu#combo",
+        label: lang === "vi" ? "Bánh Nướng" : "Daily Fresh Bakes",
+        href: "/menu#baked-goods",
       },
     ],
     specialLinks: [
@@ -108,45 +109,36 @@ export default function Navbar() {
     ],
   };
 
-  const scrollToWishClub = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const el = document.getElementById("wish-club");
-    if (el) {
-      e.preventDefault();
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-      closeMobileDrawer();
-    }
-  };
-
   return (
     <>
+      {/* Non-Sticky Top Announcement Marquee Strip (Scrolls away naturally at top of page) */}
+      <div
+        className="w-full h-8 sm:h-9 bg-[#D4167A] text-white flex items-center overflow-hidden border-b border-[#FE82DE]/40"
+        aria-label="WISH Announcement"
+      >
+        <div className="marquee-track items-center text-[11px] font-extrabold uppercase tracking-[0.18em]">
+          {[0, 1].map((dup) => (
+            <div
+              key={dup}
+              aria-hidden={dup === 1 ? "true" : undefined}
+              className="shrink-0 flex items-center gap-10 pr-10 whitespace-nowrap"
+            >
+              {[0, 1, 2, 3].map((idx) => (
+                <span key={idx} className="inline-flex items-center gap-2.5">
+                  <WishesStarIcon size={12} className="text-[#FFF96D] shrink-0" />
+                  <span>Make A Wish. Take A Bite.</span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
       <header
         className={`sticky top-0 left-0 right-0 z-40 w-full transition-shadow duration-200 ${
           scrolled ? "shadow-[0_6px_24px_-8px_rgba(255,46,155,0.18)]" : ""
         }`}
       >
-        {/* Top Announcement Marquee Strip */}
-        <div
-          className="w-full h-8 sm:h-9 bg-[#D4167A] text-white flex items-center overflow-hidden border-b border-[#FE82DE]/40"
-          aria-label="WISH Announcement"
-        >
-          <div className="marquee-track items-center text-[11px] font-extrabold uppercase tracking-[0.18em]">
-            {[0, 1].map((dup) => (
-              <div
-                key={dup}
-                aria-hidden={dup === 1 ? "true" : undefined}
-                className="shrink-0 flex items-center gap-10 pr-10 whitespace-nowrap"
-              >
-                {[0, 1, 2, 3].map((idx) => (
-                  <span key={idx} className="inline-flex items-center gap-2.5">
-                    <WishesStarIcon size={12} className="text-[#FFF96D] shrink-0" />
-                    <span>Make A Wish. Take A Bite.</span>
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-
         {/* Clean White Boutique Navigation Bar (Logo Left + Clean Center Links + Utilities Right) */}
         <div className="bg-white border-b border-[#FE82DE]/25">
           <nav
@@ -280,14 +272,27 @@ export default function Navbar() {
                 )}
               </div>
 
-              {/* Wish Club Smooth Anchor Link */}
-              <a
-                href="#wish-club"
-                onClick={scrollToWishClub}
-                className="relative px-3.5 py-2 text-[13px] font-bold tracking-wide text-[#1E1B18] hover:text-[#FF2E9B] transition-colors"
+              {/* Join Wish Club Dedicated Route */}
+              <Link
+                href="/wish-club"
+                className={`relative px-3.5 py-2 text-[13px] font-bold tracking-wide transition-colors ${
+                  isWishClubActive
+                    ? "text-white"
+                    : "text-[#1E1B18] hover:text-[#FF2E9B]"
+                }`}
               >
-                {copy.wishClub}
-              </a>
+                {isWishClubActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -top-4 -bottom-3 bg-[#FF2E9B] shadow-pink z-0"
+                    style={{
+                      clipPath:
+                        "polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%)",
+                    }}
+                  />
+                )}
+                <span className="relative z-10">{copy.wishClub}</span>
+              </Link>
 
               {/* Về Wish */}
               <Link
@@ -451,14 +456,21 @@ export default function Navbar() {
                     </Link>
                   );
                 })}
-                <a
-                  href="#wish-club"
-                  onClick={scrollToWishClub}
-                  className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#1E1B18] hover:bg-[#FFEAF6] hover:text-[#FF2E9B]"
+                <Link
+                  href="/wish-club"
+                  onClick={closeMobileDrawer}
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors ${
+                    isWishClubActive
+                      ? "bg-[#FF2E9B] text-white"
+                      : "text-[#1E1B18] hover:bg-[#FFEAF6] hover:text-[#FF2E9B]"
+                  }`}
                 >
                   <span>{copy.wishClub}</span>
-                  <WishesStarIcon size={12} className="text-[#FE82DE]" />
-                </a>
+                  <WishesStarIcon
+                    size={12}
+                    className={isWishClubActive ? "text-[#FFF96D]" : "text-[#FE82DE]"}
+                  />
+                </Link>
                 <Link
                   href="/about"
                   onClick={closeMobileDrawer}

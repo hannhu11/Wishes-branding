@@ -183,10 +183,9 @@ export default function PackagingUnboxing() {
               <ul className="space-y-1.5 text-[11.5px] text-[#1E1B18] leading-relaxed">
                 {activeBox.highlights.map((h) => (
                   <li key={h} className="flex items-start gap-2">
-                    <WishesStarIcon
-                      size={11}
-                      className="text-[#FF2E9B] shrink-0 mt-1"
-                    />
+                    <span className="h-[1.45em] inline-flex items-center shrink-0">
+                      <WishesStarIcon size={11} className="text-[#FF2E9B]" />
+                    </span>
                     <span>{h}</span>
                   </li>
                 ))}

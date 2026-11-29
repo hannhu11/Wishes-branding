@@ -40,10 +40,13 @@ export default function Home() {
         >
           <div className="max-w-[920px] mx-auto text-center space-y-6">
             <div>
-              <h2 className="text-sm sm:text-base font-black uppercase tracking-[0.18em] text-[#C81473]">
+              <p className="font-display text-3xl sm:text-4xl lg:text-[42px] text-[#FF2E9B] leading-tight">
+                Visit Wish Store
+              </p>
+              <h2 className="text-xs sm:text-[13px] font-black uppercase tracking-[0.18em] text-[#C81473] mt-1">
                 {lang === "vi"
                   ? "GHÉ THĂM CỬA HÀNG CỦA WISH"
-                  : "VISIT OUR STORE"}
+                  : "WISH GO VAP BOUTIQUE"}
               </h2>
               <div
                 aria-hidden="true"

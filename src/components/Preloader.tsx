@@ -55,20 +55,20 @@ export default function Preloader({ onComplete }: PreloaderProps) {
         fadeOut ? "opacity-0 pointer-events-none -translate-y-4" : "opacity-100"
       }`}
     >
-      {/* Top Pink Lace Curtain Trim */}
+      {/* Top Soft Pastel Curtain & Scalloped Pink Lace Trim (Zero Rectangles) */}
       <div className="w-full">
-        <div className="h-3 wishes-pink-stripes" />
+        <div className="h-5 sm:h-7 bg-[#FFE3F3]" />
         <PinkLaceScallop variant="white-top" fillColor="#FFE3F3" laceStrokeColor="#FF2E9B" />
       </div>
 
-      {/* Skip Action */}
+      {/* Skip Action Positioned Clearly Below Top Scallop Curtain */}
       <button
         type="button"
         onClick={() => {
           setFadeOut(true);
           setTimeout(() => onCompleteRef.current(), 200);
         }}
-        className="absolute top-8 right-6 sm:right-10 z-20 px-4 py-2 rounded-full bg-white border border-[#FE82DE] text-xs font-bold text-[#1E1B18] hover:text-[#FF2E9B] hover:border-[#FF2E9B] transition-colors inline-flex items-center gap-1.5 shadow-sm"
+        className="absolute top-14 sm:top-16 right-6 sm:right-10 z-20 px-4 py-2 rounded-full bg-white border border-[#FE82DE] text-xs font-bold text-[#1E1B18] hover:text-[#FF2E9B] hover:border-[#FF2E9B] transition-colors inline-flex items-center gap-1.5 shadow-sm"
       >
         <span>Vào tiệm ngay</span>
         <ArrowRight className="w-3.5 h-3.5" />
@@ -111,10 +111,10 @@ export default function Preloader({ onComplete }: PreloaderProps) {
         </div>
       </div>
 
-      {/* Bottom Pink Lace Curtain Trim */}
+      {/* Bottom Scalloped Pink Lace Curtain Trim (Zero Rectangles) */}
       <div className="w-full">
         <PinkLaceScallop variant="pink-bottom" fillColor="#FFE3F3" laceStrokeColor="#FF2E9B" />
-        <div className="h-3 wishes-pink-stripes" />
+        <div className="h-5 sm:h-7 bg-[#FFE3F3]" />
       </div>
     </div>
   );

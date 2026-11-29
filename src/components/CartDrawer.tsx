@@ -12,9 +12,7 @@ import {
   MapPin,
   Phone,
   User,
-  Gift,
   ArrowRight,
-  ShieldCheck,
 } from "lucide-react";
 import { useCart, CustomerOrderData } from "@/context/CartContext";
 import { BRAND_CONTACT } from "@/data/wishesData";
@@ -50,7 +48,6 @@ export default function CartDrawer() {
   const [cakeMessage, setCakeMessage] = useState("");
   const [candlesRequirement, setCandlesRequirement] = useState("Nến sinh nhật sao pastel (Miễn phí)");
   const [specialNotes, setSpecialNotes] = useState("");
-  const [includeCard, setIncludeCard] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -106,7 +103,7 @@ export default function CartDrawer() {
         deliveryDate,
         deliveryTimeSlot,
         cakeMessage: cakeMessage.trim(),
-        candlesRequirement: `${candlesRequirement}${includeCard ? " + Thiệp chúc WISH" : ""}`,
+        candlesRequirement,
         specialNotes: specialNotes.trim(),
         items: [...items],
         subtotal,
@@ -153,7 +150,7 @@ export default function CartDrawer() {
       className="fixed inset-0 z-50 overflow-hidden"
       role="dialog"
       aria-modal="true"
-      aria-label="Giỏ Bánh WISH"
+      aria-label="Giỏ Bánh"
     >
       <div
         onClick={closeCart}
@@ -170,7 +167,7 @@ export default function CartDrawer() {
               </div>
               <div>
                 <h2 className="text-lg sm:text-xl font-black text-[#1E1B18] flex items-center gap-2">
-                  <span>Giỏ Bánh WISH</span>
+                  <span>Giỏ Bánh</span>
                   {totalCount > 0 && (
                     <span className="px-2.5 py-0.5 rounded-full bg-[#FF2E9B] text-white text-[11px] font-bold">
                       {totalCount} món
@@ -318,47 +315,30 @@ export default function CartDrawer() {
                   })}
                 </div>
 
-                {/* Complimentary Gift Options */}
-                <div className="p-4 rounded-2xl bg-[#ECFDFF] border border-[#00E5FF]/60 space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-black text-[#007A8C] uppercase tracking-wider">
-                    <Gift className="w-4 h-4 text-[#FF2E9B]" />
-                    <span>Quà Tặng Kèm Từ WISH</span>
-                  </div>
-
-                  <div className="space-y-2 text-xs text-[#1E1B18]">
-                    <label className="flex items-center gap-2 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={includeCard}
-                        onChange={(e) => setIncludeCard(e.target.checked)}
-                        className="w-4 h-4 rounded accent-[#FF2E9B]"
-                      />
-                      <span>
-                        Tặng kèm <strong>Thiệp chúc WISH</strong> &amp; thìa ngôi sao
-                      </span>
-                    </label>
-
-                    <div className="pt-1">
-                      <span className="text-[11px] font-bold block text-[#4A3B32] mb-1">
-                        Chọn loại nến đi kèm:
-                      </span>
-                      <select
-                        value={candlesRequirement}
-                        onChange={(e) => setCandlesRequirement(e.target.value)}
-                        className="w-full text-xs font-bold px-3 py-2 rounded-xl bg-white border border-[#1E1B18]/15 text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
-                      >
-                        <option value="Nến sinh nhật sao pastel (Miễn phí)">
-                          Nến sinh nhật sao pastel - Miễn phí
-                        </option>
-                        <option value="Nến số sinh nhật (Tiệm gọi hỏi số)">
-                          Nến số sinh nhật - Miễn phí
-                        </option>
-                        <option value="Không cần nến sinh nhật">
-                          Không cần nến sinh nhật
-                        </option>
-                      </select>
-                    </div>
-                  </div>
+                {/* Minimal Candle Selector (Zero Gift Box Frame) */}
+                <div>
+                  <label
+                    htmlFor="cart-candles-select"
+                    className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1.5"
+                  >
+                    Chọn loại nến đi kèm:
+                  </label>
+                  <select
+                    id="cart-candles-select"
+                    value={candlesRequirement}
+                    onChange={(e) => setCandlesRequirement(e.target.value)}
+                    className="w-full text-xs font-bold px-3 py-2.5 rounded-xl bg-white border border-[#1E1B18]/15 text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
+                  >
+                    <option value="Nến sinh nhật sao pastel (Miễn phí)">
+                      Nến sinh nhật sao pastel - Miễn phí
+                    </option>
+                    <option value="Nến số sinh nhật (Tiệm gọi hỏi số)">
+                      Nến số sinh nhật - Miễn phí
+                    </option>
+                    <option value="Không cần nến sinh nhật">
+                      Không cần nến sinh nhật
+                    </option>
+                  </select>
                 </div>
 
                 {/* Guest Order Form */}
@@ -379,7 +359,7 @@ export default function CartDrawer() {
                         Họ và tên bạn <span className="text-[#FF2E9B]">*</span>
                       </label>
                       <div className="relative">
-                        <User className="absolute left-3 top-2.5 w-4 h-4 text-[#6E5D53]" />
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E5D53] pointer-events-none" />
                         <input
                           type="text"
                           required
@@ -396,7 +376,7 @@ export default function CartDrawer() {
                         Số điện thoại <span className="text-[#FF2E9B]">*</span>
                       </label>
                       <div className="relative">
-                        <Phone className="absolute left-3 top-2.5 w-4 h-4 text-[#6E5D53]" />
+                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E5D53] pointer-events-none" />
                         <input
                           type="tel"
                           required
@@ -414,7 +394,7 @@ export default function CartDrawer() {
                       Địa chỉ nhận bánh (hoặc ghi &quot;Nhận tại tiệm&quot;)
                     </label>
                     <div className="relative">
-                      <MapPin className="absolute left-3 top-2.5 w-4 h-4 text-[#6E5D53]" />
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E5D53] pointer-events-none" />
                       <input
                         type="text"
                         value={deliveryAddress}
@@ -431,7 +411,7 @@ export default function CartDrawer() {
                         Ngày nhận bánh
                       </label>
                       <div className="relative">
-                        <Calendar className="absolute left-3 top-2.5 w-4 h-4 text-[#6E5D53] pointer-events-none" />
+                        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E5D53] pointer-events-none" />
                         <input
                           type="date"
                           value={deliveryDate}
@@ -446,7 +426,7 @@ export default function CartDrawer() {
                         Khung giờ giao
                       </label>
                       <div className="relative">
-                        <Clock className="absolute left-3 top-2.5 w-4 h-4 text-[#6E5D53] pointer-events-none" />
+                        <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E5D53] pointer-events-none" />
                         <select
                           value={deliveryTimeSlot}
                           onChange={(e) => setDeliveryTimeSlot(e.target.value)}
@@ -493,12 +473,11 @@ export default function CartDrawer() {
                     </div>
                   )}
 
-                  <div className="p-3 rounded-xl bg-[#FFF6FB] border border-[#FE82DE]/40 text-[11px] space-y-1 text-[#4A3B32]">
-                    <p className="flex items-center gap-1.5 font-bold text-[#1E1B18]">
-                      <ShieldCheck className="w-4 h-4 text-[#007A8C] shrink-0" />
+                  <div className="p-3.5 rounded-xl bg-[#FFF6FB] border border-[#FE82DE]/40 text-[11px] space-y-1 text-[#4A3B32]">
+                    <p className="font-bold text-[#1E1B18]">
                       Quy trình xác nhận đơn hàng WISH:
                     </p>
-                    <p className="pl-5 text-[10.5px] leading-relaxed">
+                    <p className="text-[10.5px] leading-relaxed">
                       Cửa hàng tại {BRAND_CONTACT.address} sẽ gọi xác nhận trong 15 phút và chốt phương thức thanh toán (COD / Chuyển khoản).
                     </p>
                   </div>

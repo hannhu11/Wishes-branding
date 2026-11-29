@@ -1,196 +1,196 @@
-import type React from "react";
+import type { CartItem } from "@/context/CartContext";
 import { STOREFRONT_MENU_ITEMS, WISHES_PRODUCTS } from "@/data/wishesData";
 
-export const WISH_CART_STORAGE_KEY = "wish_cart_v4";
+export const WISH_CART_STORAGE_KEY = "wish_cart_v5";
 
 export const LEGACY_CART_STORAGE_KEYS = [
-  "wishes_cart_items_v2",
-  "wishes_cart_items_v1",
-  "wishes_cart_items",
-  "wish_cart_v3",
+  "wish_cart_v4",
+  "wishes_cart_v3",
+  "wishes_cart_v2",
+  "wishes_cart_v1",
 ];
 
-export const DEFAULT_FALLBACK_CAKE_IMAGE = "/assets/products/cake-cat-white.png";
-
-/**
- * Exact case-sensitive whitelist of valid image paths in `public/`.
- * Verified directly against disk so stale V1/V2 or deleted image paths
- * never survive into CartContext hydration.
- */
+// Whitelisted real asset paths served from public/assets/*
 export const VALID_ASSET_IMAGE_PATHS = new Set<string>([
-  "/assets/packaging/cip-envelope.png",
-  "/assets/packaging/cip-folder.png",
-  "/assets/packaging/gift-star-spoon.png",
-  "/assets/packaging/packaging-size-l.png",
-  "/assets/packaging/packaging-size-m.png",
-  "/assets/packaging/packaging-size-s-xs.png",
-  "/assets/products/cake-cat-black.png",
-  "/assets/products/cake-cat-glasses.jpg",
-  "/assets/products/cake-cat-rainbow.jpg",
-  "/assets/products/cake-cat-star-white.jpg",
-  "/assets/products/cake-cat-white.png",
-  "/assets/products/cinnamon-roll-closeup.jpg",
-  "/assets/products/cinnamon-roll-stars.png",
-  "/assets/products/cinnamon-rolls-platter.jpg",
-  "/assets/products/cookie-assorted-flatlay.jpg",
-  "/assets/products/cookie-bear-blanket.png",
-  "/assets/products/cookie-bear-choco.png",
-  "/assets/products/cookie-bear-pink.png",
-  "/assets/products/cookie-bear-twin.png",
-  "/assets/products/cookie-seasalt-choco.jpg",
-  "/assets/products/cookie-star-swirl.png",
+  "/assets/catalogue/melon-cheesecake-18cm.jpg",
+  "/assets/catalogue/signature-banoffee-20cm.jpg",
+  "/assets/catalogue/signature-banoffee-20cm-ribbon.jpg",
+  "/assets/catalogue/banoffee-tux-cat-10cm.jpg",
+  "/assets/catalogue/mewi-cheesecake-12cm.jpg",
+  "/assets/catalogue/banoffee-slice.jpg",
+  "/assets/catalogue/cheesecake-slice.jpg",
+  "/assets/catalogue/cinnamon-roll.jpg",
+  "/assets/catalogue/tart.jpg",
+  "/assets/catalogue/wishes-cookie.jpg",
+  "/assets/wish-club/club-hero-table.jpg",
+  "/assets/wish-club/club-house-box.jpg",
+  "/assets/wish-club/club-chef-craft.jpg",
+  "/assets/wish-club/club-member-look.jpg",
   "/assets/products/croissant-pink.png",
   "/assets/products/croissant-plate.jpg",
   "/assets/products/croissant-tray.jpg",
+  "/assets/products/cinnamon-roll-stars.png",
+  "/assets/products/cinnamon-rolls-platter.jpg",
+  "/assets/products/cinnamon-roll-closeup.jpg",
+  "/assets/products/cookie-bear-blanket.png",
+  "/assets/products/cookie-assorted-flatlay.jpg",
+  "/assets/products/cookie-seasalt-choco.jpg",
+  "/assets/products/cookie-star-swirl.png",
+  "/assets/products/cookie-bear-twin.png",
+  "/assets/products/cookie-bear-choco.png",
+  "/assets/products/cookie-bear-pink.png",
   "/assets/products/egg-tart-plate.jpg",
   "/assets/products/egg-tart-tray.jpg",
+  "/assets/products/cake-cat-white.png",
+  "/assets/products/cake-cat-black.png",
+  "/assets/products/cake-cat-star-white.jpg",
+  "/assets/products/cake-cat-rainbow.jpg",
+  "/assets/products/cake-cat-glasses.jpg",
   "/assets/store/wish-govap-store.jpg",
-  "/brand/wish-icon.png",
-  "/brand/wish-logo-white.png",
-  "/brand/wish-logo.png",
 ]);
 
-export function normalizeAssetPath(rawPath?: string): string {
-  if (!rawPath || typeof rawPath !== "string") return "";
-  const trimmed = rawPath.trim();
-  if (!trimmed) return "";
-  const withSlash = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
-  return withSlash.split("?")[0];
+export const DEFAULT_CAKE_FALLBACK_IMG = "/assets/catalogue/mewi-cheesecake-12cm.jpg";
+
+// Remap obsolete v1-v4 asset paths (deleted PNGs or old menu paths) -> live curated paths
+const LEGACY_IMAGE_PATH_REMAP: Record<string, string> = {
+  "/assets/products/cinnamon-roll-glaze.png": "/assets/catalogue/cinnamon-roll.jpg",
+  "/assets/products/cinnamon-roll-glazed.png": "/assets/catalogue/cinnamon-roll.jpg",
+  "/assets/products/cinnamon-roll-stars.png": "/assets/catalogue/cinnamon-roll.jpg",
+  "/assets/products/cookie-bear-sleep.png": "/assets/catalogue/wishes-cookie.jpg",
+  "/assets/products/cookie-bear-blanket.png": "/assets/catalogue/wishes-cookie.jpg",
+  "/assets/products/cake-dory-snowman.jpg": "/assets/catalogue/melon-cheesecake-18cm.jpg",
+  "/assets/products/cake-frosty-kiss.jpg": "/assets/catalogue/signature-banoffee-20cm.jpg",
+  "/assets/products/cake-swiss-roll.jpg": "/assets/catalogue/signature-banoffee-20cm-ribbon.jpg",
+  "/assets/products/cake-egg-chococake.jpg": "/assets/catalogue/cheesecake-slice.jpg",
+  "/assets/products/egg-tart-plate.jpg": "/assets/catalogue/tart.jpg",
+  "/assets/products/egg-tart-tray.jpg": "/assets/catalogue/tart.jpg",
+  "/assets/products/croissant-pink.png": "/assets/catalogue/cinnamon-roll.jpg",
+};
+
+function stripQueryHash(src: string): string {
+  return src.split("?")[0].split("#")[0].trim();
 }
 
-export function isValidLocalAssetPath(rawPath?: string): boolean {
-  const clean = normalizeAssetPath(rawPath);
-  return clean.length > 0 && VALID_ASSET_IMAGE_PATHS.has(clean);
-}
-
-/**
- * Resolves any missing, obsolete, or malformed image path against live
- * WISHES catalog products or verified local fallback images.
- */
 export function resolveValidCartImage(
-  rawPath?: string,
+  rawPath: string | undefined | null,
   itemId?: string,
   itemName?: string
 ): string {
-  if (isValidLocalAssetPath(rawPath)) {
-    return rawPath!.trim().startsWith("/")
-      ? rawPath!.trim()
-      : `/${rawPath!.trim()}`;
+  if (rawPath && typeof rawPath === "string") {
+    const clean = stripQueryHash(rawPath);
+    if (VALID_ASSET_IMAGE_PATHS.has(clean)) {
+      return clean;
+    }
+    if (LEGACY_IMAGE_PATH_REMAP[clean]) {
+      return LEGACY_IMAGE_PATH_REMAP[clean];
+    }
   }
 
   const normalizedId = (itemId || "").toLowerCase();
   const normalizedName = (itemName || "").toLowerCase();
-
   const allCatalog = [...STOREFRONT_MENU_ITEMS, ...WISHES_PRODUCTS];
-  const matchedProduct = allCatalog.find(
-    (p) =>
-      normalizedId.startsWith(p.id.toLowerCase()) ||
-      normalizedName.includes(p.displayName.toLowerCase()) ||
-      normalizedName.includes(p.viName.toLowerCase())
-  );
 
-  if (matchedProduct && isValidLocalAssetPath(matchedProduct.imageSrc)) {
-    return matchedProduct.imageSrc;
+  const byId = allCatalog.find(
+    (p) => normalizedId === p.id || normalizedId.startsWith(`${p.id}-`)
+  );
+  if (byId && VALID_ASSET_IMAGE_PATHS.has(byId.imageSrc)) {
+    return byId.imageSrc;
   }
 
+  if (normalizedName.includes("melon")) {
+    return "/assets/catalogue/melon-cheesecake-18cm.jpg";
+  }
+  if (normalizedName.includes("ribbon") || normalizedName.includes("nơ")) {
+    return "/assets/catalogue/signature-banoffee-20cm-ribbon.jpg";
+  }
+  if (normalizedName.includes("banoffee") && normalizedName.includes("slice")) {
+    return "/assets/catalogue/banoffee-slice.jpg";
+  }
+  if (normalizedName.includes("cheesecake") && normalizedName.includes("slice")) {
+    return "/assets/catalogue/cheesecake-slice.jpg";
+  }
+  if (normalizedName.includes("banoffee") && (normalizedName.includes("tux") || normalizedName.includes("10"))) {
+    return "/assets/catalogue/banoffee-tux-cat-10cm.jpg";
+  }
+  if (normalizedName.includes("banoffee")) {
+    return "/assets/catalogue/signature-banoffee-20cm.jpg";
+  }
+  if (normalizedName.includes("mewi") || normalizedName.includes("12cm")) {
+    return "/assets/catalogue/mewi-cheesecake-12cm.jpg";
+  }
   if (normalizedName.includes("cinnamon") || normalizedName.includes("cuộn quế")) {
-    return "/assets/products/cinnamon-roll-stars.png";
+    return "/assets/catalogue/cinnamon-roll.jpg";
+  }
+  if (normalizedName.includes("cookie") || normalizedName.includes("quy")) {
+    return "/assets/catalogue/wishes-cookie.jpg";
+  }
+  if (normalizedName.includes("tart")) {
+    return "/assets/catalogue/tart.jpg";
   }
   if (normalizedName.includes("croissant") || normalizedName.includes("sừng bò")) {
-    return "/assets/products/croissant-pink.png";
+    return "/assets/catalogue/cinnamon-roll.jpg";
   }
-  if (normalizedName.includes("cookie") || normalizedName.includes("gấu")) {
-    return "/assets/products/cookie-bear-blanket.png";
+  if (normalizedName.includes("mèo đen")) {
+    return "/assets/catalogue/banoffee-tux-cat-10cm.jpg";
   }
-  if (normalizedName.includes("egg tart") || normalizedName.includes("tart")) {
-    return "/assets/products/egg-tart-plate.jpg";
+  if (normalizedName.includes("mèo")) {
+    return "/assets/catalogue/mewi-cheesecake-12cm.jpg";
   }
 
-  return DEFAULT_FALLBACK_CAKE_IMAGE;
+  return DEFAULT_CAKE_FALLBACK_IMG;
 }
 
-export interface HydratableCartItem {
-  id: string;
-  name: string;
-  nameEn?: string;
-  category: "cake" | "pastry" | "gift" | "custom";
-  price: number;
-  imageSrc: string;
-  quantity: number;
-  customNote?: string;
-  flavorNotes?: string[];
-}
-
-/**
- * Purges legacy V1/V2/V3 storage keys so removed items (like old glazed cinnamon rolls
- * with dead image paths) cannot survive into the current storefront.
- */
 export function purgeLegacyCartStorage(): void {
   if (typeof window === "undefined") return;
   try {
-    for (const legacyKey of LEGACY_CART_STORAGE_KEYS) {
-      localStorage.removeItem(legacyKey);
+    for (const oldKey of LEGACY_CART_STORAGE_KEYS) {
+      window.localStorage.removeItem(oldKey);
     }
   } catch {
-    // Ignore storage access errors
+    // Non-fatal in private browsing / blocked storage
   }
 }
 
-/**
- * Validates hydrated `wish_cart_v4` JSON entries, ensuring valid schema and verified
- * existing image paths for every line item.
- */
-export function sanitizeCartItems(raw: unknown): HydratableCartItem[] {
+export function sanitizeCartItems(raw: unknown): CartItem[] {
   if (!Array.isArray(raw)) return [];
-  const validCategories = new Set(["cake", "pastry", "gift", "custom"]);
+  const cleanList: CartItem[] = [];
 
-  return raw
-    .filter((entry): entry is Record<string, unknown> => {
-      if (!entry || typeof entry !== "object") return false;
-      const obj = entry as Record<string, unknown>;
-      return (
-        typeof obj.id === "string" &&
-        obj.id.trim().length > 0 &&
-        typeof obj.name === "string" &&
-        obj.name.trim().length > 0 &&
-        typeof obj.price === "number" &&
-        Number.isFinite(obj.price) &&
-        obj.price > 0 &&
-        typeof obj.quantity === "number" &&
-        Number.isFinite(obj.quantity) &&
-        obj.quantity >= 1
-      );
-    })
-    .map((obj) => {
-      const cat = typeof obj.category === "string" && validCategories.has(obj.category)
-        ? (obj.category as HydratableCartItem["category"])
-        : "cake";
-      return {
-        id: String(obj.id),
-        name: String(obj.name),
-        nameEn: typeof obj.nameEn === "string" ? obj.nameEn : undefined,
-        category: cat,
-        price: Number(obj.price),
-        imageSrc: resolveValidCartImage(
-          typeof obj.imageSrc === "string" ? obj.imageSrc : undefined,
-          String(obj.id),
-          String(obj.name)
-        ),
-        quantity: Math.max(1, Math.floor(Number(obj.quantity))),
-        customNote: typeof obj.customNote === "string" ? obj.customNote : undefined,
-        flavorNotes: Array.isArray(obj.flavorNotes)
-          ? obj.flavorNotes.filter((n): n is string => typeof n === "string")
-          : undefined,
-      };
+  for (const entry of raw) {
+    if (!entry || typeof entry !== "object") continue;
+    const item = entry as Partial<CartItem>;
+    if (!item.id || !item.name || typeof item.price !== "number" || item.price <= 0) {
+      continue;
+    }
+
+    const quantity =
+      typeof item.quantity === "number" && Number.isFinite(item.quantity)
+        ? Math.max(1, Math.min(99, Math.floor(item.quantity)))
+        : 1;
+
+    cleanList.push({
+      id: String(item.id),
+      name: String(item.name),
+      nameEn: item.nameEn ? String(item.nameEn) : undefined,
+      category:
+        item.category === "cake" ||
+        item.category === "pastry" ||
+        item.category === "gift" ||
+        item.category === "custom"
+          ? item.category
+          : "pastry",
+      price: item.price,
+      quantity,
+      imageSrc: resolveValidCartImage(item.imageSrc, item.id, item.name),
+      customNote: item.customNote ? String(item.customNote) : undefined,
     });
+  }
+
+  return cleanList;
 }
 
-/**
- * Loop-safe `onError` handler for `<img>` elements.
- */
 export function handleSafeImageError(
   e: React.SyntheticEvent<HTMLImageElement>,
-  fallbackSrc: string = DEFAULT_FALLBACK_CAKE_IMAGE
+  fallbackSrc: string = DEFAULT_CAKE_FALLBACK_IMG
 ): void {
   const img = e.currentTarget;
   if (img.dataset.fallbackApplied === "true") return;

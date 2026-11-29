@@ -36,5 +36,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: "https://wishesvn.store/wish-club/",
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
   ];
 }

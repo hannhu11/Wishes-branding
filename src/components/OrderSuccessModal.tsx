@@ -62,7 +62,10 @@ export default function OrderSuccessModal() {
             Đơn Hàng Đã Gửi Thành Công
           </span>
 
-          <h3 className="text-2xl sm:text-3xl font-black text-[#1E1B18] mt-1">
+          <p className="font-display text-3xl sm:text-4xl text-[#FF2E9B] leading-tight mt-1.5">
+            Thank You!
+          </p>
+          <h3 className="text-base sm:text-lg font-extrabold text-[#1E1B18] mt-0.5 tracking-tight">
             Cảm Ơn Bạn Đã Chọn WISH!
           </h3>
 
@@ -87,34 +90,34 @@ export default function OrderSuccessModal() {
           </p>
         </div>
 
-        <div className="mt-5 p-4 rounded-2xl bg-[#FFF6FB] border border-[#FE82DE]/40 text-xs space-y-2.5">
-          <div className="flex items-center justify-between pb-2 border-b border-[#1E1B18]/10 font-bold">
+        <div className="mt-5 p-4 sm:p-5 rounded-2xl bg-white border border-[#EFE6EB] shadow-[0_6px_20px_-10px_rgba(30,27,24,0.12)] text-xs space-y-2.5">
+          <div className="flex items-center justify-between pb-2 border-b border-[#EFE6EB] font-bold">
             <span className="text-[#4A3B32]">Người nhận:</span>
             <span className="text-[#1E1B18] font-black">{lastCompletedOrder.customerName}</span>
           </div>
 
-          <div className="flex items-start justify-between pb-2 border-b border-[#1E1B18]/10 gap-2">
-            <span className="text-[#4A3B32] shrink-0 flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-[#FF2E9B]" />
-              Giao đến:
+          <div className="flex items-start justify-between pb-2 border-b border-[#EFE6EB] gap-3">
+            <span className="text-[#4A3B32] shrink-0 inline-flex items-center gap-1.5 h-[1.45em]">
+              <MapPin className="w-3.5 h-3.5 text-[#1E1B18] shrink-0" />
+              <span>Giao đến:</span>
             </span>
-            <span className="text-[#1E1B18] font-medium text-right text-[11px]">
+            <span className="text-[#1E1B18] font-medium text-right text-[11px] leading-relaxed">
               {lastCompletedOrder.deliveryAddress}
             </span>
           </div>
 
-          <div className="flex items-center justify-between pb-2 border-b border-[#1E1B18]/10">
-            <span className="text-[#4A3B32] flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-[#007A8C]" />
-              Thời gian nhận:
+          <div className="flex items-center justify-between pb-2 border-b border-[#EFE6EB] gap-3">
+            <span className="text-[#4A3B32] shrink-0 inline-flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-[#1E1B18] shrink-0" />
+              <span>Thời gian nhận:</span>
             </span>
-            <span className="text-[#1E1B18] font-bold text-[11px]">
+            <span className="text-[#1E1B18] font-bold text-right text-[11px] tabular-nums">
               {lastCompletedOrder.deliveryDate} • {lastCompletedOrder.deliveryTimeSlot}
             </span>
           </div>
 
           {lastCompletedOrder.cakeMessage && (
-            <div className="pb-2 border-b border-[#1E1B18]/10">
+            <div className="pb-2 border-b border-[#EFE6EB]">
               <span className="text-[#4A3B32] block text-[10px] font-bold uppercase">
                 Lời chúc ghi trên bánh:
               </span>
@@ -135,7 +138,7 @@ export default function OrderSuccessModal() {
                     <span className="text-[#1E1B18] font-semibold truncate">
                       {it.quantity}x {it.name}
                     </span>
-                    <span className="font-bold text-[#1E1B18] shrink-0">
+                    <span className="font-bold text-[#1E1B18] shrink-0 tabular-nums">
                       {(it.price * it.quantity).toLocaleString("vi-VN")} ₫
                     </span>
                   </div>
@@ -149,24 +152,24 @@ export default function OrderSuccessModal() {
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[#1E1B18]/10 space-y-1.5 text-[11px]">
+          <div className="pt-2.5 border-t border-dashed border-[#E8D5DF] space-y-1.5 text-[11px]">
             <div className="flex justify-between items-center text-[#4A3B32]">
               <span>Tạm tính:</span>
-              <span className="font-bold text-[#1E1B18]">
+              <span className="font-bold text-[#1E1B18] tabular-nums">
                 {orderSubtotal.toLocaleString("vi-VN")} ₫
               </span>
             </div>
             <div className="flex justify-between items-center text-[#4A3B32]">
               <span>Phí giao hàng:</span>
-              <span className="font-bold text-[#007A8C]">
+              <span className="font-bold text-[#007A8C] tabular-nums">
                 {orderShipping === 0
                   ? "Miễn phí"
                   : `${orderShipping.toLocaleString("vi-VN")} ₫`}
               </span>
             </div>
-            <div className="pt-1.5 border-t border-[#1E1B18]/15 flex justify-between items-center text-sm font-black text-[#1E1B18]">
+            <div className="pt-2 border-t border-dashed border-[#D8C6D0] flex justify-between items-center text-sm font-black text-[#1E1B18]">
               <span>Tổng thanh toán:</span>
-              <span className="text-[#FF2E9B] text-base">
+              <span className="text-[#FF2E9B] text-base tabular-nums">
                 {lastCompletedOrder.total.toLocaleString("vi-VN")} ₫
               </span>
             </div>

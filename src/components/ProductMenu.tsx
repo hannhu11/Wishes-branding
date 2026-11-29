@@ -20,8 +20,15 @@ interface ProductMenuProps {
 }
 
 const LEGACY_LINE_ALIASES: Record<string, string> = {
-  "big-cakes": "big-cat-white",
-  "small-cakes": "small-cat-black",
+  "big-cakes": "signature-banoffee-20cm",
+  "big-cat-white": "signature-banoffee-20cm",
+  "big-cat-black": "signature-banoffee-20cm-ribbon",
+  "small-cakes": "banoffee-tux-cat-10cm",
+  "small-cat-black": "banoffee-tux-cat-10cm",
+  "small-cat-white": "mewi-cheesecake-12cm",
+  cookie: "wishes-cookie",
+  "egg-tart": "tart",
+  croissant: "cinnamon-roll",
 };
 
 export default function ProductMenu({
@@ -97,7 +104,9 @@ export default function ProductMenu({
       const chosenId = productChoices[group.label] || group.choices[0]?.id;
       const choice = group.choices.find((c) => c.id === chosenId) || group.choices[0];
       if (choice) {
-        summaryLabels.push(choice.label);
+        summaryLabels.push(
+          lang === "en" && choice.labelEn ? choice.labelEn : choice.label
+        );
         const sizeMatch = choice.label.match(/ø\d+cm/);
         if (sizeMatch) {
           activeSizeToken = sizeMatch[0];
@@ -229,10 +238,10 @@ export default function ProductMenu({
 
   const filterTabs: { id: "all" | MenuShelfId; labelVi: string; labelEn: string }[] = [
     { id: "all", labelVi: "Tất Cả", labelEn: "All" },
-    { id: "cakes-big", labelVi: "Bánh Kem - Bánh Sinh Nhật", labelEn: "Big Cakes" },
-    { id: "cakes-small", labelVi: "Bánh Kem Nhỏ", labelEn: "Small Cakes" },
+    { id: "cakes-big", labelVi: "Bánh Kem - Bánh Sinh Nhật", labelEn: "Celebration Cakes" },
+    { id: "cakes-small", labelVi: "Bánh Kem Nhỏ", labelEn: "Petite Cakes" },
     { id: "combo", labelVi: "Combo", labelEn: "Combos" },
-    { id: "baked-goods", labelVi: "Bánh Nướng", labelEn: "Baked Goods" },
+    { id: "baked-goods", labelVi: "Bánh Nướng", labelEn: "Daily Bakes" },
   ];
 
   return (
@@ -271,17 +280,25 @@ export default function ProductMenu({
           </div>
         </div>
 
-        {/* Minimalist 4-Column Bakes-Inspired Category Shelves */}
+        {/* Curated Adaptive Shelves (3-col when 3 items, 4-col when 4 items) */}
         <div className="space-y-14 sm:space-y-16">
           {visibleShelves.map((shelf) => {
             const shelfItems = STOREFRONT_MENU_ITEMS.filter(
               (item) => item.shelfId === shelf.id
             );
+            const gridColsClass =
+              shelfItems.length === 3
+                ? "grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10"
+                : "grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10";
+
             return (
               <div key={shelf.id} id={shelf.id} className="scroll-mt-28">
-                {/* Centered Minimal Editorial Shelf Header */}
+                {/* Editorial Shelf Header: Script Display Title + Crisp Vietnamese/English Heading */}
                 <div className="text-center mb-8 sm:mb-10">
-                  <h2 className="text-sm sm:text-base font-black uppercase tracking-[0.16em] text-[#C81473]">
+                  <p className="font-display text-3xl sm:text-4xl lg:text-[42px] text-[#FF2E9B] leading-tight">
+                    {shelf.displayTitle}
+                  </p>
+                  <h2 className="text-xs sm:text-[13px] font-black uppercase tracking-[0.18em] text-[#C81473] mt-1">
                     {lang === "vi" ? shelf.titleVi : shelf.titleEn}
                   </h2>
                   <div
@@ -295,8 +312,8 @@ export default function ProductMenu({
                   )}
                 </div>
 
-                {/* Strict Clutter-Free 4-Column Product Grid */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10">
+                {/* Adaptive Clutter-Free Product Grid */}
+                <div className={gridColsClass}>
                   {shelfItems.map((product) => {
                     const state = getProductState(product);
                     const primaryImg = state.imageSrc;
@@ -317,11 +334,11 @@ export default function ProductMenu({
                           className="w-full text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E9B] rounded-xl cursor-pointer"
                         >
                           {/* Clean Square Image Stage */}
-                          <div className="relative w-full aspect-square bg-[#FFF8FB] rounded-xl border border-[#F3DCE7] group-hover:border-[#FF2E9B] transition-colors duration-300 overflow-hidden">
-                            {/* Single Top-Right Status Badge */}
+                          <div className="relative w-full aspect-square bg-[#E8EAED] rounded-xl border border-[#F3DCE7] group-hover:border-[#FF2E9B] transition-colors duration-300 overflow-hidden">
+                            {/* Hover-Only Status Badge (Hidden cleanly at rest on homepage) */}
                             {product.statusTag && (
                               <span
-                                className={`absolute top-2.5 right-2.5 z-20 px-2 py-0.5 rounded-sm text-[9.5px] font-black uppercase tracking-wider shadow-xs ${
+                                className={`absolute top-2.5 right-2.5 z-20 px-2 py-0.5 rounded-sm text-[9.5px] font-black uppercase tracking-wider shadow-xs opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 pointer-events-none ${
                                   product.statusTag === "NEW IN"
                                     ? "bg-white text-[#C81473]"
                                     : "bg-white text-[#007A8C]"
@@ -332,33 +349,27 @@ export default function ProductMenu({
                             )}
 
                             {product.comboPairImages ? (
-                              /* Clean Symmetric 2-Tile Editorial Diptych for COMBO items */
-                              <div className="grid grid-cols-2 gap-2 p-2.5 sm:p-3 w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
-                                <div className="relative w-full h-full bg-white rounded-lg border border-[#F5E4ED] overflow-hidden flex items-center justify-center">
-                                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                                  <img
-                                    src={product.comboPairImages[0]}
-                                    alt={`${displayTitle} — 1`}
-                                    onError={(e) => handleSafeImageError(e)}
-                                    className={`w-full h-full ${
-                                      product.comboPairImages[0].endsWith(".png")
-                                        ? "object-contain p-2 drop-shadow-[0_6px_10px_rgba(30,27,24,0.12)]"
-                                        : "object-cover"
-                                    }`}
-                                  />
-                                </div>
-                                <div className="relative w-full h-full bg-white rounded-lg border border-[#F5E4ED] overflow-hidden flex items-center justify-center">
-                                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                                  <img
-                                    src={product.comboPairImages[1]}
-                                    alt={`${displayTitle} — 2`}
-                                    onError={(e) => handleSafeImageError(e)}
-                                    className={`w-full h-full ${
-                                      product.comboPairImages[1].endsWith(".png")
-                                        ? "object-contain p-2 drop-shadow-[0_6px_10px_rgba(255,46,155,0.14)]"
-                                        : "object-cover"
-                                    }`}
-                                  />
+                              /* Clean Symmetric Twin Square Diptych for COMBO items (zero aspect squishing) */
+                              <div className="w-full h-full bg-[#FFF8FB] flex items-center justify-center p-3 sm:p-4 transition-transform duration-500 group-hover:scale-[1.03]">
+                                <div className="grid grid-cols-2 gap-2.5 w-full">
+                                  <div className="aspect-square bg-[#E8EAED] rounded-xl border border-[#F2DCE6] overflow-hidden shadow-xs">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                      src={product.comboPairImages[0]}
+                                      alt={`${displayTitle} — 1`}
+                                      onError={(e) => handleSafeImageError(e)}
+                                      className="w-full h-full object-cover object-center"
+                                    />
+                                  </div>
+                                  <div className="aspect-square bg-[#E8EAED] rounded-xl border border-[#F2DCE6] overflow-hidden shadow-xs">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                      src={product.comboPairImages[1]}
+                                      alt={`${displayTitle} — 2`}
+                                      onError={(e) => handleSafeImageError(e)}
+                                      className="w-full h-full object-cover object-center"
+                                    />
+                                  </div>
                                 </div>
                               </div>
                             ) : (
@@ -464,12 +475,16 @@ export default function ProductMenu({
                 <div className="p-5 sm:p-8 lg:p-10 grid grid-cols-1 md:grid-cols-12 gap-7 lg:gap-10 items-start clear-both">
                   {/* Left Column (~55% / 6 cols): Square Showcase + Horizontal Thumbnails */}
                   <div className="md:col-span-6 space-y-3">
-                    <div className="relative w-full aspect-square bg-[#FFF8FB] rounded-2xl border border-[#F3DCE7] overflow-hidden flex items-center justify-center">
+                    <div className="relative w-full aspect-square bg-[#E8EAED] rounded-2xl border border-[#F3DCE7] overflow-hidden flex items-center justify-center">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         key={activePreview}
                         src={activePreview}
-                        alt={activeImgMeta?.alt || titleText}
+                        alt={
+                          (lang === "en" && activeImgMeta?.altEn) ||
+                          activeImgMeta?.alt ||
+                          titleText
+                        }
                         fetchPriority="high"
                         onError={(e) => handleSafeImageError(e)}
                         className={`w-full h-full transition-all duration-300 ${
@@ -487,6 +502,12 @@ export default function ProductMenu({
                           .filter((im) => Boolean(im.src))
                           .map((img) => {
                             const activeThumb = img.src === activePreview;
+                            const thumbAlt =
+                              lang === "en" && img.altEn ? img.altEn : img.alt;
+                            const thumbTag =
+                              lang === "en" && img.variantTagEn
+                                ? img.variantTagEn
+                                : img.variantTag;
                             return (
                               <button
                                 key={img.src}
@@ -494,8 +515,8 @@ export default function ProductMenu({
                                 onClick={() =>
                                   handleSelectThumbnail(selectedProduct, img.src)
                                 }
-                                aria-label={`Xem ảnh ${img.variantTag || img.alt}`}
-                                className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 bg-[#FFF8FB] transition-all ${
+                                aria-label={`Xem ảnh ${thumbTag || thumbAlt}`}
+                                className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 bg-[#E8EAED] transition-all ${
                                   activeThumb
                                     ? "border-[#FF2E9B] ring-2 ring-[#FF2E9B]/20"
                                     : "border-[#F0D9E6] hover:border-[#FF2E9B]"
@@ -504,7 +525,7 @@ export default function ProductMenu({
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                   src={img.src}
-                                  alt={img.alt}
+                                  alt={thumbAlt}
                                   onError={(e) => handleSafeImageError(e)}
                                   className={`w-full h-full ${
                                     img.src.endsWith(".png")
@@ -596,7 +617,9 @@ export default function ProductMenu({
                               >
                                 {group.choices.map((choice) => (
                                   <option key={choice.id} value={choice.id}>
-                                    {choice.label}
+                                    {lang === "en" && choice.labelEn
+                                      ? choice.labelEn
+                                      : choice.label}
                                   </option>
                                 ))}
                               </select>
@@ -668,22 +691,33 @@ export default function ProductMenu({
                         </span>
                       </summary>
                       <div className="pt-2 pb-1 space-y-2.5">
-                        {selectedProduct.highlights && (
+                        {((lang === "en" && selectedProduct.highlightsEn) ||
+                          selectedProduct.highlights) && (
                           <ul className="space-y-1.5 text-xs text-[#4A3B32]">
-                            {selectedProduct.highlights.map((h) => (
+                            {((lang === "en" && selectedProduct.highlightsEn) ||
+                              selectedProduct.highlights ||
+                              []
+                            ).map((h) => (
                               <li key={h} className="flex items-start gap-2">
-                                <WishesStarIcon
-                                  size={12}
-                                  className="text-[#FF2E9B] shrink-0 mt-0.5"
-                                />
+                                <span className="h-[1.45em] inline-flex items-center shrink-0">
+                                  <WishesStarIcon
+                                    size={12}
+                                    className="text-[#FF2E9B]"
+                                  />
+                                </span>
                                 <span>{h}</span>
                               </li>
                             ))}
                           </ul>
                         )}
-                        {selectedProduct.notes && (
+                        {((lang === "en" && selectedProduct.notesEn) ||
+                          selectedProduct.notes) && (
                           <p className="p-3 rounded-xl bg-[#FFF8FB] border border-[#FE82DE]/40 text-[11px] text-[#4A3B32] leading-relaxed">
-                            {selectedProduct.notes[0]}
+                            {
+                              ((lang === "en" && selectedProduct.notesEn) ||
+                                selectedProduct.notes ||
+                                [])[0]
+                            }
                           </p>
                         )}
                       </div>

@@ -152,10 +152,10 @@ export default function EditorialHero() {
         className={`${slide.backdropClass} relative pt-12 sm:pt-16 pb-16 sm:pb-20 overflow-hidden transition-colors duration-700`}
       >
         <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 relative">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center min-h-[380px] sm:min-h-[450px]">
-            {/* Minimal Campaign Poster Typography (Zero eyebrow pills, zero paragraph walls) */}
-            <div className="lg:col-span-6 text-center lg:text-left space-y-4 z-20">
-              <h1 className="font-display text-5xl sm:text-6xl xl:text-[68px] text-[#FF2E9B] leading-[1.08] drop-shadow-[0_2px_0_rgba(255,255,255,0.92)]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[380px] sm:min-h-[450px]">
+            {/* Minimal Campaign Poster Typography (Zero eyebrow pills, zero paragraph walls, Single-Line Headlines) */}
+            <div className="lg:col-span-7 text-center lg:text-left space-y-4 z-20">
+              <h1 className="font-display text-[clamp(1.78rem,6.6vw,2.65rem)] sm:text-[clamp(2.35rem,4.6vw,3.15rem)] lg:text-[clamp(2.45rem,3.6vw,3.3rem)] xl:text-[54px] text-[#FF2E9B] leading-[1.12] whitespace-nowrap drop-shadow-[0_2px_0_rgba(255,255,255,0.92)]">
                 {slide.headline}
               </h1>
 
@@ -178,7 +178,7 @@ export default function EditorialHero() {
             <Link
               href={slide.href}
               aria-label={slide.imageAltVi}
-              className="lg:col-span-6 relative flex items-center justify-center min-h-[280px] sm:min-h-[360px] focus:outline-none group"
+              className="lg:col-span-5 relative flex items-center justify-center min-h-[280px] sm:min-h-[360px] focus:outline-none group"
             >
               {/* Soft White Ambient Glow Backdrop */}
               <div
