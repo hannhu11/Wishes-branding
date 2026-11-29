@@ -99,9 +99,9 @@ export const MENU_SHELF_SECTIONS: MenuShelfSectionMeta[] = [
     titleVi: "COMBO",
     titleEn: "CURATED COMBOS & SETS",
     subtitleVi:
-      "Combo 3 Tart đủ 3 vị tiết kiệm & set 6 loại Wishes Cookie tạo hình thủ công",
+      "Combo 3 Tart đủ 3 vị tiết kiệm 15.000đ & Combo 6 Wishes Cookie tạo hình thủ công (tiết kiệm 30.000đ)",
     subtitleEn:
-      "Assorted 3-flavor Tart combo & handcrafted 6-piece Wishes Cookie gift set",
+      "Assorted 3-flavor Combo 3 Tart (save 15,000 VND) & handcrafted Combo 6 Wishes Cookie box (save 30,000 VND)",
   },
   {
     id: "baked-goods",
@@ -109,15 +109,15 @@ export const MENU_SHELF_SECTIONS: MenuShelfSectionMeta[] = [
     titleVi: "BÁNH NƯỚNG",
     titleEn: "FRESH BAKED GOODS",
     subtitleVi:
-      "Cinnamon Roll nhân kem cacao–quế & Tart vỏ puff pastry giòn xốp nướng mới mỗi ngày",
+      "Cinnamon Roll nhân kem cacao–quế, Tart vỏ puff pastry giòn xốp & Wishes Cookie tạo hình thủ công nướng mới mỗi ngày",
     subtitleEn:
-      "Soft Cinnamon Roll with cocoa–cinnamon cream & crisp puff pastry Tart baked fresh daily",
+      "Soft Cinnamon Roll with cocoa–cinnamon cream, crisp puff pastry Tart & handcrafted Wishes Cookie baked fresh daily",
   },
 ];
 
-// Exact 10-item catalogue synced with Website.docx (VN & EN bilingual support)
+// Exact 12-item catalogue synced with Website.docx (3 Celebration Cakes + 4 Petite Cakes + 2 Combos + 3 Daily Bakes; VN & EN bilingual support)
 export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
-  // ── 1. BÁNH KEM - BÁNH SINH NHẬT (2 products) ──
+  // ── 1. BÁNH KEM - BÁNH SINH NHẬT (3 products) ──
   {
     id: "melon-cheesecake-18cm",
     lineNumber: "01",
@@ -219,11 +219,65 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
     ],
     optionGroups: [],
   },
+  {
+    id: "signature-banoffee-ribbon-20cm",
+    lineNumber: "03",
+    displayName: "Signature Banoffee Ribbon",
+    viName: "Signature Banoffee Nơ Mint | ø20cm",
+    cardTitle: "Signature Banoffee Nơ Mint | ø20cm",
+    cardTitleEn: "Signature Banoffee Ribbon | ø20cm",
+    category: "cakes",
+    shelfId: "cakes-big",
+    statusTag: "NEW IN",
+    badgeText: "400.000đ",
+    priceRangeLabel: "400.000 VNĐ",
+    basePrice: 400000,
+    imageSrc: "/assets/catalogue/signature-banoffee-20cm-ribbon.jpg",
+    images: [
+      {
+        src: "/assets/catalogue/signature-banoffee-20cm-ribbon.jpg",
+        alt: "Bánh sinh nhật Signature Banoffee Nơ Mint | ø20cm góc nơ ruy-băng xanh mint tại WISH",
+        altEn: "Signature Banoffee Ribbon | ø20cm mint ribbon view at WISH",
+        variantTag: "Góc Nơ Mint",
+        variantTagEn: "Mint Ribbon View",
+      },
+      {
+        src: "/assets/catalogue/signature-banoffee-20cm.jpg",
+        alt: "Bánh sinh nhật Signature Banoffee Nơ Mint | ø20cm góc chính diện tại WISH",
+        altEn: "Signature Banoffee Ribbon | ø20cm front sculpted view at WISH",
+        variantTag: "Góc Chính Diện",
+        variantTagEn: "Front Sculpted View",
+      },
+    ],
+    shortDesc:
+      "Phiên bản thắt nơ lụa xanh mint pastel: đế bánh giòn thơm bơ, caramel chuối ngọt đậm, kem tươi béo mịn và chút cacao đắng nhẹ.",
+    fullDesc:
+      "Phiên bản Signature Banoffee với điểm nhấn nơ ruy-băng lụa xanh mint pastel dịu mắt trên lớp kem phủ sao tươi vui: đế bánh giòn thơm bơ, caramel chuối ngọt đậm, kết hợp cùng kem tươi béo mịn và chút cacao đắng nhẹ. Sự hòa quyện giữa vị ngọt sâu của caramel, hương chuối chín tự nhiên và độ béo mềm của kem tạo nên tổng thể hài hòa - vừa ngọt ngào, vừa đậm đà, mang đến cảm giác ấm áp và đầy cuốn hút.",
+    fullDescEn:
+      "Signature Banoffee adorned with a pastel mint satin bow detail over playful piped stars: a crisp butter crust layered with rich banana caramel, velvety whipped cream, and a light cocoa dusting. Deep caramel sweetness, natural ripe banana aroma, and airy cream come together in a warm, balanced celebration cake.",
+    highlights: [
+      "Kích thước tiệc sinh nhật ø20cm — kèm chi tiết nơ ruy-băng lụa xanh mint pastel nổi bật.",
+      "Đế bánh giòn thơm bơ, caramel chuối ngọt đậm, kem tươi béo mịn & cacao đắng nhẹ.",
+      "Đặt bánh trước ít nhất 2 ngày • Giao bán kính 12km từ WISH Gò Vấp (<10km: 30.000đ | 10–12km: 50.000đ).",
+    ],
+    highlightsEn: [
+      "Celebration size ø20cm — featuring a signature pastel mint satin bow detail.",
+      "Crisp butter crust, rich banana caramel, velvety whipped cream & light cocoa dusting.",
+      "Order at least 2 days in advance • Delivery within 12km from WISH Go Vap (<10km: 30,000 VND | 10–12km: 50,000 VND).",
+    ],
+    notes: [
+      "Vui lòng đặt trước ít nhất 2 ngày để WISH chuẩn bị bánh. Phạm vi giao hàng 12km (<10km: 30.000đ | 10–12km: 50.000đ). Bảo quản lạnh 2°C – 6°C; tháo ruy-băng trước khi cắt bánh.",
+    ],
+    notesEn: [
+      "Please order at least 2 days in advance. Delivery radius 12km (<10km: 30,000 VND | 10–12km: 50,000 VND). Keep refrigerated at 2°C – 6°C; remove satin bow before slicing.",
+    ],
+    optionGroups: [],
+  },
 
   // ── 2. BÁNH KEM NHỎ (4 products) ──
   {
     id: "banoffee-tux-cat-10cm",
-    lineNumber: "03",
+    lineNumber: "04",
     displayName: "Banoffee tux cat",
     viName: "Banoffee tux cat | ø10cm",
     cardTitle: "Banoffee tux cat | ø10cm",
@@ -268,7 +322,7 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
   },
   {
     id: "mewi-cheesecake-12cm",
-    lineNumber: "04",
+    lineNumber: "05",
     displayName: "Mewi Cheesecake",
     viName: "Mewi Cheesecake | ø12cm",
     cardTitle: "Mewi Cheesecake | ø12cm",
@@ -313,7 +367,7 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
   },
   {
     id: "banoffee-slice",
-    lineNumber: "05",
+    lineNumber: "06",
     displayName: "Banoffee | Slice",
     viName: "Banoffee | Slice",
     cardTitle: "Banoffee | Slice",
@@ -358,7 +412,7 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
   },
   {
     id: "cheesecake-slice",
-    lineNumber: "06",
+    lineNumber: "07",
     displayName: "Cheesecake | Slice",
     viName: "Cheesecake | Slice",
     cardTitle: "Cheesecake | Slice",
@@ -405,7 +459,7 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
   // ── 3. COMBO (2 products) ──
   {
     id: "combo-3-tart",
-    lineNumber: "07",
+    lineNumber: "08",
     displayName: "Combo 3 Tart",
     viName: "Combo 3 Tart",
     cardTitle: "Combo 3 Tart",
@@ -451,12 +505,12 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
     optionGroups: [],
   },
   {
-    id: "wishes-cookie",
-    lineNumber: "08",
-    displayName: "Wishes Cookie",
-    viName: "Wishes Cookie",
-    cardTitle: "Wishes Cookie",
-    cardTitleEn: "Wishes Cookie",
+    id: "combo-6-wishes-cookie",
+    lineNumber: "09",
+    displayName: "Wishes Cookie Box",
+    viName: "Combo 6 Wishes Cookie",
+    cardTitle: "Combo 6 Wishes Cookie",
+    cardTitleEn: "Wishes Cookie Box (6 Pcs)",
     category: "combo",
     shelfId: "combo",
     statusTag: "SIGNATURE",
@@ -467,24 +521,26 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
     images: [
       {
         src: "/assets/catalogue/wishes-cookie.jpg",
-        alt: "Set 6 loại bánh Wishes Cookie tạo hình thủ công tại WISH",
-        altEn: "Wishes Cookie 6-variety handcrafted cookie set at WISH",
-        variantTag: "Set 6 Loại Cookie",
-        variantTagEn: "6-Cookie Set",
+        alt: "Combo 6 Wishes Cookie đủ 6 loại tạo hình thủ công tại WISH",
+        altEn: "Wishes Cookie Box (6 Pcs) assorted handcrafted cookies at WISH",
+        variantTag: "Combo 6 Wishes Cookie",
+        variantTagEn: "Wishes Cookie Box (6 Pcs)",
       },
     ],
     shortDesc:
-      "Set gồm 6 loại bánh cookie tạo hình thủ công từ gian bếp WISH.",
+      "Hộp đủ 6 loại bánh Wishes Cookie tạo hình thủ công từ gian bếp WISH (tiết kiệm 30.000đ so với mua lẻ).",
     fullDesc:
-      "Set gồm 6 loại bánh cookie tạo hình thủ công từ gian bếp WISH.",
+      "Combo 6 Wishes Cookie gồm trọn bộ 6 loại bánh quy bơ tạo hình thủ công nướng mới mỗi ngày tại gian bếp WISH — ngoài giòn thơm bơ, trong mềm dẻo nhẹ, ít đường và không chất bảo quản (tiết kiệm 30.000đ so với mua lẻ 6 chiếc).",
     fullDescEn:
-      "Assorted set of 6 handcrafted character cookies baked fresh in the WISH kitchen.",
+      "Curated Wishes Cookie Box featuring all 6 handcrafted butter cookie designs baked fresh daily in the WISH kitchen—crisp buttery edges, tender chewy centers, low sugar, and no preservatives (save 30,000 VND compared to 6 individual cookies).",
     highlights: [
-      "Set gồm 6 loại bánh cookie tạo hình thủ công từ gian bếp WISH.",
+      "Hộp gồm đủ 6 loại bánh Wishes Cookie tạo hình thủ công từ gian bếp WISH.",
+      "Tiết kiệm 30.000đ so với mua lẻ 6 chiếc (25.000đ/chiếc).",
       "Đóng hộp gọn đẹp, thích hợp thưởng thức cùng trà chiều hoặc làm quà tặng.",
     ],
     highlightsEn: [
-      "Includes 6 signature handcrafted cookie varieties from the WISH kitchen.",
+      "Includes all 6 signature handcrafted Wishes Cookie designs from the WISH kitchen.",
+      "Save 30,000 VND compared to buying 6 individual cookies (25,000 VND each).",
       "Neatly boxed for afternoon tea breaks or sweet gifting.",
     ],
     notes: [
@@ -496,10 +552,10 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
     optionGroups: [],
   },
 
-  // ── 4. BÁNH NƯỚNG (2 products) ──
+  // ── 4. BÁNH NƯỚNG (3 products) ──
   {
     id: "cinnamon-roll",
-    lineNumber: "09",
+    lineNumber: "10",
     displayName: "Cinnamon Roll",
     viName: "Cinnamon Roll",
     cardTitle: "Cinnamon Roll",
@@ -544,7 +600,7 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
   },
   {
     id: "tart",
-    lineNumber: "10",
+    lineNumber: "11",
     displayName: "Tart",
     viName: "Tart",
     cardTitle: "Tart",
@@ -604,6 +660,113 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
             id: "choco-tart",
             label: "Tart socola",
             labelEn: "Chocolate Tart",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "wishes-cookie",
+    lineNumber: "12",
+    displayName: "Wishes Cookie",
+    viName: "Wishes Cookie",
+    cardTitle: "Wishes Cookie",
+    cardTitleEn: "Wishes Cookie",
+    category: "baked-goods",
+    shelfId: "baked-goods",
+    statusTag: "SIGNATURE",
+    badgeText: "25.000đ",
+    priceRangeLabel: "25.000 VNĐ",
+    basePrice: 25000,
+    imageSrc: "/assets/catalogue/wishes-cookie.jpg",
+    images: [
+      {
+        src: "/assets/catalogue/wishes-cookie.jpg",
+        alt: "Bánh quy bơ thủ công Wishes Cookie 6 mẫu tạo hình tại WISH",
+        altEn: "Wishes Cookie 6 handcrafted butter cookie designs at WISH",
+        variantTag: "6 Mẫu Wishes Cookie",
+        variantTagEn: "6 Cookie Designs",
+      },
+    ],
+    shortDesc:
+      "Bánh quy bơ thủ công ngoài giòn trong dẻo mềm với 6 mẫu tạo hình nướng mới mỗi ngày. Ít đường, không chất bảo quản.",
+    fullDesc:
+      "Wishes Cookie là dòng bánh quy bơ thủ công nướng mới mỗi ngày tại gian bếp WISH: vỏ ngoài giòn thơm bơ, phần nhân bên trong mềm dẻo vừa phải cùng 6 mẫu trang trí kem bơ tinh nghịch đặc trưng. Ít đường, không chất bảo quản — linh hoạt chọn mua lẻ từng chiếc (25.000đ) hoặc hộp đủ 6 loại (120.000đ, tiết kiệm 30.000đ).",
+    fullDescEn:
+      "Artisanal crisp-outside, chewy-inside butter cookies baked fresh daily in the WISH kitchen across 6 signature character designs. Low sugar, no preservatives — order single pieces (25,000 VND each) or upgrade to the Box of 6 Varieties (120,000 VND, save 30,000 VND).",
+    highlights: [
+      "Bánh quy bơ thủ công nướng mới mỗi ngày — vỏ ngoài giòn thơm, bên trong dẻo mềm.",
+      "Ít đường, không chất bảo quản với 6 mẫu tạo hình độc quyền từ gian bếp WISH.",
+      "Chọn mua lẻ 25.000đ/chiếc hoặc hộp đủ 6 loại 120.000đ (tiết kiệm 30.000đ).",
+    ],
+    highlightsEn: [
+      "Artisanal butter cookies baked fresh daily — crisp edges with a tender chewy center.",
+      "Low sugar, no preservatives across 6 signature WISH character designs.",
+      "Choose single piece (25,000 VND) or Box of 6 Varieties (120,000 VND — save 30,000 VND).",
+    ],
+    notes: [
+      "Ngon nhất khi dùng trong ngày hoặc bảo quản hộp kín nơi thoáng mát tối đa 7 ngày.",
+    ],
+    notesEn: [
+      "Best enjoyed fresh on the day of baking or stored airtight in a cool dry spot for up to 7 days.",
+    ],
+    optionGroups: [
+      {
+        label: "Quy cách chọn bánh",
+        labelEn: "Pack Option",
+        choices: [
+          {
+            id: "single-piece",
+            label: "Mua lẻ 1 chiếc (25.000đ)",
+            labelEn: "Single Piece (25,000 VND)",
+            overridePrice: 25000,
+          },
+          {
+            id: "box-6-pcs",
+            label: "Hộp đủ 6 loại (120.000đ — Tiết kiệm 30k)",
+            labelEn: "Box of 6 Varieties (120,000 VND — Save 30k)",
+            overridePrice: 120000,
+          },
+        ],
+      },
+      {
+        label: "Chọn mẫu cookie (6 loại)",
+        labelEn: "Select Cookie Style (6 Designs)",
+        choices: [
+          {
+            id: "assorted-6-mix",
+            label: "Ngẫu nhiên / Đủ cả 6 mẫu",
+            labelEn: "Chef's Pick / Assorted All 6 Styles",
+          },
+          {
+            id: "mint-twin-bears",
+            label: "Đôi Gấu Chăn Bạc Hà (Twin Bears Blanket)",
+            labelEn: "Mint Blanket Twin Bears",
+          },
+          {
+            id: "dark-choco-bear",
+            label: "Socola Đen Gấu Vàng (Dark Choco Bear)",
+            labelEn: "Dark Choco Yellow Bear",
+          },
+          {
+            id: "purple-star-swirl",
+            label: "Kem Xoắn Ngôi Sao Vàng (Star Swirl)",
+            labelEn: "Purple Bear Star Swirl",
+          },
+          {
+            id: "pink-sleeping-bear",
+            label: "Kem Hồng Gấu Ngủ (Pink Swirl Bear)",
+            labelEn: "Pink Cream Sleeping Bear",
+          },
+          {
+            id: "duo-green-yellow",
+            label: "Gấu Xanh – Vàng Cổ Điển (Duo Bears)",
+            labelEn: "Green & Yellow Duo Bears",
+          },
+          {
+            id: "mint-star-bar",
+            label: "Thanh Bạc Hà Ngôi Sao (Mint Star Bar)",
+            labelEn: "Mint Striped Star Bar",
           },
         ],
       },

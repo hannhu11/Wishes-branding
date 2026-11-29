@@ -1,9 +1,10 @@
 import type { CartItem } from "@/context/CartContext";
 import { STOREFRONT_MENU_ITEMS, WISHES_PRODUCTS } from "@/data/wishesData";
 
-export const WISH_CART_STORAGE_KEY = "wish_cart_v6";
+export const WISH_CART_STORAGE_KEY = "wish_cart_v7";
 
 export const LEGACY_CART_STORAGE_KEYS = [
+  "wish_cart_v6",
   "wish_cart_v5",
   "wish_cart_v4",
   "wishes_cart_v3",
@@ -93,7 +94,58 @@ export function resolveValidCartImage(
 
   const normalizedId = (itemId || "").toLowerCase();
   const normalizedName = (itemName || "").toLowerCase();
-  const allCatalog = [...STOREFRONT_MENU_ITEMS, ...WISHES_PRODUCTS];
+
+  // Explicit ID & legacy alias checks (most specific first)
+  if (
+    normalizedId === "signature-banoffee-ribbon-20cm" ||
+    normalizedId.startsWith("signature-banoffee-ribbon-20cm-") ||
+    normalizedId === "signature-banoffee-20cm-ribbon" ||
+    normalizedId.startsWith("signature-banoffee-20cm-ribbon-")
+  ) {
+    return "/assets/catalogue/signature-banoffee-20cm-ribbon.jpg";
+  }
+  if (
+    normalizedId === "combo-6-wishes-cookie" ||
+    normalizedId.startsWith("combo-6-wishes-cookie-") ||
+    normalizedId === "wishes-cookie" ||
+    normalizedId.startsWith("wishes-cookie-") ||
+    normalizedId === "cookie" ||
+    normalizedId.startsWith("cookie-") ||
+    normalizedId.includes("combo-gau-que") ||
+    normalizedId.includes("combo-tiec-ngot")
+  ) {
+    return "/assets/catalogue/wishes-cookie.jpg";
+  }
+  if (
+    normalizedId === "combo-3-tart" ||
+    normalizedId.startsWith("combo-3-tart-") ||
+    normalizedId.includes("combo-tra-chieu") ||
+    normalizedId.includes("combo-tu-thuong") ||
+    normalizedId === "egg-tart" ||
+    normalizedId.startsWith("egg-tart-")
+  ) {
+    return "/assets/catalogue/tart.jpg";
+  }
+  if (normalizedId === "croissant" || normalizedId.startsWith("croissant-")) {
+    return "/assets/catalogue/cinnamon-roll.jpg";
+  }
+  if (normalizedId === "small-cat-black") {
+    return "/assets/catalogue/banoffee-tux-cat-10cm.jpg";
+  }
+  if (normalizedId === "small-cat-white" || normalizedId === "small-cakes") {
+    return "/assets/catalogue/mewi-cheesecake-12cm.jpg";
+  }
+  if (
+    normalizedId === "big-cakes" ||
+    normalizedId === "big-cat-white" ||
+    normalizedId === "big-cat-black"
+  ) {
+    return "/assets/catalogue/signature-banoffee-20cm.jpg";
+  }
+
+  const allCatalog = [...STOREFRONT_MENU_ITEMS, ...WISHES_PRODUCTS].sort(
+    (a, b) => b.id.length - a.id.length
+  );
 
   const byId = allCatalog.find(
     (p) => normalizedId === p.id || normalizedId.startsWith(`${p.id}-`)
@@ -163,7 +215,13 @@ export function sanitizeCartItems(raw: unknown): CartItem[] {
   for (const entry of raw) {
     if (!entry || typeof entry !== "object") continue;
     const item = entry as Partial<CartItem>;
-    if (!item.id || !item.name || typeof item.price !== "number" || item.price <= 0) {
+    if (
+      !item.id ||
+      !item.name ||
+      typeof item.price !== "number" ||
+      !Number.isFinite(item.price) ||
+      item.price <= 0
+    ) {
       continue;
     }
 
@@ -172,21 +230,38 @@ export function sanitizeCartItems(raw: unknown): CartItem[] {
         ? Math.max(1, Math.min(99, Math.floor(item.quantity)))
         : 1;
 
+    // Normalize legacy v6 bare 120k Wishes Cookie box entry if encountered directly
+    const isLegacyV6CookieBox =
+      item.id === "wishes-cookie" && !item.customNote && item.price === 120000;
+
+    const cleanId = isLegacyV6CookieBox ? "combo-6-wishes-cookie" : String(item.id);
+    const cleanName = isLegacyV6CookieBox ? "Combo 6 Wishes Cookie" : String(item.name);
+    const cleanNameEn = isLegacyV6CookieBox
+      ? "Wishes Cookie Box (6 Pcs)"
+      : item.nameEn
+        ? String(item.nameEn)
+        : undefined;
+    const cleanCategory = isLegacyV6CookieBox
+      ? "gift"
+      : item.category === "cake" ||
+          item.category === "pastry" ||
+          item.category === "gift" ||
+          item.category === "custom"
+        ? item.category
+        : "pastry";
+
     cleanList.push({
-      id: String(item.id),
-      name: String(item.name),
-      nameEn: item.nameEn ? String(item.nameEn) : undefined,
-      category:
-        item.category === "cake" ||
-        item.category === "pastry" ||
-        item.category === "gift" ||
-        item.category === "custom"
-          ? item.category
-          : "pastry",
+      id: cleanId,
+      name: cleanName,
+      nameEn: cleanNameEn,
+      category: cleanCategory,
       price: item.price,
       quantity,
-      imageSrc: resolveValidCartImage(item.imageSrc, item.id, item.name),
+      imageSrc: resolveValidCartImage(item.imageSrc, cleanId, cleanName),
       customNote: item.customNote ? String(item.customNote) : undefined,
+      flavorNotes: Array.isArray(item.flavorNotes)
+        ? item.flavorNotes.map(String)
+        : undefined,
     });
   }
 

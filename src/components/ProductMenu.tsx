@@ -23,7 +23,7 @@ const LEGACY_LINE_ALIASES: Record<string, string> = {
   "big-cakes": "signature-banoffee-20cm",
   "big-cat-white": "signature-banoffee-20cm",
   "big-cat-black": "signature-banoffee-20cm",
-  "signature-banoffee-20cm-ribbon": "signature-banoffee-20cm",
+  "signature-banoffee-20cm-ribbon": "signature-banoffee-ribbon-20cm",
   "small-cakes": "banoffee-tux-cat-10cm",
   "small-cat-black": "banoffee-tux-cat-10cm",
   "small-cat-white": "mewi-cheesecake-12cm",
@@ -31,9 +31,9 @@ const LEGACY_LINE_ALIASES: Record<string, string> = {
   "egg-tart": "tart",
   croissant: "cinnamon-roll",
   "combo-tra-chieu": "combo-3-tart",
-  "combo-gau-que": "wishes-cookie",
+  "combo-gau-que": "combo-6-wishes-cookie",
   "combo-tu-thuong": "combo-3-tart",
-  "combo-tiec-ngot": "wishes-cookie",
+  "combo-tiec-ngot": "combo-6-wishes-cookie",
 };
 
 const SHELF_TITLE_EN: Record<MenuShelfId, string> = {
@@ -345,7 +345,7 @@ export default function ProductMenu({
             );
             const gridColsClass =
               shelfItems.length === 2
-                ? "grid grid-cols-1 sm:grid-cols-2 max-w-[820px] mx-auto gap-x-6 gap-y-8 sm:gap-x-8 sm:gap-y-10"
+                ? "grid grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto gap-x-6 gap-y-8 sm:gap-x-8 sm:gap-y-10"
                 : shelfItems.length === 3
                   ? "grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10"
                   : "grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10";
