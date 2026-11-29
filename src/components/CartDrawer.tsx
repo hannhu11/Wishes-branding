@@ -62,7 +62,20 @@ export default function CartDrawer() {
 
   if (!isOpen) return null;
 
-  const shippingFee = subtotal >= 200000 || subtotal === 0 ? 0 : 25000;
+  const hasBirthdayCake = items.some(
+    (item) =>
+      item.category === "custom" ||
+      item.id.includes("melon-cheesecake") ||
+      item.id.includes("signature-banoffee")
+  );
+  const shippingFee =
+    subtotal === 0
+      ? 0
+      : hasBirthdayCake
+        ? 30000
+        : subtotal >= 200000
+          ? 0
+          : 25000;
   const finalTotal = subtotal + shippingFee;
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
@@ -201,7 +214,7 @@ export default function CartDrawer() {
                   Giỏ Bánh Đang Trống
                 </h3>
                 <p className="mt-1.5 text-xs text-[#4A3B32] max-w-xs leading-relaxed">
-                  Hãy chọn cho mình một chiếc Croissant, Cinnamon Roll, Cookie Gấu, Egg Tart hoặc Bánh Kem Mèo nhé!
+                  Hãy chọn cho mình một chiếc Banoffee, Cheesecake, Cinnamon Roll, Tart hoặc Wishes Cookie nhé!
                 </p>
                 <Link
                   href="/menu"
@@ -480,6 +493,9 @@ export default function CartDrawer() {
                     <p className="text-[10.5px] leading-relaxed">
                       Cửa hàng tại {BRAND_CONTACT.address} sẽ gọi xác nhận trong 15 phút và chốt phương thức thanh toán (COD / Chuyển khoản).
                     </p>
+                    <p className="text-[10.5px] font-semibold text-[#C81473] leading-relaxed">
+                      Bánh kem sinh nhật: đặt trước tối thiểu 2 ngày • Giao phạm vi 12km (dưới 10km: 30.000đ | 10–12km: 50.000đ).
+                    </p>
                   </div>
                 </form>
               </>
@@ -498,7 +514,11 @@ export default function CartDrawer() {
                 <div className="flex justify-between items-center">
                   <span>Phí giao hàng nội thành:</span>
                   <span className="font-bold text-[#007A8C]">
-                    {shippingFee === 0 ? "MIỄN PHÍ (Từ 200k)" : `${shippingFee.toLocaleString("vi-VN")} ₫`}
+                    {hasBirthdayCake
+                      ? "Từ 30.000 ₫ (Dưới 10km)"
+                      : shippingFee === 0
+                        ? "MIỄN PHÍ (Từ 200k)"
+                        : `${shippingFee.toLocaleString("vi-VN")} ₫`}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm sm:text-base font-black text-[#1E1B18] pt-2 border-t border-[#1E1B18]/10">

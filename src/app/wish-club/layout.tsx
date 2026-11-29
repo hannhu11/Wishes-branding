@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Join Wish Club — Thẻ Thành Viên | WISH Pastry",
+  title: "Join Wish Club — Khách Hàng Thân Thiết | WISH Pastry",
   description:
-    "Tham gia Wish Club để tích Ngôi Sao từ mỗi đơn bánh thủ công tại WISH Gò Vấp, nhận ưu đãi thành viên lên đến 12% & bánh sinh nhật miễn phí.",
+    "Tham gia Wish Club với 2 hạng Ode to Wish & Wish-Chu tại WISH Gò Vấp. Tích điểm 10.000đ = 1 Point để nâng hạng, đổi merchandise từ Wish và nhận voucher sinh nhật đến 100.000đ.",
 };
 
 export default function WishClubLayout({

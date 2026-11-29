@@ -1,9 +1,10 @@
 import type { CartItem } from "@/context/CartContext";
 import { STOREFRONT_MENU_ITEMS, WISHES_PRODUCTS } from "@/data/wishesData";
 
-export const WISH_CART_STORAGE_KEY = "wish_cart_v5";
+export const WISH_CART_STORAGE_KEY = "wish_cart_v6";
 
 export const LEGACY_CART_STORAGE_KEYS = [
+  "wish_cart_v5",
   "wish_cart_v4",
   "wishes_cart_v3",
   "wishes_cart_v2",
@@ -26,6 +27,10 @@ export const VALID_ASSET_IMAGE_PATHS = new Set<string>([
   "/assets/wish-club/club-house-box.jpg",
   "/assets/wish-club/club-chef-craft.jpg",
   "/assets/wish-club/club-member-look.jpg",
+  "/assets/wish-club/club-ode-to-wish.jpg",
+  "/assets/wish-club/club-wish-chu.jpg",
+  "/assets/wish-club/canva-tier-badge.jpg",
+  "/assets/wish-club/canva-club-frame.jpg",
   "/assets/products/croissant-pink.png",
   "/assets/products/croissant-plate.jpg",
   "/assets/products/croissant-tray.jpg",

@@ -36,7 +36,7 @@ export function PinkLaceScallop({
         className={`w-full h-6 overflow-hidden pointer-events-none select-none ${className}`}
         aria-hidden="true"
       >
-        <svg className="w-full h-full" preserveAspectRatio="none">
+        <svg className="block w-full h-full" preserveAspectRatio="none">
           <defs>
             <pattern
               id={patternId}
@@ -69,7 +69,7 @@ export function PinkLaceScallop({
       className={`w-full h-6 overflow-hidden pointer-events-none select-none ${className}`}
       aria-hidden="true"
     >
-      <svg className="w-full h-full" preserveAspectRatio="none">
+      <svg className="block w-full h-full" preserveAspectRatio="none">
         <defs>
           <pattern
             id={patternId}

@@ -51,14 +51,21 @@ export default function Preloader({ onComplete }: PreloaderProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col justify-between bg-white transition-all duration-500 ease-out select-none ${
-        fadeOut ? "opacity-0 pointer-events-none -translate-y-4" : "opacity-100"
+      className={`fixed inset-0 h-[100dvh] w-full z-50 flex flex-col justify-between bg-white overflow-hidden transition-opacity duration-500 ease-out select-none ${
+        fadeOut ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
       {/* Top Soft Pastel Curtain & Scalloped Pink Lace Trim (Zero Rectangles) */}
-      <div className="w-full">
-        <div className="h-5 sm:h-7 bg-[#FFE3F3]" />
-        <PinkLaceScallop variant="white-top" fillColor="#FFE3F3" laceStrokeColor="#FF2E9B" />
+      <div className="w-full relative -mt-1">
+        <div className="pt-1 bg-[#FFE3F3]">
+          <div className="h-5 sm:h-7 bg-[#FFE3F3]" />
+        </div>
+        <PinkLaceScallop
+          variant="white-top"
+          fillColor="#FFE3F3"
+          laceStrokeColor="#FF2E9B"
+          className="relative -mt-[2px]"
+        />
       </div>
 
       {/* Skip Action Positioned Clearly Below Top Scallop Curtain */}
@@ -112,9 +119,15 @@ export default function Preloader({ onComplete }: PreloaderProps) {
       </div>
 
       {/* Bottom Scalloped Pink Lace Curtain Trim (Zero Rectangles) */}
-      <div className="w-full">
-        <PinkLaceScallop variant="pink-bottom" fillColor="#FFE3F3" laceStrokeColor="#FF2E9B" />
-        <div className="h-5 sm:h-7 bg-[#FFE3F3]" />
+      <div className="w-full relative -mb-1">
+        <div className="w-full bg-white leading-none">
+          <PinkLaceScallop
+            variant="pink-bottom"
+            fillColor="#FFE3F3"
+            laceStrokeColor="#FF2E9B"
+          />
+        </div>
+        <div className="relative z-10 -mt-[2px] h-6 sm:h-8 bg-[#FFE3F3]" />
       </div>
     </div>
   );

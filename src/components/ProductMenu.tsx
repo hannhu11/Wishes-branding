@@ -22,13 +22,18 @@ interface ProductMenuProps {
 const LEGACY_LINE_ALIASES: Record<string, string> = {
   "big-cakes": "signature-banoffee-20cm",
   "big-cat-white": "signature-banoffee-20cm",
-  "big-cat-black": "signature-banoffee-20cm-ribbon",
+  "big-cat-black": "signature-banoffee-20cm",
+  "signature-banoffee-20cm-ribbon": "signature-banoffee-20cm",
   "small-cakes": "banoffee-tux-cat-10cm",
   "small-cat-black": "banoffee-tux-cat-10cm",
   "small-cat-white": "mewi-cheesecake-12cm",
   cookie: "wishes-cookie",
   "egg-tart": "tart",
   croissant: "cinnamon-roll",
+  "combo-tra-chieu": "combo-3-tart",
+  "combo-gau-que": "wishes-cookie",
+  "combo-tu-thuong": "combo-3-tart",
+  "combo-tiec-ngot": "wishes-cookie",
 };
 
 export default function ProductMenu({
@@ -199,7 +204,7 @@ export default function ProductMenu({
         : product.cardTitleEn || product.displayName;
     addItem(
       {
-        id: `${product.id}-${state.summaryNote}`,
+        id: state.summaryNote ? `${product.id}-${state.summaryNote}` : product.id,
         name: cartTitleVi,
         nameEn: cartTitleEn,
         category:
@@ -212,7 +217,7 @@ export default function ProductMenu({
         imageSrc: previewImg || state.imageSrc,
       },
       qty,
-      state.summaryNote
+      state.summaryNote || undefined
     );
     closeQuickView();
     openCart();
@@ -280,16 +285,18 @@ export default function ProductMenu({
           </div>
         </div>
 
-        {/* Curated Adaptive Shelves (3-col when 3 items, 4-col when 4 items) */}
+        {/* Curated Adaptive Shelves (2-col balanced when 2 items, 3-col when 3, 4-col when 4) */}
         <div className="space-y-14 sm:space-y-16">
           {visibleShelves.map((shelf) => {
             const shelfItems = STOREFRONT_MENU_ITEMS.filter(
               (item) => item.shelfId === shelf.id
             );
             const gridColsClass =
-              shelfItems.length === 3
-                ? "grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10"
-                : "grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10";
+              shelfItems.length === 2
+                ? "grid grid-cols-1 sm:grid-cols-2 max-w-[820px] mx-auto gap-x-6 gap-y-8 sm:gap-x-8 sm:gap-y-10"
+                : shelfItems.length === 3
+                  ? "grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10"
+                  : "grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10";
 
             return (
               <div key={shelf.id} id={shelf.id} className="scroll-mt-28">
@@ -305,10 +312,18 @@ export default function ProductMenu({
                     aria-hidden="true"
                     className="w-8 h-[1.5px] bg-[#FE82DE] mx-auto mt-2.5"
                   />
-                  {!compactHomeMode && (
-                    <p className="text-xs text-[#6E5D53] mt-2">
-                      {lang === "vi" ? shelf.subtitleVi : shelf.subtitleEn}
-                    </p>
+                  {shelf.id === "cakes-big" ? (
+                    <div className="mt-3 flex justify-center">
+                      <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-1.5 rounded-full bg-[#FFF7FA] border border-[#FE82DE]/60 text-[11px] sm:text-xs font-semibold text-[#C81473]">
+                        {lang === "vi" ? shelf.subtitleVi : shelf.subtitleEn}
+                      </p>
+                    </div>
+                  ) : (
+                    !compactHomeMode && (
+                      <p className="text-xs text-[#6E5D53] mt-2">
+                        {lang === "vi" ? shelf.subtitleVi : shelf.subtitleEn}
+                      </p>
+                    )
                   )}
                 </div>
 
@@ -429,7 +444,7 @@ export default function ProductMenu({
         </div>
       </div>
 
-      {/* 2-Column Bakes-Inspired Native <dialog> Product Detail Modal (Single clean scrollbar) */}
+      {/* 2-Column Boutique Native <dialog> Product Detail Modal (Single clean scrollbar) */}
       <dialog
         ref={modalDialogRef}
         {...({ closedby: "any" } as Record<string, string>)}
@@ -540,7 +555,7 @@ export default function ProductMenu({
                     )}
                   </div>
 
-                  {/* Right Column (~45% / 6 cols): Minimal Bakes-Style Controls */}
+                  {/* Right Column (~45% / 6 cols): Minimal Boutique Controls */}
                   <div className="md:col-span-6 space-y-5">
                     <div className="space-y-1.5">
                       {selectedProduct.statusTag && (
