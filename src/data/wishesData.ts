@@ -76,18 +76,18 @@ export const MENU_SHELF_SECTIONS: MenuShelfSectionMeta[] = [
   {
     id: "cakes-big",
     displayTitle: "Celebration Cakes",
-    titleVi: "BÁNH KEM - BÁNH SINH NHẬT",
-    titleEn: "CELEBRATION & BIRTHDAY CAKES",
+    titleVi: "Bánh Kem - Bánh Sinh Nhật",
+    titleEn: "Celebration Cakes",
     subtitleVi:
-      "Đặt trước ít nhất 2 ngày • Giao bán kính 12km từ WISH Gò Vấp (Dưới 10km: 30.000đ | 10–12km: 50.000đ)",
+      "Giao bán kính 12km từ WISH Gò Vấp (Dưới 10km: 30.000đ | 10–12km: 50.000đ)",
     subtitleEn:
-      "Order at least 2 days in advance • Delivery within 12km from WISH Go Vap (Under 10km: 30,000 VND | 10–12km: 50,000 VND)",
+      "Delivery within 12km from WISH Go Vap (Under 10km: 30,000 VND | 10–12km: 50,000 VND)",
   },
   {
     id: "cakes-small",
     displayTitle: "Petite Cakes",
-    titleVi: "BÁNH KEM NHỎ",
-    titleEn: "PETITE CAKES & SLICES",
+    titleVi: "Bánh Kem Nhỏ",
+    titleEn: "Petite Cakes",
     subtitleVi:
       "Bánh kem nhỏ ø10cm – ø12cm & bánh lát tự thưởng mỗi ngày từ gian bếp WISH",
     subtitleEn:
@@ -96,8 +96,8 @@ export const MENU_SHELF_SECTIONS: MenuShelfSectionMeta[] = [
   {
     id: "combo",
     displayTitle: "Sweet Combos",
-    titleVi: "COMBO",
-    titleEn: "CURATED COMBOS & SETS",
+    titleVi: "Combo",
+    titleEn: "Combo",
     subtitleVi:
       "Combo 3 Tart đủ 3 vị tiết kiệm 15.000đ & Combo 6 Wishes Cookie tạo hình thủ công (tiết kiệm 30.000đ)",
     subtitleEn:
@@ -106,8 +106,8 @@ export const MENU_SHELF_SECTIONS: MenuShelfSectionMeta[] = [
   {
     id: "baked-goods",
     displayTitle: "Daily Bakes",
-    titleVi: "BÁNH NƯỚNG",
-    titleEn: "FRESH BAKED GOODS",
+    titleVi: "Bánh Nướng",
+    titleEn: "Daily Bakes",
     subtitleVi:
       "Cinnamon Roll nhân kem cacao–quế, Tart vỏ puff pastry giòn xốp & Wishes Cookie tạo hình thủ công nướng mới mỗi ngày",
     subtitleEn:
@@ -149,19 +149,19 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
       "Melon Cheesecake soda crafted with velvety cream cheese mousse, sweet cantaloupe melon aroma, and crisp soda freshness. A gentle harmony of light creaminess, delicate sweetness, and bright tartness—reimagining classic Japanese melon soda in a creative celebration cake. Low sugar, no artificial flavoring.",
     highlights: [
       "Ít đường, không hương liệu nhân tạo.",
-      "Bánh sinh nhật kích thước ø18cm — đặt trước ít nhất 2 ngày để WISH chuẩn bị bánh.",
+      "Bánh sinh nhật kích thước ø18cm làm mới thủ công tại WISH.",
       "Giao bán kính 12km tính từ tiệm WISH Gò Vấp (Dưới 10km: 30.000đ | 10–12km: 50.000đ).",
     ],
     highlightsEn: [
       "Low sugar, no artificial flavoring.",
-      "Celebration size ø18cm — please order at least 2 days in advance.",
+      "Celebration size ø18cm handcrafted fresh at WISH.",
       "Delivery within 12km from WISH Go Vap (Under 10km: 30,000 VND | 10–12km: 50,000 VND).",
     ],
     notes: [
-      "Vui lòng đặt trước ít nhất 2 ngày để WISH chuẩn bị bánh. Phạm vi giao hàng 12km (Dưới 10km: 30.000đ | 10–12km: 50.000đ). Bảo quản lạnh 2°C – 6°C.",
+      "Phạm vi giao hàng 12km (Dưới 10km: 30.000đ | 10–12km: 50.000đ). Bảo quản lạnh 2°C – 6°C.",
     ],
     notesEn: [
-      "Please order at least 2 days in advance. Delivery radius 12km (Under 10km: 30,000 VND | 10–12km: 50,000 VND). Keep refrigerated at 2°C – 6°C.",
+      "Delivery radius 12km (Under 10km: 30,000 VND | 10–12km: 50,000 VND). Keep refrigerated at 2°C – 6°C.",
     ],
     optionGroups: [],
   },
@@ -203,19 +203,17 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
       "Signature Banoffee cake layered on a crisp butter-toasted crust with rich banana caramel, velvety whipped cream, and a hint of bitter cocoa. Deep caramel sweetness, ripe natural banana aroma, and airy cream come together in a warm, balanced, and deeply inviting celebration cake.",
     highlights: [
       "Kích thước tiệc sinh nhật ø20cm — kèm góc mặt trước & nơ ruy-băng lụa xanh mint phía sau.",
-      "Đặt bánh trước ít nhất 2 ngày để WISH chuẩn bị chỉn chu nhất.",
       "Giao bán kính 12km từ WISH Gò Vấp (Dưới 10km: 30.000đ | 10–12km: 50.000đ).",
     ],
     highlightsEn: [
       "Celebration size ø20cm — browse both front sculpted view & back mint ribbon gallery photos.",
-      "Please order at least 2 days in advance so WISH can craft your cake fresh.",
       "Delivery within 12km from WISH Go Vap (Under 10km: 30,000 VND | 10–12km: 50,000 VND).",
     ],
     notes: [
-      "Vui lòng đặt trước ít nhất 2 ngày để WISH chuẩn bị bánh. Giao trong phạm vi 12km (Dưới 10km: 30.000đ | 10–12km: 50.000đ). Bảo quản lạnh 2°C – 6°C; tháo ruy-băng trước khi cắt bánh.",
+      "Giao trong phạm vi 12km (Dưới 10km: 30.000đ | 10–12km: 50.000đ). Bảo quản lạnh 2°C – 6°C; tháo ruy-băng trước khi cắt bánh.",
     ],
     notesEn: [
-      "Please order at least 2 days in advance. Delivery radius 12km (Under 10km: 30,000 VND | 10–12km: 50,000 VND). Keep refrigerated at 2°C – 6°C; remove ribbon before slicing.",
+      "Delivery radius 12km (Under 10km: 30,000 VND | 10–12km: 50,000 VND). Keep refrigerated at 2°C – 6°C; remove ribbon before slicing.",
     ],
     optionGroups: [],
   },
@@ -258,18 +256,18 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
     highlights: [
       "Kích thước tiệc sinh nhật ø20cm — kèm chi tiết nơ ruy-băng lụa xanh mint pastel nổi bật.",
       "Đế bánh giòn thơm bơ, caramel chuối ngọt đậm, kem tươi béo mịn & cacao đắng nhẹ.",
-      "Đặt bánh trước ít nhất 2 ngày • Giao bán kính 12km từ WISH Gò Vấp (<10km: 30.000đ | 10–12km: 50.000đ).",
+      "Giao bán kính 12km từ WISH Gò Vấp (<10km: 30.000đ | 10–12km: 50.000đ).",
     ],
     highlightsEn: [
       "Celebration size ø20cm — featuring a signature pastel mint satin bow detail.",
       "Crisp butter crust, rich banana caramel, velvety whipped cream & light cocoa dusting.",
-      "Order at least 2 days in advance • Delivery within 12km from WISH Go Vap (<10km: 30,000 VND | 10–12km: 50,000 VND).",
+      "Delivery within 12km from WISH Go Vap (<10km: 30,000 VND | 10–12km: 50,000 VND).",
     ],
     notes: [
-      "Vui lòng đặt trước ít nhất 2 ngày để WISH chuẩn bị bánh. Phạm vi giao hàng 12km (<10km: 30.000đ | 10–12km: 50.000đ). Bảo quản lạnh 2°C – 6°C; tháo ruy-băng trước khi cắt bánh.",
+      "Phạm vi giao hàng 12km (<10km: 30.000đ | 10–12km: 50.000đ). Bảo quản lạnh 2°C – 6°C; tháo ruy-băng trước khi cắt bánh.",
     ],
     notesEn: [
-      "Please order at least 2 days in advance. Delivery radius 12km (<10km: 30,000 VND | 10–12km: 50,000 VND). Keep refrigerated at 2°C – 6°C; remove satin bow before slicing.",
+      "Delivery radius 12km (<10km: 30,000 VND | 10–12km: 50,000 VND). Keep refrigerated at 2°C – 6°C; remove satin bow before slicing.",
     ],
     optionGroups: [],
   },

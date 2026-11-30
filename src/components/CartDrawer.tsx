@@ -281,7 +281,7 @@ export default function CartDrawer() {
                             </p>
                           )}
                           {item.customNote && (
-                            <p className="text-[10.5px] text-[#007A8C] font-semibold mt-0.5 leading-snug break-words">
+                            <p className="text-[10.5px] text-[#6B5B63] font-semibold mt-0.5 leading-snug break-words">
                               {item.customNote}
                             </p>
                           )}
@@ -494,7 +494,7 @@ export default function CartDrawer() {
                       Cửa hàng tại {BRAND_CONTACT.address} sẽ gọi xác nhận trong 15 phút và chốt phương thức thanh toán (COD / Chuyển khoản).
                     </p>
                     <p className="text-[10.5px] font-semibold text-[#4A3B32] leading-relaxed">
-                      Bánh kem sinh nhật: đặt trước tối thiểu 2 ngày • Giao phạm vi 12km (dưới 10km: 30.000đ | 10–12km: 50.000đ).
+                      Bánh kem sinh nhật: giao phạm vi 12km từ WISH Gò Vấp (dưới 10km: 30.000đ | 10–12km: 50.000đ).
                     </p>
                   </div>
                 </form>

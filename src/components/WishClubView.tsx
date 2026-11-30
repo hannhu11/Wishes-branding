@@ -168,8 +168,12 @@ export default function WishClubView() {
   const [birthMonth, setBirthMonth] = useState("10");
   const [favoriteTreat, setFavoriteTreat] = useState(FAVORITE_TREAT_OPTIONS[0]);
   const [memberCard, setMemberCard] = useState<SavedMemberCard | null>(null);
-  const [previewTier, setPreviewTier] = useState<TierId>("ode-to-wish");
   const [copied, setCopied] = useState(false);
+
+  const displayHeadingClass =
+    lang === "vi"
+      ? "font-display-vn text-3xl sm:text-4xl font-semibold text-[#D4167A] leading-[1.22]"
+      : "font-display text-3xl sm:text-4xl font-normal text-[#D4167A] leading-[1.22]";
 
   useEffect(() => {
     try {
@@ -179,7 +183,6 @@ export default function WishClubView() {
         const parsed = JSON.parse(saved) as SavedMemberCard;
         if (parsed?.memberCode && parsed?.name) {
           setMemberCard(parsed);
-          setPreviewTier(parsed.tier || "ode-to-wish");
         }
       }
     } catch {
@@ -204,7 +207,6 @@ export default function WishClubView() {
       tier: "ode-to-wish",
     };
     setMemberCard(newCard);
-    setPreviewTier("ode-to-wish");
     try {
       window.localStorage.setItem(CLUB_STORAGE_KEY, JSON.stringify(newCard));
     } catch {
@@ -225,15 +227,13 @@ export default function WishClubView() {
 
   const handleResetCard = () => {
     setMemberCard(null);
-    setPreviewTier("ode-to-wish");
+    setCopied(false);
     try {
       window.localStorage.removeItem(CLUB_STORAGE_KEY);
     } catch {
       // Ignore storage restriction
     }
   };
-
-  const isWishChuPreview = previewTier === "wish-chu";
 
   return (
     <div className="w-full bg-white text-[#1E1B18]">
@@ -311,10 +311,10 @@ export default function WishClubView() {
       {/* 2. KHÁCH HÀNG THÀNH VIÊN & CHÍNH SÁCH THÀNH VIÊN */}
       <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-16 space-y-12">
         <div className="text-center max-w-2xl mx-auto">
-          <h2 className="font-sans text-sm sm:text-base font-bold uppercase tracking-[0.14em] text-[#D4167A]">
+          <h2 className={displayHeadingClass}>
             {lang === "vi"
-              ? "KHÁCH HÀNG THÀNH VIÊN & ĐỊNH DANH"
-              : "MEMBERSHIP GUIDE"}
+              ? "Khách Hàng Thành Viên & Định Danh"
+              : "Member Guide & Verification"}
           </h2>
           <div
             aria-hidden="true"
@@ -334,7 +334,7 @@ export default function WishClubView() {
               className="bg-[#E3F8FF] rounded-[28px] p-4 sm:p-5 flex flex-col"
             >
               <div className="bg-white rounded-[20px] p-6 flex-1 flex flex-col space-y-2.5 shadow-[0_4px_14px_rgba(30,27,24,0.03)]">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007A8C]">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4167A]">
                   {card.step} • {lang === "vi" ? card.tagVi : card.tagEn}
                 </p>
                 <h3 className="text-base font-black text-[#1E1B18]">
@@ -348,10 +348,10 @@ export default function WishClubView() {
           ))}
         </div>
 
-        {/* Borderless Editorial Typography Band: CHÍNH SÁCH THÀNH VIÊN — 10.000đ = 1 Point */}
+        {/* Borderless Editorial Typography Band: Chính Sách Thành Viên — 10.000đ = 1 Point */}
         <div className="max-w-2xl mx-auto text-center py-10 border-y border-[#FF2E9B]/10 space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#D4167A]">
-            {lang === "vi" ? "CHÍNH SÁCH THÀNH VIÊN" : "MEMBERSHIP POLICY"}
+          <h3 className={displayHeadingClass}>
+            {lang === "vi" ? "Chính Sách Thành Viên" : "Membership Policy"}
           </h3>
 
           <p className="font-sans text-3xl sm:text-4xl font-black tracking-tight text-[#FF2E9B] tabular-nums">
@@ -376,10 +376,10 @@ export default function WishClubView() {
       <section className="w-full bg-white border-t border-[#FF2E9B]/10 py-14 sm:py-16 px-4 sm:px-6 lg:px-10">
         <div className="max-w-[1380px] mx-auto space-y-10">
           <div className="text-center max-w-2xl mx-auto">
-            <h2 className="font-sans text-sm sm:text-base font-bold uppercase tracking-[0.14em] text-[#D4167A]">
+            <h2 className={displayHeadingClass}>
               {lang === "vi"
-                ? "HẠNG THÀNH VIÊN WISH CLUB"
-                : "2 MEMBERSHIP TIERS"}
+                ? "Hạng Thành Viên Wish Club"
+                : "Wish Club Tiers"}
             </h2>
             <div
               aria-hidden="true"
@@ -452,7 +452,6 @@ export default function WishClubView() {
 
                     <a
                       href="#register-club"
-                      onClick={() => setPreviewTier(tier.id)}
                       className={`w-full py-3 rounded-full text-xs font-black uppercase tracking-wider text-center transition-colors ${
                         tier.isTopTier
                           ? "wishes-btn-pink shadow-pink"
@@ -462,10 +461,10 @@ export default function WishClubView() {
                       {lang === "vi"
                         ? tier.id === "ode-to-wish"
                           ? "Đăng Ký Ode to Wish →"
-                          : "Xem Thẻ Wish-Chu →"
+                          : "Tham Gia Wish Club →"
                         : tier.id === "ode-to-wish"
                           ? "Join Ode to Wish →"
-                          : "Preview Wish-Chu →"}
+                          : "Join Wish Club →"}
                     </a>
                   </div>
                 </article>
@@ -475,185 +474,39 @@ export default function WishClubView() {
         </div>
       </section>
 
-      {/* 4. Interactive Registration & Digital WISH Club Member Card Studio */}
+      {/* 4. Editorial Campaign Showcase & Ode to Wish Registration */}
       <section
         id="register-club"
         className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-16 scroll-mt-24"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center bg-white rounded-3xl border border-[#FF2E9B]/10 p-6 sm:p-10 shadow-[0_16px_44px_rgba(255,46,155,0.07)]">
-          {/* Left Column: Unified Digital Member Card over Blurred Hero Photo */}
+          {/* Left Column: Clean WISH Campaign Editorial Showcase */}
           <div className="lg:col-span-5 space-y-4">
-            {/* Interactive Card Tier Preview Switcher */}
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-black uppercase tracking-wider text-[#6E5D53]">
-                {lang === "vi" ? "Xem trước hạng thẻ:" : "Preview Card Tier:"}
-              </span>
-              <div
-                role="group"
-                aria-label={
-                  lang === "vi"
-                    ? "Chọn hạng thẻ xem trước"
-                    : "Select membership tier preview"
-                }
-                className="inline-flex items-center rounded-full border border-[#FF2E9B]/15 bg-[#FFF7FA] p-0.5 text-[11px] font-black"
-              >
-                <button
-                  type="button"
-                  onClick={() => setPreviewTier("ode-to-wish")}
-                  aria-pressed={previewTier === "ode-to-wish"}
-                  className={`px-3 py-1 rounded-full transition-colors ${
-                    previewTier === "ode-to-wish"
-                      ? "bg-[#FF2E9B] text-white"
-                      : "text-[#6E5D53] hover:text-[#FF2E9B]"
-                  }`}
-                >
-                  Ode to Wish
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewTier("wish-chu")}
-                  aria-pressed={previewTier === "wish-chu"}
-                  className={`px-3 py-1 rounded-full transition-colors ${
-                    previewTier === "wish-chu"
-                      ? "bg-[#D4167A] text-white"
-                      : "text-[#6E5D53] hover:text-[#FF2E9B]"
-                  }`}
-                >
-                  Wish-Chu
-                </button>
-              </div>
-            </div>
-
-            {/* Unified Single-Frame Digital WISH Club Member Card */}
-            <div className="relative w-full rounded-[28px] overflow-hidden border border-[#FF2E9B]/10 shadow-[0_18px_48px_rgba(30,27,24,0.09)] p-6 sm:p-7">
+            <div className="rounded-[28px] overflow-hidden shadow-[0_14px_40px_rgba(30,27,24,0.07)] bg-[#FFF8FB]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/wish-club/club-hero-table.jpg"
-                alt=""
-                aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover blur-[7px] scale-110 pointer-events-none select-none"
+                src="/assets/wish-club/club-ode-to-wish.jpg"
+                alt={
+                  lang === "vi"
+                    ? "Chiến dịch Ode to Wish cùng bánh kem sinh nhật thủ công WISH Pastry"
+                    : "Ode to Wish editorial portrait with handcrafted WISH Pastry cakes"
+                }
+                className="aspect-[4/5] w-full object-cover object-top"
               />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-white/[0.84] backdrop-blur-[2px] pointer-events-none"
-              />
-
-              <div className="relative z-10 space-y-5">
-                <div className="flex items-center justify-between gap-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/brand/wish-logo.png"
-                    alt="WISH Club Card"
-                    className="h-7 w-auto object-contain"
-                  />
-                  <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#D4167A]">
-                    {isWishChuPreview ? "WISH-CHU" : "ODE TO WISH"}
-                  </span>
-                </div>
-
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-[#6E5D53]">
-                    {memberCard
-                      ? lang === "vi"
-                        ? "THÀNH VIÊN CHÍNH THỨC"
-                        : "OFFICIAL MEMBER"
-                      : lang === "vi"
-                        ? "BẢN XEM TRƯỚC THẺ ĐIỆN TỬ"
-                        : "DIGITAL CARD PREVIEW"}
-                  </p>
-                  <p className="text-lg sm:text-xl font-black text-[#1E1B18] mt-0.5 truncate">
-                    {memberCard
-                      ? memberCard.name
-                      : name.trim() ||
-                        (lang === "vi" ? "Tên Hội Viên WISH" : "Your WISH Name")}
-                  </p>
-                  <p className="text-xs font-mono font-bold text-[#FF2E9B] mt-1">
-                    {memberCard
-                      ? memberCard.memberCode
-                      : isWishChuPreview
-                        ? "WISH-CHU-PREVIEW"
-                        : "WISH-ODE-PREVIEW"}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 pt-3 border-t border-dashed border-[#1E1B18]/15 text-[11px]">
-                  <div>
-                    <span className="text-[#6E5D53] block">
-                      {lang === "vi" ? "Điểm tích lũy" : "Points Balance"}
-                    </span>
-                    <span className="text-sm font-black text-[#1E1B18] tabular-nums">
-                      {isWishChuPreview
-                        ? "400+ Points"
-                        : `${memberCard ? memberCard.points : 0} Points`}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[#6E5D53] block">
-                      {lang === "vi" ? "Voucher Sinh Nhật" : "Birthday Gift"}
-                    </span>
-                    <span className="text-sm font-black text-[#1E1B18]">
-                      {isWishChuPreview ? "100.000đ" : "50.000đ"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="text-[11px] bg-white/65 rounded-xl px-3 py-2.5 text-[#4A3B32] truncate">
-                  <span className="font-bold text-[#1E1B18]">
-                    {lang === "vi" ? "Món yêu thích: " : "Favorite Treat: "}
-                  </span>
-                  {memberCard ? memberCard.favoriteTreat : favoriteTreat}
-                </div>
-              </div>
             </div>
 
-            {memberCard ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={handleCopyCode}
-                  className="px-4 py-2 rounded-full bg-white border border-[#FF2E9B]/20 text-xs font-black text-[#FF2E9B] hover:bg-[#FF2E9B] hover:border-[#FF2E9B] hover:text-white transition-colors inline-flex items-center gap-1.5"
-                >
-                  {copied ? (
-                    <Check className="w-3.5 h-3.5" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                  <span>
-                    {copied
-                      ? lang === "vi"
-                        ? "Đã chép mã"
-                        : "Copied"
-                      : lang === "vi"
-                        ? "Sao Chép Mã Thẻ"
-                        : "Copy Card ID"}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleResetCard}
-                  className="text-[11px] font-bold text-[#4A3B32] hover:text-[#FF2E9B] underline"
-                >
-                  {lang === "vi"
-                    ? "Cập nhật thông tin khác"
-                    : "Register another member"}
-                </button>
-              </div>
-            ) : (
-              <p className="text-xs text-[#4A3B32] leading-relaxed text-center lg:text-left">
-                {lang === "vi"
-                  ? `Tặng ngay 10% OFF cho hóa đơn đầu tiên ở hạng Ode to Wish • Áp dụng tại ${BRAND_CONTACT.address} và trên hệ thống của Wish.`
-                  : `Enjoy 10% OFF your first invoice as an Ode to Wish member—valid at ${BRAND_CONTACT.addressFullEn} and online at ${BRAND_CONTACT.website}.`}
-              </p>
-            )}
+            <p className="font-sans font-normal text-xs sm:text-[13px] text-[#4A3B32] leading-relaxed text-center lg:text-left">
+              {lang === "vi"
+                ? "Tặng ngay 10% OFF cho hóa đơn đầu tiên ở hạng Ode to Wish — áp dụng tại cửa hàng Phan Huy Ích, Gò Vấp và đặt bánh online tại WISH."
+                : `Enjoy 10% OFF your first invoice as an Ode to Wish member — valid in-store at Phan Huy Ich, Go Vap and online at ${BRAND_CONTACT.website}.`}
+            </p>
           </div>
 
-          {/* Right Column: Registration Form */}
+          {/* Right Column: Registration Form or Boutique Confirmation */}
           <div className="lg:col-span-7 space-y-5">
             <div>
-              <h2 className="font-sans text-sm sm:text-base font-bold uppercase tracking-[0.14em] text-[#D4167A]">
-                {lang === "vi"
-                  ? "ĐĂNG KÝ THẺ ODE TO WISH"
-                  : "CREATE YOUR MEMBER CARD"}
+              <h2 className={displayHeadingClass}>
+                {lang === "vi" ? "Đăng Ký Thẻ Ode to Wish" : "Join Ode to Wish"}
               </h2>
               <div
                 aria-hidden="true"
@@ -666,128 +519,222 @@ export default function WishClubView() {
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="club-name"
-                    className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1.5"
-                  >
-                    {lang === "vi" ? "Họ và tên *" : "Full Name *"}
-                  </label>
-                  <input
-                    id="club-name"
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder={
-                      lang === "vi" ? "VD: Nguyễn Minh Anh" : "e.g., Minh Anh"
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8D5DF] bg-white text-xs font-bold text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
-                  />
+            {memberCard ? (
+              <div className="rounded-2xl bg-white border border-[#FF2E9B]/15 p-5 sm:p-6 space-y-5 shadow-[0_8px_28px_rgba(255,46,155,0.05)]">
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4167A]">
+                    <WishesStarIcon size={13} className="text-[#FF2E9B] shrink-0" />
+                    <span>
+                      {lang === "vi"
+                        ? "Thành Viên Chính Thức • Ode to Wish"
+                        : "Official Member • Ode to Wish"}
+                    </span>
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-black text-[#1E1B18]">
+                    {lang === "vi"
+                      ? `Chào mừng ${memberCard.name} đến với Wish Club`
+                      : `Welcome to Wish Club, ${memberCard.name}`}
+                  </h3>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="club-phone"
-                    className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1.5"
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#FF2E9B]/10">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E5D53]">
+                      {lang === "vi" ? "Họ và tên" : "Member Name"}
+                    </p>
+                    <p className="text-sm font-black text-[#1E1B18] mt-0.5">
+                      {memberCard.name}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E5D53]">
+                      {lang === "vi"
+                        ? "Số điện thoại chính chủ"
+                        : "Registered Phone"}
+                    </p>
+                    <p className="text-sm font-black text-[#1E1B18] mt-0.5 tabular-nums">
+                      {memberCard.phone}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-white border border-[#E8D5DF] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E5D53]">
+                      {lang === "vi" ? "Mã Thành Viên" : "Member Code"}
+                    </p>
+                    <p className="font-mono text-base sm:text-lg font-black text-[#D4167A] mt-0.5">
+                      {memberCard.memberCode}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyCode}
+                    className="px-4 py-2 rounded-full bg-white border border-[#FF2E9B]/25 text-xs font-black text-[#D4167A] hover:bg-[#FF2E9B] hover:border-[#FF2E9B] hover:text-white transition-colors inline-flex items-center gap-1.5"
+                  >
+                    {copied ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {copied
+                        ? lang === "vi"
+                          ? "Đã chép mã"
+                          : "Copied"
+                        : lang === "vi"
+                          ? "Sao Chép Mã"
+                          : "Copy Code"}
+                    </span>
+                  </button>
+                </div>
+
+                <p className="rounded-xl bg-[#FFF8FB] border border-[#FF2E9B]/10 px-4 py-3 text-xs text-[#4A3B32] leading-relaxed">
+                  {lang === "vi"
+                    ? "Ưu đãi chào mừng: Tặng ngay 10% OFF cho hóa đơn đầu tiên tại cửa hàng Phan Huy Ích, Gò Vấp hoặc khi đặt bánh online tại WISH."
+                    : "Welcome perk: Enjoy 10% OFF your very first invoice in-store at Phan Huy Ich, Go Vap or online at WISH."}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleResetCard}
+                    className="text-xs font-bold text-[#4A3B32] hover:text-[#D4167A] underline underline-offset-4 transition-colors"
                   >
                     {lang === "vi"
-                      ? "Số điện thoại chính chủ *"
-                      : "Registered Phone Number *"}
-                  </label>
-                  <input
-                    id="club-phone"
-                    type="tel"
-                    required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="0901 234 567"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8D5DF] bg-white text-xs font-bold text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
-                  />
+                      ? "Đăng ký thành viên khác"
+                      : "Register another member"}
+                  </button>
                 </div>
               </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="club-name"
+                      className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1.5"
+                    >
+                      {lang === "vi" ? "Họ và tên *" : "Full Name *"}
+                    </label>
+                    <input
+                      id="club-name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder={
+                        lang === "vi" ? "VD: Nguyễn Minh Anh" : "e.g., Minh Anh"
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8D5DF] bg-white text-xs font-bold text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
+                    />
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="club-email"
-                    className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1.5"
-                  >
-                    Email
-                  </label>
-                  <input
-                    id="club-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8D5DF] bg-white text-xs font-bold text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
-                  />
+                  <div>
+                    <label
+                      htmlFor="club-phone"
+                      className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1.5"
+                    >
+                      {lang === "vi"
+                        ? "Số điện thoại chính chủ *"
+                        : "Registered Phone Number *"}
+                    </label>
+                    <input
+                      id="club-phone"
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="0901 234 567"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8D5DF] bg-white text-xs font-bold text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="club-birth-month"
-                    className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1.5"
-                  >
-                    {lang === "vi"
-                      ? "Tháng sinh nhật (Nhận voucher)"
-                      : "Birthday Month"}
-                  </label>
-                  <select
-                    id="club-birth-month"
-                    value={birthMonth}
-                    onChange={(e) => setBirthMonth(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8D5DF] bg-white text-xs font-bold text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
-                  >
-                    {Array.from({ length: 12 }, (_, idx) => String(idx + 1)).map(
-                      (m) => (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="club-email"
+                      className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1.5"
+                    >
+                      Email
+                    </label>
+                    <input
+                      id="club-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8D5DF] bg-white text-xs font-bold text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="club-birth-month"
+                      className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1.5"
+                    >
+                      {lang === "vi"
+                        ? "Tháng sinh nhật (Nhận voucher)"
+                        : "Birthday Month"}
+                    </label>
+                    <select
+                      id="club-birth-month"
+                      value={birthMonth}
+                      onChange={(e) => setBirthMonth(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8D5DF] bg-white text-xs font-bold text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
+                    >
+                      {Array.from(
+                        { length: 12 },
+                        (_, idx) => String(idx + 1)
+                      ).map((m) => (
                         <option key={m} value={m}>
                           {lang === "vi" ? `Tháng ${m}` : `Month ${m}`}
                         </option>
-                      )
-                    )}
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="club-fav-treat"
+                    className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1.5"
+                  >
+                    {lang === "vi"
+                      ? "Món bánh WISH bạn yêu thích nhất"
+                      : "Your Favorite WISH Treat"}
+                  </label>
+                  <select
+                    id="club-fav-treat"
+                    value={favoriteTreat}
+                    onChange={(e) => setFavoriteTreat(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8D5DF] bg-white text-xs font-bold text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
+                  >
+                    {FAVORITE_TREAT_OPTIONS.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
                   </select>
                 </div>
-              </div>
 
-              <div>
-                <label
-                  htmlFor="club-fav-treat"
-                  className="block text-[11px] font-black uppercase text-[#1E1B18] mb-1.5"
+                <button
+                  type="submit"
+                  className="w-full sm:w-auto px-8 py-3.5 rounded-full wishes-btn-pink text-xs sm:text-sm font-black uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-pink"
                 >
-                  {lang === "vi"
-                    ? "Món bánh WISH bạn yêu thích nhất"
-                    : "Your Favorite WISH Treat"}
-                </label>
-                <select
-                  id="club-fav-treat"
-                  value={favoriteTreat}
-                  onChange={(e) => setFavoriteTreat(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8D5DF] bg-white text-xs font-bold text-[#1E1B18] focus:border-[#FF2E9B] focus:outline-none"
-                >
-                  {FAVORITE_TREAT_OPTIONS.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full wishes-btn-pink text-xs sm:text-sm font-black uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-pink"
-              >
-                <WishesStarIcon size={15} className="text-[#FFF96D] shrink-0" />
-                <span>
-                  {lang === "vi"
-                    ? "Kích Hoạt Thẻ Wish Club Ngay"
-                    : "Activate Digital Member Card"}
-                </span>
-              </button>
-            </form>
+                  <WishesStarIcon
+                    size={15}
+                    className="text-[#FFF96D] shrink-0"
+                  />
+                  <span>
+                    {lang === "vi"
+                      ? "Kích Hoạt Thẻ Wish Club Ngay"
+                      : "Activate Wish Club Card"}
+                  </span>
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </section>
@@ -798,11 +745,10 @@ export default function WishClubView() {
         className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-10 pb-16 space-y-6"
       >
         <div className="text-center">
-          <h2
-            id="wish-club-faq-heading"
-            className="font-sans text-sm sm:text-base font-bold uppercase tracking-[0.14em] text-[#D4167A]"
-          >
-            {lang === "vi" ? "CÂU HỎI THƯỜNG GẶP VỀ WISH CLUB" : "WISH CLUB FAQ"}
+          <h2 id="wish-club-faq-heading" className={displayHeadingClass}>
+            {lang === "vi"
+              ? "Câu Hỏi Thường Gặp Về Wish Club"
+              : "Wish Club FAQ"}
           </h2>
           <div
             aria-hidden="true"

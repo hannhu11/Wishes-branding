@@ -143,7 +143,7 @@ export default function OrderSuccessModal() {
                     </span>
                   </div>
                   {it.customNote && (
-                    <p className="text-[10px] text-[#007A8C] font-medium leading-snug pl-3 break-words">
+                    <p className="text-[10px] text-[#6B5B63] font-medium leading-snug pl-3 break-words">
                       {it.customNote}
                     </p>
                   )}

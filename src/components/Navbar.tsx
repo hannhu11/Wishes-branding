@@ -99,12 +99,8 @@ export default function Navbar() {
     ],
     specialLinks: [
       {
-        label: lang === "vi" ? "Đặt Bánh Theo Yêu Cầu" : "Order Custom Cake",
+        label: lang === "vi" ? "Đặt Bánh" : "Order Cake",
         href: "/cake-lab",
-      },
-      {
-        label: lang === "vi" ? "Hộp Quà & Bao Bì" : "Packaging & Gift Box",
-        href: "/packaging",
       },
     ],
   };

@@ -136,10 +136,6 @@ export default function CakeLab() {
       );
     }
 
-    noteParts.push(
-      lang === "vi" ? "Đặt bánh trước 2 ngày" : "Order 2 days in advance"
-    );
-
     addItem(
       {
         id: selected.id,
@@ -267,7 +263,7 @@ export default function CakeLab() {
             </div>
           </div>
 
-          {/* 3. Purpose Dropdown & Optional Gift Message + Advance Notice Frame */}
+          {/* 3. Purpose Dropdown & Optional Gift Message + Total Price Frame */}
           <div className="space-y-3.5">
             <div>
               <label
@@ -325,8 +321,8 @@ export default function CakeLab() {
             <div className="w-full px-4 py-3 rounded-xl bg-[#FFF7FA] border border-[#FE82DE] text-center">
               <p className="text-xs sm:text-[13px] font-black uppercase tracking-wider text-[#C81473] tabular-nums">
                 {lang === "vi"
-                  ? `ĐẶT BÁNH TRƯỚC 2 NGÀY • ${formattedTotal} ₫`
-                  : `ORDER 2 DAYS IN ADVANCE • ${formattedTotal} VND`}
+                  ? `GIÁ BÁNH • ${formattedTotal} ₫`
+                  : `TOTAL • ${formattedTotal} VND`}
               </p>
             </div>
           </div>
@@ -370,8 +366,8 @@ export default function CakeLab() {
               </summary>
               <p className="pt-3 text-xs sm:text-[13px] text-[#4A3B32] leading-relaxed">
                 {lang === "vi"
-                  ? "Bánh kem thủ công nướng mới mỗi ngày tại gian bếp WISH, ít đường, không phẩm màu hóa học và không hương liệu nhân tạo. Vui lòng đặt trước ít nhất 2 ngày để WISH chuẩn bị chỉn chu nhất. Giao nội thành bán kính 12km từ WISH Gò Vấp (dưới 10km: 30.000đ | 10–12km: 50.000đ)."
-                  : "Handcrafted fresh daily in the WISH kitchen—low sugar, zero artificial colors, and zero artificial flavorings. Please order at least 2 days in advance so WISH can prepare every detail cleanly. Local delivery within a 12km radius from WISH Go Vap (under 10km: 30,000 VND | 10–12km: 50,000 VND)."}
+                  ? "Bánh kem thủ công nướng mới mỗi ngày tại gian bếp WISH, ít đường, không phẩm màu hóa học và không hương liệu nhân tạo. Giao nội thành bán kính 12km từ WISH Gò Vấp (dưới 10km: 30.000đ | 10–12km: 50.000đ)."
+                  : "Handcrafted fresh daily in the WISH kitchen—low sugar, zero artificial colors, and zero artificial flavorings. Local delivery within a 12km radius from WISH Go Vap (under 10km: 30,000 VND | 10–12km: 50,000 VND)."}
               </p>
             </details>
           </div>

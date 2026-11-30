@@ -1,11 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Dancing_Script } from "next/font/google";
 import ClientProviders from "@/components/ClientProviders";
 import "./globals.css";
 
 const displayFont = localFont({
   src: "../../public/fonts/AButterflyOnaDaffodil.ttf",
   variable: "--font-display",
+  display: "swap",
+});
+
+const dancingScriptFont = Dancing_Script({
+  subsets: ["vietnamese", "latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display-vn",
   display: "swap",
 });
 
@@ -34,8 +42,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://wishesvn.store"),
   title: {
-    default: "W — Make a Wish. Take a Bite. | Tiệm Bánh Pastry Thủ Công",
-    template: "%s | W",
+    default: "Make a Wish. Take a Bite.",
+    template: "%s • Make a Wish. Take a Bite.",
   },
   description:
     "WISH Pastry (Phan Huy Ích, Gò Vấp, TP. Hồ Chí Minh) — Make a Wish. Take a Bite. Tiệm bánh thủ công với Croissant, Cinnamon Roll, Cookie Gấu, Egg Tart 8 vị và Bánh Kem Mèo Nghệ Thuật.",
@@ -66,7 +74,7 @@ export const metadata: Metadata = {
     apple: "/brand/wish-icon.png?v=32",
   },
   openGraph: {
-    title: "W — Make a Wish. Take a Bite.",
+    title: "Make a Wish. Take a Bite.",
     description:
       "Tiệm bánh pastry thủ công mang đến những niềm vui ngọt ngào mỗi ngày — Croissant, Cinnamon Roll, Cookie, Egg Tart & Bánh Kem Nghệ Thuật.",
     url: "https://wishesvn.store/",
@@ -113,7 +121,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${displayFont.variable} ${epilogueFont.variable} motion-safe:scroll-smooth`}
+      className={`${displayFont.variable} ${dancingScriptFont.variable} ${epilogueFont.variable} motion-safe:scroll-smooth`}
     >
       <head>
         <link rel="icon" href="/brand/wish-logomark.svg?v=32" type="image/svg+xml" />

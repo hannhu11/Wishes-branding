@@ -29,7 +29,7 @@ export default function Home() {
         {/* 2. Pure White Minimalist 4-Column Menu Showcase */}
         <ProductMenu compactHomeMode />
 
-        {/* 3. Visit Our Store Block: GHÉ THĂM CỬA HÀNG CỦA WISH */}
+        {/* 3. Visit Our Store Block: Ghé Thăm Cửa Hàng Của Wish */}
         <section
           aria-label={
             lang === "vi" ? "Ghé thăm cửa hàng của WISH" : "Visit Our WISH Store"
@@ -37,10 +37,16 @@ export default function Home() {
           className="w-full py-12 sm:py-16 border-t border-[#F7E5EE] space-y-6"
         >
           <div className="max-w-[920px] mx-auto px-4 sm:px-6 lg:px-10 text-center">
-            <h2 className="font-sans text-sm sm:text-base font-bold uppercase tracking-[0.14em] text-[#D4167A]">
+            <h2
+              className={
+                lang === "en"
+                  ? "font-display text-3xl sm:text-4xl font-normal text-[#D4167A] leading-[1.22]"
+                  : "font-display-vn text-3xl sm:text-4xl font-semibold text-[#D4167A] leading-[1.22]"
+              }
+            >
               {lang === "vi"
-                ? "GHÉ THĂM CỬA HÀNG CỦA WISH"
-                : "VISIT WISH STORE"}
+                ? "Ghé Thăm Cửa Hàng Của Wish"
+                : "Visit Wish Store"}
             </h2>
             <div
               aria-hidden="true"
@@ -48,15 +54,15 @@ export default function Home() {
             />
           </div>
 
-          {/* Full-Bleed Architectural Boutique Storefront Photo */}
+          {/* Full-Bleed WISH Campaign Pastry Table Photo */}
           <div className="relative w-full h-[320px] sm:h-[440px] lg:h-[540px] overflow-hidden bg-[#FFF8FB]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/store/wish-govap-store.jpg"
+              src="/assets/wish-club/club-hero-table.jpg"
               alt={
                 lang === "vi"
-                  ? "Không gian tiệm bánh thủ công WISH Gò Vấp"
-                  : "WISH Go Vap artisanal pastry boutique storefront"
+                  ? "Bàn tiệc bánh kem và bánh ngọt thủ công WISH"
+                  : "WISH Pastry celebration cakes and sweet table"
               }
               loading="lazy"
               className="w-full h-full object-cover object-center"

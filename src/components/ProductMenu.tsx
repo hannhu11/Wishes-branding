@@ -37,10 +37,10 @@ const LEGACY_LINE_ALIASES: Record<string, string> = {
 };
 
 const SHELF_TITLE_EN: Record<MenuShelfId, string> = {
-  "cakes-big": "CELEBRATION CAKES",
-  "cakes-small": "PETITE CAKES",
-  combo: "COMBO",
-  "baked-goods": "DAILY BAKES",
+  "cakes-big": "Celebration Cakes",
+  "cakes-small": "Petite Cakes",
+  combo: "Combo",
+  "baked-goods": "Daily Bakes",
 };
 
 export default function ProductMenu({
@@ -352,9 +352,15 @@ export default function ProductMenu({
 
             return (
               <div key={shelf.id} id={shelf.id} className="scroll-mt-28">
-                {/* Editorial Shelf Header: Single-Language Epilogue Heading */}
+                {/* Editorial Shelf Header: Language-Adaptive Curly Display Heading */}
                 <div className="text-center mb-8 sm:mb-10">
-                  <h2 className="font-sans text-sm sm:text-base font-bold uppercase tracking-[0.14em] text-[#D4167A]">
+                  <h2
+                    className={
+                      lang === "en" || shelf.id === "combo"
+                        ? "font-display text-3xl sm:text-4xl font-normal text-[#D4167A] leading-[1.22]"
+                        : "font-display-vn text-3xl sm:text-4xl font-semibold text-[#D4167A] leading-[1.22]"
+                    }
+                  >
                     {lang === "vi" ? shelf.titleVi : SHELF_TITLE_EN[shelf.id]}
                   </h2>
                   <div
@@ -391,18 +397,6 @@ export default function ProductMenu({
                         >
                           {/* Clean Square Image Stage */}
                           <div className="relative w-full aspect-square bg-[#E8EAED] rounded-xl border border-[#F3DCE7] group-hover:border-[#FF2E9B] transition-colors duration-300 overflow-hidden">
-                            {/* Hover-Only Status Badge (Hidden cleanly at rest on homepage) */}
-                            {product.statusTag && (
-                              <span
-                                className={`absolute top-2.5 right-2.5 z-20 px-2 py-0.5 rounded-sm text-[9.5px] font-black uppercase tracking-wider shadow-xs opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 pointer-events-none ${
-                                  product.statusTag === "NEW IN"
-                                    ? "bg-white text-[#C81473]"
-                                    : "bg-white text-[#007A8C]"
-                                }`}
-                              >
-                                {product.statusTag}
-                              </span>
-                            )}
 
                             {product.comboPairImages ? (
                               /* Clean Symmetric Twin Square Diptych for COMBO items (zero aspect squishing) */
@@ -603,11 +597,9 @@ export default function ProductMenu({
                   {/* Right Column (~45% / 6 cols): Minimal Boutique Controls */}
                   <div className="md:col-span-6 space-y-5">
                     <div className="space-y-1.5">
-                      {selectedProduct.statusTag && (
-                        <span className="inline-block text-[10px] font-black uppercase tracking-[0.18em] text-[#FF2E9B]">
-                          {selectedProduct.statusTag} • WISH PASTRY
-                        </span>
-                      )}
+                      <span className="inline-block text-[10px] font-black uppercase tracking-[0.18em] text-[#FF2E9B]">
+                        WISH PASTRY
+                      </span>
                       <h1
                         id="wish-product-modal-title"
                         className="text-xl sm:text-2xl font-bold text-[#1E1B18] leading-snug"
@@ -753,8 +745,8 @@ export default function ProductMenu({
                           >
                             <span>
                               {lang === "vi"
-                                ? "Muốn vẽ hoa văn & viết lời chúc riêng? → Đặt Bánh Theo Yêu Cầu"
-                                : "Want custom piped motifs & cake message? → Order Custom Cake"}
+                                ? "Muốn vẽ hoa văn & viết lời chúc riêng? → Đặt Bánh"
+                                : "Want custom piped motifs & cake message? → Order Cake"}
                             </span>
                           </Link>
                         </div>
