@@ -37,16 +37,8 @@ export default function Home() {
           className="w-full py-12 sm:py-16 border-t border-[#F7E5EE] space-y-6"
         >
           <div className="max-w-[920px] mx-auto px-4 sm:px-6 lg:px-10 text-center">
-            <h2
-              className={
-                lang === "en"
-                  ? "font-display text-3xl sm:text-4xl font-normal text-[#D4167A] leading-[1.22]"
-                  : "font-display-vn text-3xl sm:text-4xl font-semibold text-[#D4167A] leading-[1.22]"
-              }
-            >
-              {lang === "vi"
-                ? "Ghé Thăm Cửa Hàng Của Wish"
-                : "Visit Wish Store"}
+            <h2 className="font-display text-3xl sm:text-4xl font-normal text-[#D4167A] leading-[1.22]">
+              Visit Wish Store
             </h2>
             <div
               aria-hidden="true"

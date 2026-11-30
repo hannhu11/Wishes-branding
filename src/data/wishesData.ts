@@ -76,7 +76,7 @@ export const MENU_SHELF_SECTIONS: MenuShelfSectionMeta[] = [
   {
     id: "cakes-big",
     displayTitle: "Celebration Cakes",
-    titleVi: "Bánh Kem - Bánh Sinh Nhật",
+    titleVi: "Celebration Cakes",
     titleEn: "Celebration Cakes",
     subtitleVi:
       "Giao bán kính 12km từ WISH Gò Vấp (Dưới 10km: 30.000đ | 10–12km: 50.000đ)",
@@ -86,7 +86,7 @@ export const MENU_SHELF_SECTIONS: MenuShelfSectionMeta[] = [
   {
     id: "cakes-small",
     displayTitle: "Petite Cakes",
-    titleVi: "Bánh Kem Nhỏ",
+    titleVi: "Petite Cakes",
     titleEn: "Petite Cakes",
     subtitleVi:
       "Bánh kem nhỏ ø10cm – ø12cm & bánh lát tự thưởng mỗi ngày từ gian bếp WISH",
@@ -95,7 +95,7 @@ export const MENU_SHELF_SECTIONS: MenuShelfSectionMeta[] = [
   },
   {
     id: "combo",
-    displayTitle: "Sweet Combos",
+    displayTitle: "Combo",
     titleVi: "Combo",
     titleEn: "Combo",
     subtitleVi:
@@ -106,7 +106,7 @@ export const MENU_SHELF_SECTIONS: MenuShelfSectionMeta[] = [
   {
     id: "baked-goods",
     displayTitle: "Daily Bakes",
-    titleVi: "Bánh Nướng",
+    titleVi: "Daily Bakes",
     titleEn: "Daily Bakes",
     subtitleVi:
       "Cinnamon Roll nhân kem cacao–quế, Tart vỏ puff pastry giòn xốp & Wishes Cookie tạo hình thủ công nướng mới mỗi ngày",
@@ -115,9 +115,9 @@ export const MENU_SHELF_SECTIONS: MenuShelfSectionMeta[] = [
   },
 ];
 
-// Exact 12-item catalogue synced with Website.docx (3 Celebration Cakes + 4 Petite Cakes + 2 Combos + 3 Daily Bakes; VN & EN bilingual support)
+// Exact 11-item catalogue synced with Website.docx (2 Celebration Cakes + 4 Petite Cakes + 2 Combos + 3 Daily Bakes; VN & EN bilingual support)
 export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
-  // ── 1. BÁNH KEM - BÁNH SINH NHẬT (3 products) ──
+  // ── 1. CELEBRATION CAKES (2 products) ──
   {
     id: "melon-cheesecake-18cm",
     lineNumber: "01",
@@ -217,65 +217,11 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
     ],
     optionGroups: [],
   },
-  {
-    id: "signature-banoffee-ribbon-20cm",
-    lineNumber: "03",
-    displayName: "Signature Banoffee Ribbon",
-    viName: "Signature Banoffee Nơ Mint | ø20cm",
-    cardTitle: "Signature Banoffee Nơ Mint | ø20cm",
-    cardTitleEn: "Signature Banoffee Ribbon | ø20cm",
-    category: "cakes",
-    shelfId: "cakes-big",
-    statusTag: "NEW IN",
-    badgeText: "400.000đ",
-    priceRangeLabel: "400.000 VNĐ",
-    basePrice: 400000,
-    imageSrc: "/assets/catalogue/signature-banoffee-20cm-ribbon.jpg",
-    images: [
-      {
-        src: "/assets/catalogue/signature-banoffee-20cm-ribbon.jpg",
-        alt: "Bánh sinh nhật Signature Banoffee Nơ Mint | ø20cm góc nơ ruy-băng xanh mint tại WISH",
-        altEn: "Signature Banoffee Ribbon | ø20cm mint ribbon view at WISH",
-        variantTag: "Góc Nơ Mint",
-        variantTagEn: "Mint Ribbon View",
-      },
-      {
-        src: "/assets/catalogue/signature-banoffee-20cm.jpg",
-        alt: "Bánh sinh nhật Signature Banoffee Nơ Mint | ø20cm góc chính diện tại WISH",
-        altEn: "Signature Banoffee Ribbon | ø20cm front sculpted view at WISH",
-        variantTag: "Góc Chính Diện",
-        variantTagEn: "Front Sculpted View",
-      },
-    ],
-    shortDesc:
-      "Phiên bản thắt nơ lụa xanh mint pastel: đế bánh giòn thơm bơ, caramel chuối ngọt đậm, kem tươi béo mịn và chút cacao đắng nhẹ.",
-    fullDesc:
-      "Phiên bản Signature Banoffee với điểm nhấn nơ ruy-băng lụa xanh mint pastel dịu mắt trên lớp kem phủ sao tươi vui: đế bánh giòn thơm bơ, caramel chuối ngọt đậm, kết hợp cùng kem tươi béo mịn và chút cacao đắng nhẹ. Sự hòa quyện giữa vị ngọt sâu của caramel, hương chuối chín tự nhiên và độ béo mềm của kem tạo nên tổng thể hài hòa - vừa ngọt ngào, vừa đậm đà, mang đến cảm giác ấm áp và đầy cuốn hút.",
-    fullDescEn:
-      "Signature Banoffee adorned with a pastel mint satin bow detail over playful piped stars: a crisp butter crust layered with rich banana caramel, velvety whipped cream, and a light cocoa dusting. Deep caramel sweetness, natural ripe banana aroma, and airy cream come together in a warm, balanced celebration cake.",
-    highlights: [
-      "Kích thước tiệc sinh nhật ø20cm — kèm chi tiết nơ ruy-băng lụa xanh mint pastel nổi bật.",
-      "Đế bánh giòn thơm bơ, caramel chuối ngọt đậm, kem tươi béo mịn & cacao đắng nhẹ.",
-      "Giao bán kính 12km từ WISH Gò Vấp (<10km: 30.000đ | 10–12km: 50.000đ).",
-    ],
-    highlightsEn: [
-      "Celebration size ø20cm — featuring a signature pastel mint satin bow detail.",
-      "Crisp butter crust, rich banana caramel, velvety whipped cream & light cocoa dusting.",
-      "Delivery within 12km from WISH Go Vap (<10km: 30,000 VND | 10–12km: 50,000 VND).",
-    ],
-    notes: [
-      "Phạm vi giao hàng 12km (<10km: 30.000đ | 10–12km: 50.000đ). Bảo quản lạnh 2°C – 6°C; tháo ruy-băng trước khi cắt bánh.",
-    ],
-    notesEn: [
-      "Delivery radius 12km (<10km: 30,000 VND | 10–12km: 50,000 VND). Keep refrigerated at 2°C – 6°C; remove satin bow before slicing.",
-    ],
-    optionGroups: [],
-  },
 
   // ── 2. BÁNH KEM NHỎ (4 products) ──
   {
     id: "banoffee-tux-cat-10cm",
-    lineNumber: "04",
+    lineNumber: "03",
     displayName: "Banoffee tux cat",
     viName: "Banoffee tux cat | ø10cm",
     cardTitle: "Banoffee tux cat | ø10cm",
@@ -320,7 +266,7 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
   },
   {
     id: "mewi-cheesecake-12cm",
-    lineNumber: "05",
+    lineNumber: "04",
     displayName: "Mewi Cheesecake",
     viName: "Mewi Cheesecake | ø12cm",
     cardTitle: "Mewi Cheesecake | ø12cm",
@@ -365,7 +311,7 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
   },
   {
     id: "banoffee-slice",
-    lineNumber: "06",
+    lineNumber: "05",
     displayName: "Banoffee | Slice",
     viName: "Banoffee | Slice",
     cardTitle: "Banoffee | Slice",
@@ -410,7 +356,7 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
   },
   {
     id: "cheesecake-slice",
-    lineNumber: "07",
+    lineNumber: "06",
     displayName: "Cheesecake | Slice",
     viName: "Cheesecake | Slice",
     cardTitle: "Cheesecake | Slice",
@@ -457,7 +403,7 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
   // ── 3. COMBO (2 products) ──
   {
     id: "combo-3-tart",
-    lineNumber: "08",
+    lineNumber: "07",
     displayName: "Combo 3 Tart",
     viName: "Combo 3 Tart",
     cardTitle: "Combo 3 Tart",
@@ -504,7 +450,7 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
   },
   {
     id: "combo-6-wishes-cookie",
-    lineNumber: "09",
+    lineNumber: "08",
     displayName: "Wishes Cookie Box",
     viName: "Combo 6 Wishes Cookie",
     cardTitle: "Combo 6 Wishes Cookie",
@@ -553,7 +499,7 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
   // ── 4. BÁNH NƯỚNG (3 products) ──
   {
     id: "cinnamon-roll",
-    lineNumber: "10",
+    lineNumber: "09",
     displayName: "Cinnamon Roll",
     viName: "Cinnamon Roll",
     cardTitle: "Cinnamon Roll",
@@ -598,7 +544,7 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
   },
   {
     id: "tart",
-    lineNumber: "11",
+    lineNumber: "10",
     displayName: "Tart",
     viName: "Tart",
     cardTitle: "Tart",
@@ -665,7 +611,7 @@ export const STOREFRONT_MENU_ITEMS: WishesProduct[] = [
   },
   {
     id: "wishes-cookie",
-    lineNumber: "12",
+    lineNumber: "11",
     displayName: "Wishes Cookie",
     viName: "Wishes Cookie",
     cardTitle: "Wishes Cookie",

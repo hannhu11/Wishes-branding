@@ -1,19 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Dancing_Script } from "next/font/google";
 import ClientProviders from "@/components/ClientProviders";
 import "./globals.css";
 
 const displayFont = localFont({
   src: "../../public/fonts/AButterflyOnaDaffodil.ttf",
   variable: "--font-display",
-  display: "swap",
-});
-
-const dancingScriptFont = Dancing_Script({
-  subsets: ["vietnamese", "latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display-vn",
   display: "swap",
 });
 
@@ -121,7 +113,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${displayFont.variable} ${dancingScriptFont.variable} ${epilogueFont.variable} motion-safe:scroll-smooth`}
+      className={`${displayFont.variable} ${epilogueFont.variable} motion-safe:scroll-smooth`}
     >
       <head>
         <link rel="icon" href="/brand/wish-logomark.svg?v=32" type="image/svg+xml" />

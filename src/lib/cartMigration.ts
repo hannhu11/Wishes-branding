@@ -1,9 +1,10 @@
 import type { CartItem } from "@/context/CartContext";
 import { STOREFRONT_MENU_ITEMS, WISHES_PRODUCTS } from "@/data/wishesData";
 
-export const WISH_CART_STORAGE_KEY = "wish_cart_v7";
+export const WISH_CART_STORAGE_KEY = "wish_cart_v8";
 
 export const LEGACY_CART_STORAGE_KEYS = [
+  "wish_cart_v7",
   "wish_cart_v6",
   "wish_cart_v5",
   "wish_cart_v4",
@@ -14,6 +15,10 @@ export const LEGACY_CART_STORAGE_KEYS = [
 
 // Whitelisted real asset paths served from public/assets/*
 export const VALID_ASSET_IMAGE_PATHS = new Set<string>([
+  "/assets/hero/hero-campaign-1.jpg",
+  "/assets/hero/hero-campaign-2.jpg",
+  "/assets/hero/hero-campaign-3.jpg",
+  "/assets/hero/hero-campaign-4.jpg",
   "/assets/catalogue/melon-cheesecake-18cm.jpg",
   "/assets/catalogue/signature-banoffee-20cm.jpg",
   "/assets/catalogue/signature-banoffee-20cm-ribbon.jpg",
@@ -66,12 +71,23 @@ const LEGACY_IMAGE_PATH_REMAP: Record<string, string> = {
   "/assets/products/cookie-bear-blanket.png": "/assets/catalogue/wishes-cookie.jpg",
   "/assets/products/cake-dory-snowman.jpg": "/assets/catalogue/melon-cheesecake-18cm.jpg",
   "/assets/products/cake-frosty-kiss.jpg": "/assets/catalogue/signature-banoffee-20cm.jpg",
-  "/assets/products/cake-swiss-roll.jpg": "/assets/catalogue/signature-banoffee-20cm-ribbon.jpg",
+  "/assets/products/cake-swiss-roll.jpg": "/assets/catalogue/signature-banoffee-20cm.jpg",
   "/assets/products/cake-egg-chococake.jpg": "/assets/catalogue/cheesecake-slice.jpg",
   "/assets/products/egg-tart-plate.jpg": "/assets/catalogue/tart.jpg",
   "/assets/products/egg-tart-tray.jpg": "/assets/catalogue/tart.jpg",
   "/assets/products/croissant-pink.png": "/assets/catalogue/cinnamon-roll.jpg",
 };
+
+function isLegacyRibbonBanoffeeId(rawId?: string): boolean {
+  if (!rawId) return false;
+  const normalized = rawId.trim().toLowerCase();
+  return (
+    normalized === "signature-banoffee-ribbon-20cm" ||
+    normalized.startsWith("signature-banoffee-ribbon-20cm-") ||
+    normalized === "signature-banoffee-20cm-ribbon" ||
+    normalized.startsWith("signature-banoffee-20cm-ribbon-")
+  );
+}
 
 function stripQueryHash(src: string): string {
   return src.split("?")[0].split("#")[0].trim();
@@ -82,6 +98,17 @@ export function resolveValidCartImage(
   itemId?: string,
   itemName?: string
 ): string {
+  const normalizedId = (itemId || "").trim().toLowerCase();
+  const normalizedName = (itemName || "").trim().toLowerCase();
+
+  // Remap deprecated ribbon product IDs/names to the canonical Signature Banoffee image
+  if (
+    isLegacyRibbonBanoffeeId(normalizedId) ||
+    (!normalizedId && (normalizedName.includes("ribbon") || normalizedName.includes("nơ")))
+  ) {
+    return "/assets/catalogue/signature-banoffee-20cm.jpg";
+  }
+
   if (rawPath && typeof rawPath === "string") {
     const clean = stripQueryHash(rawPath);
     if (VALID_ASSET_IMAGE_PATHS.has(clean)) {
@@ -92,18 +119,7 @@ export function resolveValidCartImage(
     }
   }
 
-  const normalizedId = (itemId || "").toLowerCase();
-  const normalizedName = (itemName || "").toLowerCase();
-
   // Explicit ID & legacy alias checks (most specific first)
-  if (
-    normalizedId === "signature-banoffee-ribbon-20cm" ||
-    normalizedId.startsWith("signature-banoffee-ribbon-20cm-") ||
-    normalizedId === "signature-banoffee-20cm-ribbon" ||
-    normalizedId.startsWith("signature-banoffee-20cm-ribbon-")
-  ) {
-    return "/assets/catalogue/signature-banoffee-20cm-ribbon.jpg";
-  }
   if (
     normalizedId === "combo-6-wishes-cookie" ||
     normalizedId.startsWith("combo-6-wishes-cookie-") ||
@@ -158,7 +174,7 @@ export function resolveValidCartImage(
     return "/assets/catalogue/melon-cheesecake-18cm.jpg";
   }
   if (normalizedName.includes("ribbon") || normalizedName.includes("nơ")) {
-    return "/assets/catalogue/signature-banoffee-20cm-ribbon.jpg";
+    return "/assets/catalogue/signature-banoffee-20cm.jpg";
   }
   if (normalizedName.includes("banoffee") && normalizedName.includes("slice")) {
     return "/assets/catalogue/banoffee-slice.jpg";
@@ -230,25 +246,57 @@ export function sanitizeCartItems(raw: unknown): CartItem[] {
         ? Math.max(1, Math.min(99, Math.floor(item.quantity)))
         : 1;
 
+    const rawId = String(item.id);
+    const isLegacyRibbonBanoffee = isLegacyRibbonBanoffeeId(rawId);
+
     // Normalize legacy v6 bare 120k Wishes Cookie box entry if encountered directly
     const isLegacyV6CookieBox =
-      item.id === "wishes-cookie" && !item.customNote && item.price === 120000;
+      rawId === "wishes-cookie" && !item.customNote && item.price === 120000;
 
-    const cleanId = isLegacyV6CookieBox ? "combo-6-wishes-cookie" : String(item.id);
-    const cleanName = isLegacyV6CookieBox ? "Combo 6 Wishes Cookie" : String(item.name);
-    const cleanNameEn = isLegacyV6CookieBox
-      ? "Wishes Cookie Box (6 Pcs)"
-      : item.nameEn
-        ? String(item.nameEn)
-        : undefined;
-    const cleanCategory = isLegacyV6CookieBox
-      ? "gift"
-      : item.category === "cake" ||
-          item.category === "pastry" ||
-          item.category === "gift" ||
-          item.category === "custom"
-        ? item.category
-        : "pastry";
+    const cleanId = isLegacyRibbonBanoffee
+      ? "signature-banoffee-20cm"
+      : isLegacyV6CookieBox
+        ? "combo-6-wishes-cookie"
+        : rawId;
+    const cleanName = isLegacyRibbonBanoffee
+      ? "Signature Banoffee | ø20cm"
+      : isLegacyV6CookieBox
+        ? "Combo 6 Wishes Cookie"
+        : String(item.name);
+    const cleanNameEn = isLegacyRibbonBanoffee
+      ? "Signature Banoffee | ø20cm"
+      : isLegacyV6CookieBox
+        ? "Wishes Cookie Box (6 Pcs)"
+        : item.nameEn
+          ? String(item.nameEn)
+          : undefined;
+    const cleanCategory = isLegacyRibbonBanoffee
+      ? "cake"
+      : isLegacyV6CookieBox
+        ? "gift"
+        : item.category === "cake" ||
+            item.category === "pastry" ||
+            item.category === "gift" ||
+            item.category === "custom"
+          ? item.category
+          : "pastry";
+    const cleanCustomNote = item.customNote ? String(item.customNote) : undefined;
+    const cleanImageSrc = isLegacyRibbonBanoffee
+      ? "/assets/catalogue/signature-banoffee-20cm.jpg"
+      : resolveValidCartImage(item.imageSrc, cleanId, cleanName);
+
+    if (cleanId === "signature-banoffee-20cm") {
+      const existing = cleanList.find(
+        (existingItem) =>
+          existingItem.id === cleanId &&
+          (existingItem.customNote || "") === (cleanCustomNote || "") &&
+          existingItem.price === item.price
+      );
+      if (existing) {
+        existing.quantity = Math.min(99, existing.quantity + quantity);
+        continue;
+      }
+    }
 
     cleanList.push({
       id: cleanId,
@@ -257,8 +305,8 @@ export function sanitizeCartItems(raw: unknown): CartItem[] {
       category: cleanCategory,
       price: item.price,
       quantity,
-      imageSrc: resolveValidCartImage(item.imageSrc, cleanId, cleanName),
-      customNote: item.customNote ? String(item.customNote) : undefined,
+      imageSrc: cleanImageSrc,
+      customNote: cleanCustomNote,
       flavorNotes: Array.isArray(item.flavorNotes)
         ? item.flavorNotes.map(String)
         : undefined,

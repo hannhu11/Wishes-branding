@@ -171,9 +171,7 @@ export default function WishClubView() {
   const [copied, setCopied] = useState(false);
 
   const displayHeadingClass =
-    lang === "vi"
-      ? "font-display-vn text-3xl sm:text-4xl font-semibold text-[#D4167A] leading-[1.22]"
-      : "font-display text-3xl sm:text-4xl font-normal text-[#D4167A] leading-[1.22]";
+    "font-display text-3xl sm:text-4xl font-normal text-[#D4167A] leading-[1.22]";
 
   useEffect(() => {
     try {
@@ -311,11 +309,7 @@ export default function WishClubView() {
       {/* 2. KHÁCH HÀNG THÀNH VIÊN & CHÍNH SÁCH THÀNH VIÊN */}
       <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-16 space-y-12">
         <div className="text-center max-w-2xl mx-auto">
-          <h2 className={displayHeadingClass}>
-            {lang === "vi"
-              ? "Khách Hàng Thành Viên & Định Danh"
-              : "Member Guide & Verification"}
-          </h2>
+          <h2 className={displayHeadingClass}>Member Guide</h2>
           <div
             aria-hidden="true"
             className="w-8 h-[1.5px] bg-[#FF2E9B]/25 mx-auto mt-2.5"
@@ -350,9 +344,7 @@ export default function WishClubView() {
 
         {/* Borderless Editorial Typography Band: Chính Sách Thành Viên — 10.000đ = 1 Point */}
         <div className="max-w-2xl mx-auto text-center py-10 border-y border-[#FF2E9B]/10 space-y-3">
-          <h3 className={displayHeadingClass}>
-            {lang === "vi" ? "Chính Sách Thành Viên" : "Membership Policy"}
-          </h3>
+          <h3 className={displayHeadingClass}>Membership Policy</h3>
 
           <p className="font-sans text-3xl sm:text-4xl font-black tracking-tight text-[#FF2E9B] tabular-nums">
             {lang === "vi" ? "10.000đ = 1 Point" : "10,000 VND = 1 Point"}
@@ -376,11 +368,7 @@ export default function WishClubView() {
       <section className="w-full bg-white border-t border-[#FF2E9B]/10 py-14 sm:py-16 px-4 sm:px-6 lg:px-10">
         <div className="max-w-[1380px] mx-auto space-y-10">
           <div className="text-center max-w-2xl mx-auto">
-            <h2 className={displayHeadingClass}>
-              {lang === "vi"
-                ? "Hạng Thành Viên Wish Club"
-                : "Wish Club Tiers"}
-            </h2>
+            <h2 className={displayHeadingClass}>Wish Club Tiers</h2>
             <div
               aria-hidden="true"
               className="w-8 h-[1.5px] bg-[#FF2E9B]/25 mx-auto mt-2.5"
@@ -505,9 +493,7 @@ export default function WishClubView() {
           {/* Right Column: Registration Form or Boutique Confirmation */}
           <div className="lg:col-span-7 space-y-5">
             <div>
-              <h2 className={displayHeadingClass}>
-                {lang === "vi" ? "Đăng Ký Thẻ Ode to Wish" : "Join Ode to Wish"}
-              </h2>
+              <h2 className={displayHeadingClass}>Join Ode to Wish</h2>
               <div
                 aria-hidden="true"
                 className="w-8 h-[1.5px] bg-[#FF2E9B]/25 mt-2.5"
@@ -746,9 +732,7 @@ export default function WishClubView() {
       >
         <div className="text-center">
           <h2 id="wish-club-faq-heading" className={displayHeadingClass}>
-            {lang === "vi"
-              ? "Câu Hỏi Thường Gặp Về Wish Club"
-              : "Wish Club FAQ"}
+            Wish Club FAQ
           </h2>
           <div
             aria-hidden="true"

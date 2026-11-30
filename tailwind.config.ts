@@ -43,7 +43,6 @@ const config: Config = {
       },
       fontFamily: {
         display: ["var(--font-display)", "var(--font-sans)", "cursive"],
-        "display-vn": ["var(--font-display-vn)", "var(--font-sans)", "cursive"],
         sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
       },
       boxShadow: {

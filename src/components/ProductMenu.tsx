@@ -23,7 +23,8 @@ const LEGACY_LINE_ALIASES: Record<string, string> = {
   "big-cakes": "signature-banoffee-20cm",
   "big-cat-white": "signature-banoffee-20cm",
   "big-cat-black": "signature-banoffee-20cm",
-  "signature-banoffee-20cm-ribbon": "signature-banoffee-ribbon-20cm",
+  "signature-banoffee-ribbon-20cm": "signature-banoffee-20cm",
+  "signature-banoffee-20cm-ribbon": "signature-banoffee-20cm",
   "small-cakes": "banoffee-tux-cat-10cm",
   "small-cat-black": "banoffee-tux-cat-10cm",
   "small-cat-white": "mewi-cheesecake-12cm",
@@ -36,7 +37,7 @@ const LEGACY_LINE_ALIASES: Record<string, string> = {
   "combo-tiec-ngot": "combo-6-wishes-cookie",
 };
 
-const SHELF_TITLE_EN: Record<MenuShelfId, string> = {
+const SHELF_TITLE: Record<MenuShelfId, string> = {
   "cakes-big": "Celebration Cakes",
   "cakes-small": "Petite Cakes",
   combo: "Combo",
@@ -352,16 +353,10 @@ export default function ProductMenu({
 
             return (
               <div key={shelf.id} id={shelf.id} className="scroll-mt-28">
-                {/* Editorial Shelf Header: Language-Adaptive Curly Display Heading */}
+                {/* Editorial Shelf Header: Permanent English Curly Display Heading */}
                 <div className="text-center mb-8 sm:mb-10">
-                  <h2
-                    className={
-                      lang === "en" || shelf.id === "combo"
-                        ? "font-display text-3xl sm:text-4xl font-normal text-[#D4167A] leading-[1.22]"
-                        : "font-display-vn text-3xl sm:text-4xl font-semibold text-[#D4167A] leading-[1.22]"
-                    }
-                  >
-                    {lang === "vi" ? shelf.titleVi : SHELF_TITLE_EN[shelf.id]}
+                  <h2 className="font-display text-3xl sm:text-4xl font-normal text-[#D4167A] leading-[1.22]">
+                    {SHELF_TITLE[shelf.id]}
                   </h2>
                   <div
                     aria-hidden="true"
