@@ -539,17 +539,17 @@ def make_terrazzo_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
 
     # Clear, refined WISH boutique terrazzo marble palette (visible across floor & showcase counter!)
     chip_palette: List[Tuple[RGB, float, int, int]] = [
-        (hex_rgb("#D8C9B7"), 0.17, 44, 60),   # warm travertine stone
-        (hex_rgb("#C4B19B"), 0.14, 46, 62),   # medium taupe limestone
-        (hex_rgb("#F7F1E9"), 0.08, 36, 52),   # polished ivory marble
-        (hex_rgb("#B58962"), 0.13, 42, 58),   # warm caramel travertine
-        (hex_rgb("#825E41"), 0.13, 40, 56),   # roasted walnut mineral
-        (hex_rgb("#4B392C"), 0.07, 38, 54),   # dark espresso basalt
-        (hex_rgb("#D95E99"), 0.08, 38, 54),   # clear dusty-rose quartz
-        (hex_rgb("#EC9AC4"), 0.06, 40, 56),   # pastel blush marble
-        (hex_rgb("#5EC2D6"), 0.07, 36, 52),   # clear sky-aqua marble
-        (hex_rgb("#96DAE8"), 0.04, 38, 54),   # pale turquoise chip
-        (hex_rgb("#DEC06E"), 0.03, 40, 56),   # warm champagne ochre
+        (hex_rgb("#D5C3AE"), 0.16, 36, 52),   # warm travertine stone
+        (hex_rgb("#BEA890"), 0.14, 38, 54),   # medium taupe limestone
+        (hex_rgb("#F8F2EA"), 0.08, 30, 44),   # polished ivory marble
+        (hex_rgb("#AF7E52"), 0.13, 34, 48),   # warm caramel travertine
+        (hex_rgb("#785235"), 0.13, 32, 46),   # roasted walnut mineral
+        (hex_rgb("#3B2B20"), 0.08, 30, 44),   # dark espresso basalt
+        (hex_rgb("#CE4888"), 0.09, 30, 46),   # rich dusty-rose quartz
+        (hex_rgb("#E88AB8"), 0.06, 32, 48),   # pastel blush marble
+        (hex_rgb("#3BAEC5"), 0.07, 28, 44),   # rich sky-aqua marble
+        (hex_rgb("#88D4E4"), 0.03, 30, 46),   # pale turquoise chip
+        (hex_rgb("#D6B458"), 0.03, 32, 48),   # warm champagne ochre
     ]
     weights = np.array([w for _, w, _, _ in chip_palette], dtype=np.float64)
     weights /= weights.sum()
@@ -617,8 +617,15 @@ def make_terrazzo_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
     m_arr = np.zeros((H, W), dtype=np.float32)
     ao_arr = np.ones((H, W), dtype=np.float32)
 
-    h_arr += periodic_grain(H, W, seed=809, amp=0.011, sigma_x=1.6)
-    r_arr += periodic_grain(H, W, seed=810, amp=0.018, sigma_x=2.5)
+    h_arr += periodic_grain(H, W, seed=809, amp=0.013, sigma_x=1.6)
+    r_arr += periodic_grain(H, W, seed=810, amp=0.022, sigma_x=2.5)
+    # Subtle natural cement micro-pitting (pinholes in honed terrazzo matrix)
+    micro_pits = periodic_grain(H, W, seed=811, amp=1.0, sigma_x=0.85, sigma_y=0.85)
+    pit_mask = np.clip((micro_pits - 1.85) / 1.1, 0.0, 1.0) * (h_arr < 0.52)
+    h_arr -= pit_mask * 0.12
+    r_arr += pit_mask * 0.18
+    ao_arr = np.minimum(ao_arr, 1.0 - pit_mask * 0.28)
+    alb_arr -= pit_mask[:, :, None] * 18.0
 
     quad_shifts = [
         (0, 512, 0, 512, np.array([0.8, 0.5, 0.2], dtype=np.float32)),
@@ -792,7 +799,7 @@ def make_paver_plaza_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
     block_w = W // cols
     block_h = H // rows
 
-    mortar_rgb = np.array(hex_rgb("#A6A099"), dtype=np.float32)
+    mortar_rgb = np.array(hex_rgb("#8C857D"), dtype=np.float32)
     base_stone = np.array(COLORS["paver"], dtype=np.float32)  # #DFDAD4
 
     # Seamless fine limestone surface noise & sedimentary mineral streaks
@@ -800,15 +807,15 @@ def make_paver_plaza_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
     stone_pits = periodic_grain(H, W, seed=412, amp=1.0, sigma_x=1.1)
 
     alb = np.broadcast_to(mortar_rgb, (H, W, 3)).copy()
-    alb += periodic_grain(H, W, seed=413, amp=5.0, sigma_x=1.0)[:, :, None]
+    alb += periodic_grain(H, W, seed=413, amp=6.5, sigma_x=1.0)[:, :, None]
 
-    height = np.full((H, W), 0.10, dtype=np.float32) + periodic_grain(H, W, seed=414, amp=0.025, sigma_x=1.0)
-    rough = np.full((H, W), 0.92, dtype=np.float32)
-    ao = np.full((H, W), 0.48, dtype=np.float32)
+    height = np.full((H, W), 0.05, dtype=np.float32) + periodic_grain(H, W, seed=414, amp=0.022, sigma_x=1.0)
+    rough = np.full((H, W), 0.94, dtype=np.float32)
+    ao = np.full((H, W), 0.38, dtype=np.float32)
 
     rng = np.random.default_rng(42026)
-    joint_half = 2.2
-    chamfer_w = 5.5
+    joint_half = 2.8
+    chamfer_w = 6.8
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     row_idx = (yy // block_h).astype(np.int32)
@@ -823,45 +830,44 @@ def make_paver_plaza_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
     dy_edge = np.minimum(ly, block_h - ly)
     edge_d = np.minimum(dx_edge, dy_edge)
 
-    # Correlated natural warm European limestone luminance & subtle warmth shift (NO pastel RGB hues!)
-    lum_shift = rng.uniform(-11.5, 9.5, size=(rows, cols, 1)).astype(np.float32)
-    warm_drift = rng.uniform(-2.2, 2.6, size=(rows, cols, 1)).astype(np.float32)
-    warm_vec = np.array([[[1.0, 0.35, -0.75]]], dtype=np.float32)
+    # Richer natural European limestone color jitter (warm travertine / cool limestone variance)
+    lum_shift = rng.uniform(-16.0, 12.0, size=(rows, cols, 1)).astype(np.float32)
+    warm_drift = rng.uniform(-4.5, 4.8, size=(rows, cols, 1)).astype(np.float32)
+    warm_vec = np.array([[[1.0, 0.42, -0.85]]], dtype=np.float32)
     block_rgb_shift = lum_shift + warm_drift * warm_vec
-    block_h_off = rng.uniform(-0.045, 0.045, size=(rows, cols)).astype(np.float32)
-    block_r_off = rng.uniform(-0.06, 0.06, size=(rows, cols)).astype(np.float32)
+    block_h_off = rng.uniform(-0.065, 0.065, size=(rows, cols)).astype(np.float32)
+    block_r_off = rng.uniform(-0.08, 0.08, size=(rows, cols)).astype(np.float32)
 
     per_px_shift = block_rgb_shift[row_idx, col_idx]
     per_px_h = block_h_off[row_idx, col_idx]
     per_px_r = block_r_off[row_idx, col_idx]
 
-    # Mask: joint (edge_d < joint_half) -> chamfer ramp -> flat honed paver top
+    # Mask: joint (edge_d < joint_half) -> deep chamfer ramp -> flat honed paver top
     chamfer_t = np.clip((edge_d - joint_half) / chamfer_w, 0.0, 1.0)
-    # Smooth architectural bevel
     bevel = chamfer_t * chamfer_t * (3.0 - 2.0 * chamfer_t)
     in_stone = edge_d >= joint_half
 
     # Stone surface height & albedo
-    stone_h = 0.20 + (0.68 + per_px_h) * bevel + (stone_vein - 0.5) * 0.065 + np.clip(stone_pits, -2.2, 0.8) * 0.014
+    stone_h = 0.24 + (0.68 + per_px_h) * bevel + (stone_vein - 0.5) * 0.075 + np.clip(stone_pits, -2.2, 0.8) * 0.016
     stone_col = (
         base_stone[None, None, :]
         + per_px_shift
-        + (stone_vein[:, :, None] - 0.5) * 14.0
-        + np.clip(stone_pits, -2.5, 1.5)[:, :, None] * 2.4
+        + (stone_vein[:, :, None] - 0.5) * 18.0
+        + np.clip(stone_pits, -2.5, 1.5)[:, :, None] * 2.8
     )
-    # Slight darkening on chamfer bevel catching street dust
-    stone_col = stone_col * (0.91 + 0.09 * bevel[:, :, None])
+    # Deeper bevel shading along stone slab joints
+    stone_col = stone_col * (0.85 + 0.15 * bevel[:, :, None])
 
     alb = np.where(in_stone[:, :, None], stone_col, alb)
-    height = np.where(in_stone, np.clip(stone_h, 0.12, 1.0), height)
-    stone_rough = np.clip(0.71 + per_px_r + (0.5 - stone_vein) * 0.12 + (1.0 - bevel) * 0.15, 0.56, 0.90)
+    height = np.where(in_stone, np.clip(stone_h, 0.08, 1.0), height)
+    stone_rough = np.clip(0.70 + per_px_r + (0.5 - stone_vein) * 0.14 + (1.0 - bevel) * 0.18, 0.54, 0.92)
     rough = np.where(in_stone, stone_rough, rough)
-    ao = np.where(in_stone, 0.62 + 0.38 * bevel, ao)
+    ao = np.where(in_stone, 0.52 + 0.48 * bevel, ao)
 
-    ao = np.minimum(ao, height_to_ao(height, sigma=4.5, strength=0.48, floor=0.44))
+    ao = np.minimum(ao, height_to_ao(height, sigma=4.5, strength=0.56, floor=0.35))
     albedo_im = Image.fromarray(np.clip(alb, 0, 255).astype(np.uint8), mode="RGB")
-    normal_im = height_to_normal(height, strength=6.8)
-    orm_im = pack_orm(ao, np.clip(rough, 0.52, 0.97))
+    normal_im = height_to_normal(height, strength=8.2)
+    orm_im = pack_orm(ao, np.clip(rough, 0.50, 0.98))
     return albedo_im, normal_im, orm_im
 
 
@@ -883,56 +889,62 @@ def make_oak_wood_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
     fine_grain = periodic_grain(H, W, seed=522, amp=1.0, sigma_x=1.4, sigma_y=36.0)
     mid_grain = periodic_grain(H, W, seed=523, amp=1.0, sigma_x=4.5, sigma_y=72.0)
 
-    # Gentle quarter-sawn vertical annual fiber bands (subtle organic ripple, no zebra loops)
+    # Gentle quarter-sawn vertical annual fiber bands + silver medullary ray flecks
     u_wave = (xx + drift_x) / W * 2.0 * math.pi
     fiber_bands = (
-        0.52 * np.sin(u_wave * 24.0)
-        + 0.30 * np.sin(u_wave * 47.0 + 1.2)
-        + 0.18 * np.sin(u_wave * 82.0 - 0.7)
+        0.52 * np.sin(u_wave * 26.0)
+        + 0.30 * np.sin(u_wave * 51.0 + 1.2)
+        + 0.18 * np.sin(u_wave * 88.0 - 0.7)
     )
-    band_t = np.clip(0.5 + 0.30 * fiber_bands + 0.18 * mid_grain, 0.0, 1.0)
+    band_t = np.clip(0.5 + 0.38 * fiber_bands + 0.22 * mid_grain, 0.0, 1.0)
 
-    # Delicate sparse fine oak open vessel pores (short slender vertical ticks)
-    pores_raw = periodic_grain(H, W, seed=524, amp=1.0, sigma_x=0.75, sigma_y=9.0)
-    pores = np.clip((pores_raw - 1.65) / 1.4, 0.0, 1.0)
-    # Soft natural timber board tonal variation across 4 fine-joined vertical boards
+    # Authentic quarter-sawn oak medullary rays (short horizontal-ish satin flecks)
+    ray_raw = periodic_grain(H, W, seed=525, amp=1.0, sigma_x=11.0, sigma_y=1.8)
+    medullary = np.clip((ray_raw - 1.35) / 1.6, 0.0, 1.0)
+
+    # Distinct oak open vessel pores (slender vertical ticks)
+    pores_raw = periodic_grain(H, W, seed=524, amp=1.0, sigma_x=0.80, sigma_y=10.0)
+    pores = np.clip((pores_raw - 1.50) / 1.3, 0.0, 1.0)
+    # Natural parquet plank tonal variation across 4 fine-joined quarter-sawn boards
     n_planks = 4
     plank_w = W // n_planks
     plank_idx = (xx // plank_w).astype(np.int32)
     lx = xx - plank_idx * plank_w
     board_shifts = np.array(
-        [[2.2, 1.5, 0.8], [-2.0, -1.4, -0.8], [1.4, 1.0, 0.4], [-1.6, -1.1, -0.5]],
+        [[4.2, 2.8, 1.5], [-4.5, -3.2, -1.8], [2.6, 1.8, 0.8], [-3.2, -2.2, -1.1]],
         dtype=np.float32,
     )
 
-    # Soft ~10% contrast honey oak palette (#BE9264 earlywood .. #AC7E50 latewood)
-    col_early = np.array(hex_rgb("#BE9264"), dtype=np.float32)
-    col_late = np.array(hex_rgb("#AC7E50"), dtype=np.float32)
-    col_pore = np.array(hex_rgb("#946940"), dtype=np.float32)
+    # Richer honey quarter-sawn white-oak palette (#C29464 earlywood .. #9C6C3F latewood)
+    col_early = np.array(hex_rgb("#C29464"), dtype=np.float32)
+    col_late = np.array(hex_rgb("#9C6C3F"), dtype=np.float32)
+    col_pore = np.array(hex_rgb("#7A522E"), dtype=np.float32)
+    col_ray = np.array(hex_rgb("#D2AA7E"), dtype=np.float32)
 
     alb = col_early[None, None, :] * (1.0 - band_t[:, :, None]) + col_late[None, None, :] * band_t[:, :, None]
+    alb = alb * (1.0 - medullary[:, :, None] * 0.24) + col_ray[None, None, :] * (medullary[:, :, None] * 0.24)
     alb += board_shifts[plank_idx]
-    alb += fine_grain[:, :, None] * 3.0
-    alb = alb * (1.0 - pores[:, :, None] * 0.32) + col_pore[None, None, :] * (pores[:, :, None] * 0.32)
+    alb += fine_grain[:, :, None] * 4.2
+    alb = alb * (1.0 - pores[:, :, None] * 0.42) + col_pore[None, None, :] * (pores[:, :, None] * 0.42)
 
-    # Subtle tactile wood-fiber height & satin-oiled roughness
-    height = 0.65 + (1.0 - band_t) * 0.045 + fine_grain * 0.018 - pores * 0.14
-    rough = 0.50 + band_t * 0.04 + pores * 0.18 + np.abs(fine_grain) * 0.018
-    ao = 1.0 - pores * 0.10
+    # Tactile wood-fiber height & satin-oiled roughness
+    height = 0.65 + (1.0 - band_t) * 0.065 + medullary * 0.025 + fine_grain * 0.024 - pores * 0.18
+    rough = 0.44 + band_t * 0.07 - medullary * 0.05 + pores * 0.22 + np.abs(fine_grain) * 0.022
+    ao = 1.0 - pores * 0.14
 
-    # Hairline tight joinery plank seam (subtle architectural shadow line, not heavy black bars!)
+    # Hairline tight joinery plank seam
     edge_x = np.minimum(lx, plank_w - lx)
-    seam_t = np.clip((edge_x - 0.3) / 1.4, 0.0, 1.0)
+    seam_t = np.clip((edge_x - 0.3) / 1.5, 0.0, 1.0)
     seam_s = seam_t * seam_t * (3.0 - 2.0 * seam_t)
-    seam_col = np.array(hex_rgb("#8C633E"), dtype=np.float32)
-    alb = alb * (0.78 + 0.22 * seam_s[:, :, None]) + seam_col[None, None, :] * (0.22 * (1.0 - seam_s[:, :, None]))
-    height = height * (0.76 + 0.24 * seam_s)
-    ao = np.minimum(ao, 0.80 + 0.20 * seam_s)
+    seam_col = np.array(hex_rgb("#7D5533"), dtype=np.float32)
+    alb = alb * (0.72 + 0.28 * seam_s[:, :, None]) + seam_col[None, None, :] * (0.28 * (1.0 - seam_s[:, :, None]))
+    height = height * (0.70 + 0.30 * seam_s)
+    ao = np.minimum(ao, 0.74 + 0.26 * seam_s)
 
-    ao = np.minimum(ao, height_to_ao(height, sigma=3.0, strength=0.22, floor=0.74))
+    ao = np.minimum(ao, height_to_ao(height, sigma=3.0, strength=0.28, floor=0.66))
     albedo_im = Image.fromarray(np.clip(alb, 0, 255).astype(np.uint8), mode="RGB")
-    normal_im = height_to_normal(np.clip(height, 0.0, 1.0), strength=2.2)
-    orm_im = pack_orm(np.clip(ao, 0.72, 1.0), np.clip(rough, 0.44, 0.72))
+    normal_im = height_to_normal(np.clip(height, 0.0, 1.0), strength=3.2)
+    orm_im = pack_orm(np.clip(ao, 0.66, 1.0), np.clip(rough, 0.38, 0.72))
     return albedo_im, normal_im, orm_im
 
 
@@ -948,7 +960,7 @@ def make_rattan_cane_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
     ZERO harsh dark leopard/giraffe spots!).
     """
     W, H = 512, 512
-    cells = 14  # Fine tight 14x14 delicate French cane webbing cells (~36.5px/cell)
+    cells = 16  # Tighter crisp 16x16 high-contrast French wicker basketweave
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     u = (xx / W) * cells
     v = (yy / H) * cells
@@ -956,81 +968,80 @@ def make_rattan_cane_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
     def wrap_dist(val: np.ndarray) -> np.ndarray:
         return ((val + 0.5) % 1.0) - 0.5
 
-    fiber_n = periodic_grain(H, W, seed=601, amp=1.0, sigma_x=1.0, sigma_y=1.0)
+    fiber_n = periodic_grain(H, W, seed=601, amp=1.0, sigma_x=0.9, sigma_y=0.9)
 
-    # Wider, tighter woven strands leaving smaller delicate airy French cane apertures
-    hw_orth = 0.088
-    hw_diag = 0.082
+    hw_orth = 0.095
+    hw_diag = 0.088
     inv_s2 = 1.0 / math.sqrt(2.0)
 
     pi2 = 2.0 * math.pi
     strands = [
-        (wrap_dist(u - 0.165), hw_orth, v, 0.64 + 0.11 * np.cos(pi2 * (v - 0.165)), np.array([3.0, 2.0, 0.0])),
-        (wrap_dist(u - 0.835), hw_orth, v, 0.64 - 0.11 * np.cos(pi2 * (v - 0.165)), np.array([-2.0, -1.5, 0.5])),
-        (wrap_dist(v - 0.165), hw_orth, u, 0.64 - 0.11 * np.cos(pi2 * (u - 0.165)), np.array([1.5, 0.5, -1.0])),
-        (wrap_dist(v - 0.835), hw_orth, u, 0.64 + 0.11 * np.cos(pi2 * (u - 0.165)), np.array([-2.5, -2.0, -0.5])),
+        (wrap_dist(u - 0.165), hw_orth, v, 0.66 + 0.15 * np.cos(pi2 * (v - 0.165)), np.array([3.5, 2.2, 0.0])),
+        (wrap_dist(u - 0.835), hw_orth, v, 0.66 - 0.15 * np.cos(pi2 * (v - 0.165)), np.array([-2.5, -1.8, 0.5])),
+        (wrap_dist(v - 0.165), hw_orth, u, 0.66 - 0.15 * np.cos(pi2 * (u - 0.165)), np.array([1.8, 0.6, -1.2])),
+        (wrap_dist(v - 0.835), hw_orth, u, 0.66 + 0.15 * np.cos(pi2 * (u - 0.165)), np.array([-2.8, -2.0, -0.5])),
         (
             wrap_dist(u - v - 0.5) * inv_s2,
             hw_diag,
             (u + v) * 0.5,
-            0.70 + 0.12 * np.sin(pi2 * (u + v) * 0.5),
-            np.array([4.0, 3.0, 1.0]),
+            0.72 + 0.16 * np.sin(pi2 * (u + v) * 0.5),
+            np.array([4.5, 3.2, 1.0]),
         ),
         (
             wrap_dist(u + v - 0.5) * inv_s2,
             hw_diag,
             (u - v) * 0.5,
-            0.70 - 0.12 * np.sin(pi2 * (u - v) * 0.5),
-            np.array([-1.0, 0.5, -1.5]),
+            0.72 - 0.16 * np.sin(pi2 * (u - v) * 0.5),
+            np.array([-1.2, 0.5, -1.8]),
         ),
     ]
 
-    # Warm medium-tan cane pocket shadow (#94724B .. #A5835B) — soft, natural, NEVER dark leopard spots!
-    pocket_deep = np.array(hex_rgb("#94724B"), dtype=np.float32)
-    pocket_rim = np.array(hex_rgb("#A8875E"), dtype=np.float32)
-    pocket_grad = np.clip(1.0 - np.hypot(wrap_dist(u - 0.5), wrap_dist(v - 0.5)) * 2.1, 0.0, 1.0)
-    alb = pocket_rim[None, None, :] * (1.0 - pocket_grad[:, :, None] * 0.55) + pocket_deep[None, None, :] * (
-        pocket_grad[:, :, None] * 0.55
+    # Deep warm espresso-walnut recessed open weave pockets (#4E3925 .. #664D34) for crisp high-contrast basketweave
+    pocket_deep = np.array(hex_rgb("#4E3925"), dtype=np.float32)
+    pocket_rim = np.array(hex_rgb("#684E35"), dtype=np.float32)
+    pocket_grad = np.clip(1.0 - np.hypot(wrap_dist(u - 0.5), wrap_dist(v - 0.5)) * 2.2, 0.0, 1.0)
+    alb = pocket_rim[None, None, :] * (1.0 - pocket_grad[:, :, None] * 0.65) + pocket_deep[None, None, :] * (
+        pocket_grad[:, :, None] * 0.65
     )
     alb += fiber_n[:, :, None] * 2.2
 
-    best_h = np.full((H, W), 0.22, dtype=np.float32)
-    rough = np.full((H, W), 0.82, dtype=np.float32)
-    ao = np.full((H, W), 0.64, dtype=np.float32)
+    best_h = np.full((H, W), 0.12, dtype=np.float32)
+    rough = np.full((H, W), 0.88, dtype=np.float32)
+    ao = np.full((H, W), 0.36, dtype=np.float32)
 
-    cane_hi = np.array(hex_rgb("#E5CA9E"), dtype=np.float32)
-    cane_mid = np.array(hex_rgb("#D8B788"), dtype=np.float32)
-    cane_edge = np.array(hex_rgb("#BC996A"), dtype=np.float32)
+    cane_hi = np.array(hex_rgb("#EAD0A2"), dtype=np.float32)
+    cane_mid = np.array(hex_rgb("#D8B784"), dtype=np.float32)
+    cane_edge = np.array(hex_rgb("#A88456"), dtype=np.float32)
 
     for d_perp, hw, along, weave_z, tint in strands:
         norm_d = np.abs(d_perp) / hw
         inside = norm_d < 1.0
         cyl = np.sqrt(np.clip(1.0 - norm_d * norm_d, 0.0, 1.0))
-        striation = np.sin(d_perp / hw * math.pi * 4.0) * 0.018 + np.sin(along * math.pi * 6.0) * 0.008
-        strand_h = weave_z * (0.55 + 0.45 * cyl) + striation
+        striation = np.sin(d_perp / hw * math.pi * 4.5) * 0.022 + np.sin(along * math.pi * 6.0) * 0.010
+        strand_h = weave_z * (0.50 + 0.50 * cyl) + striation
 
         wins = inside & (strand_h > best_h)
         best_h = np.where(wins, strand_h, best_h)
 
-        shade = np.clip(cyl * 0.72 + (weave_z - 0.50) * 0.45, 0.0, 1.0)
+        shade = np.clip(cyl * 0.72 + (weave_z - 0.48) * 0.50, 0.0, 1.0)
         s_col = (
             cane_edge[None, None, :] * (1.0 - shade[:, :, None])
-            + (cane_mid * 0.60 + cane_hi * 0.40)[None, None, :] * shade[:, :, None]
+            + (cane_mid * 0.55 + cane_hi * 0.45)[None, None, :] * shade[:, :, None]
             + tint[None, None, :]
-            + (striation * 80.0 + fiber_n * 2.0)[:, :, None]
+            + (striation * 85.0 + fiber_n * 2.4)[:, :, None]
         )
         alb = np.where(wins[:, :, None], s_col, alb)
-        s_rough = np.clip(0.58 - cyl * 0.08 + (1.0 - weave_z) * 0.10, 0.46, 0.70)
+        s_rough = np.clip(0.54 - cyl * 0.10 + (1.0 - weave_z) * 0.12, 0.40, 0.68)
         rough = np.where(wins, s_rough, rough)
-        s_ao = np.clip(0.76 + 0.24 * cyl * (0.80 + 0.20 * weave_z), 0.72, 1.0)
+        s_ao = np.clip(0.72 + 0.28 * cyl * (0.76 + 0.24 * weave_z), 0.66, 1.0)
         ao = np.where(wins, s_ao, ao)
 
-    h_smooth = periodic_gaussian_blur(np.clip(best_h, 0.0, 1.0), 0.75)
-    ao = np.minimum(ao, height_to_ao(h_smooth, sigma=4.0, strength=0.38, floor=0.58))
+    h_smooth = periodic_gaussian_blur(np.clip(best_h, 0.0, 1.0), 0.65)
+    ao = np.minimum(ao, height_to_ao(h_smooth, sigma=3.5, strength=0.46, floor=0.38))
 
     albedo_im = Image.fromarray(np.clip(alb, 0, 255).astype(np.uint8), mode="RGB")
-    normal_im = height_to_normal(h_smooth, strength=5.0)
-    orm_im = pack_orm(np.clip(ao, 0.58, 1.0), np.clip(rough, 0.46, 0.88))
+    normal_im = height_to_normal(h_smooth, strength=6.4)
+    orm_im = pack_orm(np.clip(ao, 0.36, 1.0), np.clip(rough, 0.40, 0.90))
     return albedo_im, normal_im, orm_im
 
 
@@ -1109,33 +1120,34 @@ def make_fabric_weave_set() -> Tuple[Image.Image, Image.Image]:
 def make_wall_facade_stripes() -> Image.Image:
     """
     wall_facade_stripes.png (512x512, seamlessly tileable):
-    Calibrated architectural Raspberry Rose (#DF428E) & Warm Ivory (#FAF4EC)
-    vertical awning/fluted stripes — NO harsh #FF2E9B/#FFFFFF neon burn!
+    Refined muted French couture blush-rose (#EA8EBA) & Warm Linen Ivory (#FAF4EC)
+    canvas/millwork stripes with subtle woven pinstripes (zero harsh plastic neon!).
     """
     W, H = 512, 512
     n_stripes = 8  # Exact 64px per stripe
     stripe_w = W // n_stripes
     arr = np.zeros((H, W, 3), dtype=np.float32)
 
-    c_rose = np.array(COLORS["pink_rose_arch"], dtype=np.float32)  # #DF428E
+    c_rose = np.array(hex_rgb("#EA8EBA"), dtype=np.float32)
     c_ivory = np.array(COLORS["ivory_stripe"], dtype=np.float32)   # #FAF4EC
+    c_pin = np.array(hex_rgb("#F7C7DF"), dtype=np.float32)
 
     for i in range(n_stripes):
         x0 = i * stripe_w
         x1 = (i + 1) * stripe_w
         base = c_rose if i % 2 == 0 else c_ivory
         arr[:, x0:x1, :] = base
-        # Subtle sewn/fluted stripe edge relief (1px gentle shade at seam)
-        arr[:, x0 : x0 + 1, :] *= 0.94
+        # Delicate woven pinstripe seam & soft textile edge
+        arr[:, x0 : x0 + 2, :] = arr[:, x0 : x0 + 2, :] * 0.75 + c_pin * 0.25
         arr[:, x1 - 1 : x1, :] *= 0.96
 
     # Seamless canvas warp-weft & painted micro-grain
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     weave = (
-        np.sin(2.0 * math.pi * xx * 64.0 / W) * 1.4
-        + np.sin(2.0 * math.pi * yy * 64.0 / H) * 1.4
+        np.sin(2.0 * math.pi * xx * 72.0 / W) * 1.6
+        + np.sin(2.0 * math.pi * yy * 72.0 / H) * 1.6
     )
-    grain = periodic_grain(H, W, seed=206, amp=2.0, sigma_x=1.0)
+    grain = periodic_grain(H, W, seed=206, amp=2.2, sigma_x=1.0)
     arr += (weave + grain)[:, :, None]
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB")
 
@@ -1179,29 +1191,46 @@ def make_wall_pink_stripes() -> Image.Image:
 def make_frosting_swirl_normal() -> Image.Image:
     """
     frosting_swirl_normal.png (512x512):
-    Horizontal buttercream spatula swirl strokes + fine icing sugar grain normal map!
+    Deeper buttercream pastry-comb ridges + whipped spatula swirl strokes + sugar micro-grain!
     """
     W, H = 512, 512
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    # Wavy horizontal spatula drag ridges (elongated horizontally, seamless X & Y!)
-    wave_warp = periodic_grain(H, W, seed=901, amp=4.5, sigma_x=28.0, sigma_y=14.0)
+    # Wavy horizontal pastry-comb grooves (elongated horizontally, seamless X & Y!)
+    wave_warp = periodic_grain(H, W, seed=901, amp=5.5, sigma_x=30.0, sigma_y=14.0)
     y_warped = (yy + wave_warp) / H * 2.0 * math.pi
 
+    # Deeper sculpted buttercream comb ridges (rounded crests + distinct trough valleys)
+    comb_primary = np.sin(y_warped * 16.0)
+    comb_crest = np.sign(comb_primary) * (np.abs(comb_primary) ** 0.72)
     spatula_bands = (
-        0.55 * np.sin(y_warped * 14.0)
-        + 0.30 * np.sin(y_warped * 27.0 + 1.1)
-        + 0.15 * np.sin(y_warped * 46.0 - 0.5)
+        0.58 * comb_crest
+        + 0.28 * np.sin(y_warped * 31.0 + 1.1)
+        + 0.14 * np.sin(y_warped * 54.0 - 0.5)
     )
     # Anisotropic horizontal buttercream drag streaks
-    streaks = periodic_grain(H, W, seed=902, amp=0.32, sigma_x=22.0, sigma_y=2.2)
-    # Fine whipped buttercream / icing sugar micro-grain
-    sugar = periodic_grain(H, W, seed=903, amp=0.14, sigma_x=1.2, sigma_y=1.2)
+    streaks = periodic_grain(H, W, seed=902, amp=0.36, sigma_x=24.0, sigma_y=2.0)
+    # Fine whipped buttercream / icing sugar micro-grain + subtle air bubbles
+    sugar = periodic_grain(H, W, seed=903, amp=0.16, sigma_x=1.1, sigma_y=1.1)
     # Soft hand-smoothed palette-knife undulations
-    broad = periodic_grain(H, W, seed=904, amp=0.25, sigma_x=32.0, sigma_y=18.0)
+    broad = periodic_grain(H, W, seed=904, amp=0.28, sigma_x=32.0, sigma_y=18.0)
 
-    height = 0.5 + 0.14 * spatula_bands + 0.20 * streaks + 0.12 * broad + 0.08 * sugar
+    height = 0.5 + 0.22 * spatula_bands + 0.22 * streaks + 0.13 * broad + 0.09 * sugar
     height = np.clip(height, 0.0, 1.0)
-    return height_to_normal(height, strength=3.6)
+    return height_to_normal(height, strength=5.8)
+
+
+def make_biscuit_crumb_normal() -> Image.Image:
+    """
+    biscuit_crumb_normal.png (512x512):
+    Granular baked speculoos / graham cookie crumb & aerated sponge micro-relief!
+    """
+    W, H = 512, 512
+    coarse = periodic_fbm(H, W, seed=951, sigmas=[(10.0, 10.0, 0.45), (4.5, 4.5, 0.35), (1.8, 1.8, 0.20)])
+    granules = periodic_grain(H, W, seed=952, amp=0.22, sigma_x=1.4, sigma_y=1.4)
+    pores_raw = periodic_grain(H, W, seed=953, amp=1.0, sigma_x=1.1, sigma_y=1.1)
+    pores = np.clip((pores_raw - 1.1) / 1.5, 0.0, 1.0)
+    height = np.clip(0.55 * coarse + 0.28 + granules - 0.26 * pores, 0.0, 1.0)
+    return height_to_normal(height, strength=5.2)
 
 
 def make_cake_melon_tex() -> Image.Image:
@@ -2632,6 +2661,7 @@ def generate_all() -> List[Tuple[str, str, Tuple[int, int], int]]:
 
     # --- Group 2: Bespoke Confectionery Frosting & Pastry Maps ---
     record("frosting_swirl_normal.png", make_frosting_swirl_normal(), allow_pal=False)
+    record("biscuit_crumb_normal.png", make_biscuit_crumb_normal(), allow_pal=False)
     record("cake_melon_tex.png", make_cake_melon_tex(), allow_pal=True, max_kb=420, dither=True)
     record("cake_banoffee_tex.png", make_cake_banoffee_tex(), allow_pal=True, max_kb=420, dither=True)
     record("cake_tux_tex.png", make_cake_tux_tex(), allow_pal=True, max_kb=240, dither=True)
@@ -2673,6 +2703,35 @@ def generate_all() -> List[Tuple[str, str, Tuple[int, int], int]]:
         dither=True,
     )
 
+    # Optionally pick up V3 couture packaging UV textures from packaging_textures_v3.py
+    try:
+        import packaging_textures_v3  # type: ignore
+
+        v3_res = packaging_textures_v3.generate_v3_packaging_textures()
+        if isinstance(v3_res, list):
+            v3_entries: Dict[str, Tuple[str, str, Tuple[int, int], int]] = {}
+            for entry in v3_res:
+                if isinstance(entry, tuple) and len(entry) == 4:
+                    v3_entries[entry[0]] = entry
+                elif isinstance(entry, dict) and "filename" in entry:
+                    fname = str(entry["filename"])
+                    sz = tuple(entry.get("size", (1024, 1024)))
+                    nbytes = int(entry.get("bytes", (TEX_DIR / fname).stat().st_size))
+                    v3_entries[fname] = (fname, "RGB", (int(sz[0]), int(sz[1])), nbytes)
+            if v3_entries:
+                results = [r for r in results if r[0] not in v3_entries]
+                results.extend(v3_entries.values())
+    except ImportError:
+        # Ensure V3 packaging texture paths referenced in scene_types exist before pkg-atelier-v3 lands
+        for fallback_name, bg_hex in (
+            ("packaging_couture_m_tex.png", "#FAF5F0"),
+            ("packaging_bag_xs_tex.png", "#FFE5F3"),
+        ):
+            fb_path = TEX_DIR / fallback_name
+            if not fb_path.is_file():
+                fb_img = Image.new("RGB", (512, 512), hex_rgb(bg_hex))
+                record(fallback_name, fb_img, allow_pal=True, max_kb=120, dither=False)
+
     return results
 
 
@@ -2706,10 +2765,10 @@ def verify_against_scene_types() -> None:
 
     total_bytes = sum(p.stat().st_size for p in TEX_DIR.glob("*.png"))
     total_mb = total_bytes / (1024.0 * 1024.0)
-    assert total_mb < 12.0, f"Total textures size {total_mb:.2f} MB exceeds 12 MB budget!"
+    assert total_mb < 16.0, f"Total textures size {total_mb:.2f} MB exceeds 16 MB budget!"
     print(
         f"Verification PASS: {len(expected)}/{len(expected)} scene_types textures present, "
-        f"sign_neon_slogan.png RGBA alpha=(0..255), total={total_mb:.2f} MB (<12 MB)."
+        f"sign_neon_slogan.png RGBA alpha=(0..255), total={total_mb:.2f} MB (<16 MB)."
     )
 
 

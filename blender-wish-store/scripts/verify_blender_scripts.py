@@ -53,6 +53,10 @@ def ast_audit_blender_scripts() -> List[str]:
         "Subsurface",
         "Subsurface Weight",
         "Subsurface Scale",
+        "Sheen",
+        "Sheen Weight",
+        "Sheen Roughness",
+        "Sheen Tint",
     }
     for fname in ("blender_helpers.py", "build_wish_store_blender.py"):
         src_path = SCRIPTS_DIR / fname
@@ -105,7 +109,7 @@ def verify_v2_geometry_engine() -> Dict[str, Any]:
     w_area = sum(0.5 * _cross2(w_flat[a], w_flat[b], w_flat[c]) for a, b, c in w_tris)
     assert abs(w_area - 4.08) < 1e-6, f"Multi-hole window area mismatch: {w_area}"
 
-    # All 19 primitives check
+    # All 21 primitives check
     smoke_items = [
         MeshItem("v_box", "01_Exterior_Facade", "box", "white_matte", params={"size": (1.0, 1.0, 1.0)}),
         MeshItem("v_bevel", "01_Exterior_Facade", "bevel_box", "white_matte", params={"size": (0.5, 0.4, 0.3), "bevel": 0.01}),
@@ -119,7 +123,9 @@ def verify_v2_geometry_engine() -> Dict[str, Any]:
         MeshItem("v_tube", "04_Pastries_Cakes", "tube_curve", "white_frosting", params={"points": [(0, 0, 0), (0.05, 0, 0.03), (0.1, 0.02, 0.01)], "radius": 0.01}),
         MeshItem("v_lathe", "04_Pastries_Cakes", "lathe", "white_ceramic", params={"profile": [(0, 0), (0.07, 0), (0.07, 0.01), (0.02, 0.02), (0.02, 0.09), (0.11, 0.10), (0.11, 0.115), (0, 0.115)], "segments": 36, "flute_count": 16, "flute_amp": 0.05}),
         MeshItem("v_fdome", "04_Pastries_Cakes", "fluted_dome", "melon_teal", params={"radius": 0.03, "height": 0.04, "flutes": 12, "flute_amp": 0.14, "twist_deg": 75.0}),
-        MeshItem("v_crois", "04_Pastries_Cakes", "croissant_horn", "pastry_gold", params={"length": 0.13, "radius": 0.032, "lobes": 6, "curve_deg": 75.0}),
+        MeshItem("v_drip", "04_Pastries_Cakes", "drip_crown", "glaze_caramel", params={"radius": 0.08, "height": 0.04, "drips": 12, "drop_min": 0.015, "drop_max": 0.042, "thick": 0.004, "rim_h": 0.010, "wave_amp": 0.002}),
+        MeshItem("v_tuft", "06_Cafe_Seating_Decor", "tufted_cushion", "pink_velvet", params={"size": (1.2, 0.14, 0.55), "cols": 6, "rows": 1, "depth": 0.014, "bevel": 0.018}),
+        MeshItem("v_crois", "04_Pastries_Cakes", "croissant_horn", "pastry_gold", params={"length": 0.13, "radius": 0.032, "lobes": 7, "curve_deg": 75.0}),
         MeshItem("v_roll", "04_Pastries_Cakes", "spiral_roll", "pastry_gold", params={"radius": 0.05, "height": 0.042, "turns": 2.3, "ribbon_w": 0.011}),
         MeshItem("v_tart", "04_Pastries_Cakes", "ruffled_cup", "pastry_gold", params={"r_bot": 0.024, "r_top": 0.038, "height": 0.026, "flutes": 28, "flute_amp": 0.0028}),
         MeshItem("v_awn", "01_Exterior_Facade", "wave_sheet", "awning_stripes", params={"width": 3.4, "depth": 1.0, "thick": 0.014, "waves": 14, "wave_amp": 0.022, "slope_deg": 24.0}),
@@ -162,7 +168,7 @@ def verify_v2_geometry_engine() -> Dict[str, Any]:
         assert float(md_neon.uvs[front_m, 0].max()) > 0.99 and float(md_neon.uvs[front_m, 0].min()) < 0.01
         assert np.allclose(md_neon.uvs[back_m], 0.002, atol=1e-5), "Back/sides of translucent decal must map to (0.002, 0.002)"
 
-    return {"brand_shapes": shape_count, "primitives": 19}
+    return {"brand_shapes": shape_count, "primitives": 21}
 
 
 # ---------------------------------------------------------------------------
@@ -218,6 +224,9 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
             "Coat Roughness",
             "Subsurface Weight",
             "Subsurface Scale",
+            "Sheen Weight",
+            "Sheen Roughness",
+            "Sheen Tint",
             "Emission Color",
             "Emission Strength",
         )
@@ -234,6 +243,9 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
             "Clearcoat",
             "Clearcoat Roughness",
             "Subsurface",
+            "Sheen",
+            "Sheen Roughness",
+            "Sheen Tint",
             "Emission",
             "Emission Strength",
         )
@@ -281,14 +293,74 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
             self.location = (0, 0)
             self.image = None
             if node_type == "BSDF_PRINCIPLED":
-                self.inputs = _sock_col([(k, "RGBA" if "Color" in k else "VALUE") for k in bsdf_socket_names])
+                self.subsurface_method = "BURLEY"
+                self.inputs = _sock_col([
+                    (k, "RGBA" if ("Color" in k or (k == "Sheen Tint" and is_v4)) else "VALUE")
+                    for k in bsdf_socket_names
+                ])
                 self.outputs = _sock_col([("BSDF", "SHADER")])
             elif node_type == "TEX_COORD":
                 self.inputs = _sock_col([])
-                self.outputs = _sock_col([("UV", "VECTOR")])
+                self.outputs = _sock_col([("UV", "VECTOR"), ("Object", "VECTOR"), ("Generated", "VECTOR")])
             elif node_type == "TEX_IMAGE":
                 self.inputs = _sock_col([("Vector", "VECTOR")])
                 self.outputs = _sock_col([("Color", "RGBA"), ("Alpha", "VALUE")])
+            elif node_type == "TEX_NOISE":
+                self.inputs = _sock_col([("Vector", "VECTOR"), ("Scale", "VALUE"), ("Detail", "VALUE"), ("Roughness", "VALUE")])
+                self.outputs = _sock_col([("Fac", "VALUE"), ("Color", "RGBA")])
+            elif node_type == "MAP_RANGE":
+                self.inputs = _sock_col([("Value", "VALUE"), ("From Min", "VALUE"), ("From Max", "VALUE"), ("To Min", "VALUE"), ("To Max", "VALUE")])
+                self.outputs = _sock_col([("Result", "VALUE")])
+            elif node_type == "MATH":
+                self.operation = "ADD"
+                self.use_clamp = False
+                self.inputs = _sock_col([("Value", "VALUE"), ("Value_1", "VALUE")])
+                self.outputs = _sock_col([("Value", "VALUE")])
+            elif node_type == "BUMP":
+                self.inputs = _sock_col([("Strength", "VALUE"), ("Distance", "VALUE"), ("Height", "VALUE"), ("Normal", "VECTOR")])
+                self.outputs = _sock_col([("Normal", "VECTOR")])
+            elif node_type == "AMBIENT_OCCLUSION":
+                self.samples = 16
+                self.inputs = _sock_col([("Color", "RGBA"), ("Distance", "VALUE")])
+                self.outputs = _sock_col([("Color", "RGBA"), ("AO", "VALUE")])
+            elif node_type == "WIREFRAME":
+                self.use_pixel_size = False
+                self.inputs = _sock_col([("Size", "VALUE")])
+                self.outputs = _sock_col([("Fac", "VALUE")])
+            elif node_type == "BSDF_DIFFUSE":
+                self.inputs = _sock_col([("Color", "RGBA"), ("Roughness", "VALUE")])
+                self.outputs = _sock_col([("BSDF", "SHADER")])
+            elif node_type == "MIX_SHADER":
+                self.inputs = _sock_col([("Fac", "VALUE"), ("Shader", "SHADER"), ("Shader_1", "SHADER")])
+                self.outputs = _sock_col([("Shader", "SHADER")])
+            elif node_type == "OUTPUT_MATERIAL":
+                self.inputs = _sock_col([("Surface", "SHADER")])
+                self.outputs = _sock_col([])
+            elif node_type == "COMP_RLAYERS":
+                self.inputs = _sock_col([])
+                self.outputs = _sock_col([("Image", "RGBA"), ("AO", "VALUE")])
+            elif node_type == "COMP_GLARE":
+                self.glare_type = "STREAKS"
+                self.quality = "MEDIUM"
+                self.threshold = 1.0
+                self.size = 6
+                self.mix = 0.0
+                self.inputs = _sock_col([("Image", "RGBA")])
+                self.outputs = _sock_col([("Image", "RGBA")])
+            elif node_type == "COMP_LENSDIST":
+                self.use_fit = False
+                self.inputs = _sock_col([("Image", "RGBA"), ("Distort", "VALUE"), ("Dispersion", "VALUE")])
+                self.outputs = _sock_col([("Image", "RGBA")])
+            elif node_type == "COMP_COLORBALANCE":
+                self.correction_method = "LIFT_GAMMA_GAIN"
+                self.lift = (1.0, 1.0, 1.0)
+                self.gamma = (1.0, 1.0, 1.0)
+                self.gain = (1.0, 1.0, 1.0)
+                self.inputs = _sock_col([("Image", "RGBA")])
+                self.outputs = _sock_col([("Image", "RGBA")])
+            elif node_type == "COMP_COMPOSITE":
+                self.inputs = _sock_col([("Image", "RGBA")])
+                self.outputs = _sock_col([])
             elif node_type == "SEPARATE_COLOR":
                 self.inputs = _sock_col([("Color", "RGBA")])
                 self.outputs = _sock_col([("Red", "VALUE"), ("Green", "VALUE"), ("Blue", "VALUE")])
@@ -328,16 +400,33 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
                 "ShaderNodeBsdfPrincipled": ("BSDF_PRINCIPLED", "Principled BSDF"),
                 "ShaderNodeTexCoord": ("TEX_COORD", "Texture Coordinate"),
                 "ShaderNodeTexImage": ("TEX_IMAGE", "Image Texture"),
+                "ShaderNodeTexNoise": ("TEX_NOISE", "Noise Texture"),
+                "ShaderNodeMapRange": ("MAP_RANGE", "Map Range"),
+                "ShaderNodeMath": ("MATH", "Math"),
+                "ShaderNodeBump": ("BUMP", "Bump"),
+                "ShaderNodeAmbientOcclusion": ("AMBIENT_OCCLUSION", "Ambient Occlusion"),
+                "ShaderNodeWireframe": ("WIREFRAME", "Wireframe"),
+                "ShaderNodeBsdfDiffuse": ("BSDF_DIFFUSE", "Diffuse BSDF"),
+                "ShaderNodeMixShader": ("MIX_SHADER", "Mix Shader"),
+                "ShaderNodeOutputMaterial": ("OUTPUT_MATERIAL", "Material Output"),
                 "ShaderNodeSeparateColor": ("SEPARATE_COLOR", "Separate Color"),
                 "ShaderNodeNormalMap": ("NORMAL_MAP", "Normal Map"),
                 "ShaderNodeMix": ("MIX", "Mix"),
                 "ShaderNodeTexSky": ("TEX_SKY", "Sky Texture"),
                 "ShaderNodeBackground": ("BACKGROUND", "Background"),
+                "CompositorNodeRLayers": ("COMP_RLAYERS", "Render Layers"),
+                "CompositorNodeGlare": ("COMP_GLARE", "Glare"),
+                "CompositorNodeLensdist": ("COMP_LENSDIST", "Lens Distortion"),
+                "CompositorNodeColorBalance": ("COMP_COLORBALANCE", "Color Balance"),
+                "CompositorNodeComposite": ("COMP_COMPOSITE", "Composite"),
             }
             ntype, nname = mapping.get(bl_idname, (bl_idname, bl_idname))
             node = MockNode(ntype, nname)
             self.append(node)
             return node
+
+        def clear(self) -> None:
+            super().clear()
 
     class MockLinkList(list):
         def new(self, out_sock: MockSocket, in_sock: MockSocket) -> None:
@@ -469,6 +558,17 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
             self.use_nodes = True
             self.node_tree = MockNodeTree("WORLD")
 
+    class MockModifier:
+        def __init__(self, name: str, mod_type: str):
+            self.name = name
+            self.type = mod_type
+
+    class MockModifierList(list):
+        def new(self, name: str, type: str) -> MockModifier:
+            mod = MockModifier(name, type)
+            self.append(mod)
+            return mod
+
     class MockObject(dict):
         def __init__(self, name: str, data: Any):
             super().__init__()
@@ -478,6 +578,9 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
             self.rotation_mode = "XYZ"
             self.rotation_euler = (0.0, 0.0, 0.0)
             self.scale = (1.0, 1.0, 1.0)
+            self.modifiers = MockModifierList()
+            self.show_wire = False
+            self.show_all_edges = False
 
     class MockObjLinks:
         def __init__(self, items: List[Any]):
@@ -592,6 +695,7 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
             self.resolution_y = 1080
             self.resolution_percentage = 100
             self.filepath = ""
+            self.use_freestyle = False
             self.image_settings = types.SimpleNamespace(file_format="PNG")
 
         @property
@@ -610,8 +714,18 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
         collection=root_col,
         world=None,
         camera=None,
+        use_nodes=False,
+        node_tree=MockNodeTree("COMPOSITOR"),
+        view_layers=[types.SimpleNamespace(use_pass_ambient_occlusion=False)],
         render=MockRenderSettings(),
-        cycles=types.SimpleNamespace(samples=128, use_denoising=True),
+        cycles=types.SimpleNamespace(
+            samples=128,
+            use_denoising=True,
+            denoiser="OPENIMAGEDENOISE",
+            denoising_input_passes="RGB_ALBEDO_NORMAL",
+            use_adaptive_sampling=True,
+            adaptive_threshold=0.01,
+        ),
         view_settings=MockViewSettings(),
     )
 
@@ -672,18 +786,35 @@ def verify_mock_blender_run(version_profile: str) -> Dict[str, Any]:
     expected_vt = "AgX" if version_profile.startswith("4") else "Filmic"
     assert scene.view_settings.view_transform == expected_vt
 
-    # Check Nishita sky node in world shader
+    # Check Nishita sky node in world shader & Compositor Glare + OIDN + Modifiers + Clay/Wireframe modes
     sky_nodes = [n for n in scene.world.node_tree.nodes if getattr(n, "type", "") == "TEX_SKY"]
     assert sky_nodes and getattr(sky_nodes[0], "sky_type", "") == "NISHITA", "Expected Nishita sky texture"
+    glare_nodes = [n for n in scene.node_tree.nodes if getattr(n, "type", "") == "COMP_GLARE"]
+    assert glare_nodes and getattr(glare_nodes[0], "glare_type", "") == "FOG_GLOW", "Expected FOG_GLOW Glare node"
+    assert scene.cycles.denoiser == "OPENIMAGEDENOISE"
+    assert any(getattr(m, "type", "") == "BEVEL" for o in bpy.data.objects for m in o.modifiers)
+    assert any(getattr(m, "type", "") == "SUBSURF" for o in bpy.data.objects for m in o.modifiers)
 
-    # Also test EEVEE branch under this Blender version
+    # Also test EEVEE cutaway, clay mode, and wireframe mode under this Blender version
     build_wish_store_blender.build_blender_scene(
         cutaway=True,
         engine="EEVEE",
         samples=32,
+        mode="clay",
         save_blend=False,
         render_cameras=False,
     )
+    assert scene.view_layers[0].use_pass_ambient_occlusion is True
+
+    build_wish_store_blender.build_blender_scene(
+        cutaway=False,
+        engine="CYCLES",
+        samples=16,
+        mode="wireframe",
+        save_blend=False,
+        render_cameras=False,
+    )
+    assert scene.render.use_freestyle is True
     return summary
 
 

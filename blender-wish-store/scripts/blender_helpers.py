@@ -78,6 +78,56 @@ def _get_bsdf_input(bsdf: Any, candidate_names: Sequence[str]) -> Any:
     return None
 
 
+def _set_node_input(node: Any, name: str, value: Any) -> bool:
+    if name in getattr(node, "inputs", ()):
+        node.inputs[name].default_value = value
+        return True
+    return False
+
+
+def _micro_surface_profile(spec: MaterialSpec) -> Optional[Tuple[float, float, float, float, float]]:
+    """Return (noise_scale, detail, rough_jitter, bump_dist, bump_strength) for plaster/wood/stone/frosting."""
+    nlow = spec.name.lower()
+    if (
+        spec.transmission > 0.0
+        or spec.emission_strength > 0.0
+        or spec.alpha < 0.99
+        or any(
+            k in nlow
+            for k in (
+                "chrome",
+                "brass",
+                "steel",
+                "porcelain",
+                "ceramic",
+                "sign_",
+                "poster_",
+                "card_",
+                "gauge",
+                "price",
+                "box_",
+                "packaging",
+            )
+        )
+    ):
+        return None
+    if any(k in nlow for k in ("crumb", "crust")):
+        return (68.0, 7.0, 0.055, 0.0012, 0.14)
+    if any(k in nlow for k in ("glaze", "caramel", "custard", "cherry")):
+        return (54.0, 5.0, 0.025, 0.0005, 0.03)
+    if any(k in nlow for k in ("frosting", "pastry_cake_", "melon", "ube", "cocoa", "chocolate")):
+        return (74.0, 5.5, 0.042, 0.0008, 0.085)
+    if any(k in nlow for k in ("oak", "walnut", "timber", "cane")):
+        return (38.0, 6.0, 0.045, 0.0010, 0.09)
+    if "terrazzo_polished" in nlow:
+        return (58.0, 7.0, 0.025, 0.0007, 0.045)
+    if any(k in nlow for k in ("terrazzo", "paver", "granite", "asphalt")):
+        return (52.0, 8.0, 0.050, 0.0014, 0.12)
+    if any(k in nlow for k in ("plaster", "stucco", "limestone", "wainscot", "stripes")):
+        return (42.0, 6.0, 0.052, 0.0011, 0.095)
+    return None
+
+
 def build_blender_material(spec: MaterialSpec, textures_dir: Path) -> Any:
     """Create a Cycles/EEVEE PBR material compatible with Blender 3.6 and 4.x."""
     existing = bpy.data.materials.get(spec.name)
@@ -98,7 +148,7 @@ def build_blender_material(spec: MaterialSpec, textures_dir: Path) -> Any:
     _set_bsdf_input(bsdf, ("Base Color",), base_rgba)
     _set_bsdf_input(bsdf, ("Metallic",), float(spec.metallic))
     _set_bsdf_input(bsdf, ("Roughness",), float(spec.roughness))
-    _set_bsdf_input(bsdf, ("Specular IOR Level", "Specular"), 0.5)
+    _set_bsdf_input(bsdf, ("Specular IOR Level", "Specular"), float(spec.specular))
     _set_bsdf_input(bsdf, ("Alpha",), float(spec.alpha))
 
     if spec.transmission > 0.0:
@@ -108,6 +158,21 @@ def build_blender_material(spec: MaterialSpec, textures_dir: Path) -> Any:
     if spec.subsurface > 0.0:
         _set_bsdf_input(bsdf, ("Subsurface Weight", "Subsurface"), float(spec.subsurface))
         _set_bsdf_input(bsdf, ("Subsurface Scale",), 0.015)
+        if hasattr(bsdf, "subsurface_method"):
+            try:
+                bsdf.subsurface_method = "RANDOM_WALK"
+            except Exception:
+                pass
+
+    if spec.sheen > 0.0:
+        _set_bsdf_input(bsdf, ("Sheen Weight", "Sheen"), float(spec.sheen))
+        _set_bsdf_input(bsdf, ("Sheen Roughness",), float(spec.sheen_roughness))
+        sheen_tint = _get_bsdf_input(bsdf, ("Sheen Tint",))
+        if sheen_tint is not None:
+            if getattr(sheen_tint, "type", "") == "RGBA":
+                sheen_tint.default_value = (1.0, 0.94, 0.97, 1.0)
+            else:
+                sheen_tint.default_value = 0.5
 
     # Clearcoat on ceramic glazes, polished terrazzo, lacquers, cherries, and glazed tarts
     cc_weight = float(spec.clearcoat)
@@ -116,7 +181,8 @@ def build_blender_material(spec: MaterialSpec, textures_dir: Path) -> Any:
         _set_bsdf_input(bsdf, ("Coat Weight", "Clearcoat"), cc_weight)
         _set_bsdf_input(bsdf, ("Coat Roughness", "Clearcoat Roughness"), cc_rough)
 
-    has_any_tex = bool(spec.texture_file or spec.normal_file or spec.orm_file)
+    micro_prof = _micro_surface_profile(spec)
+    has_any_tex = bool(spec.texture_file or spec.normal_file or spec.orm_file or micro_prof is not None)
     uv_node = None
     if has_any_tex:
         uv_node = nodes.new("ShaderNodeTexCoord")
@@ -185,6 +251,7 @@ def build_blender_material(spec: MaterialSpec, textures_dir: Path) -> Any:
         elif tex_node is not None:
             links.new(tex_node.outputs["Color"], base_socket)
 
+    norm_map = None
     if spec.normal_file:
         norm_path = textures_dir / spec.normal_file
         if norm_path.is_file():
@@ -203,6 +270,56 @@ def build_blender_material(spec: MaterialSpec, textures_dir: Path) -> Any:
             norm_sock = _get_bsdf_input(bsdf, ("Normal",))
             if norm_sock is not None:
                 links.new(norm_map.outputs["Normal"], norm_sock)
+
+    # Subtle Cycles procedural Noise -> Roughness micro-variation & Bump micro-texture
+    if micro_prof is not None and uv_node is not None:
+        n_scale, n_detail, r_jitter, b_dist, b_strength = micro_prof
+        noise_node = nodes.new("ShaderNodeTexNoise")
+        noise_node.location = (-560, -520)
+        _set_node_input(noise_node, "Scale", float(n_scale))
+        _set_node_input(noise_node, "Detail", float(n_detail))
+        _set_node_input(noise_node, "Roughness", 0.60)
+        coord_out = uv_node.outputs["Object"] if "Object" in uv_node.outputs else uv_node.outputs["UV"]
+        if "Vector" in noise_node.inputs:
+            links.new(coord_out, noise_node.inputs["Vector"])
+
+        rough_sock = _get_bsdf_input(bsdf, ("Roughness",))
+        if rough_sock is not None and "Fac" in noise_node.outputs:
+            map_r = nodes.new("ShaderNodeMapRange")
+            map_r.location = (-360, -460)
+            _set_node_input(map_r, "From Min", 0.25)
+            _set_node_input(map_r, "From Max", 0.75)
+            _set_node_input(map_r, "To Min", -float(r_jitter))
+            _set_node_input(map_r, "To Max", float(r_jitter))
+            if "Value" in map_r.inputs:
+                links.new(noise_node.outputs["Fac"], map_r.inputs["Value"])
+
+            add_r = nodes.new("ShaderNodeMath")
+            add_r.operation = "ADD"
+            if hasattr(add_r, "use_clamp"):
+                add_r.use_clamp = True
+            add_r.location = (-160, -420)
+            if orm_sep is not None and "Green" in orm_sep.outputs:
+                links.new(orm_sep.outputs["Green"], add_r.inputs[0])
+            else:
+                add_r.inputs[0].default_value = float(spec.roughness)
+            if "Result" in map_r.outputs:
+                links.new(map_r.outputs["Result"], add_r.inputs[1])
+            if "Value" in add_r.outputs:
+                links.new(add_r.outputs["Value"], rough_sock)
+
+        norm_sock = _get_bsdf_input(bsdf, ("Normal",))
+        if norm_sock is not None and "Fac" in noise_node.outputs:
+            bump_node = nodes.new("ShaderNodeBump")
+            bump_node.location = (-120, -560)
+            _set_node_input(bump_node, "Strength", float(b_strength))
+            _set_node_input(bump_node, "Distance", float(b_dist))
+            if "Height" in bump_node.inputs:
+                links.new(noise_node.outputs["Fac"], bump_node.inputs["Height"])
+            if norm_map is not None and "Normal" in bump_node.inputs and "Normal" in norm_map.outputs:
+                links.new(norm_map.outputs["Normal"], bump_node.inputs["Normal"])
+            if "Normal" in bump_node.outputs:
+                links.new(bump_node.outputs["Normal"], norm_sock)
 
     if spec.emission_hex and spec.emission_strength > 0.0:
         em_rgba = hex_to_linear_rgba(spec.emission_hex, 1.0)
@@ -230,6 +347,83 @@ def _freeze_params(val: Any) -> Any:
     if isinstance(val, float):
         return round(val, 6)
     return val
+
+
+def _attach_craftsman_modifiers(obj: Any, item: MeshItem) -> None:
+    """Attach clean non-destructive Blender modifiers (SUBSURF on hero curves, BEVEL + WEIGHTED_NORMAL on trim)."""
+    if not hasattr(obj, "modifiers"):
+        return
+
+    if item.kind in (
+        "dome",
+        "fluted_dome",
+        "drip_crown",
+        "croissant_horn",
+        "spiral_roll",
+        "cherry_fruit",
+        "bow_ribbon",
+        "tufted_cushion",
+    ):
+        sub = obj.modifiers.new(name="WISH_Subsurf", type="SUBSURF")
+        if hasattr(sub, "levels"):
+            sub.levels = 1
+        if hasattr(sub, "render_levels"):
+            sub.render_levels = 1
+        if hasattr(sub, "uv_smooth"):
+            try:
+                sub.uv_smooth = "PRESERVE_CORNERS"
+            except Exception:
+                pass
+        return
+
+    mat_low = item.material.lower()
+    is_arch_trim = (
+        item.kind in ("box", "bevel_box", "prism_poly")
+        and item.collection
+        in (
+            "01_Exterior_Facade",
+            "02_Interior_Shell",
+            "03_Counters_Display",
+            "05_Packaging_Gifts",
+            "06_Cafe_Seating_Decor",
+        )
+        and not any(
+            k in mat_low
+            for k in ("glass_", "pet_window", "sign_", "poster_", "card_", "price_", "espresso_gauge")
+        )
+    )
+    if not is_arch_trim:
+        return
+    if item.kind == "prism_poly" and (item.params.get("holes") or item.params.get("shapes")):
+        return
+
+    size = item.params.get("size")
+    if isinstance(size, (tuple, list)) and len(size) == 3:
+        min_dim = min(float(v) for v in size)
+    else:
+        min_dim = float(item.params.get("depth", item.params.get("height", 0.05)))
+    if min_dim < 0.008:
+        return
+
+    bev = obj.modifiers.new(name="WISH_Bevel", type="BEVEL")
+    if hasattr(bev, "width"):
+        bev.width = min(0.0022, min_dim * 0.10)
+    if hasattr(bev, "segments"):
+        bev.segments = 2
+    if hasattr(bev, "limit_method"):
+        bev.limit_method = "ANGLE"
+    if hasattr(bev, "angle_limit"):
+        bev.angle_limit = math.radians(30.0)
+    if hasattr(bev, "clamp_overlap"):
+        bev.clamp_overlap = True
+    if hasattr(bev, "harden_normals"):
+        bev.harden_normals = False
+
+    wn = obj.modifiers.new(name="WISH_WeightedNormal", type="WEIGHTED_NORMAL")
+    if hasattr(wn, "keep_sharp"):
+        wn.keep_sharp = True
+    if hasattr(wn, "weight"):
+        wn.weight = 50
 
 
 def create_mesh_object(
@@ -294,6 +488,7 @@ def create_mesh_object(
     if item.cutaway_hide:
         obj["wish_cutaway_hide"] = True
 
+    _attach_craftsman_modifiers(obj, item)
     collection.objects.link(obj)
     return obj
 
@@ -343,6 +538,187 @@ def create_camera(spec: CameraSpec, collection: Any) -> Any:
     return obj
 
 
+def setup_compositor(scene: Any, *, mode: str = "beauty") -> None:
+    """Configure Blender Compositor NodeTree (FOG_GLOW Glare + subtle Lens Dispersion + Color Balance)."""
+    mode_norm = str(mode).lower()
+    if not hasattr(scene, "use_nodes") or not hasattr(scene, "node_tree"):
+        return
+    scene.use_nodes = True
+    nt = scene.node_tree
+    if nt is None:
+        return
+    nodes = nt.nodes
+    links = nt.links
+    if hasattr(nodes, "clear"):
+        nodes.clear()
+
+    rl = nodes.new("CompositorNodeRLayers")
+    rl.location = (-520, 0)
+    comp = nodes.new("CompositorNodeComposite")
+    comp.location = (460, 0)
+
+    if mode_norm == "beauty":
+        glare = nodes.new("CompositorNodeGlare")
+        glare.location = (-220, 0)
+        if hasattr(glare, "glare_type"):
+            glare.glare_type = "FOG_GLOW"
+        if hasattr(glare, "quality"):
+            glare.quality = "HIGH"
+        if hasattr(glare, "threshold"):
+            glare.threshold = 1.25
+        if hasattr(glare, "size"):
+            glare.size = 7
+        if hasattr(glare, "mix"):
+            glare.mix = -0.60
+
+        lens = nodes.new("CompositorNodeLensdist")
+        lens.location = (20, 0)
+        if hasattr(lens, "use_fit"):
+            lens.use_fit = True
+        _set_node_input(lens, "Distort", 0.0)
+        _set_node_input(lens, "Dispersion", 0.0025)
+
+        cb = nodes.new("CompositorNodeColorBalance")
+        cb.location = (240, 0)
+        if hasattr(cb, "correction_method"):
+            cb.correction_method = "LIFT_GAMMA_GAIN"
+        if hasattr(cb, "lift"):
+            cb.lift = (0.995, 0.992, 1.002)
+        if hasattr(cb, "gamma"):
+            cb.gamma = (1.0, 1.0, 1.0)
+        if hasattr(cb, "gain"):
+            cb.gain = (1.015, 1.004, 0.992)
+
+        links.new(rl.outputs["Image"], glare.inputs["Image"])
+        links.new(glare.outputs["Image"], lens.inputs["Image"])
+        links.new(lens.outputs["Image"], cb.inputs["Image"])
+        links.new(cb.outputs["Image"], comp.inputs["Image"])
+    else:
+        links.new(rl.outputs["Image"], comp.inputs["Image"])
+
+
+def apply_render_mode_overrides(scene: Any, *, mode: str = "beauty") -> None:
+    """Apply `clay` (Principled clay AO override + AO pass) or `wireframe` inspection mode."""
+    mode_norm = str(mode).lower()
+    if mode_norm == "beauty":
+        return
+
+    glass_names = {
+        "WISH_Clear_Architectural_Glass",
+        "WISH_Picture_Frame_Glass",
+        "WISH_Neon_Acrylic_Panel",
+        "WISH_PET_Window_Frosted",
+        "WISH_Frosted_Reeded_Glass",
+    }
+
+    if mode_norm == "clay":
+        for vl in getattr(scene, "view_layers", []):
+            if hasattr(vl, "use_pass_ambient_occlusion"):
+                vl.use_pass_ambient_occlusion = True
+
+        clay_mat = bpy.data.materials.get("WISH_Clay_AO_Override")
+        if clay_mat is None:
+            clay_mat = bpy.data.materials.new(name="WISH_Clay_AO_Override")
+            clay_mat.use_nodes = True
+            nt = clay_mat.node_tree
+            nodes = nt.nodes
+            links = nt.links
+            bsdf = _find_principled_bsdf(nt) or nodes.new("ShaderNodeBsdfPrincipled")
+            _set_bsdf_input(bsdf, ("Roughness",), 0.68)
+            _set_bsdf_input(bsdf, ("Specular IOR Level", "Specular"), 0.35)
+
+            ao_node = nodes.new("ShaderNodeAmbientOcclusion")
+            ao_node.location = (-460, 220)
+            if hasattr(ao_node, "samples"):
+                ao_node.samples = 16
+            _set_node_input(ao_node, "Color", hex_to_linear_rgba("#EAE3DC", 1.0))
+            _set_node_input(ao_node, "Distance", 0.35)
+
+            mix_ao = nodes.new("ShaderNodeMix")
+            mix_ao.data_type = "RGBA"
+            mix_ao.blend_type = "MULTIPLY"
+            if hasattr(mix_ao, "clamp_result"):
+                mix_ao.clamp_result = True
+            mix_ao.location = (-200, 220)
+            _set_node_input(mix_ao, "Factor", 0.72)
+            rgba_in = [s for s in mix_ao.inputs if getattr(s, "type", "") == "RGBA"]
+            rgba_out = [s for s in mix_ao.outputs if getattr(s, "type", "") == "RGBA"]
+            base_sock = _get_bsdf_input(bsdf, ("Base Color",))
+            if len(rgba_in) >= 2 and rgba_out and base_sock is not None:
+                rgba_in[0].default_value = hex_to_linear_rgba("#EAE3DC", 1.0)
+                if "AO" in ao_node.outputs:
+                    links.new(ao_node.outputs["AO"], rgba_in[1])
+                links.new(rgba_out[0], base_sock)
+
+        for obj in bpy.data.objects:
+            mesh = getattr(obj, "data", None)
+            mats = getattr(mesh, "materials", None)
+            if not mats:
+                continue
+            cur_name = getattr(mats[0], "name", "")
+            if cur_name in glass_names:
+                continue
+            mats[0] = clay_mat
+
+    elif mode_norm == "wireframe":
+        if hasattr(scene.render, "use_freestyle"):
+            scene.render.use_freestyle = True
+
+        wire_mat = bpy.data.materials.get("WISH_Wireframe_Inspect")
+        if wire_mat is None:
+            wire_mat = bpy.data.materials.new(name="WISH_Wireframe_Inspect")
+            wire_mat.use_nodes = True
+            nt = wire_mat.node_tree
+            nodes = nt.nodes
+            links = nt.links
+
+            out_node = None
+            for n in nodes:
+                if getattr(n, "type", "") == "OUTPUT_MATERIAL":
+                    out_node = n
+                    break
+            if out_node is None:
+                out_node = nodes.new("ShaderNodeOutputMaterial")
+
+            bsdf_face = _find_principled_bsdf(nt) or nodes.new("ShaderNodeBsdfPrincipled")
+            _set_bsdf_input(bsdf_face, ("Base Color",), hex_to_linear_rgba("#FAF6F2", 1.0))
+            _set_bsdf_input(bsdf_face, ("Roughness",), 0.72)
+
+            wire_node = nodes.new("ShaderNodeWireframe")
+            wire_node.location = (-360, 260)
+            if hasattr(wire_node, "use_pixel_size"):
+                wire_node.use_pixel_size = True
+            _set_node_input(wire_node, "Size", 1.25)
+
+            line_bsdf = nodes.new("ShaderNodeBsdfDiffuse")
+            line_bsdf.location = (-220, -60)
+            _set_node_input(line_bsdf, "Color", hex_to_linear_rgba("#1E1B18", 1.0))
+
+            mix_sh = nodes.new("ShaderNodeMixShader")
+            mix_sh.location = (80, 120)
+            if "Fac" in mix_sh.inputs and "Fac" in wire_node.outputs:
+                links.new(wire_node.outputs["Fac"], mix_sh.inputs["Fac"])
+            if "BSDF" in bsdf_face.outputs and len(mix_sh.inputs) >= 3:
+                links.new(bsdf_face.outputs["BSDF"], mix_sh.inputs[1])
+            if "BSDF" in line_bsdf.outputs and len(mix_sh.inputs) >= 3:
+                links.new(line_bsdf.outputs["BSDF"], mix_sh.inputs[2])
+            if "Shader" in mix_sh.outputs and "Surface" in out_node.inputs:
+                links.new(mix_sh.outputs["Shader"], out_node.inputs["Surface"])
+
+        for obj in bpy.data.objects:
+            mesh = getattr(obj, "data", None)
+            mats = getattr(mesh, "materials", None)
+            if not mats:
+                continue
+            if hasattr(obj, "show_wire"):
+                obj.show_wire = True
+            if hasattr(obj, "show_all_edges"):
+                obj.show_all_edges = True
+            cur_name = getattr(mats[0], "name", "")
+            if cur_name not in glass_names:
+                mats[0] = wire_mat
+
+
 def configure_world_and_render(
     scene: Any,
     *,
@@ -350,8 +726,9 @@ def configure_world_and_render(
     samples: int = 96,
     res_x: int = 1920,
     res_y: int = 1080,
+    mode: str = "beauty",
 ) -> None:
-    """Configure Nishita physical sky light, render engine, and AgX/Filmic color management."""
+    """Configure Nishita physical sky light, Cycles OIDN denoiser, Compositor, and AgX/Filmic color management."""
     # Physical Nishita Sky World Backdrop (warm morning daylight without harsh double sun disc)
     world = bpy.data.worlds.get("WISH_Sky_World") or bpy.data.worlds.new("WISH_Sky_World")
     scene.world = world
@@ -396,7 +773,7 @@ def configure_world_and_render(
         bg.inputs["Color"].default_value = hex_to_linear_rgba("#BDE0FE", 1.0)
     bg.inputs["Strength"].default_value = 0.28
 
-    # Render Engine selection (supports Blender 3.6 & 4.x)
+    # Render Engine selection + Cycles OIDN Denoiser (supports Blender 3.6 & 4.x)
     req = engine.upper()
     if req == "CYCLES":
         scene.render.engine = "CYCLES"
@@ -404,6 +781,20 @@ def configure_world_and_render(
             scene.cycles.samples = int(samples)
             if hasattr(scene.cycles, "use_denoising"):
                 scene.cycles.use_denoising = True
+            if hasattr(scene.cycles, "denoiser"):
+                try:
+                    scene.cycles.denoiser = "OPENIMAGEDENOISE"
+                except Exception:
+                    pass
+            if hasattr(scene.cycles, "denoising_input_passes"):
+                try:
+                    scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+                except Exception:
+                    pass
+            if hasattr(scene.cycles, "use_adaptive_sampling"):
+                scene.cycles.use_adaptive_sampling = True
+            if hasattr(scene.cycles, "adaptive_threshold"):
+                scene.cycles.adaptive_threshold = 0.015
     else:
         for eevee_id in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
             try:
@@ -432,3 +823,5 @@ def configure_world_and_render(
         except Exception:
             continue
     vs.exposure = 0.10
+
+    setup_compositor(scene, mode=mode)

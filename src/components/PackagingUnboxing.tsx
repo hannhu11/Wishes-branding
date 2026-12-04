@@ -220,7 +220,7 @@ export default function PackagingUnboxing() {
             type="button"
             onClick={() =>
               setZoomedImg({
-                src: "/assets/packaging/gift-star-spoon.png?v=31",
+                src: "/assets/packaging/gift-star-spoon.png?v=32",
                 title: "Thìa Ngôi Sao Độc Quyền WISH",
               })
             }
@@ -228,7 +228,7 @@ export default function PackagingUnboxing() {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/packaging/gift-star-spoon.png?v=31"
+              src="/assets/packaging/gift-star-spoon.png?v=32"
               alt="Thìa Ngôi Sao WISH"
               className="w-full h-auto rounded-xl object-contain"
             />
@@ -253,7 +253,7 @@ export default function PackagingUnboxing() {
             type="button"
             onClick={() =>
               setZoomedImg({
-                src: "/assets/packaging/cip-folder.png?v=31",
+                src: "/assets/packaging/cip-folder.png?v=32",
                 title: "Folder Đựng Thiệp & Hướng Dẫn Thưởng Thức WISH",
               })
             }
@@ -262,7 +262,7 @@ export default function PackagingUnboxing() {
             <div className="rounded-2xl overflow-hidden border border-[#1E1B18]/10 bg-[#FFF6FB] mb-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/packaging/cip-folder.png?v=31"
+                src="/assets/packaging/cip-folder.png?v=32"
                 alt="Folder WISH"
                 loading="lazy"
                 className="w-full h-48 object-contain group-hover:scale-[1.03] transition-transform"
@@ -278,7 +278,7 @@ export default function PackagingUnboxing() {
             type="button"
             onClick={() =>
               setZoomedImg({
-                src: "/assets/packaging/cip-envelope.png?v=31",
+                src: "/assets/packaging/cip-envelope.png?v=32",
                 title: "Bao Thư Quà Tặng WISH",
               })
             }
@@ -287,7 +287,7 @@ export default function PackagingUnboxing() {
             <div className="rounded-2xl overflow-hidden border border-[#1E1B18]/10 bg-[#FFF6FB] mb-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/packaging/cip-envelope.png?v=31"
+                src="/assets/packaging/cip-envelope.png?v=32"
                 alt="Bao thư WISH"
                 loading="lazy"
                 className="w-full h-48 object-contain group-hover:scale-[1.03] transition-transform"

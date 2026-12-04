@@ -28,8 +28,9 @@ if _SCRIPTS_DIR not in sys.path:
 from mesh_builder import (
     BL_TO_GLTF_MAT,
     MeshData,
+    _normalize_rows,
+    _translucent_decal_materials,
     build_local_mesh,
-    build_world_mesh,
     euler_xyz_to_matrix,
     rotation_matrix_to_quat_xyzw,
 )
@@ -275,6 +276,17 @@ def export_glb(scene: SceneAssembly, out_path: Path) -> Dict[str, Any]:
                 "clearcoatRoughnessFactor": float(spec.clearcoat_roughness),
             }
 
+        if spec.sheen > 0.0:
+            extensions_used.add("KHR_materials_sheen")
+            mat_extensions["KHR_materials_sheen"] = {
+                "sheenColorFactor": [
+                    round(float(spec.sheen), 4),
+                    round(float(spec.sheen) * 0.94, 4),
+                    round(float(spec.sheen) * 0.97, 4),
+                ],
+                "sheenRoughnessFactor": float(spec.sheen_roughness),
+            }
+
         has_tex_alpha = bool(spec.texture_file and tex_meta.get(spec.texture_file, {}).get("has_alpha", False))
         alpha_mode = "BLEND" if (spec.alpha < 0.99 or has_tex_alpha) else "OPAQUE"
         is_double_sided = False if has_tex_alpha else bool(spec.double_sided)
@@ -434,27 +446,31 @@ def export_glb(scene: SceneAssembly, out_path: Path) -> Dict[str, Any]:
     }
 
 
-def export_obj_mtl(scene: SceneAssembly, obj_path: Path, *, max_obj_mb: float = 55.0) -> Dict[str, Any]:
+def export_obj_mtl(scene: SceneAssembly, obj_path: Path, *, max_obj_mb: float = 65.0) -> Dict[str, Any]:
     """Export Wavefront OBJ + MTL in Y-Up coordinates with relative ../textures/ paths."""
     obj_path.parent.mkdir(parents=True, exist_ok=True)
     mtl_path = obj_path.with_suffix(".mtl")
 
+    translucent_mats = _translucent_decal_materials()
+
     # Estimate expanded OBJ text bytes at full detail; apply gentle curved-segment LOD if > max_obj_mb
     lod_factor = 1.0
-    for candidate_lod in (1.0, 0.50, 0.36):
+    local_cache: Dict[Tuple[Any, ...], MeshData] = {}
+    for candidate_lod in (1.0, 0.65, 0.45, 0.32, 0.25):
         est_v = 0
         est_t = 0
-        probe_cache: Dict[Tuple[Any, ...], Tuple[int, int]] = {}
+        probe_cache: Dict[Tuple[Any, ...], MeshData] = {}
         for item in scene.items:
-            gk = _geometry_cache_key(item)
+            is_sf = item.uv_mode == "fit_front" and item.material in translucent_mats
+            gk = _geometry_cache_key(item, single_front=is_sf)
             if gk not in probe_cache:
-                md_probe = build_local_mesh(item, convert_to_gltf_yup=True, lod_factor=candidate_lod)
-                probe_cache[gk] = (len(md_probe.positions), len(md_probe.indices) // 3)
-            nv, nt = probe_cache[gk]
-            est_v += nv
-            est_t += nt
-        est_mb = (est_v * 74 + est_t * 38) / (1024.0 * 1024.0)
+                probe_cache[gk] = build_local_mesh(item, convert_to_gltf_yup=False, lod_factor=candidate_lod)
+            md_probe = probe_cache[gk]
+            est_v += len(md_probe.positions)
+            est_t += len(md_probe.indices) // 3
+        est_mb = (est_v * 76 + est_t * 48) / (1024.0 * 1024.0)
         lod_factor = candidate_lod
+        local_cache = probe_cache
         if est_mb <= max_obj_mb:
             break
 
@@ -503,27 +519,36 @@ def export_obj_mtl(scene: SceneAssembly, obj_path: Path, *, max_obj_mb: float = 
     total_tris = 0
 
     for item in scene.items:
-        md = build_world_mesh(item, convert_to_gltf_yup=True, lod_factor=lod_factor)
+        is_sf = item.uv_mode == "fit_front" and item.material in translucent_mats
+        gk = _geometry_cache_key(item, single_front=is_sf)
+        local_md = local_cache[gk]
+        R_bl = euler_xyz_to_matrix(item.rot_deg)
+        loc_bl = np.asarray(item.loc, dtype=np.float64)
+        pos_bl = local_md.positions.astype(np.float64) @ R_bl.T + loc_bl
+        norm_bl = _normalize_rows(local_md.normals.astype(np.float64) @ R_bl.T)
+        pos_yup = (pos_bl @ BL_TO_GLTF_MAT.T).astype(np.float32)
+        norm_yup = _normalize_rows(norm_bl @ BL_TO_GLTF_MAT.T).astype(np.float32)
+
         mat_name = scene.materials[item.material].name
         obj_lines.append(f"o {item.collection}")
         obj_lines.append(f"g {item.name}")
         obj_lines.append(f"usemtl {mat_name}")
 
-        for px, py, pz in md.positions:
+        for px, py, pz in pos_yup:
             obj_lines.append(f"v {px:.5f} {py:.5f} {pz:.5f}")
-        for u, v_gltf in md.uvs:
+        for u, v_gltf in local_md.uvs:
             obj_lines.append(f"vt {u:.4f} {1.0 - v_gltf:.4f}")
-        for nx, ny, nz in md.normals:
+        for nx, ny, nz in norm_yup:
             obj_lines.append(f"vn {nx:.4f} {ny:.4f} {nz:.4f}")
 
-        tris = md.indices.reshape(-1, 3)
+        tris = local_md.indices.reshape(-1, 3)
         for i0, i1, i2 in tris:
             a_v, a_t, a_n = int(i0) + v_offset, int(i0) + vt_offset, int(i0) + vn_offset
             b_v, b_t, b_n = int(i1) + v_offset, int(i1) + vt_offset, int(i1) + vn_offset
             c_v, c_t, c_n = int(i2) + v_offset, int(i2) + vt_offset, int(i2) + vn_offset
             obj_lines.append(f"f {a_v}/{a_t}/{a_n} {b_v}/{b_t}/{b_n} {c_v}/{c_t}/{c_n}")
 
-        n_verts = len(md.positions)
+        n_verts = len(local_md.positions)
         v_offset += n_verts
         vt_offset += n_verts
         vn_offset += n_verts

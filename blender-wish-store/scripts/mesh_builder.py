@@ -5,11 +5,11 @@ Generates watertight, outward-CCW indexed triangle meshes:
   (positions (N,3) float32, normals (N,3) float32, uvs (N,2) float32, indices (M,) uint32)
 used by BOTH the universal GLB/OBJ exporter AND the Blender native builder.
 
-Supports 19 primitives:
+Supports 21 primitives:
   box, bevel_box, rounded_box, wedge, cylinder, sphere, dome, torus, prism_poly
   (with multi-hole Bezier polygon bridging), tube_curve, lathe, fluted_dome,
-  croissant_horn, spiral_roll, ruffled_cup, wave_sheet, cherry_fruit,
-  bow_ribbon, botanical_shrub.
+  drip_crown, tufted_cushion, croissant_horn, spiral_roll, ruffled_cup,
+  wave_sheet, cherry_fruit, bow_ribbon, botanical_shrub.
 
 UV V-axis convention:
   v_gltf = 0.0 at TOP of PNG, v_gltf = 1.0 at BOTTOM of PNG (per glTF 2.0 spec).
@@ -1839,7 +1839,7 @@ def _build_croissant_horn(
     curve_deg: float = 75.0,
     lod_factor: float = 1.0,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, bool]:
-    """Authentic 7-collar shingled laminated crescent croissant resting at local z=0."""
+    """Authentic 7-collar shingled laminated crescent croissant with crisp overhanging fold lips."""
     L = max(0.02, float(length))
     R0 = max(0.004, float(radius))
     n_lobes = max(5, int(lobes))
@@ -1847,8 +1847,8 @@ def _build_croissant_horn(
         n_lobes = 7  # Odd count creates crisp symmetric center crown + 3 shingled pairs
     curve_rad = math.radians(max(12.0, min(float(curve_deg), 165.0)))
 
-    n_spine = max(32, int(round(max(64, n_lobes * 10) * lod_factor)))
-    n_ring = max(14, int(round(24 * lod_factor)))
+    n_spine = max(44, int(round(max(98, n_lobes * 16) * lod_factor)))
+    n_ring = max(16, int(round(28 * lod_factor)))
     R_bend = L / curve_rad
 
     spine_pts: List[np.ndarray] = []
@@ -1861,7 +1861,7 @@ def _build_croissant_horn(
         px = R_bend * math.sin(phi)
         py = R_bend * math.cos(phi)
         # Golden-crust upward camber arch along belly
-        pz = 0.28 * R0 * (math.sin(math.pi * u_t) ** 1.15)
+        pz = 0.30 * R0 * (math.sin(math.pi * u_t) ** 1.12)
         spine_pts.append(np.array([px, py, pz], dtype=np.float64))
         tangents.append(np.array([math.cos(phi), -math.sin(phi), 0.0], dtype=np.float64))
         u_vals.append(u_t)
@@ -1879,41 +1879,57 @@ def _build_croissant_horn(
         u_t = u_vals[i]
         s = 2.0 * u_t - 1.0
         a_s = abs(s)
+        sign_s = 1.0 if s >= 0.0 else -1.0
         p_c = spine_pts[i]
         T = tangents[i]
         N_rad = np.array([-T[1], T[0], 0.0], dtype=np.float64)
         U_up = np.array([0.0, 0.0, 1.0], dtype=np.float64)
 
-        # Sharp pointed French horn tips (sin(pi*u)^1.45)
-        taper = max(0.0, math.sin(math.pi * u_t)) ** 1.45
+        # Sharp pointed French horn tips (sin(pi*u)^1.42)
+        taper = max(0.0, math.sin(math.pi * u_t)) ** 1.42
         if i == 0 or i == n_spine - 1:
             taper = 0.0
 
-        # Asymmetric shingled overlapping laminated croissant collars radiating from center
-        phase = a_s * (m_half + 0.55)
-        if phase < 0.55:
-            # Central puffed crown collar tucking sharply at phase=0.55
-            c_frac = phase / 0.55
-            collar_mod = 1.12 - 0.36 * (c_frac ** 3.2)
-        else:
-            frac = (phase - 0.55) % 1.0
-            # Inner edge tucked deep under inner collar (frac~0), rises smoothly to flaky ridge (frac~0.28), tapers cleanly
-            if frac < 0.22:
-                collar_mod = 0.62 + 0.46 * (frac / 0.22) ** 0.75
+        # Asymmetric shingled overlapping laminated croissant collars with crisp overhanging fold lips
+        phase = a_s * (m_half + 0.58)
+        lip_overhang = 0.0
+        if phase < 0.58:
+            # Central puffed crown collar tucking sharply under lip edge at phase=0.58
+            c_frac = phase / 0.58
+            if c_frac < 0.80:
+                collar_mod = 1.18 - 0.14 * (c_frac / 0.80) ** 1.8
             else:
-                collar_mod = 1.08 - 0.44 * (((frac - 0.22) / 0.78) ** 1.8)
+                # Crisp drop into tucked groove
+                g_t = (c_frac - 0.80) / 0.20
+                collar_mod = 1.04 - 0.44 * (g_t ** 1.4)
+            lip_overhang = 0.16 * R0 * taper * (c_frac ** 2.2)
+        else:
+            frac = (phase - 0.58) % 1.0
+            # Sharp tucked crease at frac=0, steep overhanging pastry fold lip rising to frac=0.22, smooth taper to 0.60
+            if frac < 0.14:
+                collar_mod = 0.56 + 0.26 * ((frac / 0.14) ** 0.70)
+            elif frac < 0.26:
+                u_l = (frac - 0.14) / 0.12
+                collar_mod = 0.82 + 0.34 * math.sin(0.5 * math.pi * u_l)
+            else:
+                u_d = (frac - 0.26) / 0.74
+                collar_mod = 1.16 - 0.56 * (u_d ** 1.65)
+            # Forward lip flare so outer pastry layer physically overhangs inner crease
+            lip_overhang = -0.18 * R0 * taper * math.sin(math.pi * min(1.0, frac / 0.40))
 
-        rad_base = R0 * taper * max(0.20, collar_mod)
+        rad_base = R0 * taper * max(0.18, collar_mod)
 
         for j in range(n_ring + 1):
             v = j / n_ring
             ang = 2.0 * math.pi * v
             ca, sa = math.cos(ang), math.sin(ang)
-            flaky = 1.0 + 0.04 * math.cos(4.0 * ang + 2.0 * math.pi * phase)
+            flaky = 1.0 + 0.045 * math.cos(5.0 * ang + 2.0 * math.pi * phase)
             r_eff = rad_base * flaky
-            off_rad = r_eff * ca * 1.04
-            off_z = r_eff * sa * (0.64 if sa < 0.0 else 1.02)
-            pt = p_c + off_rad * N_rad + off_z * U_up
+            off_rad = r_eff * ca * 1.06
+            off_z = r_eff * sa * (0.62 if sa < 0.0 else 1.04)
+            # Overhang shift affects top half more than flat bottom crust
+            top_w = max(0.0, sa)
+            pt = p_c + (sign_s * lip_overhang * top_w) * T + off_rad * N_rad + off_z * U_up
             positions.append((float(pt[0]), float(pt[1]), float(pt[2])))
             uvs.append((u_t, v))
 
@@ -1924,10 +1940,6 @@ def _build_croissant_horn(
             b = (i + 1) * stride + j
             c = (i + 1) * stride + (j + 1)
             d = i * stride + (j + 1)
-            # (+T) x (+angle around T where cos*N_rad + sin*U_up):
-            # Note T x N_rad = +U_up, and d(angle)/da at a=0 is +U_up.
-            # Wait: a->b is +T, b->c is +angle (+U_up at j=0). (+T) x (+U_up) = -N_rad (INWARD!).
-            # So outward CCW is [a, c, b, a, d, c]!
             if i == 0:
                 indices.extend([a, d, c])
             elif i == n_spine - 2:
@@ -1936,7 +1948,6 @@ def _build_croissant_horn(
                 indices.extend([a, c, b, a, d, c])
 
     pos_np = np.asarray(positions, dtype=np.float32)
-    # Shift bottom to rest cleanly at local z = 0.0
     pos_np[:, 2] -= float(pos_np[:, 2].min())
     uv_np = np.asarray(uvs, dtype=np.float32)
     idx_np = np.asarray(indices, dtype=np.uint32)
@@ -2395,26 +2406,33 @@ def _build_bow_ribbon(
     depth: float = 0.04,
     lod_factor: float = 1.0,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, bool]:
-    """Sculptural multi-part 3D satin bow (2 pinched figure-8 loops, center knot, 2 notched tails)."""
+    """Couture multi-part 3D satin bow: tapered cinched knot waist, fuller S-curved folded loops & notched tails."""
     w = max(0.02, float(width))
     h = max(0.01, float(height))
     d = max(0.01, float(depth))
-    thick = max(0.0018, d * 0.08)
+    thick = max(0.0018, d * 0.075)
 
     parts: List[Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
 
-    # 1. Center wrapped satin knot (beveled pillow band centered near (0, -0.08*d, 0.08*h))
-    k_pos, k_norm, k_uv, k_idx, _ = _build_rounded_box(
-        (w * 0.16, d * 0.56, h * 0.34),
-        radius=min(w * 0.03, d * 0.14, h * 0.08),
-        segments=max(2, int(round(4 * lod_factor))),
-    )
-    k_pos[:, 1] -= d * 0.08
-    k_pos[:, 2] += h * 0.06
-    parts.append((k_pos, k_norm, k_uv, k_idx))
+    # 1. Tapered cinched center satin knot wrap (hour-glass pinched waist wrapped around loop roots)
+    n_knot = max(8, int(round(14 * lod_factor)))
+    k_centers: List[Vec3] = []
+    k_ups: List[Vec3] = []
+    k_widths: List[float] = []
+    for i in range(n_knot):
+        t = i / (n_knot - 1)
+        ang = math.pi * (t - 0.5)  # -pi/2 .. +pi/2 wrapping front (-Y) around top/bottom
+        y_k = -d * 0.06 - d * 0.24 * math.cos(ang)
+        z_k = h * 0.06 + (h * 0.19) * math.sin(ang)
+        k_centers.append((0.0, y_k, z_k))
+        k_ups.append((0.0, -math.cos(ang), math.sin(ang)))
+        # Cinched narrow waist at center (t=0.5), flaring cleanly at top & bottom tuck
+        waist = 0.68 + 0.36 * (abs(2.0 * t - 1.0) ** 1.35)
+        k_widths.append(w * 0.16 * waist)
+    parts.append(_sweep_ribbon_curve(k_centers, k_ups, k_widths, thick * 1.45))
 
-    # 2. Left (-X) & Right (+X) pinched figure-8 satin loops
-    n_loop = max(12, int(round(24 * lod_factor)))
+    # 2. Left (-X) & Right (+X) fuller S-curved folded satin loops
+    n_loop = max(16, int(round(30 * lod_factor)))
     for sign in (-1.0, 1.0):
         l_centers: List[Vec3] = []
         l_ups: List[Vec3] = []
@@ -2422,44 +2440,45 @@ def _build_bow_ribbon(
         for i in range(n_loop):
             t = i / (n_loop - 1)
             ang = 2.0 * math.pi * t
-            # Figure-8 teardrop loop arching forward (-Y) and outward (sign * +X)
-            x_c = sign * (w * 0.46) * (math.sin(0.5 * ang) ** 1.15)
-            z_c = h * 0.06 + (h * 0.28) * math.sin(ang) * (0.55 + 0.45 * math.sin(0.5 * ang))
-            y_c = -d * 0.10 - (d * 0.42) * math.sin(0.5 * ang) * (0.75 + 0.25 * math.cos(ang))
+            # Fuller billowing S-curved loop: wide rounded outer ear + soft inner fold pinch
+            s_half = math.sin(0.5 * ang)
+            fold_s = 0.14 * math.sin(2.0 * ang) * s_half
+            x_c = sign * (w * 0.48) * (s_half ** 0.92)
+            z_c = h * 0.06 + (h * 0.33) * (math.sin(ang) * (0.62 + 0.38 * s_half) - 0.16 * fold_s)
+            y_c = -d * 0.08 - (d * 0.45) * (s_half * (0.82 + 0.18 * math.cos(ang)) + 0.10 * math.cos(2.0 * ang) * s_half)
             l_centers.append((x_c, y_c, z_c))
-            # Normal tilts slightly forward/upward so ribbon width faces viewer nicely
-            l_ups.append((sign * 0.22 * math.cos(ang), -0.70, 0.65))
-            # Pinched tight inside knot (t=0,1), flaring wide at outer ear (t=0.5)
-            flare = 0.28 + 0.72 * (math.sin(math.pi * t) ** 0.72)
-            l_widths.append(h * 0.42 * flare)
+            # Normal twists gracefully through loop fold so satin specular highlights catch the curve
+            l_ups.append((sign * 0.28 * math.cos(ang), -0.68, 0.68))
+            # Tightly pleated pinch inside knot (t=0,1), full billowing crown across outer ear (t=0.5)
+            flare = 0.22 + 0.86 * (math.sin(math.pi * t) ** 0.62)
+            l_widths.append(h * 0.46 * flare)
         parts.append(_sweep_ribbon_curve(l_centers, l_ups, l_widths, thick))
 
-    # 3. Twin notched swallowtail ribbon tails draping downward (-Z)
-    n_tail = max(7, int(round(14 * lod_factor)))
+    # 3. Twin draped S-curved notched swallowtail ribbon tails
+    n_tail = max(9, int(round(16 * lod_factor)))
     for sign in (-1.0, 1.0):
         t_centers: List[Vec3] = []
         t_ups: List[Vec3] = []
         t_widths: List[float] = []
         for i in range(n_tail):
             t = i / (n_tail - 1)
-            x_c = sign * (w * 0.04 + w * 0.28 * (t ** 1.1))
-            z_c = h * 0.04 - h * 0.56 * t
-            y_c = -d * 0.04 - d * 0.20 * math.sin(math.pi * t) - d * 0.05 * t
+            x_c = sign * (w * 0.035 + w * 0.30 * (t ** 1.05) + w * 0.02 * math.sin(2.0 * math.pi * t))
+            z_c = h * 0.04 - h * 0.58 * t
+            y_c = -d * 0.05 - d * 0.24 * math.sin(math.pi * t) + d * 0.06 * math.sin(2.0 * math.pi * t)
             t_centers.append((x_c, y_c, z_c))
-            t_ups.append((sign * 0.12, -0.96, 0.22))
-            t_widths.append(h * (0.20 + 0.18 * t))
+            t_ups.append((sign * (0.10 + 0.14 * math.sin(math.pi * t)), -0.95, 0.24))
+            t_widths.append(h * (0.18 + 0.24 * (t ** 0.85)))
         parts.append(
             _sweep_ribbon_curve(
                 t_centers,
                 t_ups,
                 t_widths,
                 thick * 0.90,
-                notch_end=h * 0.11,
+                notch_end=h * 0.12,
             )
         )
 
     pos_all, norm_all, uv_all, idx_all = _merge_mesh_parts(parts)
-    # Recenter exact Z midpoint at 0
     z_mid = 0.5 * (float(pos_all[:, 2].min()) + float(pos_all[:, 2].max()))
     pos_all[:, 2] -= z_mid
     return pos_all, norm_all, uv_all, idx_all, False
@@ -2472,83 +2491,116 @@ def _build_botanical_shrub(
     leaves: int = 85,
     leaf_start_frac: float = 0.22,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, bool]:
-    """Sunlit multi-tiered canopy of 3D arched midrib-folded lanceolate leaf blades."""
+    """Multi-tier branching fronds with curved V-folded serrated botanical leaves rooted at z=0."""
     H = max(0.08, float(height))
     S = max(0.05, float(spread))
     n_leaves = max(12, int(leaves))
-    z_lo = max(0.02, min(0.75, float(leaf_start_frac))) * H
+    z_lo = max(0.04, min(0.72, float(leaf_start_frac))) * H
     rng = random.Random(int(seed))
 
-    # 6 organic crown branch cluster hubs
-    n_clusters = 6
-    clusters: List[Tuple[float, float, float, float]] = []
-    for ci in range(n_clusters):
-        ang = (2.0 * math.pi * ci) / n_clusters + rng.uniform(-0.28, 0.28)
-        r_hub = S * (0.12 if ci == 0 else rng.uniform(0.28, 0.62))
-        z_hub = H * (0.86 if ci == 0 else rng.uniform(max(leaf_start_frac + 0.16, 0.40), 0.84))
-        clusters.append((r_hub * math.cos(ang), r_hub * math.sin(ang), z_hub, ang))
+    parts: List[Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
 
-    # Base 3D arched midrib-folded lanceolate leaf (10 triangles, 9 vertices):
-    # Tip extends along +Y_loc in [0..L], width along +-X_loc, V-fold & downward droop along Z_loc.
-    leaf_len_base = max(0.065, min(0.145, 0.22 * H))
-    leaf_w_base = leaf_len_base * 0.36
+    # 1. Central branching stem + 5 organic multi-tier frond twigs (using tapered tube_curve segments)
+    n_fronds = 5
+    frond_paths: List[List[Vec3]] = []
+    trunk_top = (rng.uniform(-0.02, 0.02) * S, rng.uniform(-0.02, 0.02) * S, H * 0.44)
+    t_pos, t_norm, t_uv, t_idx, _ = _build_tube_curve(
+        [(0.0, 0.0, 0.0), (0.0, 0.0, H * 0.06), (trunk_top[0] * 0.4, trunk_top[1] * 0.4, H * 0.24), trunk_top],
+        radius=max(0.006, S * 0.036),
+        radius_end=max(0.003, S * 0.018),
+        segments=6,
+    )
+    parts.append((t_pos, t_norm, t_uv, t_idx))
 
-    # Local leaf vertices (y_norm, x_norm, z_fold):
-    # Base petiole(0), mid-left(1), mid-spine(2), mid-right(3),
-    # upper-left(4), upper-spine(5), upper-right(6), tip(7)
+    for fi in range(n_fronds):
+        az = (2.0 * math.pi * fi) / n_fronds + rng.uniform(-0.22, 0.22)
+        tier_frac = 0.56 + 0.36 * ((fi % 3) / 2.0) if fi > 0 else 0.94
+        reach = S * (0.24 if fi == 0 else rng.uniform(0.54, 0.78))
+        z_start = H * (0.34 if fi == 0 else rng.uniform(max(leaf_start_frac, 0.24), 0.44))
+        p0 = (trunk_top[0] * 0.7, trunk_top[1] * 0.7, z_start)
+        p1 = (reach * 0.42 * math.cos(az), reach * 0.42 * math.sin(az), 0.5 * (z_start + H * tier_frac) + 0.04 * H)
+        p2 = (reach * 0.86 * math.cos(az + 0.08), reach * 0.86 * math.sin(az + 0.08), H * tier_frac)
+        frond_paths.append([p0, p1, p2])
+        b_pos, b_norm, b_uv, b_idx, _ = _build_tube_curve(
+            [p0, p1, p2],
+            radius=max(0.003, S * 0.016),
+            radius_end=max(0.0015, S * 0.006),
+            segments=5,
+        )
+        parts.append((b_pos, b_norm, b_uv, b_idx))
+
+    # 2. Curved, V-folded, serrated-margin botanical leaf blade (14 verts, 16 tris):
+    # Tip extends along +Y_loc in [0..1], serrated edge along +-X_loc, V-fold & graceful arch droop along Z_loc.
     raw_verts = [
-        (0.00, 0.00, 0.00),    # 0 petiole root
-        (0.32, -0.50, 0.12),   # 1
-        (0.32, 0.00, 0.02),    # 2 center spine
-        (0.32, 0.50, 0.12),    # 3
-        (0.70, -0.36, 0.04),   # 4
-        (0.70, 0.00, -0.06),   # 5 arched droop spine
-        (0.70, 0.36, 0.04),    # 6
-        (1.00, 0.00, -0.18),   # 7 arched tip
+        (0.00, 0.00, 0.00),    # 0 petiole base
+        (0.18, -0.34, 0.08),   # 1 L tooth 1
+        (0.18, 0.00, 0.02),    # 2 spine 1
+        (0.18, 0.34, 0.08),    # 3 R tooth 1
+        (0.32, -0.26, 0.09),   # 4 L notch 1
+        (0.32, 0.26, 0.09),    # 5 R notch 1
+        (0.48, -0.48, 0.12),   # 6 L tooth 2 (widest serrated lobe)
+        (0.48, 0.00, 0.01),    # 7 spine 2
+        (0.48, 0.48, 0.12),    # 8 R tooth 2
+        (0.64, -0.30, 0.06),   # 9 L notch 2
+        (0.64, 0.30, 0.06),    # 10 R notch 2
+        (0.80, -0.32, 0.00),   # 11 L tooth 3
+        (0.80, 0.00, -0.08),   # 12 spine 3 (drooping arch)
+        (0.80, 0.32, 0.00),    # 13 R tooth 3
+        (1.00, 0.00, -0.22),   # 14 curved pointed tip
     ]
     raw_uvs = [
         (0.50, 1.00),
-        (0.00, 0.68),
-        (0.50, 0.68),
-        (1.00, 0.68),
-        (0.14, 0.30),
-        (0.50, 0.30),
-        (0.86, 0.30),
+        (0.16, 0.82), (0.50, 0.82), (0.84, 0.82),
+        (0.24, 0.68), (0.76, 0.68),
+        (0.02, 0.52), (0.50, 0.52), (0.98, 0.52),
+        (0.20, 0.36), (0.80, 0.36),
+        (0.18, 0.20), (0.50, 0.20), (0.82, 0.20),
         (0.50, 0.00),
     ]
     raw_tris = [
         (0, 2, 1), (0, 3, 2),
-        (1, 2, 4), (2, 5, 4),
-        (2, 3, 6), (2, 6, 5),
-        (4, 5, 7), (5, 6, 7),
+        (1, 2, 4), (2, 7, 4), (4, 7, 6),
+        (2, 3, 5), (2, 5, 7), (5, 8, 7),
+        (6, 7, 9), (7, 12, 9), (9, 12, 11),
+        (7, 8, 10), (7, 10, 12), (10, 13, 12),
+        (11, 12, 14), (12, 13, 14),
     ]
 
-    positions: List[Tuple[float, float, float]] = []
-    uvs: List[Tuple[float, float]] = []
-    indices: List[int] = []
+    leaf_len_base = max(0.055, min(0.135, 0.20 * H))
+    leaf_w_base = leaf_len_base * 0.42
+
+    leaf_positions: List[Tuple[float, float, float]] = []
+    leaf_uvs: List[Tuple[float, float]] = []
+    leaf_indices: List[int] = []
 
     golden_angle = math.pi * (3.0 - math.sqrt(5.0))
     for li in range(n_leaves):
-        hub = clusters[li % n_clusters]
-        phi = li * golden_angle + rng.uniform(-0.25, 0.25)
-        r_jit = rng.uniform(0.02, 0.42) * S
-        z_jit = rng.uniform(-0.14, 0.18) * H
+        path = frond_paths[li % n_fronds]
+        # Interpolate organically along quadratic frond twig
+        u_twig = rng.uniform(0.25, 1.02)
+        t_clamped = min(1.0, max(0.0, u_twig))
+        omt = 1.0 - t_clamped
+        bx = omt * omt * path[0][0] + 2.0 * omt * t_clamped * path[1][0] + t_clamped * t_clamped * path[2][0]
+        by = omt * omt * path[0][1] + 2.0 * omt * t_clamped * path[1][1] + t_clamped * t_clamped * path[2][1]
+        bz = omt * omt * path[0][2] + 2.0 * omt * t_clamped * path[1][2] + t_clamped * t_clamped * path[2][2]
 
-        ox = hub[0] + r_jit * math.cos(phi)
-        oy = hub[1] + r_jit * math.sin(phi)
-        oz = max(z_lo, min(H * 0.94, hub[2] + z_jit))
+        phi = li * golden_angle + rng.uniform(-0.35, 0.35)
+        r_jit = rng.uniform(0.01, 0.14) * S
+        z_jit = rng.uniform(-0.06, 0.08) * H
 
-        # Clamp within radial spread
+        ox = bx + r_jit * math.cos(phi)
+        oy = by + r_jit * math.sin(phi)
+        oz = max(z_lo, min(H * 0.95, bz + z_jit))
+
         r_xy = math.hypot(ox, oy)
-        if r_xy > S * 0.85:
-            scale_r = (S * 0.85) / r_xy
+        if r_xy > S * 0.88:
+            scale_r = (S * 0.88) / r_xy
             ox *= scale_r
             oy *= scale_r
 
-        # Orient leaf blade outward & gently upward toward sunlight
-        yaw = math.atan2(oy, ox) + rng.uniform(-0.55, 0.55) - 0.5 * math.pi
-        pitch = rng.uniform(0.18, 0.68)  # tilted upward
-        roll = rng.uniform(-0.40, 0.40)
+        yaw = math.atan2(oy, ox) + rng.uniform(-0.85, 0.85) - 0.5 * math.pi
+        pitch = rng.uniform(0.12, 0.64)
+        roll = rng.uniform(-0.48, 0.48)
 
         cy, sy = math.cos(yaw), math.sin(yaw)
         cp, sp = math.cos(pitch), math.sin(pitch)
@@ -2559,24 +2611,415 @@ def _build_botanical_shrub(
         Ry = np.array([[cr, 0.0, sr], [0.0, 1.0, 0.0], [-sr, 0.0, cr]])
         R_leaf = Rz @ Rx @ Ry
 
-        sc = rng.uniform(0.76, 1.24)
+        sc = rng.uniform(0.74, 1.22) * (1.08 - 0.22 * t_clamped)
         l_len = leaf_len_base * sc
         l_w = leaf_w_base * sc
-        l_h = l_len * 0.35
+        l_h = l_len * 0.34
 
-        base_v = len(positions)
+        base_v = len(leaf_positions)
         for yn, xn, zn in raw_verts:
             v_loc = np.array([xn * l_w, yn * l_len, zn * l_h], dtype=np.float64)
             v_w = R_leaf @ v_loc
-            positions.append((float(ox + v_w[0]), float(oy + v_w[1]), float(oz + v_w[2])))
-        uvs.extend(raw_uvs)
+            leaf_positions.append((float(ox + v_w[0]), float(oy + v_w[1]), float(oz + v_w[2])))
+        leaf_uvs.extend(raw_uvs)
         for t0, t1, t2 in raw_tris:
-            indices.extend([base_v + t0, base_v + t1, base_v + t2])
+            leaf_indices.extend([base_v + t0, base_v + t1, base_v + t2])
+
+    l_pos_np = np.asarray(leaf_positions, dtype=np.float32)
+    l_uv_np = np.asarray(leaf_uvs, dtype=np.float32)
+    l_idx_np = np.asarray(leaf_indices, dtype=np.uint32)
+    l_norm_np = _compute_smooth_vertex_normals(l_pos_np, l_idx_np, weld_tol=None)
+    parts.append((l_pos_np, l_norm_np, l_uv_np, l_idx_np))
+
+    pos_all, norm_all, uv_all, idx_all = _merge_mesh_parts(parts)
+    return pos_all, norm_all, uv_all, idx_all, False
+
+
+def _build_drip_crown(
+    radius: float = 0.09,
+    height: float = 0.045,
+    drips: int = 12,
+    drop_min: float = 0.015,
+    drop_max: float = 0.042,
+    thick: float = 0.004,
+    rim_h: float = 0.010,
+    wave_amp: float = 0.002,
+    dome_r: Optional[float] = None,
+    dome_h: Optional[float] = None,
+    flare: float = 0.0,
+    seed: int = 7,
+    lod_factor: float = 1.0,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, bool]:
+    """Thick viscous 3D glaze crown cap with smoothly lofted bulbous teardrop icicle drips."""
+    R = max(0.005, float(radius))
+    H = max(0.004, float(height))
+    n_drips = max(3, int(drips))
+    t_thick = max(0.001, float(thick))
+    rim = max(0.0015, float(rim_h))
+    d_min = max(0.002, float(drop_min))
+    d_max = max(d_min, float(drop_max))
+    w_amp = float(wave_amp)
+    fl = float(flare)
+
+    segs = max(36, int(round(max(72, n_drips * 8) * lod_factor)))
+    n_cap = max(6, int(round(10 * lod_factor)))
+    n_drop = max(6, int(round(10 * lod_factor)))
+    n_lip = max(3, int(round(4 * lod_factor)))
+    n_in_drop = max(4, int(round(6 * lod_factor)))
+    n_in_cap = max(4, int(round(6 * lod_factor)))
+
+    rng = random.Random(int(seed))
+    drip_centers: List[Tuple[float, float, float]] = []
+    for k in range(n_drips):
+        th_k = (2.0 * math.pi * (k + 0.5 + rng.uniform(-0.18, 0.18))) / n_drips
+        if k == 0:
+            len_k = d_max
+        elif k == n_drips // 2:
+            len_k = d_min
+        else:
+            len_k = rng.uniform(d_min, d_max)
+        sig_k = (2.0 * math.pi / n_drips) * rng.uniform(0.22, 0.30)
+        drip_centers.append((th_k, len_k, sig_k))
+
+    use_dome_curv = dome_r is not None and dome_h is not None and float(dome_r) > R + 1e-5 and float(dome_h) > 1e-5
+    if use_dome_curv:
+        dr_val = float(dome_r)
+        dh_val = float(dome_h)
+        z0_dome = dh_val * math.sqrt(max(0.0, 1.0 - (R / dr_val) ** 2))
+    else:
+        dr_val, dh_val, z0_dome = R, H, 0.0
+
+    def skirt_radius_at(z_rel: float) -> float:
+        if use_dome_curv:
+            z_d = max(0.0, z0_dome + z_rel)
+            if z_d >= dh_val:
+                return R
+            return max(R, dr_val * math.sqrt(max(0.0, 1.0 - (z_d / dh_val) ** 2)))
+        return max(1e-4, R + fl * max(0.0, -z_rel))
+
+    t_cap_thick = min(t_thick, H * 0.65)
+    H_in = max(0.0005, H - t_cap_thick)
+
+    # Ring counts along closed profile loop (from outer apex -> outer lip -> inner lip -> inner apex)
+    n_stations = (n_cap + 1) + n_drop + n_lip + n_in_drop + n_in_cap
+    positions: List[Tuple[float, float, float]] = []
+    uvs: List[Tuple[float, float]] = []
+    indices: List[int] = []
+
+    # Build station-by-station so theta stride is inner loop (matching standard lathe/dome indexing)
+    # Wait: fill ring grid (n_stations, segs + 1) directly for clean indexing!
+    grid_r = np.zeros((n_stations, segs + 1), dtype=np.float64)
+    grid_z = np.zeros((n_stations, segs + 1), dtype=np.float64)
+
+    for i in range(segs + 1):
+        u = i / segs
+        theta = 0.5 * math.pi + 2.0 * math.pi * u
+
+        drop_sum = 0.0
+        for th_k, len_k, sig_k in drip_centers:
+            da = ((theta - th_k + math.pi) % (2.0 * math.pi)) - math.pi
+            g_k = math.exp(-0.5 * (da / sig_k) ** 2)
+            drop_sum += len_k * (g_k ** 1.18)
+
+        drop_clamped = min(d_max * 1.15, drop_sum)
+        drip_w = min(1.0, drop_clamped / max(d_max, 1e-6))
+        z_bot = -rim - drop_clamped + w_amp * 0.65 * math.sin(n_drips * 2.0 * theta + 0.35)
+        z_bot = min(-0.001, z_bot)
+
+        # Tip bulbous viscous swelling
+        tip_thick = t_thick * (1.0 + 0.52 * drip_w)
+        r_bot = skirt_radius_at(z_bot)
+
+        s_idx = 0
+        # 1. Outer cap: apex (0, H) down to rim (R + t_thick, 0)
+        for k in range(n_cap + 1):
+            tc = k / n_cap
+            phi = 0.5 * math.pi * (1.0 - tc)
+            cp, sp = math.cos(phi), math.sin(phi)
+            wave_t = w_amp * 0.45 * math.sin(n_drips * theta) * (math.sin(math.pi * tc) ** 1.2)
+            r_b = R * cp
+            z_b = H_in * sp
+            # Outward offset along dome normal
+            nx_b = cp / max(R, 1e-5)
+            nz_b = sp / max(H_in, 1e-5)
+            nlen = math.hypot(nx_b, nz_b) or 1.0
+            nx_b /= nlen
+            nz_b /= nlen
+            loc_t = t_cap_thick * (1.0 - tc) + t_thick * tc
+            if k == 0:
+                grid_r[s_idx, i] = 0.0
+                grid_z[s_idx, i] = H
+            else:
+                grid_r[s_idx, i] = max(0.0, r_b + (loc_t + wave_t) * nx_b)
+                grid_z[s_idx, i] = z_b + (loc_t + wave_t) * nz_b
+            s_idx += 1
+
+        # 2. Outer skirt & bulbous teardrop drip wall (z from ~0 down to z_bot)
+        z_rim_out = grid_z[s_idx - 1, i]
+        r_rim_out = grid_r[s_idx - 1, i]
+        for k in range(1, n_drop + 1):
+            td = k / n_drop
+            z_val = z_rim_out * (1.0 - td) + z_bot * td
+            r_b = skirt_radius_at(z_val)
+            # Neck pinches gently (0.86), then swells smoothly into bulbous droplet tip
+            neck_mod = 0.86 + 0.14 * math.cos(math.pi * min(1.0, td / 0.55))
+            bulb = 0.52 * drip_w * (math.sin(0.5 * math.pi * max(0.0, (td - 0.30) / 0.70)) ** 1.4)
+            loc_t = t_thick * neck_mod + t_thick * bulb
+            r_out = r_b + loc_t
+            if k == 1:
+                r_out = 0.6 * r_out + 0.4 * r_rim_out
+            grid_r[s_idx, i] = max(1e-4, r_out)
+            grid_z[s_idx, i] = z_val
+            s_idx += 1
+
+        # 3. Rounded semicircular bulbous bottom bead wrapping from outer lip -> bottom -> inner contact
+        r_outer_end = grid_r[s_idx - 1, i]
+        lip_rad = max(0.0004, 0.5 * (r_outer_end - r_bot))
+        r_lip_c = r_bot + lip_rad
+        for k in range(1, n_lip + 1):
+            ang_l = math.pi * (k / n_lip)  # 0 (outer) -> pi/2 (bottom) -> pi (inner)
+            grid_r[s_idx, i] = max(1e-4, r_lip_c + lip_rad * math.cos(ang_l))
+            grid_z[s_idx, i] = z_bot - lip_rad * math.sin(ang_l)
+            s_idx += 1
+
+        # 4. Inner skirt rising from (r_bot, z_bot) back up to (R, 0)
+        for k in range(1, n_in_drop + 1):
+            tu = k / n_in_drop
+            z_val = z_bot * (1.0 - tu)
+            grid_r[s_idx, i] = skirt_radius_at(z_val)
+            grid_z[s_idx, i] = z_val
+            s_idx += 1
+
+        # 5. Inner dome ceiling rising from (R, 0) to inner apex (0, H_in)
+        for k in range(1, n_in_cap + 1):
+            tc = k / n_in_cap
+            phi = 0.5 * math.pi * tc
+            if k == n_in_cap:
+                grid_r[s_idx, i] = 0.0
+                grid_z[s_idx, i] = H_in
+            else:
+                grid_r[s_idx, i] = R * math.cos(phi)
+                grid_z[s_idx, i] = H_in * math.sin(phi)
+            s_idx += 1
+
+    # Emit vertices (theta = 0.5*pi + 2*pi*u so u=0.5 faces -Y)
+    for k in range(n_stations):
+        v_gltf = k / (n_stations - 1)
+        for i in range(segs + 1):
+            u = i / segs
+            theta = 0.5 * math.pi + 2.0 * math.pi * u
+            r_val = grid_r[k, i]
+            z_val = grid_z[k, i]
+            positions.append((float(r_val * math.cos(theta)), float(r_val * math.sin(theta)), float(z_val)))
+            uvs.append((u, v_gltf))
+
+    stride = segs + 1
+    for k in range(n_stations - 1):
+        for i in range(segs):
+            a = k * stride + i
+            b = k * stride + (i + 1)
+            c = (k + 1) * stride + (i + 1)
+            d = (k + 1) * stride + i
+            if k == 0:
+                indices.extend([a, d, c])
+            elif k == n_stations - 2:
+                indices.extend([a, c, b])
+            else:
+                indices.extend([a, c, b, a, d, c])
 
     pos_np = np.asarray(positions, dtype=np.float32)
     uv_np = np.asarray(uvs, dtype=np.float32)
     idx_np = np.asarray(indices, dtype=np.uint32)
-    norm_np = _compute_smooth_vertex_normals(pos_np, idx_np, weld_tol=None)
+    norm_np = _compute_smooth_vertex_normals(pos_np, idx_np, weld_tol=1e-6)
+    # Fix outer & inner pole normals strictly along +Z / -Z
+    norm_np[:stride] = np.array([0.0, 0.0, 1.0], dtype=np.float32)
+    norm_np[(n_stations - 1) * stride :] = np.array([0.0, 0.0, -1.0], dtype=np.float32)
+    return pos_np, norm_np, uv_np, idx_np, False
+
+
+def _build_tufted_cushion(
+    size: Vec3 = (1.2, 0.14, 0.55),
+    cols: int = 6,
+    rows: int = 1,
+    depth: float = 0.014,
+    bevel: float = 0.018,
+    style: str = "quilted",
+    face_axis: str = "-Y",
+    double_sided: bool = False,
+    lod_factor: float = 1.0,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, bool]:
+    """Plush quilted upholstery cushion with pinched tuft dimple pockets, star creases, and convex pillow puffs."""
+    raw_w, raw_d, raw_h = float(size[0]), float(size[1]), float(size[2])
+    fa = str(face_axis).upper()
+    if fa in ("+Z", "Z"):
+        # Build with tufted face as local -Y (X=w, Z=d_depth, Y=h_thick), then rotate to +Z at end
+        w, d, h = raw_w, raw_h, raw_d
+    else:
+        w, d, h = raw_w, raw_d, raw_h
+
+    w = max(0.02, w)
+    d = max(0.012, d)
+    h = max(0.02, h)
+    nc = max(1, int(cols))
+    nr = max(1, int(rows))
+    bev = min(max(0.002, float(bevel)), w * 0.32, h * 0.32, d * 0.44)
+    t_dep = min(max(0.001, float(depth)), d * 0.42)
+
+    hx, hy, hz = w * 0.5, d * 0.5, h * 0.5
+    ix, iy, iz = max(0.0, hx - bev), max(0.0, hy - bev), max(0.0, hz - bev)
+
+    nu_flat = max(18, min(96, int(round(max(24, nc * 10) * lod_factor))))
+    nv_flat = max(14, min(48, int(round(max(16, nr * 10) * lod_factor))))
+    n_bev = max(2, min(5, int(round(4 * lod_factor))))
+
+    st_mode = str(style).lower()
+
+    def _tuft_disp(u: float, v: float) -> float:
+        """Displacement along outward front normal (-Y -> negative Y, +Y -> positive Y).
+        Returns displacement in [-t_dep, +0.55*t_dep] that smoothly vanishes at perimeter u/v=0,1.
+        """
+        # Smooth perimeter cushion boundary taper
+        eu = min(u, 1.0 - u)
+        ev = min(v, 1.0 - v)
+        edge_w = min(1.0, eu / 0.04) * min(1.0, ev / 0.06)
+        edge_s = edge_w * edge_w * (3.0 - 2.0 * edge_w)
+
+        uc = (u * nc) % 1.0
+        vc = (v * nr) % 1.0
+
+        # Convex pillowed swell inside each cell
+        puff_u = math.sin(math.pi * uc) ** 0.72
+        puff_v = math.sin(math.pi * vc) ** 0.72
+        puff = puff_u * puff_v
+
+        if st_mode == "channel":
+            # Pure deeply pinched vertical channels
+            seam_u = min(uc, 1.0 - uc)
+            interior_u = min(1.0, min(u, 1.0 - u) * nc * 2.0)
+            seam_groove = math.exp(-((seam_u / 0.08) ** 2)) * interior_u
+            disp = 0.55 * puff_u * (0.4 + 0.6 * puff_v) - 0.85 * seam_groove
+            return t_dep * disp * edge_s
+
+        # Quilted seam grooves between cells (excluding outer cushion border)
+        seam_u = min(uc, 1.0 - uc)
+        seam_v = min(vc, 1.0 - vc)
+        in_u = 1.0 if (0.5 / nc) < u < (1.0 - 0.5 / nc) else 0.0
+        in_v = 1.0 if (0.5 / nr) < v < (1.0 - 0.5 / nr) else 0.0
+        groove_u = math.exp(-((seam_u / 0.085) ** 2)) * in_u
+        groove_v = math.exp(-((seam_v / 0.11) ** 2)) * in_v if nr > 1 else 0.0
+        seam_groove = max(groove_u, groove_v)
+
+        # Pinched central button pocket + 4 radiating star creases per cell
+        du = (uc - 0.5) * (1.0 if nc >= nr else (nc / max(1, nr)))
+        dv = (vc - 0.5) * (1.0 if nr >= nc else (nr / max(1, nc)))
+        r_btn = math.hypot(du, dv)
+        pocket = math.exp(-((r_btn / 0.145) ** 1.6))
+
+        # 4 delicate radiating star-fold creases from button toward cell corners
+        diag1 = abs(du - dv)
+        diag2 = abs(du + dv)
+        crease_d = max(math.exp(-((diag1 / 0.045) ** 2)), math.exp(-((diag2 / 0.045) ** 2)))
+        crease_fade = math.exp(-((r_btn / 0.36) ** 2)) * (1.0 - math.exp(-((r_btn / 0.05) ** 2)))
+
+        if st_mode == "diamond" and nr >= 2:
+            # Additional diamond tuft crease emphasis
+            disp = 0.62 * puff - 0.98 * pocket - 0.55 * seam_groove - 0.32 * crease_d * crease_fade
+        else:
+            disp = 0.58 * puff - 0.95 * pocket - 0.68 * seam_groove - 0.24 * crease_d * crease_fade
+
+        # Shift slightly inward so outer pillow crowns sit cleanly near target dimension
+        return t_dep * (disp - 0.22) * edge_s
+
+    def axis_samples(c: float, n_flat: int) -> List[Tuple[float, float, float]]:
+        # Returns (core_coord, norm_offset, frac_0_to_1)
+        out: List[Tuple[float, float, float]] = []
+        for k in range(n_bev):
+            t = 1.0 - (k / n_bev)
+            out.append((-c, -math.tan(t * math.pi * 0.25), 0.0))
+        for k in range(n_flat + 1):
+            f = k / n_flat
+            out.append((-c + 2.0 * c * f, 0.0, f))
+        for k in range(1, n_bev + 1):
+            t = k / n_bev
+            out.append((+c, math.tan(t * math.pi * 0.25), 1.0))
+        return out
+
+    xs = axis_samples(ix, nu_flat)
+    ys = axis_samples(iy, 2)
+    zs = axis_samples(iz, nv_flat)
+
+    positions: List[Tuple[float, float, float]] = []
+    uvs: List[Tuple[float, float]] = []
+    indices: List[int] = []
+
+    face_defs = [
+        ("y", "z", +1.0, ix, +1.0),
+        ("y", "z", -1.0, -ix, -1.0),
+        ("x", "z", -1.0, iy, +1.0),    # +Y back
+        ("x", "z", +1.0, -iy, -1.0),   # -Y front (tufted!)
+        ("x", "y", +1.0, iz, +1.0),
+        ("x", "y", +1.0, -iz, -1.0),
+    ]
+    axis_map = {"x": xs, "y": ys, "z": zs}
+
+    for u_ax, v_ax, u_sign, w_core, w_off in face_defs:
+        u_list = axis_map[u_ax] if u_sign > 0 else list(reversed(axis_map[u_ax]))
+        v_list = axis_map[v_ax]
+        if u_ax == "x" and v_ax == "y" and w_off < 0:
+            v_list = list(reversed(v_list))
+
+        is_front = (u_ax == "x" and v_ax == "z" and w_off < 0)
+        is_back = (u_ax == "x" and v_ax == "z" and w_off > 0)
+
+        nu = len(u_list)
+        nv = len(v_list)
+        base = len(positions)
+
+        for iv, (vc, vo, vf) in enumerate(v_list):
+            for iu, (uc, uo, uf) in enumerate(u_list):
+                if u_ax == "y" and v_ax == "z":
+                    cx, cy, cz = w_core, uc, vc
+                    ox, oy, oz = w_off, uo, vo
+                elif u_ax == "x" and v_ax == "z":
+                    cx, cy, cz = uc, w_core, vc
+                    ox, oy, oz = uo, w_off, vo
+                else:
+                    cx, cy, cz = uc, vc, w_core
+                    ox, oy, oz = uo, vo, w_off
+
+                olen = math.sqrt(ox * ox + oy * oy + oz * oz)
+                nx, ny, nz = ox / olen, oy / olen, oz / olen
+                px, py, pz = cx + bev * nx, cy + bev * ny, cz + bev * nz
+
+                if is_front and abs(uo) < 1e-6 and abs(vo) < 1e-6:
+                    py -= _tuft_disp(uf, vf)
+                elif is_back and double_sided and abs(uo) < 1e-6 and abs(vo) < 1e-6:
+                    py += _tuft_disp(1.0 - uf, vf)
+
+                positions.append((px, py, pz))
+                uvs.append((iu / (nu - 1), 1.0 - iv / (nv - 1)))
+
+        for iv in range(nv - 1):
+            for iu in range(nu - 1):
+                a = base + iv * nu + iu
+                b = base + iv * nu + (iu + 1)
+                c = base + (iv + 1) * nu + (iu + 1)
+                d = base + (iv + 1) * nu + iu
+                indices.extend([a, b, c, a, c, d])
+
+    pos_np = np.asarray(positions, dtype=np.float32)
+    uv_np = np.asarray(uvs, dtype=np.float32)
+    idx_np = np.asarray(indices, dtype=np.uint32)
+
+    if fa in ("+Z", "Z"):
+        # Rotate +90 deg around X? Wait: local -Y -> +Z requires Rx(-90): (x, y, z) -> (x, z, -y)!
+        # Let's check det: det([[1,0,0],[0,0,1],[0,-1,0]]) = +1 (right-handed!).
+        y_old = pos_np[:, 1].copy()
+        z_old = pos_np[:, 2].copy()
+        pos_np[:, 1] = z_old
+        pos_np[:, 2] = -y_old
+
+    norm_np = _compute_smooth_vertex_normals(pos_np, idx_np, weld_tol=1e-6)
     return pos_np, norm_np, uv_np, idx_np, False
 
 
@@ -2725,15 +3168,20 @@ def build_local_mesh(
     is_lod = lf < 0.99
 
     def _lod_seg(val: int, floor_val: int) -> int:
-        return max(floor_val, int(round(val * lf))) if is_lod else int(val)
+        v_i = int(val)
+        return min(v_i, max(floor_val, int(round(v_i * lf)))) if is_lod else v_i
 
     if k == "box":
         pos, norm, uv_raw, idx, box_uv = _build_box(p.get("size", (1.0, 1.0, 1.0)))
     elif k == "bevel_box":
-        pos, norm, uv_raw, idx, box_uv = _build_bevel_box(
-            p.get("size", (1.0, 1.0, 1.0)),
-            float(p.get("bevel", 0.004)),
-        )
+        bev_val = float(p.get("bevel", 0.004))
+        if is_lod and lf <= 0.38 and bev_val <= 0.012:
+            pos, norm, uv_raw, idx, box_uv = _build_box(p.get("size", (1.0, 1.0, 1.0)))
+        else:
+            pos, norm, uv_raw, idx, box_uv = _build_bevel_box(
+                p.get("size", (1.0, 1.0, 1.0)),
+                bev_val,
+            )
     elif k == "rounded_box":
         rb_segs = min(int(p.get("segments", 6)), 2) if is_lod else int(p.get("segments", 6))
         pos, norm, uv_raw, idx, box_uv = _build_rounded_box(
@@ -2748,30 +3196,30 @@ def build_local_mesh(
             float(p.get("radius", 0.5)),
             p.get("radius_top"),
             float(p.get("height", 1.0)),
-            _lod_seg(int(p.get("segments", 24)), 8),
+            _lod_seg(int(p.get("segments", 28)), 6),
             open_ends=bool(p.get("open_ends", False)),
             smooth=item.smooth,
         )
     elif k == "sphere":
         pos, norm, uv_raw, idx, box_uv = _build_sphere(
             float(p.get("radius", 0.5)),
-            _lod_seg(int(p.get("segments", 20)), 10),
-            _lod_seg(int(p.get("rings", 12)), 6),
+            _lod_seg(int(p.get("segments", 24)), 6),
+            _lod_seg(int(p.get("rings", 14)), 4),
         )
     elif k == "dome":
         pos, norm, uv_raw, idx, box_uv = _build_dome(
             float(p.get("radius", 0.5)),
             p.get("height"),
-            _lod_seg(int(p.get("segments", 24)), 12),
-            _lod_seg(int(p.get("rings", 12)), 6),
+            _lod_seg(int(p.get("segments", 36)), 10),
+            _lod_seg(int(p.get("rings", 16)), 5),
             closed=bool(p.get("closed", True)),
         )
     elif k == "torus":
         pos, norm, uv_raw, idx, box_uv = _build_torus(
             float(p.get("major_radius", p.get("major_r", p.get("radius", 0.5)))),
             float(p.get("minor_radius", p.get("minor_r", p.get("tube_radius", 0.1)))),
-            _lod_seg(int(p.get("major_segments", 24)), 12),
-            _lod_seg(int(p.get("minor_segments", 12)), 6),
+            _lod_seg(int(p.get("major_segments", 28)), 10),
+            _lod_seg(int(p.get("minor_segments", 14)), 5),
             arc_deg=float(p.get("arc_deg", 360.0)),
         )
     elif k == "prism_poly":
@@ -2789,16 +3237,16 @@ def build_local_mesh(
             p["points"],
             float(p.get("radius", 0.02)),
             radius_end=p.get("radius_end"),
-            segments=_lod_seg(int(p.get("segments", 8)), 6),
+            segments=_lod_seg(int(p.get("segments", 10)), 5),
             closed=bool(p.get("closed", False)),
         )
     elif k == "lathe":
         pos, norm, uv_raw, idx, box_uv = _build_lathe(
             p["profile"],
-            segments=_lod_seg(int(p.get("segments", 36)), 12),
+            segments=_lod_seg(int(p.get("segments", 36)), 10),
             flute_count=int(p.get("flute_count", p.get("flutes", 0))),
             flute_amp=float(p.get("flute_amp", 0.0)),
-            min_flute_mult=2 if is_lod else 4,
+            min_flute_mult=1 if (is_lod and lf <= 0.38) else (2 if is_lod else 4),
         )
     elif k == "fluted_dome":
         pos, norm, uv_raw, idx, box_uv = _build_fluted_dome(
@@ -2807,9 +3255,9 @@ def build_local_mesh(
             flutes=int(p.get("flutes", p.get("flute_count", 12))),
             flute_amp=float(p.get("flute_amp", 0.14)),
             twist_deg=float(p.get("twist_deg", 75.0)),
-            segments=_lod_seg(int(p.get("segments", 48)), 16),
-            rings=_lod_seg(int(p.get("rings", 20)), 7),
-            min_flute_mult=2 if is_lod else 4,
+            segments=_lod_seg(int(p.get("segments", 48)), 10),
+            rings=_lod_seg(int(p.get("rings", 20)), 4),
+            min_flute_mult=1 if (is_lod and lf <= 0.38) else (2 if is_lod else 4),
         )
     elif k == "croissant_horn":
         pos, norm, uv_raw, idx, box_uv = _build_croissant_horn(
@@ -2867,8 +3315,36 @@ def build_local_mesh(
             height=float(p.get("height", 0.65)),
             spread=float(p.get("spread", 0.35)),
             seed=int(p.get("seed", 42)),
-            leaves=int(p.get("leaves", 85)),
+            leaves=_lod_seg(int(p.get("leaves", 85)), 24),
             leaf_start_frac=float(p.get("leaf_start_frac", 0.22)),
+        )
+    elif k == "drip_crown":
+        pos, norm, uv_raw, idx, box_uv = _build_drip_crown(
+            radius=float(p.get("radius", 0.09)),
+            height=float(p.get("height", 0.045)),
+            drips=int(p.get("drips", 12)),
+            drop_min=float(p.get("drop_min", 0.015)),
+            drop_max=float(p.get("drop_max", 0.042)),
+            thick=float(p.get("thick", 0.004)),
+            rim_h=float(p.get("rim_h", 0.010)),
+            wave_amp=float(p.get("wave_amp", 0.002)),
+            dome_r=p.get("dome_r"),
+            dome_h=p.get("dome_h"),
+            flare=float(p.get("flare", 0.0)),
+            seed=int(p.get("seed", 7)),
+            lod_factor=lf,
+        )
+    elif k == "tufted_cushion":
+        pos, norm, uv_raw, idx, box_uv = _build_tufted_cushion(
+            size=p.get("size", (1.2, 0.14, 0.55)),
+            cols=int(p.get("cols", 6)),
+            rows=int(p.get("rows", 1)),
+            depth=float(p.get("depth", 0.014)),
+            bevel=float(p.get("bevel", 0.018)),
+            style=str(p.get("style", "quilted")),
+            face_axis=str(p.get("face_axis", "-Y")),
+            double_sided=bool(p.get("double_sided", False)),
+            lod_factor=lf,
         )
     else:
         raise ValueError(f"Unsupported MeshItem.kind '{k}' on {item.name}")

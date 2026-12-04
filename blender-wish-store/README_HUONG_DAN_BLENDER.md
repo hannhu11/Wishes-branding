@@ -20,10 +20,12 @@ Bạn đã có sẵn bộ file hoàn chỉnh trong thư mục `blender-wish-stor
 
 | Tệp / Thư mục | Công dụng | Cách mở nhanh trên Windows |
 | :--- | :--- | :--- |
-| `exports\WISH_Pastry_Store_3D.glb` *(16.94 MiB)* | Mô hình **Full cửa hàng PBR V2** (3,080 thành phần, 71 vật liệu có Normal/ORM/Clearcoat, nhúng sẵn 41 PNG & 6 camera) | Click đúp mở bằng **3D Viewer** có sẵn trên Windows 10/11, hoặc kéo thả vào **https://gltf-viewer.donmccurdy.com/** / **Figma** |
-| `exports\WISH_Pastry_Store_Cutaway.glb` *(16.09 MiB)* | Phiên bản **Dollhouse Cutaway** (2,913 thành phần — ẩn 167 chi tiết trần, mái & bảng hiệu trên để nhìn xuyên nội thất) | Mở bằng **Windows 3D Viewer** hoặc trình duyệt WebGL |
-| `exports\WISH_Pastry_Store_3D.obj` (+ `.mtl`) *(48.25 MiB)* | File lưới đa giác chuẩn trao đổi với SketchUp, Rhino, 3ds Max, Maya, Three.js (357,375 đỉnh / 381,296 tam giác) | Mở bằng mọi phần mềm 3D (đã gán link texture tương đối `../textures/`) |
-| `renders\` | **6 ảnh render 3D PBR 1920×1280 đã tạo sẵn** (`01_hero_3quarter_exterior.png` .. `06_cafe_seating_neon_corner.png`) với SSAO, bóng nắng & phản chiếu; tự cập nhật lại nếu chạy `--render` trong Blender | Mở xem trực tiếp bằng Windows Photos / trình duyệt |
+| `exports\WISH_Pastry_Store_3D.glb` *(24.56 MB)* | Mô hình **Full cửa hàng PBR V3** (5,481 thành phần, 79 vật liệu có Normal/ORM/Clearcoat/SSS/Sheen, nhúng sẵn 42 PNG & 6 camera) | Click đúp mở bằng **3D Viewer** có sẵn trên Windows 10/11, hoặc kéo thả vào **https://gltf-viewer.donmccurdy.com/** / **Figma** |
+| `exports\WISH_Pastry_Store_Cutaway.glb` *(23.47 MB)* | Phiên bản **Dollhouse Cutaway V3** (5,283 thành phần — ẩn 198 chi tiết trần, mái & bảng hiệu trên để nhìn xuyên nội thất) | Mở bằng **Windows 3D Viewer** hoặc trình duyệt WebGL |
+| `exports\WISH_Pastry_Store_3D.obj` (+ `.mtl`) *(68.01 MB)* | File lưới đa giác chuẩn trao đổi với SketchUp, Rhino, 3ds Max, Maya, Three.js (486,318 đỉnh / 552,034 tam giác) | Mở bằng mọi phần mềm 3D (đã gán link texture tương đối `../textures/`) |
+| `exports\WISH_Packaging_Lineup_3D.glb` *(9.83 MiB)* | Studio **Trọn bộ Bao bì 3D Couture V3** (511 node, 42 vật liệu, 5 camera — Size L đóng & mở nắp khoe Melon Cheesecake, khay trượt Size M, Cube Size S, Túi XS, Thìa Ngôi Sao, Folder & Bao thư) | Mở bằng **Windows 3D Viewer** hoặc WebGL |
+| `renders\` | **10 ảnh render 3D PBR 1920×1280** (`01..06` cửa hàng + `07..08` cận cảnh bánh/ghế + `09..10` studio bao bì) với HDR studio reflection, SSAO & bóng nắng | Mở xem trực tiếp bằng Windows Photos / trình duyệt |
+| `thesis_evidence\` | **Bộ bằng chứng khóa luận V3**: ảnh `clay/` (AO đất sét), `wireframe/` (lưới đa giác) và 4 bảng tổng hợp `proof_sheets/proof_01..04_*.png` | Đưa thẳng vào Slide & Báo cáo Bảo vệ Đồ án |
 
 ---
 
@@ -36,9 +38,12 @@ Khi ổ cứng có thêm dung lượng và bạn đã cài **Blender 3.6+** (t�
 2. Nháy đúp chuột vào **`RUN_IN_BLENDER.bat`**.
 3. Script tự tìm Blender trên máy, dựng toàn bộ 8 Collection, tự động đóng gói 41 file ảnh PBR (`BaseColor`, `Normal`, `ORM`) vào trong file (`Pack Resources`) và xuất ra:
    - `exports\WISH_Pastry_Store_3D.blend`
-4. Nếu muốn **render tự động tất cả 6 góc Camera** ra ảnh PNG sắc nét trong `renders\`, mở Command Prompt/PowerShell tại thư mục này và chạy:
+4. Nếu muốn **render tự động tất cả 6 góc Camera** (hoặc xuất pass **Clay / Wireframe** để nộp khóa luận) ra ảnh PNG sắc nét trong `renders\`, mở Command Prompt/PowerShell tại thư mục này và chạy:
    ```bat
    RUN_IN_BLENDER.bat --render
+   blender --background --python scripts/build_wish_store_blender.py -- --mode clay --render
+   blender --background --python scripts/build_wish_store_blender.py -- --mode wireframe --render
+   blender --background --python scripts/build_wish_packaging_blender.py -- --render
    ```
    *(Hoặc chạy `RUN_IN_BLENDER.bat --cutaway` để xuất riêng file `.blend` chế độ Dollhouse Cutaway).*
 

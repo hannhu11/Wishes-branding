@@ -54,7 +54,8 @@ BRAND_HEX: Dict[str, str] = {
     "pink_rose_arch": "#DF428E",   # Architectural fluted ceramic & canvas awning rose
     "pink_soft": "#F48EC4",        # Cotton-candy satin/trim
     "pink_blush": "#F2D2E1",       # Tactile powdery French blush limewash plaster
-    "pink_velvet": "#F0A8CA",      # Plush banquette & cushion velvet
+    "pink_wainscot": "#F9DCEB",    # Muted French boutique blush architectural wainscot panel
+    "pink_velvet": "#F3BED8",      # Couture dusty rose banquette & cushion velvet
     "pink_stripe": "#F9E6F0",      # Silk-sheen interior stripe backdrop
     "cyan": "#00D4ED",             # Wishes Bright Aqua accent
     "cyan_deep": "#007A8C",        # Deep teal ceramic accent / copy
@@ -71,7 +72,11 @@ BRAND_HEX: Dict[str, str] = {
     "road_asphalt": "#36363B",     # Charcoal street asphalt
     "ink": "#201D1B",              # Matte charcoal forged-steel French mullions & track rails
     "choco": "#4B2E1E",            # Roasted dark cocoa chocolate & espresso hardware
-    "caramel": "#D48647",          # Golden caramel icing
+    "caramel": "#C87428",          # Rich amber translucent caramel drip
+    "glaze_caramel": "#C87428",    # Rich amber caramel glaze
+    "glaze_melon_gloss": "#5CD896",  # Translucent emerald mint glaze drip
+    "biscuit_crumb": "#8C5A34",    # Deep baked speculoos/butter biscuit crust
+    "sponge_crumb": "#F8E5B8",     # Soft vanilla/banana sponge cake interior
     "pastry_gold": "#DF9A47",      # Baked laminated puff & croissant crust
     "melon_teal": "#45CEA0",       # Melon Cheesecake airbrush mint
     "melon_light": "#A3EBD0",      # Melon Cheesecake cream blend
@@ -81,8 +86,11 @@ BRAND_HEX: Dict[str, str] = {
     "oak": "#B48458",              # Natural honey white oak beams, chairs & joinery
     "oak_dark": "#8C5F3B",         # Walnut portafilter & espresso trim
     "rattan": "#D4B080",           # Woven cane chair webbing
-    "brass": "#DBB356",            # Satin brushed champagne brass
+    "brass": "#D2AA52",            # Satin brushed champagne brass
+    "brass_aged": "#B68F42",       # Patinated antique boutique brass
     "chrome": "#DDE3E9",           # Mirror/brushed stainless espresso & vitrine chrome
+    "satin_steel": "#D6DCE2",      # Chilled vitrine grilles & machined brackets
+    "pet_window_frosted": "#F8FDFF",  # Translucent frosty packaging window PET
     "sage": "#62A87C",             # Botanical olive/ficus leaf sunlit green
     "foliage_dark": "#3B7552",     # Deep botanical canopy shadow green
     "soil": "#38261C",             # Rich potting soil bed
@@ -162,6 +170,9 @@ class MaterialSpec:
     clearcoat_roughness: float = 0.06
     subsurface: float = 0.0
     double_sided: bool = False
+    specular: float = 0.50
+    sheen: float = 0.0
+    sheen_roughness: float = 0.45
 
 
 @dataclass
@@ -169,8 +180,9 @@ class MeshItem:
     name: str
     collection: str
     kind: str  # box, bevel_box, rounded_box, cylinder, sphere, dome, torus, prism_poly,
-               # tube_curve, lathe, fluted_dome, croissant_horn, spiral_roll, ruffled_cup,
-               # wave_sheet, cherry_fruit, bow_ribbon, botanical_shrub
+               # tube_curve, lathe, fluted_dome, drip_crown, tufted_cushion,
+               # croissant_horn, spiral_roll, ruffled_cup, wave_sheet, cherry_fruit,
+               # bow_ribbon, botanical_shrub
     material: str
     loc: Vec3 = (0.0, 0.0, 0.0)
     rot_deg: Vec3 = (0.0, 0.0, 0.0)
@@ -281,13 +293,27 @@ def build_default_materials() -> Dict[str, MaterialSpec]:
         "pink_blush_gloss": MaterialSpec(
             "WISH_Pink_Lacquer", BRAND_HEX["pink_blush"], roughness=0.20, clearcoat=0.80
         ),
+        "pink_wainscot": MaterialSpec(
+            "WISH_Pink_Wainscot",
+            BRAND_HEX["pink_wainscot"],
+            roughness=0.56,
+            normal_file="stucco_plaster_normal.png",
+            orm_file="stucco_plaster_orm.png",
+            normal_scale=0.38,
+            clearcoat=0.14,
+            clearcoat_roughness=0.26,
+            specular=0.45,
+        ),
         "pink_velvet": MaterialSpec(
             "WISH_Pink_Velvet",
             BRAND_HEX["pink_velvet"],
             roughness=0.78,
             normal_file="fabric_weave_normal.png",
             orm_file="fabric_weave_orm.png",
-            normal_scale=0.22,
+            normal_scale=0.26,
+            specular=0.32,
+            sheen=0.85,
+            sheen_roughness=0.38,
         ),
         "cyan": MaterialSpec(
             "WISH_Aqua_Enamel", BRAND_HEX["cyan"], roughness=0.24, clearcoat=0.75
@@ -315,6 +341,8 @@ def build_default_materials() -> Dict[str, MaterialSpec]:
             orm_file="fabric_weave_orm.png",
             normal_scale=0.24,
             double_sided=True,
+            sheen=0.65,
+            sheen_roughness=0.44,
         ),
         "pink_curtain": MaterialSpec(
             "WISH_Pink_Gingham_Curtain",
@@ -324,6 +352,8 @@ def build_default_materials() -> Dict[str, MaterialSpec]:
             orm_file="fabric_weave_orm.png",
             normal_scale=0.24,
             double_sided=True,
+            sheen=0.68,
+            sheen_roughness=0.42,
         ),
         "lime": MaterialSpec("WISH_Lime_Spark", BRAND_HEX["lime"], roughness=0.32, clearcoat=0.4),
         "yellow_star": MaterialSpec(
@@ -340,10 +370,24 @@ def build_default_materials() -> Dict[str, MaterialSpec]:
         "white_frosting": MaterialSpec(
             "WISH_White_Frosting",
             "#F8F5F0",
-            roughness=0.42,
+            roughness=0.38,
             normal_file="frosting_swirl_normal.png",
-            normal_scale=0.65,
-            subsurface=0.28,
+            normal_scale=0.78,
+            clearcoat=0.16,
+            clearcoat_roughness=0.22,
+            subsurface=0.42,
+            specular=0.58,
+        ),
+        "frosting_velvet_rainbow": MaterialSpec(
+            "Pastry_Frosting_Velvet_Rainbow",
+            "#FBF2F6",
+            roughness=0.36,
+            normal_file="frosting_swirl_normal.png",
+            normal_scale=0.82,
+            clearcoat=0.18,
+            clearcoat_roughness=0.20,
+            subsurface=0.44,
+            specular=0.58,
         ),
         "white_ceramic": MaterialSpec(
             "WISH_Porcelain_White",
@@ -497,10 +541,47 @@ def build_default_materials() -> Dict[str, MaterialSpec]:
             texture_file="sign_aframe_street.png",
         ),
         "box_house_pink": MaterialSpec(
-            "WISH_Box_House_Pink", "#FFFFFF", roughness=0.52, texture_file="box_house_pink_tex.png"
+            "WISH_Box_House_Pink",
+            "#FFFFFF",
+            roughness=0.46,
+            texture_file="box_house_pink_tex.png",
+            clearcoat=0.14,
+            clearcoat_roughness=0.28,
         ),
         "box_house_blue": MaterialSpec(
-            "WISH_Box_House_Blue", "#FFFFFF", roughness=0.52, texture_file="box_house_blue_tex.png"
+            "WISH_Box_House_Blue",
+            "#FFFFFF",
+            roughness=0.46,
+            texture_file="box_house_blue_tex.png",
+            clearcoat=0.14,
+            clearcoat_roughness=0.28,
+        ),
+        "packaging_couture_m": MaterialSpec(
+            "WISH_Packaging_Couture_M",
+            "#FFFFFF",
+            roughness=0.46,
+            texture_file="packaging_couture_m_tex.png",
+            clearcoat=0.15,
+            clearcoat_roughness=0.28,
+        ),
+        "packaging_bag_xs": MaterialSpec(
+            "WISH_Packaging_Bag_XS",
+            "#FFFFFF",
+            roughness=0.48,
+            texture_file="packaging_bag_xs_tex.png",
+            clearcoat=0.12,
+            clearcoat_roughness=0.30,
+        ),
+        "pet_window_frosted": MaterialSpec(
+            "WISH_PET_Window_Frosted",
+            BRAND_HEX["pet_window_frosted"],
+            roughness=0.28,
+            metallic=0.0,
+            alpha=0.36,
+            transmission=0.78,
+            clearcoat=0.35,
+            clearcoat_roughness=0.10,
+            double_sided=True,
         ),
         "card_loyalty": MaterialSpec(
             "WISH_Loyalty_Card_Tex", "#FFFFFF", roughness=0.45, texture_file="card_loyalty_tex.png"
@@ -541,10 +622,22 @@ def build_default_materials() -> Dict[str, MaterialSpec]:
             "WISH_Forged_Black_Steel", BRAND_HEX["ink"], roughness=0.34, metallic=0.80
         ),
         "brass": MaterialSpec(
-            "WISH_Champagne_Brass", BRAND_HEX["brass"], roughness=0.22, metallic=0.94
+            "WISH_Champagne_Brass", BRAND_HEX["brass"], roughness=0.22, metallic=0.95, specular=0.60
+        ),
+        "brass_aged": MaterialSpec(
+            "WISH_Brass_Aged",
+            BRAND_HEX["brass_aged"],
+            roughness=0.28,
+            metallic=0.93,
+            normal_file="stucco_plaster_normal.png",
+            normal_scale=0.12,
+            specular=0.55,
         ),
         "chrome": MaterialSpec(
             "WISH_Polished_Chrome", BRAND_HEX["chrome"], roughness=0.14, metallic=0.96
+        ),
+        "satin_steel": MaterialSpec(
+            "WISH_Satin_Steel", BRAND_HEX["satin_steel"], roughness=0.26, metallic=0.92, specular=0.58
         ),
         "glass_clear": MaterialSpec(
             "WISH_Clear_Architectural_Glass",
@@ -602,54 +695,108 @@ def build_default_materials() -> Dict[str, MaterialSpec]:
         "cake_melon_frosting": MaterialSpec(
             "Pastry_Cake_Melon_Tex",
             "#FFFFFF",
-            roughness=0.40,
+            roughness=0.36,
             texture_file="cake_melon_tex.png",
             normal_file="frosting_swirl_normal.png",
-            normal_scale=0.75,
-            subsurface=0.32,
+            normal_scale=0.82,
+            clearcoat=0.16,
+            clearcoat_roughness=0.22,
+            subsurface=0.40,
+            specular=0.58,
         ),
         "cake_banoffee_frosting": MaterialSpec(
             "Pastry_Cake_Banoffee_Tex",
             "#FFFFFF",
-            roughness=0.38,
+            roughness=0.35,
             texture_file="cake_banoffee_tex.png",
             normal_file="frosting_swirl_normal.png",
-            normal_scale=0.75,
-            subsurface=0.32,
+            normal_scale=0.82,
+            clearcoat=0.16,
+            clearcoat_roughness=0.22,
+            subsurface=0.40,
+            specular=0.58,
         ),
         "cake_tux_frosting": MaterialSpec(
             "Pastry_Cake_Tux_Tex",
             "#FFFFFF",
-            roughness=0.44,
+            roughness=0.38,
             texture_file="cake_tux_tex.png",
             normal_file="frosting_swirl_normal.png",
-            normal_scale=0.65,
-            subsurface=0.15,
+            normal_scale=0.72,
+            clearcoat=0.20,
+            clearcoat_roughness=0.18,
+            subsurface=0.24,
+            specular=0.56,
         ),
         "cake_mewi_frosting": MaterialSpec(
             "Pastry_Cake_Mewi_Tex",
             "#FFFFFF",
-            roughness=0.38,
+            roughness=0.35,
             texture_file="cake_mewi_tex.png",
             normal_file="frosting_swirl_normal.png",
-            normal_scale=0.70,
-            subsurface=0.32,
+            normal_scale=0.78,
+            clearcoat=0.16,
+            clearcoat_roughness=0.22,
+            subsurface=0.40,
+            specular=0.58,
         ),
         "melon_teal": MaterialSpec(
             "Pastry_Melon_Teal",
             BRAND_HEX["melon_teal"],
-            roughness=0.36,
+            roughness=0.34,
             normal_file="frosting_swirl_normal.png",
-            normal_scale=0.70,
-            subsurface=0.28,
+            normal_scale=0.78,
+            clearcoat=0.18,
+            clearcoat_roughness=0.20,
+            subsurface=0.40,
+            specular=0.58,
         ),
         "melon_light": MaterialSpec(
             "Pastry_Melon_Light",
             BRAND_HEX["melon_light"],
-            roughness=0.38,
+            roughness=0.36,
             normal_file="frosting_swirl_normal.png",
-            normal_scale=0.70,
-            subsurface=0.28,
+            normal_scale=0.75,
+            clearcoat=0.15,
+            clearcoat_roughness=0.22,
+            subsurface=0.40,
+            specular=0.56,
+        ),
+        "glaze_caramel": MaterialSpec(
+            "Pastry_Glaze_Caramel",
+            BRAND_HEX["glaze_caramel"],
+            roughness=0.10,
+            clearcoat=0.95,
+            clearcoat_roughness=0.04,
+            subsurface=0.32,
+            specular=0.62,
+        ),
+        "glaze_melon_gloss": MaterialSpec(
+            "Pastry_Glaze_Melon_Gloss",
+            BRAND_HEX["glaze_melon_gloss"],
+            roughness=0.12,
+            clearcoat=0.92,
+            clearcoat_roughness=0.04,
+            subsurface=0.35,
+            specular=0.60,
+        ),
+        "biscuit_crumb": MaterialSpec(
+            "Pastry_Biscuit_Crumb",
+            BRAND_HEX["biscuit_crumb"],
+            roughness=0.86,
+            normal_file="biscuit_crumb_normal.png",
+            normal_scale=0.95,
+            subsurface=0.08,
+            specular=0.25,
+        ),
+        "sponge_crumb": MaterialSpec(
+            "Pastry_Sponge_Crumb",
+            BRAND_HEX["sponge_crumb"],
+            roughness=0.90,
+            normal_file="biscuit_crumb_normal.png",
+            normal_scale=0.45,
+            subsurface=0.25,
+            specular=0.28,
         ),
         "cherry_gloss": MaterialSpec(
             "Pastry_Cherry_Gloss",
@@ -663,24 +810,27 @@ def build_default_materials() -> Dict[str, MaterialSpec]:
         "banoffee_caramel": MaterialSpec(
             "Pastry_Caramel_Drip",
             BRAND_HEX["caramel"],
-            roughness=0.18,
-            clearcoat=0.85,
+            roughness=0.14,
+            clearcoat=0.92,
             clearcoat_roughness=0.05,
-            subsurface=0.22,
+            subsurface=0.35,
         ),
         "choco_dark": MaterialSpec(
             "Pastry_Dark_Chocolate",
             "#2B1B17",
-            roughness=0.28,
-            clearcoat=0.45,
-            subsurface=0.12,
+            roughness=0.22,
+            clearcoat=0.64,
+            clearcoat_roughness=0.08,
+            subsurface=0.20,
+            specular=0.60,
         ),
         "tuxedo_black": MaterialSpec(
             "Pastry_Tuxedo_Cocoa",
             "#221F20",
-            roughness=0.42,
+            roughness=0.40,
             normal_file="frosting_swirl_normal.png",
-            normal_scale=0.60,
+            normal_scale=0.65,
+            subsurface=0.18,
         ),
         "pastry_gold": MaterialSpec(
             "Pastry_Laminated_Crust",
@@ -689,29 +839,33 @@ def build_default_materials() -> Dict[str, MaterialSpec]:
             texture_file="pastry_crust_albedo.png",
             normal_file="pastry_crust_normal.png",
             orm_file="pastry_crust_orm.png",
-            normal_scale=1.10,
-            clearcoat=0.28,
-            clearcoat_roughness=0.22,
-            subsurface=0.15,
+            normal_scale=1.15,
+            clearcoat=0.30,
+            clearcoat_roughness=0.20,
+            subsurface=0.18,
         ),
         "custard_yellow": MaterialSpec(
             "Pastry_Custard_Blistered",
             "#FFFFFF",
-            roughness=0.20,
+            roughness=0.18,
             texture_file="egg_tart_custard.png",
             normal_file="frosting_swirl_normal.png",
-            normal_scale=0.35,
-            clearcoat=0.85,
-            clearcoat_roughness=0.06,
-            subsurface=0.25,
+            normal_scale=0.38,
+            clearcoat=0.88,
+            clearcoat_roughness=0.05,
+            subsurface=0.36,
+            specular=0.62,
         ),
         "ube_purple": MaterialSpec(
             "Pastry_Ube_Mousse",
             BRAND_HEX["ube_purple"],
-            roughness=0.38,
+            roughness=0.35,
             normal_file="frosting_swirl_normal.png",
-            normal_scale=0.65,
-            subsurface=0.28,
+            normal_scale=0.70,
+            clearcoat=0.18,
+            clearcoat_roughness=0.22,
+            subsurface=0.38,
+            specular=0.56,
         ),
         "strawberry_glaze": MaterialSpec(
             "Pastry_Strawberry_Glaze",

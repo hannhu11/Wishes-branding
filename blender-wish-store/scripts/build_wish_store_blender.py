@@ -22,6 +22,7 @@ if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
 from blender_helpers import (
+    apply_render_mode_overrides,
     build_blender_material,
     clear_blender_scene,
     configure_world_and_render,
@@ -53,10 +54,15 @@ def build_blender_scene(
     cutaway: bool = False,
     engine: str = "CYCLES",
     samples: int = 96,
+    mode: str = "beauty",
     save_blend: bool = True,
     render_cameras: bool = False,
 ) -> Dict[str, object]:
     """Assemble complete WISH Pastry store inside Blender and optionally save/render."""
+    mode_norm = str(mode).lower()
+    if mode_norm not in ("beauty", "clay", "wireframe"):
+        raise ValueError(f"Unsupported render mode '{mode}' (expected beauty|clay|wireframe)")
+
     scene_spec = build_full_scene(cutaway=cutaway)
     val_report = validate_scene(scene_spec)
 
@@ -88,7 +94,8 @@ def build_blender_scene(
         cam_obj = create_camera(cam_spec, lc_col)
         cam_objects.append(cam_obj)
 
-    configure_world_and_render(scene, engine=engine, samples=samples)
+    configure_world_and_render(scene, engine=engine, samples=samples, mode=mode_norm)
+    apply_render_mode_overrides(scene, mode=mode_norm)
     if cam_objects:
         scene.camera = cam_objects[0]
 
@@ -98,8 +105,9 @@ def build_blender_scene(
     except Exception:
         pass
 
-    blend_name = "WISH_Pastry_Store_Cutaway.blend" if cutaway else "WISH_Pastry_Store_3D.blend"
-    blend_path = EXPORTS_DIR / blend_name
+    base_name = "WISH_Pastry_Store_Cutaway" if cutaway else "WISH_Pastry_Store_3D"
+    mode_tag = "" if mode_norm == "beauty" else f"_{mode_norm}"
+    blend_path = EXPORTS_DIR / f"{base_name}{mode_tag}.blend"
     if save_blend:
         EXPORTS_DIR.mkdir(parents=True, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
@@ -109,13 +117,14 @@ def build_blender_scene(
         RENDERS_DIR.mkdir(parents=True, exist_ok=True)
         for cam_obj in cam_objects:
             scene.camera = cam_obj
-            out_png = RENDERS_DIR / f"{cam_obj.name}.png"
+            out_png = RENDERS_DIR / f"{cam_obj.name}{mode_tag}.png"
             scene.render.filepath = str(out_png)
             bpy.ops.render.render(write_still=True)
             rendered_paths.append(str(out_png))
 
     return {
         "validation": val_report,
+        "mode": mode_norm,
         "objects": created_objs,
         "unique_meshes": len(mesh_cache),
         "materials": len(mat_map),
@@ -132,6 +141,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--cutaway", action="store_true", help="Skip cutaway_hide=True roof/fascia items.")
     parser.add_argument("--engine", default="CYCLES", choices=["CYCLES", "EEVEE"], help="Render engine.")
     parser.add_argument("--samples", type=int, default=96, help="Cycles render sample count.")
+    parser.add_argument("--mode", default="beauty", choices=["beauty", "clay", "wireframe"], help="LookDev render mode.")
     parser.add_argument("--no-save", action="store_true", help="Skip saving .blend file (for dry-run tests).")
     parser.add_argument("--render", action="store_true", help="Render all 6 cameras to renders/*.png.")
     args = parser.parse_args(_extract_script_argv(argv))
@@ -140,11 +150,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         cutaway=args.cutaway,
         engine=args.engine,
         samples=args.samples,
+        mode=args.mode,
         save_blend=not args.no_save,
         render_cameras=args.render,
     )
     print(
-        f"[WISH BLENDER BUILD OK] objects={summary['objects']} "
+        f"[WISH BLENDER BUILD OK] mode={summary['mode']} objects={summary['objects']} "
         f"(unique_meshes={summary['unique_meshes']}) materials={summary['materials']} "
         f"images={summary['images']} lights={summary['lights']} cameras={summary['cameras']}"
     )

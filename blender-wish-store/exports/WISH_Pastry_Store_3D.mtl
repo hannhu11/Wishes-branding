@@ -1,5 +1,5 @@
 # WISH Pastry 3D Storefront Material Library (V2 PBR)
-# Materials: 71
+# Materials: 79
 
 newmtl WISH_Awning_Canvas_Stripes
 Ka 0.2000 0.2000 0.2000
@@ -11,19 +11,20 @@ illum 2
 map_Kd ../textures/wall_facade_stripes.png
 map_Bump -bm 0.28 ../textures/fabric_weave_normal.png
 
-newmtl Pastry_Caramel_Drip
-Ka 0.1663 0.1051 0.0557
-Kd 0.8314 0.5255 0.2784
+newmtl Pastry_Biscuit_Crumb
+Ka 0.1098 0.0706 0.0408
+Kd 0.5490 0.3529 0.2039
 Ks 0.2500 0.2500 0.2500
-Ns 344.27
+Ns 10.04
 d 1.0000
 illum 2
+map_Bump -bm 0.95 ../textures/biscuit_crumb_normal.png
 
 newmtl WISH_Box_House_Blue
 Ka 0.2000 0.2000 0.2000
 Kd 1.0000 1.0000 1.0000
 Ks 0.2500 0.2500 0.2500
-Ns 117.96
+Ns 149.30
 d 1.0000
 illum 2
 map_Kd ../textures/box_house_blue_tex.png
@@ -32,58 +33,67 @@ newmtl WISH_Box_House_Pink
 Ka 0.2000 0.2000 0.2000
 Kd 1.0000 1.0000 1.0000
 Ks 0.2500 0.2500 0.2500
-Ns 117.96
+Ns 149.30
 d 1.0000
 illum 2
 map_Kd ../textures/box_house_pink_tex.png
 
 newmtl WISH_Champagne_Brass
-Ka 0.1718 0.1404 0.0675
-Kd 0.8588 0.7020 0.3373
-Ks 0.8610 0.8610 0.8610
+Ka 0.1647 0.1333 0.0643
+Kd 0.8235 0.6667 0.3216
+Ks 0.8675 0.8675 0.8675
 Ns 311.50
 d 1.0000
 illum 2
+
+newmtl WISH_Brass_Aged
+Ka 0.1427 0.1122 0.0518
+Kd 0.7137 0.5608 0.2588
+Ks 0.8545 0.8545 0.8545
+Ns 265.42
+d 1.0000
+illum 2
+map_Bump -bm 0.12 ../textures/stucco_plaster_normal.png
 
 newmtl Pastry_Cake_Banoffee_Tex
 Ka 0.2000 0.2000 0.2000
 Kd 1.0000 1.0000 1.0000
 Ks 0.2500 0.2500 0.2500
-Ns 196.81
+Ns 216.32
 d 1.0000
 illum 2
 map_Kd ../textures/cake_banoffee_tex.png
-map_Bump -bm 0.75 ../textures/frosting_swirl_normal.png
+map_Bump -bm 0.82 ../textures/frosting_swirl_normal.png
 
 newmtl Pastry_Cake_Melon_Tex
 Ka 0.2000 0.2000 0.2000
 Kd 1.0000 1.0000 1.0000
 Ks 0.2500 0.2500 0.2500
-Ns 184.32
+Ns 209.72
 d 1.0000
 illum 2
 map_Kd ../textures/cake_melon_tex.png
-map_Bump -bm 0.75 ../textures/frosting_swirl_normal.png
+map_Bump -bm 0.82 ../textures/frosting_swirl_normal.png
 
 newmtl Pastry_Cake_Mewi_Tex
+Ka 0.2000 0.2000 0.2000
+Kd 1.0000 1.0000 1.0000
+Ks 0.2500 0.2500 0.2500
+Ns 216.32
+d 1.0000
+illum 2
+map_Kd ../textures/cake_mewi_tex.png
+map_Bump -bm 0.78 ../textures/frosting_swirl_normal.png
+
+newmtl Pastry_Cake_Tux_Tex
 Ka 0.2000 0.2000 0.2000
 Kd 1.0000 1.0000 1.0000
 Ks 0.2500 0.2500 0.2500
 Ns 196.81
 d 1.0000
 illum 2
-map_Kd ../textures/cake_mewi_tex.png
-map_Bump -bm 0.70 ../textures/frosting_swirl_normal.png
-
-newmtl Pastry_Cake_Tux_Tex
-Ka 0.2000 0.2000 0.2000
-Kd 1.0000 1.0000 1.0000
-Ks 0.2500 0.2500 0.2500
-Ns 160.56
-d 1.0000
-illum 2
 map_Kd ../textures/cake_tux_tex.png
-map_Bump -bm 0.65 ../textures/frosting_swirl_normal.png
+map_Bump -bm 0.72 ../textures/frosting_swirl_normal.png
 
 newmtl WISH_Loyalty_Card_Tex
 Ka 0.2000 0.2000 0.2000
@@ -106,7 +116,7 @@ newmtl Pastry_Dark_Chocolate
 Ka 0.0337 0.0212 0.0180
 Kd 0.1686 0.1059 0.0902
 Ks 0.2500 0.2500 0.2500
-Ns 265.42
+Ns 311.50
 d 1.0000
 illum 2
 
@@ -140,11 +150,11 @@ newmtl Pastry_Custard_Blistered
 Ka 0.2000 0.2000 0.2000
 Kd 1.0000 1.0000 1.0000
 Ks 0.2500 0.2500 0.2500
-Ns 327.68
+Ns 344.27
 d 1.0000
 illum 2
 map_Kd ../textures/egg_tart_custard.png
-map_Bump -bm 0.35 ../textures/frosting_swirl_normal.png
+map_Bump -bm 0.38 ../textures/frosting_swirl_normal.png
 
 newmtl WISH_Aqua_Enamel
 Ka 0.0000 0.1663 0.1859
@@ -240,6 +250,15 @@ Ns 172.24
 d 1.0000
 illum 2
 
+newmtl Pastry_Frosting_Velvet_Rainbow
+Ka 0.1969 0.1898 0.1929
+Kd 0.9843 0.9490 0.9647
+Ks 0.2500 0.2500 0.2500
+Ns 209.72
+d 1.0000
+illum 2
+map_Bump -bm 0.82 ../textures/frosting_swirl_normal.png
+
 newmtl WISH_Clear_Architectural_Glass
 Ka 0.0282 0.0455 0.0502
 Kd 0.1412 0.2275 0.2510
@@ -273,6 +292,22 @@ Ns 491.72
 d 0.0350
 illum 2
 
+newmtl Pastry_Glaze_Caramel
+Ka 0.1569 0.0910 0.0314
+Kd 0.7843 0.4549 0.1569
+Ks 0.2500 0.2500 0.2500
+Ns 414.72
+d 1.0000
+illum 2
+
+newmtl Pastry_Glaze_Melon_Gloss
+Ka 0.0722 0.1694 0.1176
+Kd 0.3608 0.8471 0.5882
+Ks 0.2500 0.2500 0.2500
+Ns 396.49
+d 1.0000
+illum 2
+
 newmtl WISH_Forged_Black_Steel
 Ka 0.0251 0.0227 0.0212
 Kd 0.1255 0.1137 0.1059
@@ -301,19 +336,19 @@ newmtl Pastry_Melon_Light
 Ka 0.1278 0.1843 0.1631
 Kd 0.6392 0.9216 0.8157
 Ks 0.2500 0.2500 0.2500
-Ns 196.81
+Ns 209.72
 d 1.0000
 illum 2
-map_Bump -bm 0.70 ../textures/frosting_swirl_normal.png
+map_Bump -bm 0.75 ../textures/frosting_swirl_normal.png
 
 newmtl Pastry_Melon_Teal
 Ka 0.0541 0.1616 0.1255
 Kd 0.2706 0.8078 0.6275
 Ks 0.2500 0.2500 0.2500
-Ns 209.72
+Ns 223.03
 d 1.0000
 illum 2
-map_Bump -bm 0.70 ../textures/frosting_swirl_normal.png
+map_Bump -bm 0.78 ../textures/frosting_swirl_normal.png
 
 newmtl Pastry_Mint_Satin_Ribbon
 Ka 0.0863 0.1694 0.1506
@@ -343,6 +378,15 @@ d 1.0000
 illum 2
 map_Bump -bm 0.75 ../textures/oak_wood_normal.png
 
+newmtl WISH_Packaging_Bag_XS
+Ka 0.2000 0.2000 0.2000
+Kd 1.0000 1.0000 1.0000
+Ks 0.2500 0.2500 0.2500
+Ns 138.44
+d 1.0000
+illum 2
+map_Kd ../textures/packaging_bag_xs_tex.png
+
 newmtl Pastry_Laminated_Crust
 Ka 0.2000 0.2000 0.2000
 Kd 1.0000 1.0000 1.0000
@@ -351,7 +395,7 @@ Ns 117.96
 d 1.0000
 illum 2
 map_Kd ../textures/pastry_crust_albedo.png
-map_Bump -bm 1.10 ../textures/pastry_crust_normal.png
+map_Bump -bm 1.15 ../textures/pastry_crust_normal.png
 
 newmtl WISH_Periwinkle_Linen
 Ka 0.1208 0.1443 0.1882
@@ -361,6 +405,14 @@ Ns 29.49
 d 1.0000
 illum 2
 map_Bump -bm 0.24 ../textures/fabric_weave_normal.png
+
+newmtl WISH_PET_Window_Frosted
+Ka 0.1945 0.1984 0.2000
+Kd 0.9725 0.9922 1.0000
+Ks 0.2500 0.2500 0.2500
+Ns 265.42
+d 0.3600
+illum 2
 
 newmtl WISH_Pink_Blush_Plaster
 Ka 0.1898 0.1647 0.1765
@@ -421,13 +473,22 @@ d 1.0000
 illum 2
 
 newmtl WISH_Pink_Velvet
-Ka 0.1882 0.1318 0.1584
-Kd 0.9412 0.6588 0.7922
+Ka 0.1906 0.1490 0.1694
+Kd 0.9529 0.7451 0.8471
 Ks 0.2500 0.2500 0.2500
 Ns 24.78
 d 1.0000
 illum 2
-map_Bump -bm 0.22 ../textures/fabric_weave_normal.png
+map_Bump -bm 0.26 ../textures/fabric_weave_normal.png
+
+newmtl WISH_Pink_Wainscot
+Ka 0.1953 0.1725 0.1843
+Kd 0.9765 0.8627 0.9216
+Ks 0.2500 0.2500 0.2500
+Ns 99.12
+d 1.0000
+illum 2
+map_Bump -bm 0.38 ../textures/stucco_plaster_normal.png
 
 newmtl WISH_Street_Paver
 Ka 0.1741 0.1702 0.1663
@@ -485,6 +546,14 @@ d 1.0000
 illum 2
 map_Bump -bm 1.10 ../textures/stucco_plaster_normal.png
 
+newmtl WISH_Satin_Steel
+Ka 0.1678 0.1725 0.1773
+Kd 0.8392 0.8627 0.8863
+Ks 0.8480 0.8480 0.8480
+Ns 280.37
+d 1.0000
+illum 2
+
 newmtl WISH_Sign_AFrame
 Ka 0.2000 0.2000 0.2000
 Kd 1.0000 1.0000 1.0000
@@ -493,15 +562,6 @@ Ns 66.36
 d 1.0000
 illum 2
 map_Kd ../textures/sign_aframe_street.png
-
-newmtl WISH_Sign_Main_Fascia
-Ka 0.2000 0.2000 0.2000
-Kd 1.0000 1.0000 1.0000
-Ks 0.2500 0.2500 0.2500
-Ns 117.96
-d 1.0000
-illum 2
-map_Kd ../textures/sign_main_fascia.png
 
 newmtl WISH_Sign_Menu_Board
 Ka 0.2000 0.2000 0.2000
@@ -521,6 +581,15 @@ d 0.9900
 Ke 1.3500 0.2435 0.8206
 illum 2
 map_Kd ../textures/sign_neon_slogan.png
+
+newmtl Pastry_Sponge_Crumb
+Ka 0.1945 0.1796 0.1443
+Kd 0.9725 0.8980 0.7216
+Ks 0.2500 0.2500 0.2500
+Ns 5.12
+d 1.0000
+illum 2
+map_Bump -bm 0.45 ../textures/biscuit_crumb_normal.png
 
 newmtl Pastry_Stem_Green
 Ka 0.0353 0.0831 0.0620
@@ -562,19 +631,19 @@ newmtl Pastry_Tuxedo_Cocoa
 Ka 0.0267 0.0243 0.0251
 Kd 0.1333 0.1216 0.1255
 Ks 0.2500 0.2500 0.2500
-Ns 172.24
+Ns 184.32
 d 1.0000
 illum 2
-map_Bump -bm 0.60 ../textures/frosting_swirl_normal.png
+map_Bump -bm 0.65 ../textures/frosting_swirl_normal.png
 
 newmtl Pastry_Ube_Mousse
 Ka 0.1396 0.0973 0.1922
 Kd 0.6980 0.4863 0.9608
 Ks 0.2500 0.2500 0.2500
-Ns 196.81
+Ns 216.32
 d 1.0000
 illum 2
-map_Bump -bm 0.65 ../textures/frosting_swirl_normal.png
+map_Bump -bm 0.70 ../textures/frosting_swirl_normal.png
 
 newmtl WISH_Wall_Aqua_Tiles
 Ka 0.2000 0.2000 0.2000
@@ -608,10 +677,10 @@ newmtl WISH_White_Frosting
 Ka 0.1945 0.1922 0.1882
 Kd 0.9725 0.9608 0.9412
 Ks 0.2500 0.2500 0.2500
-Ns 172.24
+Ns 196.81
 d 1.0000
 illum 2
-map_Bump -bm 0.65 ../textures/frosting_swirl_normal.png
+map_Bump -bm 0.78 ../textures/frosting_swirl_normal.png
 
 newmtl WISH_Limestone_Ivory
 Ka 0.1922 0.1875 0.1820

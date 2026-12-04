@@ -1,33 +1,33 @@
 """
-WISH Pastry 3D Storefront & Interior Architectural Specification (Blender Z-Up, Meters) — V2.
+WISH Pastry 3D Storefront & Interior Architectural Specification (Blender Z-Up, Meters) — V3.
 
-AAA Architectural Millwork & Paris–Gò Vấp Boutique Elevation matching
+Parisian–Seoul Haute Pâtisserie Architectural Millwork & Boutique Elevation matching
 `scene_types.LAYOUT`, `scene_types.BRAND_HEX`, and `brand_vectors.BRAND_VECTORS`:
   - Full grounded European limestone plaza (`X in [-9..+9], Y in [-5.5..+10.5]`),
-    modular chamfered granite street curb, asphalt road & drainage gutter,
-    brass curb mosaic inlay `"WISH"`, and flanking cream limestone garden wing walls
-    (with sunlit wrought-iron courtyard gate on the West side window).
+    layered chamfered granite & travertine street curbs, cast-iron drainage grates,
+    asphalt road & gutter, brass curb mosaic inlay `"WISH"`, and flanking courtyard wing walls.
   - Recessed Parisian vestibule (`Y=+0.28`) with mosaic terrazzo entry mat,
-    honed Travertine Cream Ivory (`white_matte`) fluted architectural piers
-    (`8` vertical 3D half-round flutes per pier face!), multi-tier beveled plinths,
-    stepped capitals, and 3D fluted rose (`pink_rose_arch`) dado slats.
-  - Forged charcoal-steel French double doors (left leaf open `+28°`) with
-    3D sculpted brass 5-point star pulls and hanging interior `"OPEN"` brass plaque.
-  - Corrugated `wave_sheet` canvas boutique awning (`14` waves) + aqua doorway canopy
-    with scalloped valances and champagne brass spear-finial tension arms.
-  - Triple-stepped cornice entablature framing `5:1` ivory porcelain signboard
-    flanked by extruded 3D Bezier `BRAND_VECTORS` crests (`HOUSE_STAR_ICON`, `W_STAR_MARK`),
-    powdery blush house-gable crown, standing-seam rose-berry slate roof,
-    multi-ring Star Oculus, and travertine chimney with lathe rose chimney pots.
-  - Interior 2m terrazzo brass expansion grid, oak baseboards, oak-brass dado cap
-    over glossy aqua subway tiles, articulated open kitchen door revealing steel
-    prep table + glowing bakery deck oven, architectural ceiling cove + 2 black-steel
-    track rails carrying 8 swivel spotlights.
-  - Behind-counter L-shaped oak shaker espresso bar (`Z_REAR_BAR_TOP = 0.90m`) with
-    2-group pastel-pink & chrome La Marzocco espresso machine (6 stacked lathe cups,
-    portafilters, steam wands, gauge) & burr grinder.
-  - Precision refrigerated glass vitrine with rear perforated cold-air grille,
-    lower staggered marble-brass risers, and 4 angled `12.0°` upper marble-brass risers.
+    honed Travertine Cream Ivory (`white_matte`) fluted architectural piers,
+    sculpted recessed boiserie wainscoting (`pink_wainscot` + `cream_plaster` on
+    honed terrazzo curb), and exterior wrought-iron/brass window planter railing boxes
+    spilling with blooms.
+  - Forged charcoal-steel French double doors (left leaf open `+28°`) with curved
+    arched fanlight sunburst transom grille, sculpted brass lever handles with star
+    escutcheons, hanging `"OPEN"` brass plaque, and exterior brass framed menu vitrine box.
+  - Corrugated `wave_sheet` canvas boutique awning & aqua doorway canopy with
+    piped cream scalloped edging and articulated brass scissor-arm brackets.
+  - Triple-stepped cornice entablature framing a deep recessed brushed-brass
+    illuminated lightbox marquee with real 3D extruded `BRAND_VECTORS["WISH_WORDMARK"]`
+    lettering, flanking 3D sculpted Maison Star badges, and warm backlit halo.
+  - Interior 2m terrazzo brass expansion grid, French boiserie wall molding panels,
+    sculpted brass-and-opal star chandeliers, detailed back-bar millwork crown trim,
+    fluted pilasters, brass espresso portafilter knockbox, and refrigerated glass
+    vitrine with machined `satin_steel` L-brackets, glass clamps, slotted front/rear
+    cold-air diffuser vents, under-shelf brass LED cove strips, and `18.0°` risers.
+  - Steamed bentwood oak & rattan bistro chairs (curved flared `tube_curve` legs,
+    brass ankle cuffs, H-stretcher ring, molded circular seat, velvet tie-on cushion,
+    continuous S-curved arched backrest crest) and couture `tufted_cushion` velvet
+    banquette with recessed button dimples, welted piping, bullnose seat & stepped brass kickplate.
 """
 
 from __future__ import annotations
@@ -491,6 +491,196 @@ def _rot2d(dx: float, dy: float, angle_deg: float) -> Vec2:
     return (dx * c - dy * s, dx * s + dy * c)
 
 
+def _eval_cubic_bezier(p0: Vec3, p1: Vec3, p2: Vec3, p3: Vec3, steps: int = 12) -> List[Vec3]:
+    """Sample a 3D cubic Bezier curve evenly in parameter t in [0, 1]."""
+    pts: List[Vec3] = []
+    n = max(2, int(steps))
+    for i in range(n + 1):
+        t = i / n
+        u = 1.0 - t
+        b0 = u * u * u
+        b1 = 3.0 * u * u * t
+        b2 = 3.0 * u * t * t
+        b3 = t * t * t
+        pts.append(
+            (
+                b0 * p0[0] + b1 * p1[0] + b2 * p2[0] + b3 * p3[0],
+                b0 * p0[1] + b1 * p1[1] + b2 * p2[1] + b3 * p3[1],
+                b0 * p0[2] + b1 * p1[2] + b2 * p2[2] + b3 * p3[2],
+            )
+        )
+    return pts
+
+
+def tufted_cushion_at(
+    name: str,
+    collection: str,
+    center: Vec3,
+    size: Vec3,
+    material: str,
+    *,
+    cols: int = 5,
+    rows: int = 2,
+    depth: float = 0.020,
+    bevel: float = 0.020,
+    style: str = "diamond",
+    face_axis: str = "-Y",
+    double_sided: bool = False,
+    rot_deg: Vec3 = (0.0, 0.0, 0.0),
+    uv_mode: str = "box",
+    uv_scale: Vec2 = (1.5, 1.5),
+    cutaway_hide: bool = False,
+) -> MeshItem:
+    """Create a sculpted `tufted_cushion` upholstery panel with pinched dimples and convex puffs."""
+    return MeshItem(
+        name=name,
+        collection=collection,
+        kind="tufted_cushion",
+        material=material,
+        loc=center,
+        rot_deg=rot_deg,
+        params={
+            "size": (float(size[0]), float(size[1]), float(size[2])),
+            "cols": int(cols),
+            "rows": int(rows),
+            "depth": float(depth),
+            "bevel": float(bevel),
+            "style": str(style),
+            "face_axis": str(face_axis),
+            "double_sided": bool(double_sided),
+        },
+        uv_mode=uv_mode,
+        uv_scale=uv_scale,
+        cutaway_hide=cutaway_hide,
+        smooth=True,
+    )
+
+
+def _build_wainscot_bay(
+    prefix: str,
+    collection: str,
+    plane: str,
+    fixed_back: float,
+    out_sign: float,
+    u0: float,
+    u1: float,
+    z0: float,
+    z1: float,
+    n_panels: int,
+    *,
+    frame_mat: str = "cream_plaster",
+    panel_mat: str = "pink_wainscot",
+    trim_mat: str = "white_matte",
+    depth: float = 0.036,
+    stile_w: float = 0.068,
+    rail_h: float = 0.068,
+    brass_studs: bool = False,
+    cutaway_hide: bool = False,
+) -> List[MeshItem]:
+    """Build Parisian recessed architectural boiserie wainscoting (outer frame + chamfered sunken panels)."""
+    items: List[MeshItem] = []
+
+    def emit(tag: str, a0: float, a1: float, d_near: float, d_far: float, za: float, zb: float, mat: str, bev: float = 0.003) -> None:
+        c0 = fixed_back + out_sign * d_near
+        c1 = fixed_back + out_sign * d_far
+        lo, hi = min(c0, c1), max(c0, c1)
+        if plane == "XZ":
+            items.append(bevel_box_at(f"{prefix}_{tag}", collection, a0, a1, lo, hi, za, zb, mat, bevel=bev, cutaway_hide=cutaway_hide))
+        else:
+            items.append(bevel_box_at(f"{prefix}_{tag}", collection, lo, hi, a0, a1, za, zb, mat, bevel=bev, cutaway_hide=cutaway_hide))
+
+    # Recessed backing field across entire bay
+    emit("Backing", u0, u1, 0.0, 0.012, z0, z1, panel_mat, bev=0.001)
+    # Top & bottom horizontal rails
+    emit("Rail_Bot", u0, u1, 0.010, depth, z0, z0 + rail_h, frame_mat, bev=0.004)
+    emit("Rail_Top", u0, u1, 0.010, depth, z1 - rail_h, z1, frame_mat, bev=0.004)
+    # Outer vertical stiles & internal mullion stiles
+    n_p = max(1, int(n_panels))
+    span_u = u1 - u0
+    for si in range(n_p + 1):
+        if si == 0:
+            sx0, sx1 = u0, u0 + stile_w
+        elif si == n_p:
+            sx0, sx1 = u1 - stile_w, u1
+        else:
+            sc = u0 + span_u * (si / n_p)
+            sx0, sx1 = sc - stile_w * 0.45, sc + stile_w * 0.45
+        emit(f"Stile_{si}", sx0, sx1, 0.010, depth, z0 + rail_h, z1 - rail_h, frame_mat, bev=0.004)
+
+    # Sunken chamfered boiserie panel molding + raised inner beveled plaque inside each aperture
+    pz0 = z0 + rail_h
+    pz1 = z1 - rail_h
+    m_w = 0.022
+    for pi in range(n_p):
+        if pi == 0:
+            pu0 = u0 + stile_w
+        else:
+            pu0 = u0 + span_u * (pi / n_p) + stile_w * 0.45
+        if pi == n_p - 1:
+            pu1 = u1 - stile_w
+        else:
+            pu1 = u0 + span_u * ((pi + 1) / n_p) - stile_w * 0.45
+        if pu1 - pu0 < 0.09 or pz1 - pz0 < 0.09:
+            continue
+        # Perimeter chamfered ogee molding liner framing the recessed panel
+        emit(f"Pan{pi}_MldT", pu0, pu1, 0.011, depth - 0.006, pz1 - m_w, pz1, trim_mat, bev=0.004)
+        emit(f"Pan{pi}_MldB", pu0, pu1, 0.011, depth - 0.006, pz0, pz0 + m_w, trim_mat, bev=0.004)
+        emit(f"Pan{pi}_MldL", pu0, pu0 + m_w, 0.011, depth - 0.006, pz0 + m_w, pz1 - m_w, trim_mat, bev=0.004)
+        emit(f"Pan{pi}_MldR", pu1 - m_w, pu1, 0.011, depth - 0.006, pz0 + m_w, pz1 - m_w, trim_mat, bev=0.004)
+        # Raised chamfered sunken center plaque stepped cleanly inside the shadow reveal
+        ins = m_w + 0.024
+        if pu1 - pu0 > 2.2 * ins and pz1 - pz0 > 2.2 * ins:
+            emit(f"Pan{pi}_Center", pu0 + ins, pu1 - ins, 0.011, 0.024, pz0 + ins, pz1 - ins, panel_mat, bev=0.007)
+            if brass_studs:
+                for ct_tag, cu in [("L", pu0 + ins * 0.55), ("R", pu1 - ins * 0.55)]:
+                    for cz_tag, cz in [("B", pz0 + ins * 0.55), ("T", pz1 - ins * 0.55)]:
+                        emit(f"Pan{pi}_Pin_{ct_tag}{cz_tag}", cu - 0.006, cu + 0.006, depth - 0.002, depth + 0.004, cz - 0.006, cz + 0.006, "brass_aged", bev=0.002)
+    return items
+
+
+def _build_interior_molding_panel(
+    prefix: str,
+    collection: str,
+    plane: str,
+    wall_face: float,
+    in_sign: float,
+    u0: float,
+    u1: float,
+    z0: float,
+    z1: float,
+    *,
+    trim_mat: str = "white_matte",
+    bar_w: float = 0.028,
+    depth: float = 0.016,
+    double_ring: bool = True,
+    cutaway_hide: bool = False,
+) -> List[MeshItem]:
+    """Build crisp chamfered French boiserie picture-frame wall molding along an interior wall."""
+    items: List[MeshItem] = []
+
+    def emit(tag: str, a0: float, a1: float, d0: float, d1: float, za: float, zb: float) -> None:
+        c0 = wall_face + in_sign * d0
+        c1 = wall_face + in_sign * d1
+        lo, hi = min(c0, c1), max(c0, c1)
+        if plane == "XZ":
+            items.append(bevel_box_at(f"{prefix}_{tag}", collection, a0, a1, lo, hi, za, zb, trim_mat, bevel=0.004, cutaway_hide=cutaway_hide))
+        else:
+            items.append(bevel_box_at(f"{prefix}_{tag}", collection, lo, hi, a0, a1, za, zb, trim_mat, bevel=0.004, cutaway_hide=cutaway_hide))
+
+    emit("OuterT", u0, u1, 0.0, depth, z1 - bar_w, z1)
+    emit("OuterB", u0, u1, 0.0, depth, z0, z0 + bar_w)
+    emit("OuterL", u0, u0 + bar_w, 0.0, depth, z0 + bar_w, z1 - bar_w)
+    emit("OuterR", u1 - bar_w, u1, 0.0, depth, z0 + bar_w, z1 - bar_w)
+    if double_ring and (u1 - u0) > 0.24 and (z1 - z0) > 0.24:
+        off = bar_w + 0.032
+        ib = bar_w * 0.52
+        emit("InnerT", u0 + off, u1 - off, 0.0, depth * 0.72, z1 - off - ib, z1 - off)
+        emit("InnerB", u0 + off, u1 - off, 0.0, depth * 0.72, z0 + off, z0 + off + ib)
+        emit("InnerL", u0 + off, u0 + off + ib, 0.0, depth * 0.72, z0 + off + ib, z1 - off - ib)
+        emit("InnerR", u1 - off - ib, u1 - off, 0.0, depth * 0.72, z0 + off + ib, z1 - off - ib)
+    return items
+
+
 def _build_steel_grid_window(
     prefix: str,
     collection: str,
@@ -666,6 +856,29 @@ def _build_ground_and_street() -> List[MeshItem]:
                 bevel=0.012,
             )
         )
+    # Layered honed travertine promenade coping curb behind granite street curb + cast-iron gutter grates
+    for ci in range(n_curb_blocks):
+        cx0 = sx0 + ci * curb_w + 0.003
+        cx1 = sx0 + (ci + 1) * curb_w - 0.003
+        items.append(
+            bevel_box_at(
+                f"Ground_Curb_InnerStone_{ci:02d}",
+                COL_EXT,
+                cx0,
+                cx1,
+                -2.25,
+                -2.16,
+                z_street,
+                z_street + 0.010,
+                "white_matte",
+                bevel=0.004,
+            )
+        )
+    for g_idx, gcx in enumerate([-5.20, 4.40]):
+        items.append(bevel_box_at(f"Ground_GutterGrate_{g_idx}_Frame", COL_EXT, gcx - 0.34, gcx + 0.34, -2.54, -2.41, -0.064, -0.054, "satin_steel", bevel=0.002))
+        for si in range(7):
+            sx_g = (gcx - 0.27) + si * 0.090
+            items.append(box_at(f"Ground_GutterGrate_{g_idx}_Slot_{si}", COL_EXT, sx_g - 0.016, sx_g + 0.016, -2.525, -2.425, -0.056, -0.050, "ink_steel"))
 
     # 2. Full European Limestone Street Plaza Apron (Y=-2.25..+10.50)
     items.append(
@@ -696,7 +909,7 @@ def _build_ground_and_street() -> List[MeshItem]:
             uv_scale=(0.65, 0.65),
         )
     )
-    # Chamfered stone sidewalk bands dividing street promenade cleanly
+    # Chamfered stone sidewalk bands dividing street promenade cleanly + stepped facade plinth curb
     for bidx, (bx0, bx1) in enumerate([(-8.98, -2.68), (-0.32, 8.98)]):
         items.append(
             bevel_box_at(
@@ -704,16 +917,22 @@ def _build_ground_and_street() -> List[MeshItem]:
                 COL_EXT,
                 bx0,
                 bx1,
-                -2.24,
-                -1.92,
+                -2.16,
+                -1.88,
                 z_street,
-                z_street + 0.003,
+                z_street + 0.005,
                 "plaster_grey",
-                bevel=0.002,
+                bevel=0.003,
                 uv_mode="tile",
                 uv_scale=(0.65, 0.65),
             )
         )
+    for ap_tag, ax0, ax1 in [("L", -4.26, -2.68), ("R", -0.32, 4.26)]:
+        items.append(bevel_box_at(f"Ground_Facade_ApronStone_{ap_tag}", COL_EXT, ax0, ax1, -0.315, -0.19, z_street, z_street + 0.012, "white_matte", bevel=0.004))
+        items.append(box_at(f"Ground_Facade_ApronBrass_{ap_tag}", COL_EXT, ax0, ax1, -0.322, -0.314, z_street, z_street + 0.013, "brass_aged"))
+    # Expansion stone bay runner slabs across plaza
+    for rx in (-4.24, 4.24):
+        items.append(bevel_box_at(f"Ground_Plaza_Runner_{'L' if rx < 0 else 'R'}", COL_EXT, rx - 0.14, rx + 0.14, -1.88, 0.00, z_street, z_street + 0.004, "white_matte", bevel=0.002))
 
     # 3. Brass Curb Mosaic Inlay Strip "WISH" (X=-2.55..-0.45, Y=-2.18..-1.86)
     items.append(
@@ -722,21 +941,22 @@ def _build_ground_and_street() -> List[MeshItem]:
             COL_EXT,
             -2.50,
             -0.50,
-            -2.16,
-            -1.88,
+            -2.15,
+            -1.89,
             z_street,
-            z_street + 0.003,
+            z_street + 0.004,
             "terrazzo_polished",
             bevel=0.002,
             uv_mode="tile",
             uv_scale=(1.2, 1.2),
         )
     )
-    inlay_w = 0.018
-    items.append(bevel_box_at("Ground_BrassMosaic_FrameF", COL_EXT, -2.52, -0.48, -2.18, -2.16, z_street, z_street + 0.004, "brass", bevel=0.001))
-    items.append(bevel_box_at("Ground_BrassMosaic_FrameB", COL_EXT, -2.52, -0.48, -1.88, -1.86, z_street, z_street + 0.004, "brass", bevel=0.001))
-    items.append(bevel_box_at("Ground_BrassMosaic_FrameL", COL_EXT, -2.52, -2.50, -2.16, -1.88, z_street, z_street + 0.004, "brass", bevel=0.001))
-    items.append(bevel_box_at("Ground_BrassMosaic_FrameR", COL_EXT, -0.50, -0.48, -2.16, -1.88, z_street, z_street + 0.004, "brass", bevel=0.001))
+    items.append(bevel_box_at("Ground_BrassMosaic_FrameF", COL_EXT, -2.52, -0.48, -2.17, -2.15, z_street, z_street + 0.0055, "brass", bevel=0.001))
+    items.append(bevel_box_at("Ground_BrassMosaic_FrameB", COL_EXT, -2.52, -0.48, -1.89, -1.87, z_street, z_street + 0.0055, "brass", bevel=0.001))
+    items.append(bevel_box_at("Ground_BrassMosaic_FrameL", COL_EXT, -2.52, -2.50, -2.15, -1.89, z_street, z_street + 0.0055, "brass", bevel=0.001))
+    items.append(bevel_box_at("Ground_BrassMosaic_FrameR", COL_EXT, -0.50, -0.48, -2.15, -1.89, z_street, z_street + 0.0055, "brass", bevel=0.001))
+    for st_tag, sx_m in [("L", -2.30), ("R", -0.70)]:
+        items.append(prism_z_at(f"Ground_BrassMosaic_Star_{st_tag}", COL_EXT, sx_m, -2.02, z_street + 0.003, z_street + 0.0055, star_points_2d(0.042, 0.018), "brass"))
     items.extend(
         brand_vector_shapes_flat_z(
             "Ground_BrassMosaic_WISH",
@@ -744,8 +964,8 @@ def _build_ground_and_street() -> List[MeshItem]:
             "WISH_WORDMARK",
             -1.50,
             -2.02,
-            z_street + 0.0025,
-            z_street + 0.0048,
+            z_street + 0.0035,
+            z_street + 0.0058,
             0.54,
             "brass",
         )
@@ -759,7 +979,7 @@ def _build_ground_and_street() -> List[MeshItem]:
     dy = (apron_y1 - apron_y0) / rows
     for ix in range(cols):
         for iy in range(rows):
-            mat = "pink_blush" if (ix + iy) % 2 == 0 else "white_matte"
+            mat = "pink_wainscot" if (ix + iy) % 2 == 0 else "white_matte"
             items.append(
                 bevel_box_at(
                     f"Ground_Patio_Tile_{ix}_{iy}",
@@ -769,14 +989,17 @@ def _build_ground_and_street() -> List[MeshItem]:
                     apron_y0 + iy * dy + 0.002,
                     apron_y0 + (iy + 1) * dy - 0.002,
                     z_street,
-                    z_street + 0.007,
+                    z_street + 0.008,
                     mat,
                     bevel=0.002,
                 )
             )
-    items.append(bevel_box_at("Ground_Patio_Edge_Front", COL_EXT, apron_x0 - 0.03, apron_x1 + 0.03, apron_y0 - 0.03, apron_y0, z_street, z_street + 0.009, "white_matte", bevel=0.002))
-    items.append(bevel_box_at("Ground_Patio_Edge_Left", COL_EXT, apron_x0 - 0.03, apron_x0, apron_y0, apron_y1, z_street, z_street + 0.009, "white_matte", bevel=0.002))
-    items.append(bevel_box_at("Ground_Patio_Edge_Right", COL_EXT, apron_x1, apron_x1 + 0.03, apron_y0, apron_y1, z_street, z_street + 0.009, "white_matte", bevel=0.002))
+    items.append(bevel_box_at("Ground_Patio_Edge_Front", COL_EXT, apron_x0 - 0.045, apron_x1 + 0.045, apron_y0 - 0.045, apron_y0, z_street, z_street + 0.011, "terrazzo_polished", bevel=0.003, uv_mode="tile", uv_scale=(1.2, 1.2)))
+    items.append(bevel_box_at("Ground_Patio_Edge_Left", COL_EXT, apron_x0 - 0.045, apron_x0, apron_y0, apron_y1, z_street, z_street + 0.011, "terrazzo_polished", bevel=0.003, uv_mode="tile", uv_scale=(1.2, 1.2)))
+    items.append(bevel_box_at("Ground_Patio_Edge_Right", COL_EXT, apron_x1, apron_x1 + 0.045, apron_y0, apron_y1, z_street, z_street + 0.011, "terrazzo_polished", bevel=0.003, uv_mode="tile", uv_scale=(1.2, 1.2)))
+    items.append(box_at("Ground_Patio_BrassInlay_F", COL_EXT, apron_x0 - 0.055, apron_x1 + 0.055, apron_y0 - 0.055, apron_y0 - 0.045, z_street, z_street + 0.012, "brass"))
+    items.append(box_at("Ground_Patio_BrassInlay_L", COL_EXT, apron_x0 - 0.055, apron_x0 - 0.045, apron_y0 - 0.045, apron_y1, z_street, z_street + 0.012, "brass"))
+    items.append(box_at("Ground_Patio_BrassInlay_R", COL_EXT, apron_x1 + 0.045, apron_x1 + 0.055, apron_y0 - 0.045, apron_y1, z_street, z_street + 0.012, "brass"))
 
     # 5. Recessed Boutique Vestibule Step & Mosaic Terrazzo Entry Mat (X=-2.55..-0.45, Y=-0.25..+0.28)
     items.append(
@@ -1002,15 +1225,20 @@ def _build_exterior_facade() -> List[MeshItem]:
         ("Center", -0.45, 0.45),
         ("Right", 3.65, 4.20),
     ]
+    pier_wainscot_cfg = {
+        "Left": (-4.11, -2.65, 2, 0.068),
+        "Center": (-0.35, 0.35, 1, 0.064),
+        "Right": (3.74, 4.11, 1, 0.048),
+    }
     for label, x0, x1 in piers:
-        # Multi-tier chamfered base plinth
+        # Layered honed terrazzo base curb
         items.append(
             bevel_box_at(
                 f"Facade_Pier_{label}_Shoe",
                 COL_EXT,
                 x0,
                 x1,
-                -0.20,
+                -0.212,
                 0.00,
                 z_street,
                 0.14,
@@ -1020,31 +1248,31 @@ def _build_exterior_facade() -> List[MeshItem]:
                 uv_scale=(1.2, 1.2),
             )
         )
-        # Backing wall for lower fluted dado
-        items.append(box_at(f"Facade_Pier_{label}_DadoBack", COL_EXT, x0, x1, -0.16, 0.00, 0.14, 0.68, "white_matte"))
-        # 3D fluted vertical slats alternating pink_rose_arch and white_matte across pier lower dado
-        slat_step = 0.082
-        span = x1 - x0 - 0.08
-        n_slats = max(3, int(round(span / slat_step)))
-        actual_step = span / n_slats
-        for si in range(n_slats):
-            sx0 = x0 + 0.04 + si * actual_step + 0.004
-            sx1 = x0 + 0.04 + (si + 1) * actual_step - 0.004
-            smat = "pink_rose_arch" if si % 2 == 0 else "white_matte"
-            items.append(
-                bevel_box_at(
-                    f"Facade_Pier_{label}_DadoSlat_{si:02d}",
-                    COL_EXT,
-                    sx0,
-                    sx1,
-                    -0.190,
-                    -0.158,
-                    0.15,
-                    0.67,
-                    smat,
-                    bevel=0.004,
-                )
+        # Solid masonry backing behind recessed wainscoting bay
+        items.append(box_at(f"Facade_Pier_{label}_DadoCore", COL_EXT, x0, x1, -0.155, 0.00, 0.14, 0.68, "cream_plaster"))
+        wx0, wx1, n_wp, w_stile = pier_wainscot_cfg[label]
+        items.extend(
+            _build_wainscot_bay(
+                f"Facade_Pier_{label}_Wainscot",
+                COL_EXT,
+                "XZ",
+                -0.155,
+                -1.0,
+                wx0,
+                wx1,
+                0.14,
+                0.68,
+                n_wp,
+                frame_mat="cream_plaster",
+                panel_mat="pink_wainscot",
+                trim_mat="white_matte",
+                depth=0.042,
+                stile_w=w_stile,
+                rail_h=0.068,
+                brass_studs=True,
             )
+        )
+        items.append(box_at(f"Facade_Pier_{label}_SillBrassReveal", COL_EXT, wx0, wx1, -0.208, -0.155, 0.672, 0.682, "brass"))
         # Polished travertine sill cap over dado
         items.append(
             bevel_box_at(
@@ -1119,19 +1347,32 @@ def _build_exterior_facade() -> List[MeshItem]:
 
     # 2. Recessed Boutique Vestibule & Forged Steel French Double Entrance Doors (Y=+0.28)
     # Vestibule side return jamb walls (X=-2.55 & X=-0.45, Y=-0.18..+0.32)
-    for vside, vx0, vx1, face_x0, face_x1 in [
-        ("L", -2.57, -2.54, -2.54, -2.515),
-        ("R", -0.46, -0.43, -0.485, -0.46),
+    for vside, vx0, vx1, face_x0, face_x1, w_back, w_sign in [
+        ("L", -2.57, -2.54, -2.54, -2.515, -2.54, 1.0),
+        ("R", -0.46, -0.43, -0.485, -0.46, -0.46, -1.0),
     ]:
-        items.append(box_at(f"Vestibule_Wall_{vside}", COL_EXT, vx0, vx1, -0.18, 0.32, z_floor, z_fbot, "white_matte"))
-        db_x0, db_x1 = (-2.54, -2.530) if vside == "L" else (-0.470, -0.46)
-        ds_x0, ds_x1 = (-2.530, -2.515) if vside == "L" else (-0.485, -0.470)
-        items.append(box_at(f"Vestibule_DadoBack_{vside}", COL_EXT, db_x0, db_x1, -0.16, 0.24, z_floor, 0.68, "white_matte"))
-        for vsi in range(5):
-            vy0 = -0.15 + vsi * 0.076 + 0.004
-            vy1 = -0.15 + (vsi + 1) * 0.076 - 0.004
-            vs_mat = "pink_rose_arch" if vsi % 2 == 0 else "white_matte"
-            items.append(bevel_box_at(f"Vestibule_DadoSlat_{vside}_{vsi}", COL_EXT, ds_x0, ds_x1, vy0, vy1, z_floor + 0.01, 0.67, vs_mat, bevel=0.003))
+        items.append(box_at(f"Vestibule_Wall_{vside}", COL_EXT, vx0, vx1, -0.18, 0.32, z_floor, z_fbot, "cream_plaster"))
+        items.extend(
+            _build_wainscot_bay(
+                f"Vestibule_Wainscot_{vside}",
+                COL_EXT,
+                "YZ",
+                w_back,
+                w_sign,
+                -0.16,
+                0.24,
+                z_floor,
+                0.68,
+                1,
+                frame_mat="cream_plaster",
+                panel_mat="pink_wainscot",
+                trim_mat="white_matte",
+                depth=0.026,
+                stile_w=0.052,
+                rail_h=0.058,
+                brass_studs=True,
+            )
+        )
         items.append(
             bevel_box_at(
                 f"Vestibule_Sill_{vside}",
@@ -1148,12 +1389,32 @@ def _build_exterior_facade() -> List[MeshItem]:
                 uv_scale=(1.2, 1.2),
             )
         )
-        items.append(bevel_box_at(f"Vestibule_UpperPanel_{vside}", COL_EXT, face_x0, face_x1, -0.14, 0.22, 0.84, 2.92, "pink_blush", bevel=0.004))
+        items.extend(
+            _build_wainscot_bay(
+                f"Vestibule_UpperBoiserie_{vside}",
+                COL_EXT,
+                "YZ",
+                w_back,
+                w_sign,
+                -0.14,
+                0.22,
+                0.73,
+                2.94,
+                1,
+                frame_mat="cream_plaster",
+                panel_mat="pink_wainscot",
+                trim_mat="white_matte",
+                depth=0.025,
+                stile_w=0.052,
+                rail_h=0.068,
+                brass_studs=False,
+            )
+        )
     items.append(box_at("Vestibule_Ceiling_Soffit", COL_EXT, -2.56, -0.44, -0.18, 0.34, 3.12, z_fbot, "white_matte"))
     items.append(cylinder_at("Vestibule_Downlight_Trim", COL_EXT, -1.50, 0.05, 3.112, 0.010, 0.065, "brass", segments=20))
     items.append(cylinder_at("Vestibule_Downlight_Lens", COL_EXT, -1.50, 0.05, 3.109, 0.005, 0.048, "emissive_warm", segments=16))
 
-    # Door outer casing & overhead transom at Y=+0.28
+    # Door outer casing & curved arched fanlight transom grille at Y=+0.28
     y_door = 0.28
     items.append(bevel_box_at("Door_Outer_Jamb_L", COL_EXT, -2.55, -2.495, y_door - 0.06, y_door + 0.06, z_floor, 3.13, "ink_steel", bevel=0.004))
     items.append(bevel_box_at("Door_Outer_Jamb_R", COL_EXT, -0.505, -0.45, y_door - 0.06, y_door + 0.06, z_floor, 3.13, "ink_steel", bevel=0.004))
@@ -1162,7 +1423,7 @@ def _build_exterior_facade() -> List[MeshItem]:
     items.append(box_at("Door_Threshold_Frame", COL_EXT, -2.50, -0.50, y_door - 0.04, y_door + 0.04, z_floor, 0.11, "ink_steel"))
     items.extend(
         _build_steel_grid_window(
-            "Door_Transom",
+            "Door_Transom_Frame",
             COL_EXT,
             "XZ",
             y_door,
@@ -1170,61 +1431,71 @@ def _build_exterior_facade() -> List[MeshItem]:
             -0.50,
             2.41,
             3.09,
-            cols=3,
+            cols=1,
             rows=1,
             frame_t=0.025,
             mullion_t=0.024,
             depth_t=0.048,
         )
     )
+    # Graceful forged-iron arched fanlight transom grille & brass Maison Star sunburst medallion
+    arch_cx, arch_z0 = -1.50, 2.435
+    outer_rx, outer_rz = 0.955, 0.595
+    inner_rx, inner_rz = 0.340, 0.220
+    outer_arch_pts = [
+        (outer_rx * math.cos(math.radians(180.0 * k / 24.0)), 0.0, outer_rz * math.sin(math.radians(180.0 * k / 24.0)))
+        for k in range(25)
+    ]
+    inner_arch_pts = [
+        (inner_rx * math.cos(math.radians(180.0 * k / 16.0)), 0.0, inner_rz * math.sin(math.radians(180.0 * k / 16.0)))
+        for k in range(17)
+    ]
+    items.append(MeshItem(name="Door_Transom_OuterArch", collection=COL_EXT, kind="tube_curve", material="ink_steel", loc=(arch_cx, y_door, arch_z0), params={"points": outer_arch_pts, "radius": 0.012, "segments": 10}, smooth=True))
+    items.append(MeshItem(name="Door_Transom_InnerArch", collection=COL_EXT, kind="tube_curve", material="ink_steel", loc=(arch_cx, y_door, arch_z0), params={"points": inner_arch_pts, "radius": 0.009, "segments": 8}, smooth=True))
+    items.append(bevel_box_at("Door_Transom_CenterPost", COL_EXT, arch_cx - 0.014, arch_cx + 0.014, y_door - 0.018, y_door + 0.018, 2.435, arch_z0 + inner_rz + 0.01, "ink_steel", bevel=0.002))
+    for r_idx, deg_ang in enumerate([16.0, 38.0, 62.0, 90.0, 118.0, 142.0, 164.0]):
+        rad_a = math.radians(deg_ang)
+        p_in = (inner_rx * math.cos(rad_a), 0.0, inner_rz * math.sin(rad_a))
+        p_out = (outer_rx * math.cos(rad_a), 0.0, outer_rz * math.sin(rad_a))
+        items.append(MeshItem(name=f"Door_Transom_SunSpoke_{r_idx}", collection=COL_EXT, kind="tube_curve", material="ink_steel", loc=(arch_cx, y_door, arch_z0), params={"points": [p_in, p_out], "radius": 0.0075, "segments": 8}, smooth=True))
+    for sgn, s_tag in [(-1.0, "L"), (1.0, "R")]:
+        spandrel_pts = _eval_cubic_bezier(
+            (sgn * 0.94, 0.0, 0.14),
+            (sgn * 0.96, 0.0, 0.44),
+            (sgn * 0.72, 0.0, 0.61),
+            (sgn * 0.48, 0.0, 0.56),
+            steps=10,
+        )
+        items.append(MeshItem(name=f"Door_Transom_SpandrelScroll_{s_tag}", collection=COL_EXT, kind="tube_curve", material="ink_steel", loc=(arch_cx, y_door, arch_z0), params={"points": spandrel_pts, "radius": 0.0065, "segments": 8}, smooth=True))
+    items.append(cylinder_oriented("Door_Transom_CenterRosette", COL_EXT, (arch_cx, y_door, 2.545), 0.028, 0.072, "ink_steel", rot_deg=(90.0, 0.0, 0.0), segments=24))
+    items.append(prism_front_y_at("Door_Transom_CenterStar", COL_EXT, arch_cx, y_door - 0.018, y_door + 0.018, 2.545, star_points_2d(0.056, 0.023), "brass_aged"))
 
     # Right closed French door leaf (X=-1.50..-0.50, Y=+0.28, Z=0.11..2.35)
     items.append(bevel_box_at("Door_R_Stile_L", COL_EXT, -1.50, -1.44, y_door - 0.03, y_door + 0.03, 0.11, 2.35, "ink_steel", bevel=0.003))
     items.append(bevel_box_at("Door_R_Stile_R", COL_EXT, -0.56, -0.50, y_door - 0.03, y_door + 0.03, 0.11, 2.35, "ink_steel", bevel=0.003))
     items.append(bevel_box_at("Door_R_Rail_Bot", COL_EXT, -1.44, -0.56, y_door - 0.03, y_door + 0.03, 0.11, 0.34, "ink_steel", bevel=0.003))
+    items.append(bevel_box_at("Door_R_KickBrass", COL_EXT, -1.45, -0.55, y_door - 0.033, y_door + 0.033, 0.115, 0.25, "brass_aged", bevel=0.002))
     items.append(box_at("Door_R_Rail_Mid1", COL_EXT, -1.44, -0.56, y_door - 0.02, y_door + 0.02, 1.16, 1.20, "ink_steel"))
     items.append(box_at("Door_R_Rail_Mid2", COL_EXT, -1.44, -0.56, y_door - 0.02, y_door + 0.02, 1.76, 1.80, "ink_steel"))
     items.append(bevel_box_at("Door_R_Rail_Top", COL_EXT, -1.44, -0.56, y_door - 0.03, y_door + 0.03, 2.29, 2.35, "ink_steel", bevel=0.003))
     items.append(box_at("Door_R_Glass", COL_EXT, -1.44, -0.56, y_door - 0.005, y_door + 0.005, 0.34, 2.29, "glass_clear"))
-    items.append(cylinder_at("Door_R_Handle_Bar", COL_EXT, -1.39, y_door - 0.060, 0.92, 0.32, 0.011, "brass", segments=16))
-    items.append(
-        lathe_at(
-            "Door_R_Handle_StandoffTop",
-            COL_EXT,
-            -1.39,
-            y_door - 0.030,
-            1.19,
-            [(0.0, 0.0), (0.016, 0.0), (0.011, 0.015), (0.011, 0.030), (0.0, 0.030)],
-            "brass",
-            segments=16,
-            rot_deg=(90.0, 0.0, 0.0),
+    for hz in (0.42, 1.32, 2.12):
+        items.append(cylinder_at(f"Door_R_Hinge_{int(hz*100)}", COL_EXT, -0.503, y_door - 0.028, hz - 0.04, 0.08, 0.0085, "brass_aged", segments=12))
+    # Sculpted Couture brass lever handles & Maison star escutcheon plates on BOTH faces
+    r_lock_x = -1.465
+    for ftag, ysgn in [("Ext", -1.0), ("Int", 1.0)]:
+        yp = y_door + ysgn * 0.034
+        items.append(bevel_box_at(f"Door_R_EscPlate_{ftag}", COL_EXT, r_lock_x - 0.021, r_lock_x + 0.021, min(y_door + ysgn * 0.030, yp + ysgn * 0.005), max(y_door + ysgn * 0.030, yp + ysgn * 0.005), 0.94, 1.18, "brass_aged", bevel=0.002))
+        items.append(prism_front_y_at(f"Door_R_EscStar_{ftag}", COL_EXT, r_lock_x, yp + ysgn * 0.004 - 0.003, yp + ysgn * 0.004 + 0.003, 1.135, star_points_2d(0.017, 0.0075), "brass"))
+        items.append(cylinder_oriented(f"Door_R_LeverCollar_{ftag}", COL_EXT, (r_lock_x, yp + ysgn * 0.012, 1.070), 0.020, 0.014, "brass", rot_deg=(90.0, 0.0, 0.0), segments=16))
+        lever_pts = _eval_cubic_bezier(
+            (0.0, yp + ysgn * 0.022, 1.070),
+            (0.018, yp + ysgn * 0.056, 1.070),
+            (0.075, yp + ysgn * 0.054, 1.066),
+            (0.128, yp + ysgn * 0.038, 1.060),
+            steps=10,
         )
-    )
-    items.append(
-        lathe_at(
-            "Door_R_Handle_StandoffBot",
-            COL_EXT,
-            -1.39,
-            y_door - 0.030,
-            0.97,
-            [(0.0, 0.0), (0.016, 0.0), (0.011, 0.015), (0.011, 0.030), (0.0, 0.030)],
-            "brass",
-            segments=16,
-            rot_deg=(90.0, 0.0, 0.0),
-        )
-    )
-    items.append(
-        prism_front_y_at(
-            "Door_R_Handle_Star",
-            COL_EXT,
-            -1.39,
-            y_door - 0.082,
-            y_door - 0.062,
-            1.08,
-            star_points_2d(0.052, 0.022),
-            "brass",
-        )
-    )
+        items.append(MeshItem(name=f"Door_R_Lever_{ftag}", collection=COL_EXT, kind="tube_curve", material="brass", loc=(r_lock_x, 0.0, 0.0), params={"points": lever_pts, "radius": 0.0085, "radius_end": 0.007, "segments": 10}, smooth=True))
     # Petite hanging "OPEN" brass plaque on inside of closed right glass leaf
     items.append(bevel_box_at("Door_R_OpenPlaque_Board", COL_EXT, -1.14, -0.86, y_door + 0.012, y_door + 0.022, 1.50, 1.62, "brass", bevel=0.002))
     items.append(bevel_box_at("Door_R_OpenPlaque_Inset", COL_EXT, -1.12, -0.88, y_door + 0.010, y_door + 0.013, 1.515, 1.605, "white_ceramic", bevel=0.001))
@@ -1290,38 +1561,45 @@ def _build_exterior_facade() -> List[MeshItem]:
     add_open_door_box("Stile_L", 0.00, 0.06, -0.03, 0.03, 0.11, 2.35, "ink_steel", bevel=0.003)
     add_open_door_box("Stile_R", 0.94, 1.00, -0.03, 0.03, 0.11, 2.35, "ink_steel", bevel=0.003)
     add_open_door_box("Rail_Bot", 0.06, 0.94, -0.03, 0.03, 0.11, 0.34, "ink_steel", bevel=0.003)
+    add_open_door_box("KickBrass", 0.05, 0.95, -0.033, 0.033, 0.115, 0.25, "brass_aged", bevel=0.002)
     add_open_door_box("Rail_Mid1", 0.06, 0.94, -0.02, 0.02, 1.16, 1.20, "ink_steel")
     add_open_door_box("Rail_Mid2", 0.06, 0.94, -0.02, 0.02, 1.76, 1.80, "ink_steel")
     add_open_door_box("Rail_Top", 0.06, 0.94, -0.03, 0.03, 2.29, 2.35, "ink_steel", bevel=0.003)
     add_open_door_box("Glass", 0.06, 0.94, -0.005, 0.005, 0.34, 2.29, "glass_clear")
+    for hz in (0.42, 1.32, 2.12):
+        hbx, hby = _rot2d(0.003, -0.028, open_deg)
+        items.append(cylinder_at(f"Door_L_Hinge_{int(hz*100)}", COL_EXT, hx + hbx, hy + hby, hz - 0.04, 0.08, 0.0085, "brass_aged", segments=12))
 
-    hbar_x, hbar_y = _rot2d(0.88, -0.060, open_deg)
-    items.append(cylinder_at("Door_L_Handle_Bar", COL_EXT, hx + hbar_x, hy + hbar_y, 0.92, 0.32, 0.011, "brass", segments=16))
-    add_open_door_box("Handle_Standoff_Top", 0.87, 0.89, -0.060, -0.030, 1.18, 1.20, "brass")
-    add_open_door_box("Handle_Standoff_Bot", 0.87, 0.89, -0.060, -0.030, 0.96, 0.98, "brass")
-    hstar_x, hstar_y = _rot2d(0.88, -0.072, open_deg)
-    items.append(
-        prism_front_y_at(
-            "Door_L_Handle_Star",
-            COL_EXT,
-            hx + hstar_x,
-            hy + hstar_y - 0.010,
-            hy + hstar_y + 0.010,
-            1.08,
-            star_points_2d(0.052, 0.022),
-            "brass",
-            yaw_deg=open_deg,
+    # Matching rotated Couture brass lever handles & Maison star escutcheons on BOTH faces of Door_L
+    l_lock_dx = 0.965
+    for ftag, ysgn in [("Ext", -1.0), ("Int", 1.0)]:
+        dy_p = ysgn * 0.034
+        add_open_door_box(f"EscPlate_{ftag}", l_lock_dx - 0.021, l_lock_dx + 0.021, min(ysgn * 0.030, dy_p + ysgn * 0.005), max(ysgn * 0.030, dy_p + ysgn * 0.005), 0.94, 1.18, "brass_aged", bevel=0.002)
+        hsx, hsy = _rot2d(l_lock_dx, dy_p + ysgn * 0.004, open_deg)
+        items.append(prism_front_y_at(f"Door_L_EscStar_{ftag}", COL_EXT, hx + hsx, hy + hsy - 0.003, hy + hsy + 0.003, 1.135, star_points_2d(0.017, 0.0075), "brass", yaw_deg=open_deg))
+        col_x, col_y = _rot2d(l_lock_dx, dy_p + ysgn * 0.012, open_deg)
+        items.append(cylinder_oriented(f"Door_L_LeverCollar_{ftag}", COL_EXT, (hx + col_x, hy + col_y, 1.070), 0.020, 0.014, "brass", rot_deg=(90.0, 0.0, open_deg), segments=16))
+        local_lever = _eval_cubic_bezier(
+            (l_lock_dx, dy_p + ysgn * 0.022, 1.070),
+            (l_lock_dx - 0.018, dy_p + ysgn * 0.056, 1.070),
+            (l_lock_dx - 0.075, dy_p + ysgn * 0.054, 1.066),
+            (l_lock_dx - 0.128, dy_p + ysgn * 0.038, 1.060),
+            steps=10,
         )
-    )
+        world_lever: List[Vec3] = []
+        for lx, ly, lz in local_lever:
+            rx_l, ry_l = _rot2d(lx, ly, open_deg)
+            world_lever.append((rx_l, ry_l, lz))
+        items.append(MeshItem(name=f"Door_L_Lever_{ftag}", collection=COL_EXT, kind="tube_curve", material="brass", loc=(hx, hy, 0.0), params={"points": world_lever, "radius": 0.0085, "radius_end": 0.007, "segments": 10}, smooth=True))
 
-    # 3. Right Picture Display Window (X=+0.45..+3.65) with 3D Fluted Rose Dado Slats
+    # 3. Right Picture Display Window (X=+0.45..+3.65) with Sculpted Recessed Parisian Wainscoting
     items.append(
         bevel_box_at(
             "DisplayWin_Base_Plinth",
             COL_EXT,
             0.45,
             3.65,
-            -0.20,
+            -0.214,
             0.00,
             z_street,
             0.14,
@@ -1331,34 +1609,36 @@ def _build_exterior_facade() -> List[MeshItem]:
             uv_scale=(1.2, 1.2),
         )
     )
-    items.append(box_at("DisplayWin_Dado_Backing", COL_EXT, 0.45, 3.65, -0.16, 0.00, 0.14, 0.68, "white_matte"))
-    n_win_slats = 36
-    win_slat_w = (3.65 - 0.45) / n_win_slats
-    for wsi in range(n_win_slats):
-        wx0 = 0.45 + wsi * win_slat_w + 0.004
-        wx1 = 0.45 + (wsi + 1) * win_slat_w - 0.004
-        wmat = "pink_rose_arch" if wsi % 2 == 0 else "white_matte"
-        items.append(
-            bevel_box_at(
-                f"DisplayWin_Dado_Slat_{wsi:02d}",
-                COL_EXT,
-                wx0,
-                wx1,
-                -0.190,
-                -0.158,
-                0.15,
-                0.67,
-                wmat,
-                bevel=0.004,
-            )
+    items.append(box_at("DisplayWin_Dado_Core", COL_EXT, 0.45, 3.65, -0.155, 0.00, 0.14, 0.68, "cream_plaster"))
+    items.extend(
+        _build_wainscot_bay(
+            "DisplayWin_Wainscot",
+            COL_EXT,
+            "XZ",
+            -0.155,
+            -1.0,
+            0.45,
+            3.65,
+            0.14,
+            0.68,
+            3,
+            frame_mat="cream_plaster",
+            panel_mat="pink_wainscot",
+            trim_mat="white_matte",
+            depth=0.042,
+            stile_w=0.072,
+            rail_h=0.068,
+            brass_studs=True,
         )
+    )
+    items.append(box_at("DisplayWin_Sill_BrassReveal", COL_EXT, 0.45, 3.65, -0.210, -0.155, 0.672, 0.682, "brass"))
     items.append(
         bevel_box_at(
             "DisplayWin_Sill_Cap",
             COL_EXT,
             0.44,
             3.66,
-            -0.23,
+            -0.232,
             0.05,
             0.68,
             0.74,
@@ -1459,24 +1739,70 @@ def _build_exterior_facade() -> List[MeshItem]:
     )
     items.append(box_at("Fascia_Structural_Core", COL_EXT, -4.25, 4.25, -0.26, 0.03, 3.24, 3.98, "white_matte", cutaway_hide=True))
 
-    # Central 5:1 Ivory Porcelain Signboard (3.60m x 0.72m = exact 5:1!) in beveled brass + stone frame
-    items.append(bevel_box_at("Fascia_Sign_OuterFrame", COL_EXT, -1.86, 1.86, -0.30, -0.25, 3.24, 4.00, "white_matte", bevel=0.008, cutaway_hide=True))
-    items.append(bevel_box_at("Fascia_Sign_BrassLiner", COL_EXT, -1.825, 1.825, -0.305, -0.26, 3.255, 3.985, "brass", bevel=0.004, cutaway_hide=True))
-    items.append(
-        box_at(
-            "Fascia_Main_Signboard",
+    # Deep Recessed Brushed-Brass Illuminated Lightbox Marquee with 3D Extruded WISH_WORDMARK & Maison Star Badges
+    items.append(bevel_box_at("Fascia_Sign_OuterFrame", COL_EXT, -1.90, 1.90, -0.34, -0.24, 3.23, 4.01, "white_matte", bevel=0.008, cutaway_hide=True))
+    items.append(bevel_box_at("Fascia_Marquee_Bezel_T", COL_EXT, -1.855, 1.855, -0.405, -0.25, 3.93, 3.995, "brass_aged", bevel=0.006, cutaway_hide=True))
+    items.append(bevel_box_at("Fascia_Marquee_Bezel_B", COL_EXT, -1.855, 1.855, -0.405, -0.25, 3.245, 3.31, "brass_aged", bevel=0.006, cutaway_hide=True))
+    items.append(bevel_box_at("Fascia_Marquee_Bezel_L", COL_EXT, -1.855, -1.78, -0.405, -0.25, 3.31, 3.93, "brass_aged", bevel=0.006, cutaway_hide=True))
+    items.append(bevel_box_at("Fascia_Marquee_Bezel_R", COL_EXT, 1.78, 1.855, -0.405, -0.25, 3.31, 3.93, "brass_aged", bevel=0.006, cutaway_hide=True))
+    items.append(bevel_box_at("Fascia_Marquee_Liner_T", COL_EXT, -1.785, 1.785, -0.39, -0.275, 3.91, 3.935, "brass", bevel=0.003, cutaway_hide=True))
+    items.append(bevel_box_at("Fascia_Marquee_Liner_B", COL_EXT, -1.785, 1.785, -0.39, -0.275, 3.305, 3.33, "brass", bevel=0.003, cutaway_hide=True))
+    items.append(box_at("Fascia_Marquee_BackDiffuser", COL_EXT, -1.78, 1.78, -0.285, -0.26, 3.32, 3.92, "white_ceramic", cutaway_hide=True))
+    # Concealed warm backlit perimeter LED cove glow tubes inside shadowbox cavity
+    items.append(box_at("Fascia_Marquee_CoveLED_T", COL_EXT, -1.76, 1.76, -0.345, -0.31, 3.895, 3.918, "emissive_warm", cutaway_hide=True))
+    items.append(box_at("Fascia_Marquee_CoveLED_B", COL_EXT, -1.76, 1.76, -0.345, -0.31, 3.322, 3.345, "emissive_warm", cutaway_hide=True))
+    items.append(box_at("Fascia_Marquee_CoveLED_L", COL_EXT, -1.775, -1.752, -0.345, -0.31, 3.345, 3.895, "emissive_warm", cutaway_hide=True))
+    items.append(box_at("Fascia_Marquee_CoveLED_R", COL_EXT, 1.752, 1.775, -0.345, -0.31, 3.345, 3.895, "emissive_warm", cutaway_hide=True))
+    # 3D Extruded WISH_WORDMARK with warm backlit halo silhouette + hot-pink script + solid brass star over 'i'
+    items.extend(
+        brand_vector_shapes_front_y(
+            "Fascia_Marquee_WordmarkHalo",
             COL_EXT,
-            -1.80,
-            1.80,
-            -0.310,
-            -0.285,
-            3.26,
-            3.98,
-            "sign_main_fascia",
-            uv_mode="fit_front",
+            "WISH_WORDMARK",
+            0.0,
+            -0.298,
+            -0.284,
+            3.62,
+            1.155,
+            ["emissive_warm", "emissive_warm", "emissive_warm", "emissive_warm", "emissive_warm"],
             cutaway_hide=True,
         )
     )
+    items.extend(
+        brand_vector_shapes_front_y(
+            "Fascia_Marquee_Wordmark",
+            COL_EXT,
+            "WISH_WORDMARK",
+            0.0,
+            -0.372,
+            -0.296,
+            3.62,
+            1.12,
+            ["pink_hot", "pink_hot", "pink_hot", "pink_hot", "brass"],
+            cutaway_hide=True,
+        )
+    )
+    # Subtle brass filigree rule bars & flanking 3D sculpted Maison Star badges inside marquee cavity
+    for sgn, btag in [(-1.0, "L"), (1.0, "R")]:
+        bx_c = sgn * 1.24
+        items.append(bevel_box_at(f"Fascia_Marquee_Rule_{btag}", COL_EXT, min(sgn * 0.66, sgn * 0.96), max(sgn * 0.66, sgn * 0.96), -0.320, -0.295, 3.612, 3.628, "brass", bevel=0.002, cutaway_hide=True))
+        items.append(cylinder_oriented(f"Fascia_Marquee_StarHalo_{btag}", COL_EXT, (bx_c, -0.292, 3.62), 0.012, 0.215, "emissive_warm", rot_deg=(90.0, 0.0, 0.0), segments=32, cutaway_hide=True))
+        items.append(
+            MeshItem(
+                name=f"Fascia_Marquee_BadgeRing_{btag}",
+                collection=COL_EXT,
+                kind="torus",
+                material="brass_aged",
+                loc=(bx_c, -0.340, 3.62),
+                rot_deg=(90.0, 0.0, 0.0),
+                params={"major_radius": 0.205, "minor_radius": 0.014, "major_segments": 36, "minor_segments": 10},
+                cutaway_hide=True,
+                smooth=True,
+            )
+        )
+        items.append(cylinder_oriented(f"Fascia_Marquee_BadgeDisc_{btag}", COL_EXT, (bx_c, -0.305, 3.62), 0.014, 0.192, "pink_wainscot", rot_deg=(90.0, 0.0, 0.0), segments=32, cutaway_hide=True))
+        items.append(prism_front_y_at(f"Fascia_Marquee_BadgeStar_{btag}", COL_EXT, bx_c, -0.358, -0.314, 3.62, star_points_2d(0.145, 0.062), "brass", cutaway_hide=True))
+        items.append(prism_front_y_at(f"Fascia_Marquee_BadgeStarCore_{btag}", COL_EXT, bx_c, -0.366, -0.354, 3.62, star_points_2d(0.072, 0.032), "pink_hot", cutaway_hide=True))
 
     # Flanking recessed fascia bays + 3D fluted rose end-pilasters + extruded 3D Bezier Brand Crests
     for side, fx0, fx1 in [("L", -4.02, -1.94), ("R", 1.94, 4.02)]:
@@ -1840,23 +2166,49 @@ def _build_exterior_facade() -> List[MeshItem]:
             smooth=True,
         )
     )
-    # Triangular side gussets + diagonal champagne brass tension rods with turned lathe spear finials
+    # Helper to extract lower scalloped edge curve for piped cream edging
+    def _scallop_hem_points(width: float, height: float, scallops: int, scallop_depth: float, y_loc: float) -> List[Vec3]:
+        raw = [p for p in scalloped_band_points_2d(width, height, scallops=scallops, scallop_depth=scallop_depth) if p[1] < height * 0.5 - 1e-3]
+        raw.sort(key=lambda pt: pt[0])
+        pts: List[Vec3] = []
+        for rx, rz in raw:
+            if not pts or math.hypot(rx - pts[-1][0], rz - pts[-1][2]) > 1e-4:
+                pts.append((rx, y_loc, rz))
+        return pts
+
+    # Triangular side gussets + front roller bar + articulated brass scissor-arm folding brackets + spear finials
     gusset_pts = [(awn_run * 0.5, awn_drop * 0.5), (-awn_run * 0.5, -awn_drop * 0.5), (awn_run * 0.5, -awn_drop * 0.5)]
+    items.append(cylinder_oriented("Awning_Right_RollerBar", COL_EXT, (2.10, awn_y_front + 0.015, awn_z_front + 0.012), 3.44, 0.018, "brass_aged", rot_deg=(0.0, 90.0, 0.0), segments=18))
     for side, gx0, gx1 in [("L", 0.40, 0.426), ("R", 3.774, 3.80)]:
         items.append(prism_side_x_at(f"Awning_Right_Gusset_{side}", COL_EXT, gx0, gx1, awn_cy, awn_cz, gusset_pts, "white_matte"))
         ax = (gx0 + gx1) * 0.5
-        items.append(
-            cylinder_oriented(
-                f"Awning_Right_WallRosette_{side}",
-                COL_EXT,
-                (ax, -0.195, 2.24),
-                0.024,
-                0.045,
-                "brass",
-                rot_deg=(90.0, 0.0, 0.0),
-                segments=20,
+        items.append(cylinder_oriented(f"Awning_Right_WallRosette_{side}", COL_EXT, (ax, -0.195, 2.24), 0.024, 0.045, "brass", rot_deg=(90.0, 0.0, 0.0), segments=20))
+        items.append(bevel_box_at(f"Awning_Right_PivotPlate_{side}", COL_EXT, ax - 0.018, ax + 0.018, -0.215, -0.18, 2.34, 2.46, "brass_aged", bevel=0.003))
+        elbow_y, elbow_z = (awn_y_front - 0.18) * 0.54, 2.02
+        for s_off, ptag in [(-0.008, "A"), (0.008, "B")]:
+            items.append(
+                MeshItem(
+                    name=f"Awning_Right_ScissorRear_{side}_{ptag}",
+                    collection=COL_EXT,
+                    kind="tube_curve",
+                    material="brass_aged",
+                    loc=(ax + s_off, 0.0, 0.0),
+                    params={"points": [(0.0, -0.20, 2.40), (0.0, elbow_y, elbow_z)], "radius": 0.0075, "segments": 10},
+                    smooth=True,
+                )
             )
-        )
+            items.append(
+                MeshItem(
+                    name=f"Awning_Right_ScissorFore_{side}_{ptag}",
+                    collection=COL_EXT,
+                    kind="tube_curve",
+                    material="brass",
+                    loc=(ax + s_off, 0.0, 0.0),
+                    params={"points": [(0.0, elbow_y, elbow_z), (0.0, awn_y_front - 0.01, awn_z_front)], "radius": 0.007, "segments": 10},
+                    smooth=True,
+                )
+            )
+        items.append(cylinder_oriented(f"Awning_Right_ElbowPin_{side}", COL_EXT, (ax, elbow_y, elbow_z), 0.030, 0.016, "brass", rot_deg=(0.0, 90.0, 0.0), segments=14))
         items.append(
             MeshItem(
                 name=f"Awning_Right_TensionRod_{side}",
@@ -1866,7 +2218,7 @@ def _build_exterior_facade() -> List[MeshItem]:
                 loc=(ax, 0.0, 0.0),
                 params={
                     "points": [(0.0, -0.20, 2.24), (0.0, awn_y_front - 0.04, awn_z_front)],
-                    "radius": 0.013,
+                    "radius": 0.011,
                     "segments": 12,
                 },
                 smooth=True,
@@ -1896,6 +2248,17 @@ def _build_exterior_facade() -> List[MeshItem]:
             awn_z_front - 0.075,
             scalloped_band_points_2d(3.42, 0.125, scallops=16, scallop_depth=0.044),
             "pink_rose_arch",
+        )
+    )
+    items.append(
+        MeshItem(
+            name="Awning_Right_PipedEdging",
+            collection=COL_EXT,
+            kind="tube_curve",
+            material="cream_plaster",
+            loc=(2.10, awn_y_front - 0.012, awn_z_front - 0.075),
+            params={"points": _scallop_hem_points(3.42, 0.125, 16, 0.044, 0.0), "radius": 0.0095, "segments": 8},
+            smooth=True,
         )
     )
 
@@ -1943,7 +2306,43 @@ def _build_exterior_facade() -> List[MeshItem]:
             "pink_rose_arch",
         )
     )
+    items.append(
+        MeshItem(
+            name="Awning_Door_PipedEdging",
+            collection=COL_EXT,
+            kind="tube_curve",
+            material="cream_plaster",
+            loc=(-1.50, can_y_front - 0.010, can_z_front - 0.065),
+            params={"points": _scallop_hem_points(2.20, 0.10, 10, 0.036, 0.0), "radius": 0.0085, "segments": 8},
+            smooth=True,
+        )
+    )
     for side, sx in [("L", -2.58), ("R", -0.42)]:
+        d_elbow_y, d_elbow_z = (can_y_front - 0.18) * 0.54, 2.38
+        items.append(bevel_box_at(f"Awning_Door_PivotPlate_{side}", COL_EXT, sx - 0.015, sx + 0.015, -0.215, -0.18, 2.60, 2.70, "brass_aged", bevel=0.003))
+        items.append(
+            MeshItem(
+                name=f"Awning_Door_ScissorRear_{side}",
+                collection=COL_EXT,
+                kind="tube_curve",
+                material="brass_aged",
+                loc=(sx, 0.0, 0.0),
+                params={"points": [(0.0, -0.20, 2.65), (0.0, d_elbow_y, d_elbow_z)], "radius": 0.007, "segments": 8},
+                smooth=True,
+            )
+        )
+        items.append(
+            MeshItem(
+                name=f"Awning_Door_ScissorFore_{side}",
+                collection=COL_EXT,
+                kind="tube_curve",
+                material="brass",
+                loc=(sx, 0.0, 0.0),
+                params={"points": [(0.0, d_elbow_y, d_elbow_z), (0.0, can_y_front - 0.01, can_z_front)], "radius": 0.0065, "segments": 8},
+                smooth=True,
+            )
+        )
+        items.append(cylinder_oriented(f"Awning_Door_ElbowPin_{side}", COL_EXT, (sx, d_elbow_y, d_elbow_z), 0.024, 0.014, "brass", rot_deg=(0.0, 90.0, 0.0), segments=12))
         items.append(
             MeshItem(
                 name=f"Awning_Door_TensionRod_{side}",
@@ -1951,7 +2350,7 @@ def _build_exterior_facade() -> List[MeshItem]:
                 kind="tube_curve",
                 material="brass",
                 loc=(sx, 0.0, 0.0),
-                params={"points": [(0.0, -0.20, 2.56), (0.0, can_y_front - 0.02, can_z_front)], "radius": 0.011, "segments": 10},
+                params={"points": [(0.0, -0.20, 2.56), (0.0, can_y_front - 0.02, can_z_front)], "radius": 0.010, "segments": 10},
                 smooth=True,
             )
         )
@@ -2144,6 +2543,130 @@ def _build_exterior_facade() -> List[MeshItem]:
         )
     )
 
+    # 9. Brass Exterior Wall-Mounted Menu Vitrine Box on Left Pier (X=-3.38, Z=1.18..1.90, below carriage lamp)
+    mvx = -3.38
+    items.append(bevel_box_at("ExtMenu_Vitrine_BackCase", COL_EXT, mvx - 0.275, mvx + 0.275, -0.226, -0.180, 1.18, 1.90, "brass_aged", bevel=0.005))
+    items.append(bevel_box_at("ExtMenu_Vitrine_FrameT", COL_EXT, mvx - 0.272, mvx + 0.272, -0.262, -0.224, 1.848, 1.898, "brass", bevel=0.004))
+    items.append(bevel_box_at("ExtMenu_Vitrine_FrameB", COL_EXT, mvx - 0.272, mvx + 0.272, -0.262, -0.224, 1.182, 1.232, "brass", bevel=0.004))
+    items.append(bevel_box_at("ExtMenu_Vitrine_FrameL", COL_EXT, mvx - 0.272, mvx - 0.224, -0.262, -0.224, 1.232, 1.848, "brass", bevel=0.004))
+    items.append(bevel_box_at("ExtMenu_Vitrine_FrameR", COL_EXT, mvx + 0.224, mvx + 0.272, -0.262, -0.224, 1.232, 1.848, "brass", bevel=0.004))
+    items.append(box_at("ExtMenu_Vitrine_Graphic", COL_EXT, mvx - 0.222, mvx + 0.222, -0.240, -0.226, 1.236, 1.844, "sign_menu_board", uv_mode="fit_front"))
+    items.append(box_at("ExtMenu_Vitrine_LightBar", COL_EXT, mvx - 0.210, mvx + 0.210, -0.248, -0.232, 1.828, 1.846, "emissive_warm"))
+    items.append(box_at("ExtMenu_Vitrine_Glass", COL_EXT, mvx - 0.224, mvx + 0.224, -0.256, -0.248, 1.232, 1.848, "glass_clear"))
+    for mhz in (1.32, 1.76):
+        items.append(cylinder_at(f"ExtMenu_Vitrine_Hinge_{int(mhz*100)}", COL_EXT, mvx - 0.275, -0.248, mhz - 0.025, 0.050, 0.007, "brass_aged", segments=10))
+    items.append(bevel_box_at("ExtMenu_Vitrine_Clasp", COL_EXT, mvx + 0.264, mvx + 0.282, -0.254, -0.238, 1.515, 1.565, "brass_aged", bevel=0.002))
+
+    # 10. Exterior Wrought-Iron & Brass Window Planter Railing Boxes Spilling with Blooms (outer bays clear of WinPlinth)
+    for bay_idx, (btag, bx0, bx1) in enumerate([("BayL", 0.52, 1.44), ("BayR", 2.66, 3.58)]):
+        bcx = (bx0 + bx1) * 0.5
+        bw = bx1 - bx0
+        # Forged wall bracket hooks under window sill
+        for s_frac in (0.16, 0.84):
+            kx = bx0 + bw * s_frac
+            bpts = _eval_cubic_bezier((0.0, -0.195, 0.51), (0.0, -0.29, 0.44), (0.0, -0.40, 0.49), (0.0, -0.415, 0.62), steps=8)
+            items.append(MeshItem(name=f"WinBox_{btag}_Bracket_{int(s_frac*100)}", collection=COL_EXT, kind="tube_curve", material="ink_steel", loc=(kx, 0.0, 0.0), params={"points": bpts, "radius": 0.009, "segments": 8}, smooth=True))
+        # Tapered planter trough + forged rail cage + dark soil
+        items.append(bevel_box_at(f"WinBox_{btag}_Trough", COL_EXT, bx0 + 0.02, bx1 - 0.02, -0.39, -0.215, 0.535, 0.685, "ink_steel", bevel=0.005))
+        items.append(bevel_box_at(f"WinBox_{btag}_TopCollar", COL_EXT, bx0, bx1, -0.41, -0.205, 0.680, 0.706, "brass_aged", bevel=0.004))
+        items.append(box_at(f"WinBox_{btag}_Soil", COL_EXT, bx0 + 0.035, bx1 - 0.035, -0.375, -0.225, 0.650, 0.692, "dark_soil"))
+        # Brass horizontal rail & forged iron vertical balusters
+        items.append(box_at(f"WinBox_{btag}_FrontRailTop", COL_EXT, bx0 + 0.01, bx1 - 0.01, -0.422, -0.404, 0.720, 0.734, "brass"))
+        items.append(box_at(f"WinBox_{btag}_FrontRailBot", COL_EXT, bx0 + 0.01, bx1 - 0.01, -0.422, -0.404, 0.538, 0.550, "ink_steel"))
+        n_pick = 7
+        for pi in range(n_pick):
+            px_p = (bx0 + 0.04) + pi * ((bw - 0.08) / (n_pick - 1))
+            items.append(cylinder_at(f"WinBox_{btag}_Baluster_{pi}", COL_EXT, px_p, -0.413, 0.545, 0.180, 0.0055, "ink_steel", segments=8))
+            if pi % 2 == 1:
+                items.append(cylinder_at(f"WinBox_{btag}_BalFinial_{pi}", COL_EXT, px_p, -0.413, 0.734, 0.014, 0.0085, "brass", segments=8))
+        # Dense mini botanical_shrub foliage sprays + staggered 5-petal floral rosettes + spilling trailing vines
+        for fi in range(6):
+            fx_p = (bx0 + 0.09) + fi * ((bw - 0.18) / 5.0)
+            fy_p = -0.305 + (0.022 if fi % 2 == 0 else -0.022)
+            items.append(
+                MeshItem(
+                    name=f"WinBox_{btag}_Shrub_{fi}",
+                    collection=COL_EXT,
+                    kind="botanical_shrub",
+                    material="foliage" if fi % 2 == 0 else "foliage_deep",
+                    loc=(fx_p, fy_p, 0.685),
+                    params={
+                        "height": 0.14,
+                        "spread": 0.11,
+                        "seed": 117 + fi * 29 + bay_idx * 401,
+                        "leaves": 34,
+                        "leaf_start_frac": 0.15,
+                    },
+                    smooth=True,
+                )
+            )
+            # Staggered multi-petal floral rosette clusters nestled into foliage crown
+            b_mat = ("pink_hot", "cream_plaster", "pink_blush")[fi % 3]
+            bf_x = fx_p + (0.018 if fi % 2 == 0 else -0.018)
+            bf_y = fy_p - 0.036
+            bf_z = 0.752 + (fi % 3) * 0.018
+            for p_k in range(5):
+                pang = math.radians(p_k * 72.0 + fi * 18.0)
+                items.append(
+                    MeshItem(
+                        name=f"WinBox_{btag}_Petal_{fi}_{p_k}",
+                        collection=COL_EXT,
+                        kind="sphere",
+                        material=b_mat,
+                        loc=(bf_x + 0.012 * math.cos(pang), bf_y + 0.010 * math.sin(pang), bf_z),
+                        scale=(1.1, 1.1, 0.62),
+                        params={"radius": 0.013, "segments": 8, "rings": 5},
+                        smooth=True,
+                    )
+                )
+            items.append(
+                MeshItem(
+                    name=f"WinBox_{btag}_BloomCenter_{fi}",
+                    collection=COL_EXT,
+                    kind="sphere",
+                    material="brass",
+                    loc=(bf_x, bf_y, bf_z + 0.005),
+                    params={"radius": 0.0075, "segments": 8, "rings": 5},
+                    smooth=True,
+                )
+            )
+        for vi, vx_off in enumerate([-0.34, -0.14, 0.10, 0.32]):
+            drop_z = 0.44 + (vi % 2) * 0.06
+            vpts = _eval_cubic_bezier(
+                (vx_off, -0.35, 0.69),
+                (vx_off - 0.02, -0.44, 0.68),
+                (vx_off + 0.03, -0.46, 0.56),
+                (vx_off, -0.44, drop_z),
+                steps=8,
+            )
+            items.append(MeshItem(name=f"WinBox_{btag}_Vine_{vi}", collection=COL_EXT, kind="tube_curve", material="stem_green", loc=(bcx, 0.0, 0.0), params={"points": vpts, "radius": 0.006, "radius_end": 0.003, "segments": 6}, smooth=True))
+            sb_x, sb_y, sb_z = bcx + vx_off, -0.45, drop_z + 0.04
+            for sp_k in range(5):
+                sp_ang = math.radians(sp_k * 72.0 + vi * 25.0)
+                items.append(
+                    MeshItem(
+                        name=f"WinBox_{btag}_SpillPetal_{vi}_{sp_k}",
+                        collection=COL_EXT,
+                        kind="sphere",
+                        material="pink_hot" if vi % 2 == 0 else "pink_blush",
+                        loc=(sb_x + 0.010 * math.cos(sp_ang), sb_y - 0.004, sb_z + 0.010 * math.sin(sp_ang)),
+                        scale=(1.0, 0.65, 1.0),
+                        params={"radius": 0.011, "segments": 7, "rings": 5},
+                        smooth=True,
+                    )
+                )
+            items.append(
+                MeshItem(
+                    name=f"WinBox_{btag}_SpillCenter_{vi}",
+                    collection=COL_EXT,
+                    kind="sphere",
+                    material="brass",
+                    loc=(sb_x, sb_y - 0.007, sb_z),
+                    params={"radius": 0.006, "segments": 6, "rings": 4},
+                    smooth=True,
+                )
+            )
+
     return items
 
 
@@ -2183,6 +2706,16 @@ def _build_interior_shell() -> List[MeshItem]:
     items.append(bevel_box_at("BackWall_Dado_OakCap", COL_SHELL, x_in_min, 1.82, y_back - 0.022, y_back + 0.018, 2.05, 2.082, "oak", bevel=0.004, uv_mode="tile", uv_scale=(2.4, 2.4)))
     items.append(box_at("BackWall_Dado_BrassFillet", COL_SHELL, x_in_min, 1.82, y_back - 0.018, y_back + 0.018, 2.082, 2.092, "brass"))
     items.append(box_at("BackWall_Upper_Blush", COL_SHELL, x_in_min, 1.82, y_back, y_back + 0.018, 2.092, z_ceil, "pink_blush"))
+    # Boiserie architectural picture-frame wall molding & back-bar millwork crown trim (BackWall)
+    items.extend(_build_interior_molding_panel("BackWall_MenuFrame", COL_SHELL, "XZ", y_back, -1.0, -0.90, 0.46, 1.54, 3.22, trim_mat="white_matte", bar_w=0.026, depth=0.015, double_ring=False))
+    items.extend(_build_interior_molding_panel("BackWall_CenterRightPanel", COL_SHELL, "XZ", y_back, -1.0, 0.50, 0.94, 2.14, 3.22, trim_mat="white_matte", bar_w=0.024, depth=0.015, double_ring=True))
+    items.extend(_build_interior_molding_panel("BackWall_OverDoorPanel", COL_SHELL, "XZ", y_back, -1.0, 1.88, 3.04, 2.72, 3.24, trim_mat="white_matte", bar_w=0.024, depth=0.015, double_ring=True))
+    items.append(bevel_box_at("BackWall_MillworkCrown_Bed", COL_SHELL, x_in_min, x_in_max, y_back - 0.028, y_back, 3.28, 3.315, "oak", bevel=0.004, uv_mode="tile", uv_scale=(2.4, 2.4)))
+    items.append(box_at("BackWall_MillworkCrown_BrassFillet", COL_SHELL, x_in_min, x_in_max, y_back - 0.024, y_back, 3.315, 3.326, "brass"))
+    items.append(box_at("BackWall_MillworkCrown_Frieze", COL_SHELL, x_in_min, x_in_max, y_back - 0.018, y_back, 3.326, 3.60, "cream_plaster"))
+    for fi, (fx0, fx1) in enumerate([(-3.92, -2.18), (-2.06, -0.40), (-0.28, 1.72), (1.84, 3.06), (3.18, 3.94)]):
+        items.append(bevel_box_at(f"BackWall_MillworkCrown_Panel_{fi}", COL_SHELL, fx0, fx1, y_back - 0.024, y_back - 0.014, 3.36, 3.56, "pink_wainscot", bevel=0.004))
+    items.append(bevel_box_at("BackWall_MillworkCrown_Cap", COL_SHELL, x_in_min, x_in_max, y_back - 0.036, y_back, 3.60, 3.68, "white_matte", bevel=0.005))
 
     # 2. Detailed Kitchen Back Door (swung open +10 deg) & Illuminated Kitchen Glimpse (X=+1.82..+3.10)
     items.append(box_at("BackWall_Arch_Header", COL_SHELL, 1.82, 3.10, y_back, y_back + 0.18, 2.62, z_ceil, "pink_blush"))
@@ -2337,23 +2870,77 @@ def _build_interior_shell() -> List[MeshItem]:
     items.append(bevel_box_at("LeftWall_Rear_OakCap", COL_SHELL, x_in_min - 0.018, x_in_min + 0.022, 4.15, y_back, 2.05, 2.082, "oak", bevel=0.004, uv_mode="tile", uv_scale=(2.4, 2.4)))
     items.append(box_at("LeftWall_Rear_BrassFillet", COL_SHELL, x_in_min - 0.018, x_in_min + 0.018, 4.15, y_back, 2.082, 2.092, "brass"))
     items.append(box_at("LeftWall_Rear_UpperBlush", COL_SHELL, x_in_min - 0.018, x_in_min, 4.15, y_back, 2.092, z_ceil, "pink_blush"))
+    items.extend(_build_interior_molding_panel("LeftWall_Rear_Molding_A", COL_SHELL, "YZ", x_in_min, 1.0, 4.78, 5.72, 2.18, 3.48, trim_mat="white_matte", bar_w=0.024, depth=0.015, double_ring=True))
+    items.extend(_build_interior_molding_panel("LeftWall_Rear_Molding_B", COL_SHELL, "YZ", x_in_min, 1.0, 5.84, 6.70, 2.18, 3.48, trim_mat="white_matte", bar_w=0.024, depth=0.015, double_ring=True))
+    items.append(bevel_box_at("LeftWall_Rear_Crown_Oak", COL_SHELL, x_in_min, x_in_min + 0.026, 4.15, y_back, 3.54, 3.58, "oak", bevel=0.004, uv_mode="tile", uv_scale=(2.4, 2.4)))
+    items.append(bevel_box_at("LeftWall_Rear_Crown_Cap", COL_SHELL, x_in_min, x_in_min + 0.034, 4.15, y_back, 3.58, 3.68, "white_matte", bevel=0.005))
     items.append(cylinder_oriented("LeftWall_Sconce_Disc", COL_SHELL, (x_in_min + 0.012, 4.45, 2.25), 0.02, 0.085, "brass", rot_deg=(0.0, 90.0, 0.0), segments=24))
     items.append(MeshItem(name="LeftWall_Sconce_Bulb", collection=COL_SHELL, kind="sphere", material="emissive_warm", loc=(x_in_min + 0.04, 4.45, 2.25), params={"radius": 0.045, "segments": 14, "rings": 10}, smooth=True))
 
-    # 7. Right Interior Wall Architectural Wood Molding Wainscoting (X=+4.02..+4.20, Y=0.00..6.80)
+    # 7. Right Interior Wall Parisian Boiserie Wainscoting & Salon Molding Panels (X=+4.02..+4.20, Y=0.00..6.80)
     items.append(box_at("RightWall_Core", COL_SHELL, x_in_max + 0.018, x_out_max, 0.00, y_back + 0.18, z_street, z_ceil, "cream_plaster"))
     items.append(bevel_box_at("RightWall_OakBaseboard", COL_SHELL, x_in_max - 0.016, x_in_max + 0.018, 0.00, y_back, z_floor, 0.16, "oak", bevel=0.004, uv_mode="tile", uv_scale=(2.4, 2.4)))
     items.append(box_at("RightWall_Cyan_Dado", COL_SHELL, x_in_max, x_in_max + 0.018, 0.00, y_back, 0.16, 1.04, "cyan_pale"))
-    # Shaker wood picture-frame wainscoting boxes along exposed Right Wall front & back sections
-    for sec_tag, y_spans in [("Front", [(0.12, 0.72), (0.78, 1.38), (1.44, 1.98)]), ("Back", [(5.84, 6.28), (6.34, 6.74)])]:
-        for wi, (wy0, wy1) in enumerate(y_spans):
-            items.append(bevel_box_at(f"RightWall_WainscotFrame_{sec_tag}_{wi}_T", COL_SHELL, x_in_max - 0.014, x_in_max, wy0, wy1, 0.90, 0.95, "cyan_pale", bevel=0.003))
-            items.append(bevel_box_at(f"RightWall_WainscotFrame_{sec_tag}_{wi}_B", COL_SHELL, x_in_max - 0.014, x_in_max, wy0, wy1, 0.24, 0.29, "cyan_pale", bevel=0.003))
-            items.append(bevel_box_at(f"RightWall_WainscotFrame_{sec_tag}_{wi}_L", COL_SHELL, x_in_max - 0.014, x_in_max, wy0, wy0 + 0.045, 0.29, 0.90, "cyan_pale", bevel=0.003))
-            items.append(bevel_box_at(f"RightWall_WainscotFrame_{sec_tag}_{wi}_R", COL_SHELL, x_in_max - 0.014, x_in_max, wy1 - 0.045, wy1, 0.29, 0.90, "cyan_pale", bevel=0.003))
-    items.append(bevel_box_at("RightWall_ChairRail_Front", COL_SHELL, x_in_max - 0.025, x_in_max + 0.018, 0.00, 2.00, 1.03, 1.08, "oak", bevel=0.006, uv_mode="tile", uv_scale=(2.4, 2.4)))
-    items.append(bevel_box_at("RightWall_ChairRail_Back", COL_SHELL, x_in_max - 0.025, x_in_max + 0.018, 5.80, y_back, 1.03, 1.08, "oak", bevel=0.006, uv_mode="tile", uv_scale=(2.4, 2.4)))
+    items.extend(
+        _build_wainscot_bay(
+            "RightWall_Wainscot_Front",
+            COL_SHELL,
+            "YZ",
+            x_in_max,
+            -1.0,
+            0.10,
+            1.98,
+            0.16,
+            1.03,
+            3,
+            frame_mat="cream_plaster",
+            panel_mat="cyan_pale",
+            trim_mat="white_matte",
+            depth=0.022,
+            stile_w=0.056,
+            rail_h=0.056,
+            brass_studs=True,
+        )
+    )
+    items.extend(
+        _build_wainscot_bay(
+            "RightWall_Wainscot_Back",
+            COL_SHELL,
+            "YZ",
+            x_in_max,
+            -1.0,
+            5.82,
+            6.74,
+            0.16,
+            1.03,
+            2,
+            frame_mat="cream_plaster",
+            panel_mat="cyan_pale",
+            trim_mat="white_matte",
+            depth=0.022,
+            stile_w=0.054,
+            rail_h=0.056,
+            brass_studs=True,
+        )
+    )
+    items.append(box_at("RightWall_ChairBrass_Front", COL_SHELL, x_in_max - 0.022, x_in_max, 0.00, 2.00, 1.022, 1.032, "brass"))
+    items.append(box_at("RightWall_ChairBrass_Back", COL_SHELL, x_in_max - 0.022, x_in_max, 5.80, y_back, 1.022, 1.032, "brass"))
+    items.append(bevel_box_at("RightWall_ChairRail_Front", COL_SHELL, x_in_max - 0.028, x_in_max + 0.018, 0.00, 2.00, 1.03, 1.08, "oak", bevel=0.006, uv_mode="tile", uv_scale=(2.4, 2.4)))
+    items.append(bevel_box_at("RightWall_ChairRail_Back", COL_SHELL, x_in_max - 0.028, x_in_max + 0.018, 5.80, y_back, 1.03, 1.08, "oak", bevel=0.006, uv_mode="tile", uv_scale=(2.4, 2.4)))
     items.append(box_at("RightWall_Upper_Stripes", COL_SHELL, x_in_max, x_in_max + 0.018, 0.00, y_back, 1.08, z_ceil, "wall_pink_stripes", uv_mode="tile", uv_scale=(0.8, 0.8)))
+    # Upper-wall French boiserie picture-frame molding panels routed around curtains, frames, neon & wall sculptures
+    rw_panels = [
+        ("FrontBay", 0.14, 0.96, 1.22, 3.46, True, 0.022),
+        ("SpacerL", 1.84, 2.16, 1.22, 3.46, True, 0.020),
+        ("PosterL", 2.22, 2.77, 1.22, 3.46, False, 0.020),
+        ("SalonHero", 2.785, 5.015, 1.18, 3.46, False, 0.020),
+        ("PosterR", 5.03, 5.57, 1.22, 3.46, False, 0.020),
+        ("SpacerR", 5.64, 5.95, 1.22, 3.46, True, 0.020),
+    ]
+    for pname, py0, py1, pz0, pz1, d_ring, bw in rw_panels:
+        items.extend(_build_interior_molding_panel(f"RightWall_Boiserie_{pname}", COL_SHELL, "YZ", x_in_max, -1.0, py0, py1, pz0, pz1, trim_mat="white_matte", bar_w=bw, depth=0.015, double_ring=d_ring))
+    items.append(bevel_box_at("RightWall_UpperCrown_Oak", COL_SHELL, x_in_max - 0.024, x_in_max, 0.00, y_back, 3.49, 3.525, "oak", bevel=0.004, uv_mode="tile", uv_scale=(2.4, 2.4)))
+    items.append(bevel_box_at("RightWall_UpperCrown_Cap", COL_SHELL, x_in_max - 0.032, x_in_max, 0.00, y_back, 3.525, 3.585, "white_matte", bevel=0.005))
 
     return items
 
@@ -2487,13 +3074,20 @@ def _build_counters_and_lighting() -> List[MeshItem]:
     items.append(box_at("Counter_Wing_Body", COL_COUNTER, cx0, -1.16, cy1, 5.45, 0.15, 0.90, "terrazzo_matte", uv_mode="tile", uv_scale=(1.2, 1.2)))
 
     top_poly = rounded_corners_rect_2d((cx1 - cx0) + 0.04, (cy1 - cy0) + 0.04, r_fl=0.15, r_fr=0.15, r_br=0.11, r_bl=0.0, segs=6)
-    items.append(prism_z_at("Counter_Main_TopSlab", COL_COUNTER, (cx0 + cx1) * 0.5, (cy0 + cy1) * 0.5, 0.90, z_cnt_top, top_poly, "terrazzo_polished", uv_mode="tile", uv_scale=(1.2, 1.2)))
-    items.append(bevel_box_at("Counter_Wing_TopSlab", COL_COUNTER, cx0 - 0.02, -1.14, cy1 + 0.02, 5.47, 0.90, z_cnt_top, "terrazzo_polished", bevel=0.005, uv_mode="tile", uv_scale=(1.2, 1.2)))
+    nose_poly = rounded_corners_rect_2d((cx1 - cx0) + 0.056, (cy1 - cy0) + 0.056, r_fl=0.155, r_fr=0.155, r_br=0.115, r_bl=0.0, segs=6)
+    items.append(prism_z_at("Counter_Main_BrassReveal", COL_COUNTER, (cx0 + cx1) * 0.5, (cy0 + cy1) * 0.5, 0.892, 0.902, body_poly, "brass_aged"))
+    items.append(prism_z_at("Counter_Main_BullnoseTrim", COL_COUNTER, (cx0 + cx1) * 0.5, (cy0 + cy1) * 0.5, 0.902, 0.920, nose_poly, "terrazzo_polished", uv_mode="tile", uv_scale=(1.2, 1.2)))
+    items.append(prism_z_at("Counter_Main_TopSlab", COL_COUNTER, (cx0 + cx1) * 0.5, (cy0 + cy1) * 0.5, 0.920, z_cnt_top, top_poly, "terrazzo_polished", uv_mode="tile", uv_scale=(1.2, 1.2)))
+    items.append(bevel_box_at("Counter_Wing_BrassReveal", COL_COUNTER, cx0 - 0.004, -1.155, cy1, 5.455, 0.892, 0.902, "brass_aged", bevel=0.002))
+    items.append(bevel_box_at("Counter_Wing_BullnoseTrim", COL_COUNTER, cx0 - 0.026, -1.132, cy1 + 0.015, 5.478, 0.902, 0.920, "terrazzo_polished", bevel=0.004, uv_mode="tile", uv_scale=(1.2, 1.2)))
+    items.append(bevel_box_at("Counter_Wing_TopSlab", COL_COUNTER, cx0 - 0.02, -1.14, cy1 + 0.02, 5.47, 0.920, z_cnt_top, "terrazzo_polished", bevel=0.005, uv_mode="tile", uv_scale=(1.2, 1.2)))
 
-    items.append(box_at("Counter_Vent_Frame", COL_COUNTER, -1.65, 0.30, cy1, cy1 + 0.015, 0.24, 0.56, "chrome"))
+    items.append(box_at("Counter_Vent_Frame", COL_COUNTER, -1.65, 0.30, cy1, cy1 + 0.015, 0.24, 0.56, "satin_steel"))
     for si in range(6):
         sz = 0.28 + si * 0.045
         items.append(box_at(f"Counter_Vent_Slat_{si}", COL_COUNTER, -1.60, 0.25, cy1 + 0.015, cy1 + 0.024, sz, sz + 0.015, "ink_steel"))
+    for pi_f, px_f in enumerate([0.44, 0.995, 1.545]):
+        items.append(bevel_box_at(f"Counter_POS_Pilaster_{pi_f}", COL_COUNTER, px_f - 0.016, px_f + 0.016, cy1, cy1 + 0.020, 0.18, 0.86, "oak_dark", bevel=0.003, uv_mode="tile", uv_scale=(2.4, 2.4)))
     for di, (dx0, dx1) in enumerate([(0.48, 0.98), (1.02, 1.52)]):
         items.append(bevel_box_at(f"Counter_POS_CabDoor_{di}", COL_COUNTER, dx0, dx1, cy1, cy1 + 0.016, 0.20, 0.84, "oak", bevel=0.004, uv_mode="tile", uv_scale=(2.4, 2.4)))
         items.append(bevel_box_at(f"Counter_POS_CabPull_{di}", COL_COUNTER, dx0 + 0.04, dx0 + 0.06, cy1 + 0.016, cy1 + 0.032, 0.68, 0.78, "brass", bevel=0.002))
@@ -2502,26 +3096,45 @@ def _build_counters_and_lighting() -> List[MeshItem]:
     # 2. Precision Refrigerated Glass Vitrine (X=-1.92..+0.44, Y=3.58..4.40, Z=0.94..1.54)
     vy0, vy1 = 3.58, 4.40
     rail_t = 0.022
-    items.append(box_at("Vitrine_ColdBed_Base", COL_COUNTER, vx0 + 0.02, vx1 - 0.02, vy0 + 0.02, vy1 - 0.02, z_cnt_top, 0.954, "chrome"))
-    # Perforated cold-air return grille along rear cold deck
-    items.append(box_at("Vitrine_ColdAir_Grille", COL_COUNTER, vx0 + 0.05, vx1 - 0.05, 4.30, 4.375, 0.954, 0.960, "ink_steel"))
-    for gi in range(18):
-        gx = (vx0 + 0.08) + gi * ((vx1 - vx0 - 0.16) / 17.0)
-        items.append(box_at(f"Vitrine_ColdAir_Bar_{gi:02d}", COL_COUNTER, gx - 0.010, gx + 0.010, 4.305, 4.37, 0.959, 0.962, "chrome"))
+    items.append(box_at("Vitrine_ColdBed_Base", COL_COUNTER, vx0 + 0.02, vx1 - 0.02, vy0 + 0.02, vy1 - 0.02, z_cnt_top, 0.954, "satin_steel"))
+    # Slotted brushed-stainless cold-air diffuser vents along BOTH front & rear chilled deck
+    items.append(box_at("Vitrine_ColdAir_PlenumRear", COL_COUNTER, vx0 + 0.05, vx1 - 0.05, 4.30, 4.375, 0.953, 0.959, "ink_steel"))
+    items.append(box_at("Vitrine_ColdAir_PlenumFront", COL_COUNTER, vx0 + 0.05, vx1 - 0.05, 3.606, 3.662, 0.953, 0.959, "ink_steel"))
+    n_slots = 24
+    for gi in range(n_slots):
+        gx = (vx0 + 0.07) + gi * ((vx1 - vx0 - 0.14) / (n_slots - 1))
+        items.append(bevel_box_at(f"Vitrine_ColdAir_RearLouver_{gi:02d}", COL_COUNTER, gx - 0.012, gx + 0.012, 4.305, 4.370, 0.958, 0.962, "satin_steel", bevel=0.001))
+        items.append(bevel_box_at(f"Vitrine_ColdAir_FrontLouver_{gi:02d}", COL_COUNTER, gx - 0.012, gx + 0.012, 3.610, 3.658, 0.958, 0.962, "satin_steel", bevel=0.001))
+    items.append(box_at("Vitrine_ColdAir_FrontBezel", COL_COUNTER, vx0 + 0.04, vx1 - 0.04, 3.602, 3.608, 0.954, 0.962, "satin_steel"))
 
     for zname, tx0, tx1 in [("Celebration", -1.84, -0.50), ("Petite", -0.44, 0.39)]:
         items.append(box_at(f"Vitrine_TrayRim_{zname}", COL_COUNTER, tx0, tx1, 3.68, 4.28, 0.954, z_vit_bot - 0.001, "brass"))
         items.append(box_at(f"Vitrine_TrayMat_{zname}", COL_COUNTER, tx0 + 0.015, tx1 - 0.015, 3.695, 4.265, 0.955, z_vit_bot, "white_ceramic"))
 
     for zname, zb, zt in [("Bot", z_cnt_top, z_cnt_top + rail_t), ("Top", z_vit_top - rail_t, z_vit_top)]:
-        items.append(bevel_box_at(f"Vitrine_Rail_{zname}_Front", COL_COUNTER, vx0, vx1, vy0, vy0 + rail_t, zb, zt, "chrome", bevel=0.003))
-        items.append(bevel_box_at(f"Vitrine_Rail_{zname}_Back", COL_COUNTER, vx0, vx1, vy1 - rail_t, vy1, zb, zt, "chrome", bevel=0.003))
-        items.append(bevel_box_at(f"Vitrine_Rail_{zname}_Left", COL_COUNTER, vx0, vx0 + rail_t, vy0 + rail_t, vy1 - rail_t, zb, zt, "chrome", bevel=0.003))
-        items.append(bevel_box_at(f"Vitrine_Rail_{zname}_Right", COL_COUNTER, vx1 - rail_t, vx1, vy0 + rail_t, vy1 - rail_t, zb, zt, "chrome", bevel=0.003))
+        items.append(bevel_box_at(f"Vitrine_Rail_{zname}_Front", COL_COUNTER, vx0, vx1, vy0, vy0 + rail_t, zb, zt, "satin_steel", bevel=0.003))
+        items.append(bevel_box_at(f"Vitrine_Rail_{zname}_Back", COL_COUNTER, vx0, vx1, vy1 - rail_t, vy1, zb, zt, "satin_steel", bevel=0.003))
+        items.append(bevel_box_at(f"Vitrine_Rail_{zname}_Left", COL_COUNTER, vx0, vx0 + rail_t, vy0 + rail_t, vy1 - rail_t, zb, zt, "satin_steel", bevel=0.003))
+        items.append(bevel_box_at(f"Vitrine_Rail_{zname}_Right", COL_COUNTER, vx1 - rail_t, vx1, vy0 + rail_t, vy1 - rail_t, zb, zt, "satin_steel", bevel=0.003))
     for ptag, px in [("FL", vx0), ("FC", -0.47 - rail_t * 0.5), ("FR", vx1 - rail_t)]:
-        items.append(bevel_box_at(f"Vitrine_Post_{ptag}", COL_COUNTER, px, px + rail_t, vy0, vy0 + rail_t, z_cnt_top + rail_t, z_vit_top - rail_t, "chrome", bevel=0.002))
+        items.append(bevel_box_at(f"Vitrine_Post_{ptag}", COL_COUNTER, px, px + rail_t, vy0, vy0 + rail_t, z_cnt_top + rail_t, z_vit_top - rail_t, "satin_steel", bevel=0.002))
     for ptag, px in [("BL", vx0), ("BC", -0.47 - rail_t * 0.5), ("BR", vx1 - rail_t)]:
-        items.append(bevel_box_at(f"Vitrine_Post_{ptag}", COL_COUNTER, px, px + rail_t, vy1 - rail_t, vy1, z_cnt_top + rail_t, z_vit_top - rail_t, "chrome", bevel=0.002))
+        items.append(bevel_box_at(f"Vitrine_Post_{ptag}", COL_COUNTER, px, px + rail_t, vy1 - rail_t, vy1, z_cnt_top + rail_t, z_vit_top - rail_t, "satin_steel", bevel=0.002))
+
+    # Machined satin chrome glass patch clamps & countersunk pins on front & corner vitrine posts
+    for ctag, px_c, py_c in [
+        ("FL_Bot", vx0 + 0.020, vy0 + 0.012),
+        ("FL_Top", vx0 + 0.020, vy0 + 0.012),
+        ("FC_Bot", -0.47, vy0 + 0.012),
+        ("FC_Top", -0.47, vy0 + 0.012),
+        ("FR_Bot", vx1 - 0.020, vy0 + 0.012),
+        ("FR_Top", vx1 - 0.020, vy0 + 0.012),
+        ("BL_Top", vx0 + 0.020, vy1 - 0.012),
+        ("BR_Top", vx1 - 0.020, vy1 - 0.012),
+    ]:
+        cz_clamp = 0.980 if ctag.endswith("Bot") else 1.500
+        items.append(bevel_box_at(f"Vitrine_GlassClamp_{ctag}", COL_COUNTER, px_c - 0.022, px_c + 0.022, py_c - 0.014, py_c + 0.014, cz_clamp - 0.016, cz_clamp + 0.016, "satin_steel", bevel=0.002))
+        items.append(cylinder_oriented(f"Vitrine_GlassClampPin_{ctag}", COL_COUNTER, (px_c, py_c - 0.015, cz_clamp), 0.006, 0.007, "brass", rot_deg=(90.0, 0.0, 0.0), segments=12))
 
     items.append(box_at("Vitrine_Glass_Front", COL_COUNTER, vx0 + rail_t, vx1 - rail_t, vy0 + 0.006, vy0 + 0.016, z_cnt_top + rail_t, z_vit_top - rail_t, "glass_clear"))
     items.append(box_at("Vitrine_Glass_Top", COL_COUNTER, vx0 + rail_t, vx1 - rail_t, vy0 + rail_t, vy1 - rail_t, z_vit_top - 0.016, z_vit_top - 0.006, "glass_clear"))
@@ -2531,9 +3144,21 @@ def _build_counters_and_lighting() -> List[MeshItem]:
     items.append(box_at("Vitrine_Glass_BackSlide_R", COL_COUNTER, -0.51, vx1 - rail_t, vy1 - 0.010, vy1 - 0.002, z_cnt_top + rail_t, z_vit_top - rail_t, "glass_clear"))
 
     items.append(box_at("Vitrine_MidShelf_Glass", COL_COUNTER, -1.88, 0.40, 3.90, 4.34, z_vit_mid - 0.014, z_vit_mid, "glass_clear"))
+    # Machined satin_steel L-brackets with gussets, post mounts & Allen pins supporting MidShelf
     for bidx, bx in enumerate([-1.82, -0.47, 0.34]):
-        items.append(box_at(f"Vitrine_MidShelf_Bracket_{bidx}", COL_COUNTER, bx - 0.012, bx + 0.012, 4.33, 4.38, z_vit_mid - 0.048, z_vit_mid - 0.014, "chrome"))
-    items.append(box_at("Vitrine_LED_Bar", COL_COUNTER, -1.86, 0.38, 3.59, 3.63, z_vit_top - 0.036, z_vit_top - 0.016, "emissive_warm"))
+        items.append(bevel_box_at(f"Vitrine_MidShelf_BracketWall_{bidx}", COL_COUNTER, bx - 0.014, bx + 0.014, 4.336, 4.374, z_vit_mid - 0.115, z_vit_mid + 0.006, "satin_steel", bevel=0.002))
+        items.append(bevel_box_at(f"Vitrine_MidShelf_BracketArm_{bidx}", COL_COUNTER, bx - 0.012, bx + 0.012, 3.95, 4.34, z_vit_mid - 0.032, z_vit_mid - 0.014, "satin_steel", bevel=0.002))
+        gusset_yz = [(0.0, 0.032), (-0.11, 0.032), (0.0, -0.055)]
+        items.append(prism_side_x_at(f"Vitrine_MidShelf_Gusset_{bidx}", COL_COUNTER, bx - 0.006, bx + 0.006, 4.335, z_vit_mid - 0.048, gusset_yz, "satin_steel"))
+        items.append(bevel_box_at(f"Vitrine_MidShelf_FrontClamp_{bidx}", COL_COUNTER, bx - 0.015, bx + 0.015, 3.896, 3.955, z_vit_mid - 0.022, z_vit_mid + 0.004, "satin_steel", bevel=0.002))
+        items.append(cylinder_oriented(f"Vitrine_MidShelf_ClampPin_{bidx}", COL_COUNTER, (bx, 3.895, z_vit_mid - 0.007), 0.005, 0.006, "brass", rot_deg=(90.0, 0.0, 0.0), segments=10))
+    # Warm perimeter under-shelf & top cove brass LED channels
+    items.append(bevel_box_at("Vitrine_LED_TopShroudF", COL_COUNTER, -1.88, 0.40, 3.602, 3.642, z_vit_top - 0.038, z_vit_top - 0.020, "brass", bevel=0.002))
+    items.append(box_at("Vitrine_LED_Bar", COL_COUNTER, -1.86, 0.38, 3.606, 3.634, z_vit_top - 0.042, z_vit_top - 0.036, "emissive_warm"))
+    items.append(bevel_box_at("Vitrine_LED_TopShroudR", COL_COUNTER, -1.88, 0.40, 4.336, 4.376, z_vit_top - 0.038, z_vit_top - 0.020, "brass", bevel=0.002))
+    items.append(box_at("Vitrine_LED_BarRear", COL_COUNTER, -1.86, 0.38, 4.342, 4.370, z_vit_top - 0.042, z_vit_top - 0.036, "emissive_warm"))
+    items.append(bevel_box_at("Vitrine_MidShelf_LEDChannel", COL_COUNTER, -1.86, 0.38, 3.910, 3.946, z_vit_mid - 0.024, z_vit_mid - 0.014, "brass", bevel=0.002))
+    items.append(box_at("Vitrine_MidShelf_LEDStrip", COL_COUNTER, -1.84, 0.36, 3.916, 3.940, z_vit_mid - 0.028, z_vit_mid - 0.023, "emissive_warm"))
 
     # Lower Vitrine Flat Brass-Trimmed Marble Risers
     for rname, rx0, rx1, ry0, ry1, z_top in [
@@ -2602,7 +3227,9 @@ def _build_counters_and_lighting() -> List[MeshItem]:
     # 3. Behind-Counter L-Shaped Espresso & Pastry Atelier (Z=0.08..0.90 = Z_REAR_BAR_TOP)
     # Main rear bar run X=-4.00..+1.65, Y=6.05..6.78
     items.append(box_at("RearBar_Main_ToeKick", COL_COUNTER, -4.00, 1.63, 6.10, 6.78, z_floor, 0.16, "ink_steel"))
+    items.append(box_at("RearBar_Main_ToeKickBrass", COL_COUNTER, -3.98, 1.61, 6.092, 6.102, z_floor, 0.148, "brass_aged"))
     items.append(box_at("RearBar_Main_Carcass", COL_COUNTER, -4.00, 1.65, 6.07, 6.78, 0.16, 0.86, "oak", uv_mode="tile", uv_scale=(2.4, 2.4)))
+    items.append(box_at("RearBar_Main_BrassReveal", COL_COUNTER, -3.99, 1.64, 6.045, 6.075, 0.852, 0.862, "brass_aged"))
     items.append(
         bevel_box_at(
             "RearBar_Main_Worktop",
@@ -2619,15 +3246,20 @@ def _build_counters_and_lighting() -> List[MeshItem]:
             uv_scale=(1.2, 1.2),
         )
     )
-    items.append(bevel_box_at("RearBar_Main_SplashRail", COL_COUNTER, -4.00, 1.65, 6.74, 6.78, z_rear_top, z_rear_top + 0.08, "chrome", bevel=0.003))
+    items.append(bevel_box_at("RearBar_Main_SplashRail", COL_COUNTER, -4.00, 1.65, 6.74, 6.78, z_rear_top, z_rear_top + 0.08, "satin_steel", bevel=0.003))
+    items.append(bevel_box_at("RearBar_Main_SplashCapBrass", COL_COUNTER, -4.00, 1.65, 6.736, 6.782, z_rear_top + 0.078, z_rear_top + 0.090, "brass", bevel=0.002))
 
-    # 7 Oak shaker cabinet bays facing -Y along main rear bar
+    # 7 Oak shaker cabinet bays + fluted vertical oak pilasters facing -Y along main rear bar
     n_rbays = 7
     rb_x0, rb_x1 = -3.96, 1.61
     rb_w = (rb_x1 - rb_x0) / n_rbays
+    for bi in range(n_rbays + 1):
+        px_pil = rb_x0 + bi * rb_w
+        items.append(bevel_box_at(f"RearBar_Pilaster_{bi}_Body", COL_COUNTER, px_pil - 0.012, px_pil + 0.012, 6.050, 6.074, 0.16, 0.86, "oak_dark", bevel=0.002, uv_mode="tile", uv_scale=(2.4, 2.4)))
+        items.append(cylinder_at(f"RearBar_Pilaster_{bi}_Flute", COL_COUNTER, px_pil, 6.048, 0.20, 0.62, 0.006, "oak", segments=8))
     for bi in range(n_rbays):
-        dx0 = rb_x0 + bi * rb_w + 0.010
-        dx1 = rb_x0 + (bi + 1) * rb_w - 0.010
+        dx0 = rb_x0 + bi * rb_w + 0.014
+        dx1 = rb_x0 + (bi + 1) * rb_w - 0.014
         items.append(bevel_box_at(f"RearBar_Door_{bi}_Frame", COL_COUNTER, dx0, dx1, 6.056, 6.072, 0.18, 0.84, "oak", bevel=0.003, uv_mode="tile", uv_scale=(2.4, 2.4)))
         items.append(bevel_box_at(f"RearBar_Door_{bi}_Panel", COL_COUNTER, dx0 + 0.045, dx1 - 0.045, 6.052, 6.058, 0.225, 0.795, "oak_dark", bevel=0.002, uv_mode="tile", uv_scale=(2.4, 2.4)))
         kx = dx1 - 0.065 if bi % 2 == 0 else dx0 + 0.065
@@ -2920,6 +3552,27 @@ def _build_counters_and_lighting() -> List[MeshItem]:
         )
     items.append(cylinder_at("Grinder_HopperLid", COL_COUNTER, gx, gy + 0.01, z_rear_top + 0.435, 0.012, 0.098, "chrome", segments=48))
 
+    # Brushed-Brass Espresso Portafilter Knockbox & Walnut Tamper Station (X=-2.26, Y=6.30, clearing free_main_zone >= -2.15)
+    kx_box, ky_box = -2.26, 6.30
+    items.append(bevel_box_at("RearBar_KnockMat", COL_COUNTER, kx_box - 0.068, kx_box + 0.068, ky_box - 0.092, ky_box + 0.088, z_rear_top, z_rear_top + 0.007, "ink_steel", bevel=0.002))
+    items.append(bevel_box_at("RearBar_KnockBox_Body", COL_COUNTER, kx_box - 0.056, kx_box + 0.056, ky_box - 0.025, ky_box + 0.078, z_rear_top + 0.007, z_rear_top + 0.078, "brass_aged", bevel=0.004))
+    items.append(bevel_box_at("RearBar_KnockBox_Rim", COL_COUNTER, kx_box - 0.060, kx_box + 0.060, ky_box - 0.029, ky_box + 0.082, z_rear_top + 0.076, z_rear_top + 0.086, "brass", bevel=0.002))
+    items.append(box_at("RearBar_KnockBox_Well", COL_COUNTER, kx_box - 0.048, kx_box + 0.048, ky_box - 0.017, ky_box + 0.070, z_rear_top + 0.072, z_rear_top + 0.087, "ink_steel"))
+    items.append(cylinder_oriented("RearBar_KnockBox_Bar", COL_COUNTER, (kx_box, ky_box + 0.026, z_rear_top + 0.066), 0.114, 0.010, "ink_steel", rot_deg=(0.0, 90.0, 0.0), segments=14))
+    items.append(cylinder_at("RearBar_Tamper_Base", COL_COUNTER, kx_box, ky_box - 0.060, z_rear_top + 0.007, 0.014, 0.029, "satin_steel", segments=20))
+    items.append(
+        lathe_at(
+            "RearBar_Tamper_Handle",
+            COL_COUNTER,
+            kx_box,
+            ky_box - 0.060,
+            z_rear_top + 0.021,
+            [(0.0, 0.0), (0.012, 0.0), (0.010, 0.020), (0.019, 0.050), (0.015, 0.066), (0.0, 0.066)],
+            "oak_dark",
+            segments=20,
+        )
+    )
+
     # 5. 3 Lathe-Turned Pastel Blush & Brass Drop Pendant Lamps (clearing MenuBoard in Cam_03)
     pendant_shade_prof = [
         (0.0, 0.16),
@@ -2934,7 +3587,18 @@ def _build_counters_and_lighting() -> List[MeshItem]:
         (0.0, 0.145),
     ]
     for pidx, px in enumerate([-1.42, -0.15, 1.05]):
-        items.append(cylinder_at(f"Pendant_Counter_{pidx}_Canopy", COL_COUNTER, px, 3.98, 3.775, 0.025, 0.055, "brass", segments=20))
+        items.append(cylinder_at(f"Pendant_Counter_{pidx}_Canopy", COL_COUNTER, px, 3.98, 3.775, 0.025, 0.055, "brass_aged", segments=20))
+        items.append(
+            MeshItem(
+                name=f"Pendant_Counter_{pidx}_BrassRosette",
+                collection=COL_COUNTER,
+                kind="torus",
+                material="brass",
+                loc=(px, 3.98, 3.774),
+                params={"major_radius": 0.056, "minor_radius": 0.007, "major_segments": 24, "minor_segments": 8},
+                smooth=True,
+            )
+        )
         items.append(cylinder_at(f"Pendant_Counter_{pidx}_Rod", COL_COUNTER, px, 3.98, 2.75, 1.03, 0.008, "brass", segments=12))
         items.append(
             lathe_at(
@@ -2951,21 +3615,55 @@ def _build_counters_and_lighting() -> List[MeshItem]:
         items.append(lathe_at(f"Pendant_Counter_{pidx}_Shade", COL_COUNTER, px, 3.98, 2.575, pendant_shade_prof, "pink_blush_gloss", segments=32))
         items.append(
             MeshItem(
+                name=f"Pendant_Counter_{pidx}_RimBead",
+                collection=COL_COUNTER,
+                kind="torus",
+                material="brass",
+                loc=(px, 3.98, 2.576),
+                params={"major_radius": 0.165, "minor_radius": 0.0055, "major_segments": 32, "minor_segments": 8},
+                smooth=True,
+            )
+        )
+        items.append(
+            MeshItem(
                 name=f"Pendant_Counter_{pidx}_Bulb",
                 collection=COL_COUNTER,
                 kind="sphere",
                 material="emissive_warm",
                 loc=(px, 3.98, 2.61),
-                params={"radius": 0.036, "segments": 14, "rings": 10},
+                params={"radius": 0.040, "segments": 14, "rings": 10},
                 smooth=True,
             )
         )
 
-    # 6. Whimsical Starburst Pendant Chandelier above Bistro Tables (X=+2.82, Y=3.90, Z=2.55)
+    # 6. Sculpted 2-Tier Brass-and-Opal Maison Star Chandelier above Bistro Tables (X=+2.82, Y=3.90, Z=2.55)
     ch_x, ch_y, ch_z = 2.82, 3.90, 2.55
-    items.append(cylinder_at("Chandelier_Canopy", COL_COUNTER, ch_x, ch_y, 3.775, 0.025, 0.075, "brass", segments=24))
-    items.append(cylinder_at("Chandelier_Stem", COL_COUNTER, ch_x, ch_y, ch_z + 0.06, 3.78 - (ch_z + 0.06), 0.011, "brass", segments=14))
-    items.append(cylinder_at("Chandelier_Hub", COL_COUNTER, ch_x, ch_y, ch_z + 0.05, 0.05, 0.048, "brass", segments=20))
+    items.append(
+        lathe_at(
+            "Chandelier_Canopy",
+            COL_COUNTER,
+            ch_x,
+            ch_y,
+            3.72,
+            [(0.0, 0.08), (0.030, 0.075), (0.055, 0.055), (0.095, 0.030), (0.105, 0.0), (0.0, 0.0)],
+            "brass_aged",
+            segments=28,
+            rot_deg=(180.0, 0.0, 0.0),
+        )
+    )
+    items.append(cylinder_at("Chandelier_Stem", COL_COUNTER, ch_x, ch_y, ch_z + 0.05, 3.74 - (ch_z + 0.05), 0.011, "brass", segments=14))
+    items.append(
+        lathe_at(
+            "Chandelier_Hub",
+            COL_COUNTER,
+            ch_x,
+            ch_y,
+            ch_z - 0.13,
+            [(0.0, 0.0), (0.008, 0.015), (0.028, 0.038), (0.020, 0.055), (0.058, 0.095), (0.060, 0.185), (0.036, 0.215), (0.048, 0.245), (0.022, 0.265), (0.0, 0.265)],
+            "brass_aged",
+            segments=28,
+        )
+    )
     items.append(
         MeshItem(
             name="Chandelier_Center_Orb",
@@ -2973,67 +3671,83 @@ def _build_counters_and_lighting() -> List[MeshItem]:
             kind="sphere",
             material="emissive_warm",
             loc=(ch_x, ch_y, ch_z),
-            params={"radius": 0.09, "segments": 18, "rings": 12},
+            params={"radius": 0.076, "segments": 20, "rings": 14},
             smooth=True,
         )
     )
-    star_mats = ["yellow_star", "pink_hot", "cyan", "pink_soft", "yellow_star"]
+    items.append(
+        MeshItem(
+            name="Chandelier_Center_Band",
+            collection=COL_COUNTER,
+            kind="torus",
+            material="brass",
+            loc=(ch_x, ch_y, ch_z),
+            params={"major_radius": 0.082, "minor_radius": 0.006, "major_segments": 28, "minor_segments": 8},
+            smooth=True,
+        )
+    )
+    star_mats = ["pink_hot", "brass", "cyan", "pink_soft", "brass"]
     for k in range(5):
+        # Upper tier: 5 sculpted S-curve brass arms holding glowing opal lantern globes
         ang_deg = k * 72.0 + 18.0
         ang = math.radians(ang_deg)
-        arm_r = 0.34
-        sx = ch_x + arm_r * math.cos(ang)
-        sy = ch_y + arm_r * math.sin(ang)
-        sz = ch_z + (0.06 if k % 2 == 0 else -0.05)
-        items.append(
-            MeshItem(
-                name=f"Chandelier_Arm_{k}",
-                collection=COL_COUNTER,
-                kind="tube_curve",
-                material="brass",
-                loc=(ch_x, ch_y, ch_z),
-                params={
-                    "points": [
-                        (0.0, 0.0, 0.02),
-                        (arm_r * 0.5 * math.cos(ang), arm_r * 0.5 * math.sin(ang), (sz - ch_z) * 0.6 + 0.04),
-                        (sx - ch_x, sy - ch_y, sz - ch_z),
-                    ],
-                    "radius": 0.007,
-                    "segments": 8,
-                },
-                smooth=True,
-            )
+        cs_a, sn_a = math.cos(ang), math.sin(ang)
+        arm_r = 0.40
+        gx_c = ch_x + arm_r * cs_a
+        gy_c = ch_y + arm_r * sn_a
+        gz_c = ch_z + 0.055
+        s_arm_pts = _eval_cubic_bezier(
+            (0.04 * cs_a, 0.04 * sn_a, 0.03),
+            (0.14 * cs_a, 0.14 * sn_a, -0.10),
+            (0.28 * cs_a, 0.28 * sn_a, -0.05),
+            (arm_r * cs_a, arm_r * sn_a, 0.04),
+            steps=10,
         )
-        items.append(
-            prism_front_y_at(
-                f"Chandelier_Star_{k}",
-                COL_COUNTER,
-                sx,
-                sy - 0.014,
-                sy + 0.014,
-                sz,
-                star_points_2d(0.085, 0.036),
-                star_mats[k],
-                yaw_deg=ang_deg + 90.0,
-            )
+        items.append(MeshItem(name=f"Chandelier_Arm_{k}", collection=COL_COUNTER, kind="tube_curve", material="brass", loc=(ch_x, ch_y, ch_z), params={"points": s_arm_pts, "radius": 0.0065, "segments": 8}, smooth=True))
+        items.append(cylinder_at(f"Chandelier_GlobeCup_{k}", COL_COUNTER, gx_c, gy_c, gz_c - 0.025, 0.018, 0.028, "brass_aged", segments=16))
+        items.append(MeshItem(name=f"Chandelier_OpalGlobe_{k}", collection=COL_COUNTER, kind="sphere", material="emissive_warm", loc=(gx_c, gy_c, gz_c + 0.032), params={"radius": 0.052, "segments": 16, "rings": 10}, smooth=True))
+
+        # Offset tier: 5 delicate brass spire arms supporting 3D brass-and-enamel Maison Star badges
+        s_ang_deg = ang_deg + 36.0
+        s_ang = math.radians(s_ang_deg)
+        cs_s, sn_s = math.cos(s_ang), math.sin(s_ang)
+        s_arm_r = 0.27
+        sx = ch_x + s_arm_r * cs_s
+        sy = ch_y + s_arm_r * sn_s
+        sz = ch_z + (0.14 if k % 2 == 0 else -0.10)
+        star_arm_pts = _eval_cubic_bezier(
+            (0.03 * cs_s, 0.03 * sn_s, 0.06),
+            (0.12 * cs_s, 0.12 * sn_s, 0.12 if k % 2 == 0 else -0.02),
+            (0.21 * cs_s, 0.21 * sn_s, (sz - ch_z) * 0.9),
+            (sx - ch_x, sy - ch_y, sz - ch_z),
+            steps=8,
         )
+        items.append(MeshItem(name=f"Chandelier_StarArm_{k}", collection=COL_COUNTER, kind="tube_curve", material="brass_aged", loc=(ch_x, ch_y, ch_z), params={"points": star_arm_pts, "radius": 0.0055, "segments": 8}, smooth=True))
+        items.append(prism_front_y_at(f"Chandelier_StarFrame_{k}", COL_COUNTER, sx, sy - 0.012, sy + 0.012, sz, star_points_2d(0.072, 0.030), "brass", yaw_deg=s_ang_deg + 90.0))
+        items.append(prism_front_y_at(f"Chandelier_Star_{k}", COL_COUNTER, sx, sy - 0.016, sy + 0.016, sz, star_points_2d(0.050, 0.021), star_mats[k], yaw_deg=s_ang_deg + 90.0))
 
     return items
 
 
 def _build_oak_cane_chair(prefix: str, cx: float, cy: float, yaw_deg: float, z_floor: float) -> List[MeshItem]:
-    """Build one sculpted oak & woven rattan cane cafe chair with turned tapered oak legs & brass ferrules."""
+    """Build one sculpted steamed-bentwood Parisian bistro chair with outward-flared curved oak legs,
+    brass ankle cuffs, H-stretcher ring, molded circular oak rim over woven rattan, velvet tie-on cushion,
+    and continuous S-curved arched backrest crest."""
     items: List[MeshItem] = []
 
-    leg_coords = [
-        ("FL", 0.16, -0.17, 0.145, -0.155),
-        ("FR", 0.16, 0.17, 0.145, 0.155),
-        ("BL", -0.17, -0.17, -0.15, -0.155),
-        ("BR", -0.17, 0.17, -0.15, 0.155),
+    def r2(lx: float, ly: float, lz: float) -> Vec3:
+        wx, wy = _rot2d(lx, ly, yaw_deg)
+        return (wx, wy, lz)
+
+    # 1. Four continuous gracefully flared steamed-oak Bezier legs + brass ankle cuffs
+    leg_curves = [
+        ("FL", (0.175, -0.185, 0.0), (0.168, -0.175, 0.13), (0.146, -0.152, 0.24), (0.136, -0.142, 0.352)),
+        ("FR", (0.175, 0.185, 0.0), (0.168, 0.175, 0.13), (0.146, 0.152, 0.24), (0.136, 0.142, 0.352)),
+        ("BL", (-0.195, -0.175, 0.0), (-0.178, -0.162, 0.13), (-0.154, -0.146, 0.24), (-0.144, -0.138, 0.355)),
+        ("BR", (-0.195, 0.175, 0.0), (-0.178, 0.162, 0.13), (-0.154, 0.146, 0.24), (-0.144, 0.138, 0.355)),
     ]
-    for ltag, bx, by, tx, ty in leg_coords:
-        wbx, wby = _rot2d(bx, by, yaw_deg)
-        wtx, wty = _rot2d(tx, ty, yaw_deg)
+    for ltag, p0, p1, p2, p3 in leg_curves:
+        pts_world = [r2(*pt) for pt in _eval_cubic_bezier(p0, p1, p2, p3, steps=10)]
         items.append(
             MeshItem(
                 name=f"{prefix}_Leg_{ltag}",
@@ -3041,12 +3755,14 @@ def _build_oak_cane_chair(prefix: str, cx: float, cy: float, yaw_deg: float, z_f
                 kind="tube_curve",
                 material="oak",
                 loc=(cx, cy, z_floor),
-                params={"points": [(wbx, wby, 0.0), (wtx, wty, 0.36)], "radius": 0.012, "radius_end": 0.019, "segments": 12},
+                params={"points": pts_world, "radius": 0.0115, "radius_end": 0.0175, "segments": 10},
                 uv_mode="tile",
                 uv_scale=(2.4, 2.4),
                 smooth=True,
             )
         )
+        # Tiny brass ankle cuff & upper collar ring along foot tangent
+        cuff_pts = [pts_world[0], pts_world[1]]
         items.append(
             MeshItem(
                 name=f"{prefix}_Ferrule_{ltag}",
@@ -3054,82 +3770,94 @@ def _build_oak_cane_chair(prefix: str, cx: float, cy: float, yaw_deg: float, z_f
                 kind="tube_curve",
                 material="brass",
                 loc=(cx, cy, z_floor),
-                params={
-                    "points": [
-                        (wbx, wby, 0.0),
-                        (wbx + (wtx - wbx) * 0.12, wby + (wty - wby) * 0.12, 0.043),
-                    ],
-                    "radius": 0.0135,
-                    "radius_end": 0.0145,
-                    "segments": 12,
-                },
+                params={"points": cuff_pts, "radius": 0.0130, "radius_end": 0.0138, "segments": 12},
+                smooth=True,
+            )
+        )
+        items.append(
+            MeshItem(
+                name=f"{prefix}_FerruleCollar_{ltag}",
+                collection=COL_CAFE,
+                kind="torus",
+                material="brass_aged",
+                loc=(cx + cuff_pts[1][0], cy + cuff_pts[1][1], z_floor + cuff_pts[1][2]),
+                params={"major_radius": 0.0145, "minor_radius": 0.0028, "major_segments": 14, "minor_segments": 6},
                 smooth=True,
             )
         )
 
+    # 2. Circular steamed-oak H-stretcher ring at Z=0.145 & curved seat apron ring at Z=0.330
+    st_pts = [r2(0.152 * math.cos(math.radians(a)), 0.152 * math.sin(math.radians(a)), 0.145) for a in range(0, 361, 18)]
+    items.append(MeshItem(name=f"{prefix}_StretcherRing", collection=COL_CAFE, kind="tube_curve", material="oak", loc=(cx, cy, z_floor), params={"points": st_pts, "radius": 0.0085, "segments": 10}, uv_mode="tile", uv_scale=(2.4, 2.4), smooth=True))
+    ap_pts = [r2(0.172 * math.cos(math.radians(a)), 0.172 * math.sin(math.radians(a)), 0.330) for a in range(0, 361, 18)]
+    items.append(MeshItem(name=f"{prefix}_ApronRing", collection=COL_CAFE, kind="tube_curve", material="oak", loc=(cx, cy, z_floor), params={"points": ap_pts, "radius": 0.0135, "segments": 10}, uv_mode="tile", uv_scale=(2.4, 2.4), smooth=True))
+
+    # 3. Sculpted circular molded oak seat rim framing recessed woven rattan seat pad
     items.append(
-        MeshItem(
-            name=f"{prefix}_Apron",
-            collection=COL_CAFE,
-            kind="bevel_box",
-            material="oak",
-            loc=(cx, cy, z_floor + 0.34),
-            rot_deg=(0.0, 0.0, yaw_deg),
-            params={"size": (0.34, 0.35, 0.045), "bevel": 0.008},
+        lathe_at(
+            f"{prefix}_SeatRim",
+            COL_CAFE,
+            cx,
+            cy,
+            z_floor + 0.348,
+            [(0.168, 0.0), (0.198, 0.0), (0.205, 0.014), (0.200, 0.032), (0.174, 0.034), (0.168, 0.022), (0.168, 0.0)],
+            "oak",
+            segments=36,
             uv_mode="tile",
             uv_scale=(2.4, 2.4),
-            smooth=False,
+        )
+    )
+    items.append(cylinder_at(f"{prefix}_SeatCane", COL_CAFE, cx, cy, z_floor + 0.354, 0.024, 0.174, "rattan", segments=32, smooth=True))
+
+    # 4. Plump pink velvet tie-on cushion with piped seam & twin rear-stile tie ribbons
+    items.append(
+        lathe_at(
+            f"{prefix}_SeatCushion",
+            COL_CAFE,
+            cx,
+            cy,
+            z_floor + 0.376,
+            [(0.0, 0.0), (0.158, 0.0), (0.170, 0.014), (0.166, 0.030), (0.135, 0.038), (0.0, 0.041)],
+            "pink_velvet",
+            segments=32,
+            uv_mode="tile",
+            uv_scale=(1.5, 1.5),
         )
     )
     items.append(
         MeshItem(
-            name=f"{prefix}_Seat",
+            name=f"{prefix}_SeatPiping",
             collection=COL_CAFE,
-            kind="rounded_box",
-            material="rattan",
-            loc=(cx, cy, z_floor + 0.375),
-            rot_deg=(0.0, 0.0, yaw_deg),
-            params={"size": (0.37, 0.38, 0.040), "radius": 0.018, "segments": 5},
-            uv_mode="tile",
-            uv_scale=(1.6, 1.6),
+            kind="torus",
+            material="pink_rose_arch",
+            loc=(cx, cy, z_floor + 0.394),
+            params={"major_radius": 0.166, "minor_radius": 0.0045, "major_segments": 32, "minor_segments": 8},
             smooth=True,
         )
     )
+    for rtag, ysgn in [("L", -1.0), ("R", 1.0)]:
+        tie_pts = [r2(-0.142, ysgn * 0.125, 0.392), r2(-0.164, ysgn * 0.146, 0.396), r2(-0.158, ysgn * 0.166, 0.365)]
+        items.append(MeshItem(name=f"{prefix}_TieRibbon_{rtag}", collection=COL_CAFE, kind="tube_curve", material="pink_rose_arch", loc=(cx, cy, z_floor), params={"points": tie_pts, "radius": 0.0045, "segments": 6}, smooth=True))
 
-    arc_pts: List[Vec3] = []
-    n_arc = 14
-    arc_r = 0.185
-    for k in range(n_arc + 1):
-        ang = math.radians(95.0 + 170.0 * (k / n_arc))
-        wx, wy = _rot2d(arc_r * math.cos(ang), arc_r * math.sin(ang), yaw_deg)
-        arc_pts.append((wx, wy, 0.72))
-    items.append(MeshItem(name=f"{prefix}_BackRail", collection=COL_CAFE, kind="tube_curve", material="oak", loc=(cx, cy, z_floor), params={"points": arc_pts, "radius": 0.018, "segments": 12}, uv_mode="tile", uv_scale=(2.4, 2.4), smooth=True))
+    # 5. Continuous S-curved arched steamed-oak backrest hoop transitioning seamlessly down rear stiles
+    hoop_left = _eval_cubic_bezier((-0.144, -0.142, 0.355), (-0.188, -0.154, 0.50), (-0.214, -0.134, 0.67), (-0.228, 0.0, 0.768), steps=12)
+    hoop_right = _eval_cubic_bezier((-0.228, 0.0, 0.768), (-0.214, 0.134, 0.67), (-0.188, 0.154, 0.50), (-0.144, 0.142, 0.355), steps=12)
+    hoop_full = [r2(*pt) for pt in (hoop_left + hoop_right[1:])]
+    items.append(MeshItem(name=f"{prefix}_BackHoop", collection=COL_CAFE, kind="tube_curve", material="oak", loc=(cx, cy, z_floor), params={"points": hoop_full, "radius": 0.0155, "segments": 12}, uv_mode="tile", uv_scale=(2.4, 2.4), smooth=True))
 
-    for stag, ang_s in [("L", 95.0), ("R", 265.0)]:
-        wx, wy = _rot2d(arc_r * math.cos(math.radians(ang_s)), arc_r * math.sin(math.radians(ang_s)), yaw_deg)
-        items.append(
-            MeshItem(
-                name=f"{prefix}_Stile_{stag}",
-                collection=COL_CAFE,
-                kind="tube_curve",
-                material="oak",
-                loc=(cx, cy, z_floor),
-                params={"points": [(wx * 0.92, wy * 0.95, 0.36), (wx, wy, 0.72)], "radius": 0.015, "segments": 10},
-                uv_mode="tile",
-                uv_scale=(2.4, 2.4),
-                smooth=True,
-            )
-        )
+    inner_l = _eval_cubic_bezier((-0.156, -0.105, 0.43), (-0.184, -0.112, 0.54), (-0.204, -0.095, 0.66), (-0.218, 0.0, 0.715), steps=9)
+    inner_r = _eval_cubic_bezier((-0.218, 0.0, 0.715), (-0.204, 0.095, 0.66), (-0.184, 0.112, 0.54), (-0.156, 0.105, 0.43), steps=9)
+    inner_full = [r2(*pt) for pt in (inner_l + inner_r[1:])]
+    items.append(MeshItem(name=f"{prefix}_BackInnerArch", collection=COL_CAFE, kind="tube_curve", material="oak", loc=(cx, cy, z_floor), params={"points": inner_full, "radius": 0.010, "segments": 10}, uv_mode="tile", uv_scale=(2.4, 2.4), smooth=True))
 
-    mid_arc: List[Vec3] = []
-    for k in range(n_arc + 1):
-        ang = math.radians(102.0 + 156.0 * (k / n_arc))
-        wx, wy = _rot2d((arc_r - 0.005) * math.cos(ang), (arc_r - 0.005) * math.sin(ang), yaw_deg)
-        mid_arc.append((wx, wy, 0.56))
-    items.append(MeshItem(name=f"{prefix}_CaneMidRail", collection=COL_CAFE, kind="tube_curve", material="rattan", loc=(cx, cy, z_floor), params={"points": mid_arc, "radius": 0.012, "segments": 8}, uv_mode="tile", uv_scale=(1.6, 1.6), smooth=True))
+    mid_arc = [r2(-0.182 - 0.010 * math.cos(math.radians(-65.0 + 130.0 * k / 10.0)), 0.130 * math.sin(math.radians(-65.0 + 130.0 * k / 10.0)), 0.54) for k in range(11)]
+    items.append(MeshItem(name=f"{prefix}_CaneMidRail", collection=COL_CAFE, kind="tube_curve", material="rattan", loc=(cx, cy, z_floor), params={"points": mid_arc, "radius": 0.010, "segments": 8}, uv_mode="tile", uv_scale=(1.6, 1.6), smooth=True))
 
-    for ridx, r_ang in enumerate([120, 140, 160, 180, 200, 220, 240]):
-        wx, wy = _rot2d((arc_r - 0.006) * math.cos(math.radians(r_ang)), (arc_r - 0.006) * math.sin(math.radians(r_ang)), yaw_deg)
+    for ridx, r_ang in enumerate([-52.0, -34.0, -17.0, 0.0, 17.0, 34.0, 52.0]):
+        ly_r = 0.125 * math.sin(math.radians(r_ang))
+        lx_bot = -0.162 - 0.008 * math.cos(math.radians(r_ang))
+        lx_top = -0.204 - 0.012 * math.cos(math.radians(r_ang))
+        z_top_r = 0.64 + 0.068 * math.cos(math.radians(r_ang * 1.2))
         items.append(
             MeshItem(
                 name=f"{prefix}_CaneRib_{ridx}",
@@ -3137,7 +3865,7 @@ def _build_oak_cane_chair(prefix: str, cx: float, cy: float, yaw_deg: float, z_f
                 kind="tube_curve",
                 material="rattan",
                 loc=(cx, cy, z_floor),
-                params={"points": [(wx, wy, 0.44), (wx, wy, 0.71)], "radius": 0.009, "segments": 8},
+                params={"points": [r2(lx_bot, ly_r, 0.435), r2((lx_bot + lx_top) * 0.5, ly_r, 0.545), r2(lx_top, ly_r, z_top_r)], "radius": 0.0075, "segments": 8},
                 uv_mode="tile",
                 uv_scale=(1.6, 1.6),
                 smooth=True,
@@ -3148,7 +3876,9 @@ def _build_oak_cane_chair(prefix: str, cx: float, cy: float, yaw_deg: float, z_f
 
 
 def _build_cafe_seating_frames() -> List[MeshItem]:
-    """15-flute plush blush velvet banquette, window terrazzo bench, 2 lathe brass/terrazzo tables, & 4 oak/rattan chairs."""
+    """Couture diamond-tufted plush blush velvet banquette with button dimples, welted piping,
+    curved bullnose seat & stepped brushed-brass kickplate, tufted terrazzo window bench,
+    2 lathe brass/terrazzo tables, & 4 steamed bentwood cane chairs."""
     items: List[MeshItem] = []
 
     z_floor = LAYOUT["Z_FLOOR"]          # 0.08
@@ -3156,22 +3886,127 @@ def _build_cafe_seating_frames() -> List[MeshItem]:
     z_lbench = LAYOUT["Z_LEFT_BENCH"]    # 0.52
     z_table = LAYOUT["Z_TABLE_TOP"]      # 0.78
 
-    # 1. Built-in 15-Flute Tufted Blush Velvet Banquette Bench (X=3.40..4.00, Y=2.00..5.80)
-    items.append(box_at("Banquette_Kickplate", COL_CAFE, 3.45, 4.00, 2.02, 5.78, z_floor, 0.14, "ink_steel"))
-    items.append(box_at("Banquette_WoodPlinth", COL_CAFE, 3.42, 4.00, 2.00, 5.80, 0.14, 0.38, "cream_plaster"))
-    items.append(box_at("Banquette_Seat_Velvet", COL_CAFE, 3.40, 4.00, 2.00, 5.80, 0.38, z_banq, "pink_velvet", rounded=0.032))
-    y_start, y_end, n_flutes = 2.02, 5.78, 15
-    flute_w = (y_end - y_start) / n_flutes
-    for fi in range(n_flutes):
-        fy0 = y_start + fi * flute_w + 0.004
-        fy1 = y_start + (fi + 1) * flute_w - 0.004
-        items.append(box_at(f"Banquette_BackFlute_{fi:02d}", COL_CAFE, 3.86, 4.00, fy0, fy1, z_banq, 1.05, "pink_velvet", rounded=0.028))
-    items.append(bevel_box_at("Banquette_Back_BrassTrim", COL_CAFE, 3.87, 4.01, 2.00, 5.80, 1.048, 1.072, "brass", bevel=0.004))
+    # 1. Couture Tufted Blush Velvet Banquette Bench (X=3.40..4.00, Y=2.00..5.80, Z_BANQUETTE_SEAT = 0.500)
+    items.append(box_at("Banquette_Kickplate", COL_CAFE, 3.465, 4.00, 2.02, 5.78, z_floor, 0.112, "ink_steel"))
+    items.append(bevel_box_at("Banquette_KickBrassStep", COL_CAFE, 3.446, 4.00, 2.012, 5.788, 0.110, 0.148, "brass_aged", bevel=0.003))
+    items.append(box_at("Banquette_KickBrassFillet", COL_CAFE, 3.438, 4.00, 2.008, 5.792, 0.148, 0.160, "brass"))
+    items.append(box_at("Banquette_PlinthCore", COL_CAFE, 3.430, 4.00, 2.00, 5.80, 0.160, 0.370, "cream_plaster"))
+    items.extend(
+        _build_wainscot_bay(
+            "Banquette_PlinthWainscot",
+            COL_CAFE,
+            "YZ",
+            3.430,
+            -1.0,
+            2.00,
+            5.80,
+            0.160,
+            0.370,
+            3,
+            frame_mat="cream_plaster",
+            panel_mat="pink_wainscot",
+            trim_mat="white_matte",
+            depth=0.024,
+            stile_w=0.075,
+            rail_h=0.042,
+        )
+    )
+
+    # Curved bullnose seat deck (3 plush bays meeting exact Z_BANQUETTE_SEAT = 0.500 so pillows never float)
+    items.append(box_at("Banquette_SeatBase", COL_CAFE, 3.44, 4.00, 2.00, 5.80, 0.370, 0.458, "pink_velvet"))
+    items.append(cylinder_oriented("Banquette_SeatBullnose", COL_CAFE, (3.442, 3.90, 0.440), 3.796, 0.060, "pink_velvet", rot_deg=(90.0, 0.0, 0.0), segments=24))
+    y_b0, y_b1 = 2.004, 5.796
+    bay_w = (y_b1 - y_b0) / 3.0
+    for bi in range(3):
+        by0 = y_b0 + bi * bay_w + 0.003
+        by1 = y_b0 + (bi + 1) * bay_w - 0.003
+        items.append(bevel_box_at(f"Banquette_SeatPad_{bi}", COL_CAFE, 3.44, 4.00, by0, by1, 0.440, z_banq, "pink_velvet", bevel=0.016))
+    items.append(
+        MeshItem(
+            name="Banquette_SeatFrontPipe",
+            collection=COL_CAFE,
+            kind="tube_curve",
+            material="pink_rose_arch",
+            loc=(3.442, 0.0, 0.494),
+            params={"points": [(0.0, y_b0 + 0.01, 0.0), (0.0, 3.90, 0.0), (0.0, y_b1 - 0.01, 0.0)], "radius": 0.0065, "segments": 8},
+            smooth=True,
+        )
+    )
+    for si, sy_seam in enumerate([y_b0 + 0.008, y_b0 + bay_w, y_b0 + 2.0 * bay_w, y_b1 - 0.008]):
+        items.append(
+            MeshItem(
+                name=f"Banquette_SeatCrossPipe_{si}",
+                collection=COL_CAFE,
+                kind="tube_curve",
+                material="pink_rose_arch",
+                loc=(0.0, sy_seam, 0.0),
+                params={"points": [(3.445, 0.0, 0.494), (3.858, 0.0, 0.496)], "radius": 0.006, "segments": 8},
+                smooth=True,
+            )
+        )
+
+    # 3-Bay Sculpted Couture `tufted_cushion` Backrest (front X >= 3.854, clearing all pillows X <= 3.835)
+    t_cx, t_cz = 3.930, 0.770
+    t_d, t_h = 0.145, 0.540
+    t_cols, t_rows = 5, 2
+    t_depth, t_bevel = 0.020, 0.020
+    bay_span = 1.258
+    t_y_centers = [2.638, 3.900, 5.162]
+    for bi, bcy in enumerate(t_y_centers):
+        items.append(
+            tufted_cushion_at(
+                f"Banquette_BackTuft_{bi}",
+                COL_CAFE,
+                (t_cx, bcy, t_cz),
+                (bay_span, t_d, t_h),
+                "pink_velvet",
+                cols=t_cols,
+                rows=t_rows,
+                depth=t_depth,
+                bevel=t_bevel,
+                style="diamond",
+                face_axis="-Y",
+                rot_deg=(0.0, 0.0, -90.0),
+                uv_scale=(1.5, 1.5),
+            )
+        )
+        # Recessed brass collar & velvet button cap at exact tuft dimple coordinates
+        ix = bay_span * 0.5 - t_bevel
+        iz = t_h * 0.5 - t_bevel
+        bx_dimple = t_cx + (-t_d * 0.5 + 0.59 * t_depth)
+        for ci in range(t_cols):
+            uf = (ci + 0.5) / t_cols
+            wy = bcy - (-ix + 2.0 * ix * uf)
+            for rj in range(t_rows):
+                vf = (rj + 0.5) / t_rows
+                wz = t_cz + (-iz + 2.0 * iz * vf)
+                items.append(cylinder_oriented(f"Banquette_TuftBtnCollar_{bi}_{ci}_{rj}", COL_CAFE, (bx_dimple + 0.001, wy, wz), 0.005, 0.011, "brass_aged", rot_deg=(0.0, 90.0, 0.0), segments=12))
+                items.append(
+                    MeshItem(
+                        name=f"Banquette_TuftBtnCap_{bi}_{ci}_{rj}",
+                        collection=COL_CAFE,
+                        kind="sphere",
+                        material="pink_velvet",
+                        loc=(bx_dimple - 0.002, wy, wz),
+                        scale=(0.55, 1.0, 1.0),
+                        params={"radius": 0.0115, "segments": 10, "rings": 6},
+                        smooth=True,
+                    )
+                )
+
+    # Welted piping cord along backrest perimeter & vertical bay seams + stepped oak/brass cap rail
+    items.append(MeshItem(name="Banquette_BackPipeTop", collection=COL_CAFE, kind="tube_curve", material="pink_rose_arch", loc=(3.860, 0.0, 1.038), params={"points": [(0.0, 2.01, 0.0), (0.0, 3.90, 0.0), (0.0, 5.79, 0.0)], "radius": 0.007, "segments": 8}, smooth=True))
+    items.append(MeshItem(name="Banquette_BackPipeBot", collection=COL_CAFE, kind="tube_curve", material="pink_rose_arch", loc=(3.860, 0.0, 0.504), params={"points": [(0.0, 2.01, 0.0), (0.0, 3.90, 0.0), (0.0, 5.79, 0.0)], "radius": 0.007, "segments": 8}, smooth=True))
+    for si, sy_pipe in enumerate([2.008, 3.269, 4.531, 5.792]):
+        items.append(MeshItem(name=f"Banquette_BackPipeV_{si}", collection=COL_CAFE, kind="tube_curve", material="pink_rose_arch", loc=(3.860, sy_pipe, 0.0), params={"points": [(0.0, 0.0, 0.504), (0.0, 0.0, 1.038)], "radius": 0.0065, "segments": 8}, smooth=True))
+    items.append(bevel_box_at("Banquette_BackOakCap", COL_CAFE, 3.855, 4.01, 2.00, 5.80, 1.042, 1.064, "oak", bevel=0.004, uv_mode="tile", uv_scale=(2.4, 2.4)))
+    items.append(bevel_box_at("Banquette_Back_BrassTrim", COL_CAFE, 3.858, 4.01, 2.00, 5.80, 1.062, 1.080, "brass_aged", bevel=0.003))
 
     # 2. Left Window Terrazzo Bench (X=-4.00..-3.45, Y=0.35..2.40, Z=0.08..0.52 = Z_LEFT_BENCH)
     items.append(box_at("LeftBench_Body", COL_CAFE, -4.00, -3.46, 0.35, 2.40, z_floor, 0.48, "terrazzo_matte", uv_mode="tile", uv_scale=(1.2, 1.2)))
     items.append(bevel_box_at("LeftBench_TopSlab", COL_CAFE, -4.00, -3.44, 0.34, 2.41, 0.48, z_lbench, "terrazzo_polished", bevel=0.006, uv_mode="tile", uv_scale=(1.2, 1.2)))
-    items.append(box_at("LeftBench_SeatPad", COL_CAFE, -3.96, -3.48, 0.45, 2.30, z_lbench, z_lbench + 0.048, "pink_velvet", rounded=0.022))
+    items.append(tufted_cushion_at("LeftBench_SeatPad", COL_CAFE, (-3.72, 1.375, z_lbench + 0.025), (0.48, 1.85, 0.050), "pink_velvet", cols=2, rows=6, depth=0.012, bevel=0.018, style="quilted", face_axis="+Z", uv_scale=(1.5, 1.5)))
+    items.append(MeshItem(name="LeftBench_FrontPipe", collection=COL_CAFE, kind="tube_curve", material="pink_rose_arch", loc=(-3.482, 0.0, z_lbench + 0.044), params={"points": [(0.0, 0.46, 0.0), (0.0, 1.375, 0.0), (0.0, 2.29, 0.0)], "radius": 0.0055, "segments": 8}, smooth=True))
     items.append(cylinder_oriented("LeftBench_BolsterPillow", COL_CAFE, (-3.72, 0.56, z_lbench + 0.11), 0.36, 0.065, "pink_blush", rot_deg=(0.0, 90.0, 0.0), segments=20))
 
     # 3. 2 Round Cream Terrazzo & Lathe Brass Bistro Tables ((2.82, 2.85) & (2.82, 4.95))
@@ -3237,20 +4072,22 @@ def build_arch_items() -> List[MeshItem]:
 
 
 def build_lights() -> List[LightSpec]:
-    """Return curated lighting setup for WISH Pastry 3D Store (07_Lighting_Cameras)."""
+    """Return chiaroscuro Parisian-morning lighting setup for WISH Pastry 3D Store (07_Lighting_Cameras)."""
     return [
-        LightSpec("Sun_Golden_Daylight", "SUN", loc=(-7.50, -8.50, 10.50), target=(0.00, 2.50, 1.20), hex_color="#FFF5E4", energy=3.6, size=1.2),
-        LightSpec("Area_Sky_Fill_Exterior", "AREA", loc=(4.50, -6.50, 6.50), target=(0.00, 1.00, 2.00), hex_color="#CFEFFF", energy=210.0, size=6.0),
-        LightSpec("Area_Mezzanine_LightWell", "AREA", loc=(-0.20, 2.20, 4.15), target=(-0.20, 3.80, 1.00), hex_color="#FFF7EE", energy=310.0, size=3.2),
-        LightSpec("Area_Vitrine_LED_Strip", "AREA", loc=(-0.74, 3.82, 1.48), target=(-0.74, 3.98, 1.02), hex_color="#FFF3DC", energy=68.0, size=1.8),
-        LightSpec("Point_Pendant_Counter_L", "POINT", loc=(-1.42, 3.98, 2.56), target=(-1.42, 3.98, 0.96), hex_color="#FFE8C8", energy=52.0, size=0.18),
-        LightSpec("Point_Pendant_Counter_M", "POINT", loc=(-0.15, 3.98, 2.56), target=(-0.15, 3.98, 0.96), hex_color="#FFE8C8", energy=52.0, size=0.18),
-        LightSpec("Point_Pendant_Counter_R", "POINT", loc=(1.05, 3.98, 2.56), target=(1.05, 3.98, 0.94), hex_color="#FFE8C8", energy=52.0, size=0.18),
-        LightSpec("Point_Cafe_Star_Chandelier", "POINT", loc=(2.82, 3.90, 2.48), target=(2.82, 3.90, 0.78), hex_color="#FFEBD2", energy=72.0, size=0.25),
-        LightSpec("Area_Neon_Pink_Rim", "AREA", loc=(3.82, 3.90, 2.35), target=(2.80, 3.90, 1.00), hex_color="#FF85C8", energy=55.0, size=1.6),
-        LightSpec("Area_Window_Cyan_Bounce", "AREA", loc=(1.75, 0.58, 2.40), target=(1.75, 0.58, 0.85), hex_color="#D9FAFF", energy=68.0, size=1.4),
-        LightSpec("Point_Kitchen_Alcove_Glow", "POINT", loc=(2.46, 7.65, 2.20), target=(2.46, 6.20, 1.50), hex_color="#FFE0B5", energy=65.0, size=0.40),
-        LightSpec("Point_Espresso_Atelier", "POINT", loc=(-2.75, 6.10, 2.15), target=(-2.80, 6.36, 1.05), hex_color="#FFEBD2", energy=48.0, size=0.35),
+        LightSpec("Sun_Golden_Daylight", "SUN", loc=(-6.20, -10.80, 6.40), target=(0.50, 3.20, 0.60), hex_color="#FFF2DC", energy=4.2, size=0.45),
+        LightSpec("Area_Sky_Fill_Exterior", "AREA", loc=(4.80, -7.20, 6.80), target=(0.00, 1.00, 2.00), hex_color="#C4EAFF", energy=145.0, size=7.0),
+        LightSpec("Area_Marquee_Backlight", "AREA", loc=(0.00, -0.42, 3.62), target=(0.00, -0.18, 3.62), hex_color="#FFE6C4", energy=28.0, size=2.4),
+        LightSpec("Area_Mezzanine_LightWell", "AREA", loc=(-0.20, 2.20, 4.15), target=(-0.20, 3.80, 1.00), hex_color="#FFF7EE", energy=220.0, size=3.2),
+        LightSpec("Area_Vitrine_LED_Strip", "AREA", loc=(-0.74, 3.82, 1.48), target=(-0.74, 3.98, 1.02), hex_color="#FFF0D2", energy=88.0, size=1.8),
+        LightSpec("Area_Vitrine_MidShelf_Glow", "AREA", loc=(-0.74, 4.02, 1.20), target=(-0.74, 3.98, 0.98), hex_color="#FFE8C2", energy=36.0, size=1.4),
+        LightSpec("Point_Pendant_Counter_L", "POINT", loc=(-1.42, 3.98, 2.55), target=(-1.42, 3.98, 0.96), hex_color="#FFE8C8", energy=58.0, size=0.18),
+        LightSpec("Point_Pendant_Counter_M", "POINT", loc=(-0.15, 3.98, 2.55), target=(-0.15, 3.98, 0.96), hex_color="#FFE8C8", energy=58.0, size=0.18),
+        LightSpec("Point_Pendant_Counter_R", "POINT", loc=(1.05, 3.98, 2.55), target=(1.05, 3.98, 0.94), hex_color="#FFE8C8", energy=58.0, size=0.18),
+        LightSpec("Point_Cafe_Star_Chandelier", "POINT", loc=(2.82, 3.90, 2.48), target=(2.82, 3.90, 0.78), hex_color="#FFEBD2", energy=84.0, size=0.25),
+        LightSpec("Area_Neon_Pink_Rim", "AREA", loc=(3.82, 3.90, 2.35), target=(2.80, 3.90, 1.00), hex_color="#FF85C8", energy=62.0, size=1.6),
+        LightSpec("Area_Window_Cyan_Bounce", "AREA", loc=(1.75, 0.58, 2.40), target=(1.75, 0.58, 0.85), hex_color="#D9FAFF", energy=52.0, size=1.4),
+        LightSpec("Point_Kitchen_Alcove_Glow", "POINT", loc=(2.46, 7.65, 2.20), target=(2.46, 6.20, 1.50), hex_color="#FFE0B5", energy=75.0, size=0.40),
+        LightSpec("Point_Espresso_Atelier", "POINT", loc=(-2.75, 6.10, 2.15), target=(-2.80, 6.36, 1.05), hex_color="#FFEBD2", energy=56.0, size=0.35),
     ]
 
 

@@ -1,0 +1,818 @@
+"""Standalone & Blender builder for the WISH V3 Couture Packaging Lineup.
+
+Generates ``blender-wish-store/exports/WISH_Packaging_Lineup_3D.glb`` directly
+from pure Python (``python build_wish_packaging_blender.py``) and can also be
+invoked inside Blender 3.6/4.2+ (``blender --background --python
+build_wish_packaging_blender.py -- --render ...``).
+
+Stages all 6 redesigned WISH couture packaging systems side-by-side on a
+luxury honed-terrazzo & brushed-brass studio plinth in macro detail:
+  1) Size L Couture House Box (closed with full satin bow) + Open Hero Size L
+     Box revealing a glowing sculpted ``melon_cheesecake`` inside
+  2) Size M Signature Pastry Tray & Ribbon Sleeve Box with half-slid drawer
+     revealing 3 sculpted pastries (2 glazed tarts + glazed cinnamon roll)
+  3) Size S Petite Window Gift Box holding a sculpted ``tux_cat10`` cat cake
+  4) Size XS Standing Boutique Gift Bag with arched frosted-PET window &
+     braided satin rope handles + brass star charm
+  5) Embossed Star-Handle Chrome Spoon resting diagonally on its plush
+     Blush Velvet Keepsake Sleeve & embossed gold seal sticker
+  6) Couture Presentation Folder A4 + Wax-Sealed DL Gift Envelope +
+     Acrylic Card Stand holding the WISH VIP loyalty card
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import sys
+from pathlib import Path
+from typing import Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+STORE_DIR = SCRIPT_DIR.parent
+TEXTURES_DIR = STORE_DIR / "textures"
+EXPORTS_DIR = STORE_DIR / "exports"
+DEFAULT_GLB_OUT = EXPORTS_DIR / "WISH_Packaging_Lineup_3D.glb"
+
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import brand_vectors as BV
+import export_universal_glb as GLB
+import mesh_builder as MB
+import scene_types as T
+import wish_props_spec as P
+import wish_scene_spec as WS
+
+try:
+    import bpy  # type: ignore
+    import blender_helpers as BH
+
+    HAS_BPY = True
+except ImportError:
+    bpy = None
+    BH = None
+    HAS_BPY = False
+
+
+PACKAGING_COLLECTIONS: List[str] = [
+    "Pkg_Plinth_Studio",
+    "Pkg_01_SizeL_House_Closed_Open",
+    "Pkg_02_SizeM_Pastry_Tray",
+    "Pkg_03_SizeS_Window_Box",
+    "Pkg_04_SizeXS_Gift_Bag",
+    "Pkg_05_Spoon_Velvet_Sleeve",
+    "Pkg_06_Stationery_Folder_Card",
+    "Pkg_Lights_Cameras",
+]
+
+
+# ---------------------------------------------------------------------------
+# Rigid / Similarity 3D Subassembly Transforms (exact Euler XYZ algebra)
+# ---------------------------------------------------------------------------
+def _matrix_to_euler_xyz(R: np.ndarray) -> Tuple[float, float, float]:
+    """Invert R = Rz @ Ry @ Rx into (rx_deg, ry_deg, rz_deg)."""
+    sy = max(-1.0, min(1.0, -float(R[2, 0])))
+    ry = math.asin(sy)
+    cy = math.cos(ry)
+    if abs(cy) > 1e-6:
+        rx = math.atan2(float(R[2, 1]), float(R[2, 2]))
+        rz = math.atan2(float(R[1, 0]), float(R[0, 0]))
+    else:
+        rx = math.atan2(-float(R[1, 2]), float(R[1, 1]))
+        rz = 0.0
+    return (math.degrees(rx), math.degrees(ry), math.degrees(rz))
+
+
+def _unique_name(name: str, seen: Dict[str, int]) -> str:
+    k = seen.get(name, 0)
+    seen[name] = k + 1
+    return name if k == 0 else f"{name}_{k}"
+
+
+def _emit_subassembly(
+    sub_items: Sequence[T.MeshItem],
+    dst_items: List[T.MeshItem],
+    dst_seen: Dict[str, int],
+    collection: str,
+    prefix: str = "",
+    *,
+    scale: float = 1.0,
+    pivot: Tuple[float, float, float] = (0.0, 0.0, 0.0),
+    rot_deg: Tuple[float, float, float] = (0.0, 0.0, 0.0),
+    translate: Tuple[float, float, float] = (0.0, 0.0, 0.0),
+) -> None:
+    """Transform a subassembly built in local space into final studio coordinates."""
+    R_ext = MB.euler_xyz_to_matrix(rot_deg)
+    piv = np.asarray(pivot, dtype=np.float64)
+    trn = np.asarray(translate, dtype=np.float64)
+    for it in sub_items:
+        p = np.asarray(it.loc, dtype=np.float64) - piv
+        p_xf = R_ext @ (p * scale) + trn
+        if abs(rot_deg[0]) < 1e-7 and abs(rot_deg[1]) < 1e-7:
+            new_rot = (it.rot_deg[0], it.rot_deg[1], it.rot_deg[2] + rot_deg[2])
+        else:
+            R_tot = R_ext @ MB.euler_xyz_to_matrix(it.rot_deg)
+            new_rot = _matrix_to_euler_xyz(R_tot)
+        base_nm = it.name[len(P.PFX) :] if it.name.startswith(P.PFX) else it.name
+        nm = _unique_name(f"{prefix}{base_nm}" if prefix else base_nm, dst_seen)
+        dst_items.append(
+            T.MeshItem(
+                name=nm,
+                collection=collection,
+                kind=it.kind,
+                material=it.material,
+                loc=(round(float(p_xf[0]), 5), round(float(p_xf[1]), 5), round(float(p_xf[2]), 5)),
+                rot_deg=tuple(round(float(a), 4) for a in new_rot),
+                scale=tuple(float(v) * scale for v in it.scale),
+                params=dict(it.params),
+                uv_mode=it.uv_mode,
+                uv_scale=it.uv_scale,
+                cutaway_hide=it.cutaway_hide,
+                smooth=it.smooth,
+            )
+        )
+
+
+def _new_local_builder(coll: str) -> P.B:
+    return P.B(coll, {})
+
+
+def _add_coaster(
+    b: P.B,
+    tag: str,
+    cx: float,
+    cy: float,
+    z0: float,
+    w: float,
+    d: float,
+    h: float = 0.0055,
+    mat: str = "white_ceramic",
+    rim_mat: str = "brass",
+) -> float:
+    """Chamfered display coaster with thin recessed brass base bezel. Returns top Z."""
+    b.box(f"{tag}_rim", rim_mat, (cx, cy, z0 + 0.0012), (w + 0.004, d + 0.004, 0.0024), bevel=0.0008)
+    b.box(f"{tag}_pad", mat, (cx, cy, z0 + h / 2.0), (w, d, h), bevel=0.0018)
+    return z0 + h
+
+
+def _add_cardboard_cavity(
+    b: P.B,
+    tag: str,
+    cx: float,
+    cy: float,
+    zb: float,
+    w: float,
+    d: float,
+    h: float,
+    wt: float,
+    wall_mat: str,
+    liner_mat: str,
+    *,
+    open_front: bool = False,
+    front_h: float = 0.0,
+) -> float:
+    """Construct a hollow box/drawer shell centered at (cx, cy) starting at zb. Returns interior tray Z."""
+    b.box(f"{tag}_floor", wall_mat, (cx, cy, zb + wt / 2.0), (w, d, wt), bevel=0.0010, uv="box")
+    liner_t = 0.0018
+    b.box(
+        f"{tag}_liner",
+        liner_mat,
+        (cx, cy, zb + wt + liner_t / 2.0),
+        (w - 2.3 * wt, d - 2.3 * wt, liner_t),
+        bevel=0.0005,
+    )
+    b.box(f"{tag}_back", wall_mat, (cx, cy + d / 2.0 - wt / 2.0, zb + h / 2.0), (w, wt, h), bevel=0.0016, uv="fit_front")
+    for side, sg in (("L", -1.0), ("R", 1.0)):
+        b.box(
+            f"{tag}_wall{side}",
+            wall_mat,
+            (cx + sg * (w / 2.0 - wt / 2.0), cy, zb + h / 2.0),
+            (wt, d, h),
+            bevel=0.0016,
+            uv="box",
+        )
+    if open_front:
+        if front_h > 0.003:
+            b.box(
+                f"{tag}_frontApron",
+                wall_mat,
+                (cx, cy - d / 2.0 + wt / 2.0, zb + front_h / 2.0),
+                (w, wt, front_h),
+                bevel=0.0014,
+                uv="fit_front",
+            )
+    else:
+        b.box(
+            f"{tag}_front",
+            wall_mat,
+            (cx, cy - d / 2.0 + wt / 2.0, zb + h / 2.0),
+            (w, wt, h),
+            bevel=0.0016,
+            uv="fit_front",
+        )
+    return zb + wt + liner_t
+
+
+# ---------------------------------------------------------------------------
+# Studio Plinth & Architectural Backdrop Rail
+# ---------------------------------------------------------------------------
+Z_MAIN = 0.0
+Z_REAR = 0.042
+
+
+def _build_plinth_studio(dst_items: List[T.MeshItem], seen: Dict[str, int]) -> None:
+    coll = "Pkg_Plinth_Studio"
+    b = _new_local_builder(coll)
+    # Main terrazzo presentation tabletop (top strictly at Z=0.0)
+    b.box("plinth_topSlab", "terrazzo_polished", (0.0, 0.02, -0.022), (2.28, 0.96, 0.044), bevel=0.004, uv="tile")
+    b.box("plinth_brassApron", "brass", (0.0, 0.02, -0.011), (2.295, 0.975, 0.009), bevel=0.002)
+    b.box("plinth_underFoot", "terrazzo_matte", (0.0, 0.02, -0.066), (2.10, 0.80, 0.044), bevel=0.004, uv="tile")
+    # Elevated rear showcase tier (top at Z=Z_REAR=0.042)
+    b.box("plinth_rearReveal", "brass", (0.0, 0.25, 0.0025), (2.06, 0.35, 0.005), bevel=0.001)
+    b.box("plinth_rearTier", "pink_blush", (0.0, 0.25, Z_REAR / 2.0), (2.04, 0.34, Z_REAR), bevel=0.003)
+    # Center front luxury brass WISH nameplate flush on slab front edge
+    b.box("plinth_plaqueBase", "white_ceramic", (0.0, -0.37, 0.0035), (0.34, 0.085, 0.007), bevel=0.0015)
+    b.box("plinth_plaqueRim", "brass", (0.0, -0.37, 0.0015), (0.348, 0.092, 0.003), bevel=0.0008)
+    wm = BV.BRAND_VECTORS["WISH_WORDMARK"]["shapes"]
+    b.add(
+        "plinth_wordmark",
+        "prism_poly",
+        "brass",
+        (0.0, -0.37, 0.0085),
+        rot=(0.0, 0.0, 0.0),
+        scale=(0.24, 0.24, 1.0),
+        params={"shapes": wm, "depth": 0.0035},
+        smooth=False,
+    )
+    _emit_subassembly(b.items, dst_items, seen, coll, prefix="studio_")
+
+
+# ---------------------------------------------------------------------------
+# Station 1: Size L Couture House Box (Closed + Open Hero revealing melon cake)
+# ---------------------------------------------------------------------------
+def _build_station_01_size_l(dst_items: List[T.MeshItem], seen: Dict[str, int]) -> None:
+    coll = "Pkg_01_SizeL_House_Closed_Open"
+
+    # 1A) Closed Size L Couture House Box on elevated rear tier
+    b_closed = _new_local_builder(coll)
+    zc_top = _add_coaster(b_closed, "lClosed_pad", 0.0, 0.0, 0.0, 0.245, 0.195, 0.005)
+    P.house_box(
+        b_closed,
+        "lClosed_box",
+        0.0,
+        0.0,
+        zc_top,
+        w=0.205,
+        d=0.160,
+        h=0.118,
+        blue=False,
+        window=True,
+        bow=True,
+        handle=True,
+        flavor="melon",
+    )
+    _emit_subassembly(
+        b_closed.items,
+        dst_items,
+        seen,
+        coll,
+        prefix="s1a_",
+        translate=(-0.76, 0.23, Z_REAR),
+        rot_deg=(0.0, 0.0, 12.0),
+    )
+
+    # 1B) Open Hero Size L Couture House Box on main foreground stage
+    b_open = _new_local_builder(coll)
+    zo_top = _add_coaster(b_open, "lOpen_pad", 0.0, 0.0, 0.0, 0.275, 0.230, 0.006)
+    w, d, h = 0.220, 0.180, 0.094
+    wt = 0.0046
+    z_bed = _add_cardboard_cavity(
+        b_open,
+        "lOpen_shell",
+        0.0,
+        0.0,
+        zo_top,
+        w,
+        d,
+        h,
+        wt,
+        "box_house_pink",
+        "white_matte",
+        open_front=True,
+        front_h=0.032,
+    )
+    # Trim & front showcase sill on low open cutout apron
+    b_open.box("lOpen_frontSill", "cyan", (0.0, -d / 2.0 - 0.001, zo_top + 0.0325), (w + 0.004, 0.006, 0.0045), bevel=0.0012)
+    b_open.star("lOpen_frontStar", "brass", (0.0, -d / 2.0 - 0.0022, zo_top + 0.017), 0.012, 0.0056, 0.0022, rot=(90.0, 0.0, 0.0))
+    for side, sg in (("L", -1.0), ("R", 1.0)):
+        b_open.box("lOpen_post" + side, "pink_hot", (sg * (w / 2.0 - 0.004), -d / 2.0 + 0.004, zo_top + 0.062), (0.008, 0.008, 0.058), bevel=0.0012)
+        b_open.cyl2(
+            f"lOpen_hinge{side}",
+            "brass",
+            (sg * (w * 0.30), d / 2.0 + 0.001, zo_top + h + 0.001),
+            (sg * (w * 0.42), d / 2.0 + 0.001, zo_top + h + 0.001),
+            0.0032,
+            seg=12,
+        )
+
+    # Interior warm luminous rim under cake board + full sculpted melon_cheesecake scaled cleanly inside
+    b_open.ring_band("lOpen_glowRing", "emissive_warm", (0.0, -0.006, z_bed), 0.062, 0.072, 0.0, 0.0014, seg=36)
+    b_open.ring_band("lOpen_trimRing", "brass", (0.0, -0.006, z_bed), 0.072, 0.075, 0.0, 0.0018, seg=36)
+    _emit_subassembly(b_open.items, dst_items, seen, coll, prefix="s1b_", translate=(-0.64, -0.14, 0.0), rot_deg=(0.0, 0.0, 8.0))
+
+    b_cake = _new_local_builder(coll)
+    P.melon_cheesecake(b_cake, "open_melon", 0.0, 0.0, 0.0)
+    # Transform cake inside open box rotated cleanly around box center (-0.64, -0.14)
+    yaw_rad = math.radians(8.0)
+    cx_o, cy_o = -0.64, -0.14
+    off_y = -0.006
+    wx_cake = cx_o - off_y * math.sin(yaw_rad)
+    wy_cake = cy_o + off_y * math.cos(yaw_rad)
+    _emit_subassembly(
+        b_cake.items,
+        dst_items,
+        seen,
+        coll,
+        prefix="s1b_cake_",
+        scale=0.60,
+        translate=(wx_cake, wy_cake, z_bed),
+        rot_deg=(0.0, 0.0, 8.0),
+    )
+
+    # Hinged pitched roof lid built around hinge at (0, 0, 0) in local lid space, rotated backward -58 deg around X
+    b_lid = _new_local_builder(coll)
+    rh = 0.36 * w
+    ov = 0.012
+    rw, rd = w + 2 * ov, d + 2 * ov
+    cy_lid = -d / 2.0  # hinge is at back edge (y=0); lid extends forward toward -d
+    b_lid.poly("lid_gable", "box_house_pink", [(-w / 2.0, 0.0), (w / 2.0, 0.0), (0.0, rh)], d * 0.99, (0.0, cy_lid, 0.0), rot=(90.0, 0.0, 0.0), uv="fit_front")
+    a = math.atan2(rh, rw / 2.0)
+    Lp = math.hypot(rw / 2.0, rh) + 0.0045
+    tt = 0.0045
+    for sg, nm in ((-1, "L"), (1, "R")):
+        nx, nz = math.sin(a), math.cos(a)
+        c = (sg * (rw / 4.0 + nx * tt / 2.0), cy_lid, rh / 2.0 + nz * tt / 2.0)
+        b_lid.box(f"lid_roof{nm}", "pink_hot", c, (Lp, rd, tt), rot=(0.0, sg * math.degrees(a), 0.0), bevel=0.0014)
+        c_fasc = (sg * (rw / 4.0 - nx * 0.0018), cy_lid, rh / 2.0 - nz * 0.0018)
+        b_lid.box(f"lid_eave{nm}", "white_matte", c_fasc, (Lp * 0.985, rd * 0.975, 0.0022), rot=(0.0, sg * math.degrees(a), 0.0), bevel=0.0006)
+    b_lid.box("lid_innerLining", "pink_blush", (0.0, cy_lid, 0.002), (w - 0.008, d - 0.008, 0.003), bevel=0.0008)
+    b_lid.cyl2("lid_ridge", "pink_hot", (0.0, cy_lid - rd / 2.0, rh + 0.0012), (0.0, cy_lid + rd / 2.0, rh + 0.0012), 0.0072)
+    rr = 0.048
+    for s_g, gy in (("F", -rr), ("B", rr)):
+        b_lid.tor(f"lid_grom{s_g}", "brass", (0.0, cy_lid + gy, rh + 0.0032), 0.0048, 0.0015, ms=14, ns=8)
+    arc = [(0.0, -rr * math.cos(math.pi * i / 18), rr * 0.96 * math.sin(math.pi * i / 18)) for i in range(19)]
+    b_lid.tube("lid_handle", "mint_ribbon", (0.0, cy_lid, rh + 0.0032), arc, 0.0032, seg=10)
+    b_lid.bow("lid_bow", "mint_ribbon", (0.0, cy_lid - d * 0.49, rh + 0.001), width=0.086, height=0.048, depth=0.028)
+
+    # First tilt backward around hinge X by -58 deg, then yaw +8 deg and translate to box back hinge world point
+    b_lid_tilted: List[T.MeshItem] = []
+    _emit_subassembly(b_lid.items, b_lid_tilted, {}, coll, prefix="tilt_", rot_deg=(-58.0, 0.0, 0.0))
+    hx_w = cx_o - (d / 2.0) * math.sin(yaw_rad)
+    hy_w = cy_o + (d / 2.0) * math.cos(yaw_rad)
+    _emit_subassembly(
+        b_lid_tilted,
+        dst_items,
+        seen,
+        coll,
+        prefix="s1b_lid_",
+        translate=(hx_w, hy_w, zo_top + h),
+        rot_deg=(0.0, 0.0, 8.0),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Station 2: Size M Signature Pastry Tray & Ribbon Sleeve Box (Half-Slid Drawer)
+# ---------------------------------------------------------------------------
+def _build_station_02_size_m(dst_items: List[T.MeshItem], seen: Dict[str, int]) -> None:
+    coll = "Pkg_02_SizeM_Pastry_Tray"
+    b = _new_local_builder(coll)
+    zb = _add_coaster(b, "m_pad", 0.0, -0.02, 0.0, 0.275, 0.340, 0.0055)
+
+    # Couture rigid outer sleeve centered slightly toward rear (y_slv = +0.055)
+    sw, sd, sh, st = 0.228, 0.175, 0.066, 0.0038
+    y_slv = 0.055
+    b.box("slv_bot", "pink_blush", (0.0, y_slv, zb + st / 2.0), (sw, sd, st), bevel=0.0012)
+    b.box("slv_top", "packaging_couture_m", (0.0, y_slv, zb + sh - st / 2.0), (sw, sd, st), bevel=0.0014, uv="fit_front")
+    for side, sg in (("L", -1.0), ("R", 1.0)):
+        b.box(f"slv_wall{side}", "packaging_couture_m", (sg * (sw / 2.0 - st / 2.0), y_slv, zb + sh / 2.0), (st, sd, sh), bevel=0.0014, uv="box")
+    # Brass foil frame outlining the open front sleeve aperture
+    y_ap = y_slv - sd / 2.0
+    b.box("slv_brassTop", "brass", (0.0, y_ap, zb + sh - 0.0015), (sw + 0.002, 0.004, 0.0035), bevel=0.0006)
+    b.box("slv_brassBot", "brass", (0.0, y_ap, zb + 0.0015), (sw + 0.002, 0.004, 0.0035), bevel=0.0006)
+    for side, sg in (("L", -1.0), ("R", 1.0)):
+        b.box(f"slv_brass{side}", "brass", (sg * (sw / 2.0 - 0.0015), y_ap, zb + sh / 2.0), (0.0035, 0.004, sh), bevel=0.0006)
+
+    # Off-center vertical silk ribbon strap + perched asymmetrical bow preserving central WISH couture emblem!
+    rb = 0.0020
+    x_rib = -sw * 0.32
+    b.box("slv_ribTop", "mint_ribbon", (x_rib, y_slv, zb + sh + rb / 2.0), (0.016, sd + 0.004, rb), bevel=0.0006)
+    b.box("slv_ribBot", "mint_ribbon", (x_rib, y_slv, zb + 0.0008), (0.016, sd + 0.004, 0.0014), bevel=0.0004)
+    for fb, sy in (("F", -1.0), ("B", 1.0)):
+        b.box(f"slv_ribEdge{fb}", "mint_ribbon", (x_rib, y_slv + sy * (sd / 2.0 + rb / 2.0), zb + sh / 2.0 + 0.0005), (0.016, rb, sh + 0.001), bevel=0.0006)
+    b.bow("slv_bow", "mint_ribbon", (x_rib, y_slv - sd * 0.14, zb + sh + rb + 0.004), width=0.072, height=0.038, depth=0.024)
+    for side, sg in (("L", -1.0), ("R", 1.0)):
+        tail = [(sg * 0.003, 0.0, 0.0), (sg * 0.016, -0.016, -0.001), (sg * 0.028, -0.036, -0.002)]
+        b.tube(f"slv_tail{side}", "mint_ribbon", (x_rib, y_slv - sd * 0.14, zb + sh + rb + 0.001), tail, 0.0022, seg=8)
+
+    # Half-slid inner pastry drawer pulled forward by 12.5cm to y_drw = -0.068
+    dw, dd, dh, dwt = 0.216, 0.165, 0.056, 0.0034
+    y_drw = -0.068
+    z_tray = _add_cardboard_cavity(
+        b,
+        "drw_box",
+        0.0,
+        y_drw,
+        zb + st + 0.0006,
+        dw,
+        dd,
+        dh,
+        dwt,
+        "pink_soft",
+        "white_matte",
+        open_front=False,
+    )
+    # Front drawer brass pull ring grommet & mint satin ribbon pull tab
+    yf_drw = y_drw - dd / 2.0
+    b.box("drw_pullPlaque", "brass", (0.0, yf_drw - 0.001, zb + st + dh * 0.52), (0.036, 0.002, 0.014), bevel=0.0005)
+    b.tor("drw_grom", "brass", (0.0, yf_drw - 0.0025, zb + st + dh * 0.52), 0.0042, 0.0012, rot=(90.0, 0.0, 0.0), ms=12, ns=8)
+    pull_pts = [(0.0, 0.0, 0.0), (0.0, -0.018, -0.006), (0.0, -0.024, -0.016), (0.0, -0.014, -0.021), (0.0, -0.002, -0.003)]
+    b.tube("drw_pullRibbon", "mint_ribbon", (0.0, yf_drw - 0.003, zb + st + dh * 0.52), pull_pts, 0.0022, seg=8)
+
+    # Compartment paper divider strips creating 3 neat wells in the front half of the drawer
+    for dx in (-0.034, 0.034):
+        b.box(f"drw_div_{int(dx*1000)}", "white_matte", (dx, y_drw - 0.022, z_tray + 0.011), (0.0020, 0.102, 0.022), bevel=0.0004)
+
+    # Base subassembly emission at center (-0.22, -0.02, 0.0), yaw +5 deg
+    cx_m, cy_m, yaw_m = -0.22, -0.02, 5.0
+    _emit_subassembly(b.items, dst_items, seen, coll, prefix="s2_", translate=(cx_m, cy_m, 0.0), rot_deg=(0.0, 0.0, yaw_m))
+
+    # 3 Sculpted Pastries nestled cleanly inside the exposed front half of the drawer!
+    slots = [
+        ("tartBerry", -0.068, -0.088, 0.56, lambda bb: P.tart(bb, "m_tb", P.Grp((0, 0, 0), (0, 0, 0)), 0.0, 0.0, "berry")),
+        ("cinnRoll", 0.0, -0.092, 0.58, lambda bb: P.cinnamon_roll(bb, "m_cr", P.Grp((0, 0, 0), (0, 0, 0)), 0.0, 0.0)),
+        ("tartUbe", 0.068, -0.088, 0.56, lambda bb: P.tart(bb, "m_tu", P.Grp((0, 0, 0), (0, 0, 0)), 0.0, 0.0, "ube")),
+    ]
+    yaw_r = math.radians(yaw_m)
+    cy_cos, sy_sin = math.cos(yaw_r), math.sin(yaw_r)
+    for tag_p, lx, ly, sc_p, fn_p in slots:
+        bp = _new_local_builder(coll)
+        z_doily = bp.lace_doily(f"{tag_p}_doily", 0.0, 0.0, 0.0, 0.048, scallops=22, depth=0.0008, embossed=False)
+        bp_inner = _new_local_builder(coll)
+        fn_p(bp_inner)
+        # Keep pastry flush on top of doily
+        _emit_subassembly(bp_inner.items, bp.items, {}, coll, prefix="", translate=(0.0, 0.0, z_doily))
+        wx = cx_m + lx * cy_cos - ly * sy_sin
+        wy = cy_m + lx * sy_sin + ly * cy_cos
+        _emit_subassembly(
+            bp.items,
+            dst_items,
+            seen,
+            coll,
+            prefix=f"s2_{tag_p}_",
+            scale=sc_p,
+            translate=(wx, wy, z_tray),
+            rot_deg=(0.0, 0.0, yaw_m),
+        )
+
+
+# ---------------------------------------------------------------------------
+# Station 3: Size S Petite Window Gift Box (tux_cat10 mini cat cake inside)
+# ---------------------------------------------------------------------------
+def _build_station_03_size_s(dst_items: List[T.MeshItem], seen: Dict[str, int]) -> None:
+    coll = "Pkg_03_SizeS_Window_Box"
+    b = _new_local_builder(coll)
+    zb = _add_coaster(b, "s_pad", 0.0, 0.0, 0.0, 0.195, 0.170, 0.0055)
+
+    w, d, h = 0.155, 0.130, 0.106
+    wt = 0.0038
+    b.box("s_floor", "cyan_pale", (0.0, 0.0, zb + wt / 2.0), (w - 0.001, d - 0.001, wt), bevel=0.0008)
+    b.box("s_liner", "white_matte", (0.0, 0.0, zb + wt + 0.0010), (w - 2.3 * wt, d - 2.3 * wt, 0.0020), bevel=0.0005)
+    b.box("s_back", "box_house_blue", (0.0, d / 2.0 - wt / 2.0, zb + h / 2.0), (w, wt, h), bevel=0.0018, uv="fit_front")
+    b.box("s_backLiner", "cyan_pale", (0.0, d / 2.0 - wt - 0.0010, zb + h / 2.0), (w - 2.4 * wt, 0.0018, h - 2.0 * wt), bevel=0.0004)
+    for side, sg in (("L", -1.0), ("R", 1.0)):
+        b.box(f"s_wall{side}", "box_house_blue", (sg * (w / 2.0 - wt / 2.0), wt / 2.0, zb + h / 2.0), (wt, d - wt, h), bevel=0.0018, uv="box")
+
+    # Wide pierced arched petite window revealing sculpted tux_cat10 clearly inside
+    ww, wh, zw_rel = 0.086, 0.072, 0.016
+    outer_pts = [(-w / 2.0, 0.0), (w / 2.0, 0.0), (w / 2.0, h), (-w / 2.0, h)]
+    arch_hole = [(px, py + zw_rel) for px, py in P.arch_window_pts(ww, wh, n=14)]
+    b.poly_holes("s_front", "box_house_blue", outer_pts, [arch_hole], wt, (0.0, -d / 2.0 + wt / 2.0, zb), rot=(90.0, 0.0, 0.0), uv="fit_front", smooth=False)
+    frame_out = P.arch_window_pts(ww + 0.009, wh + 0.007, n=14)
+    frame_in = [(px, py + 0.0025) for px, py in P.arch_window_pts(ww, wh, n=14)]
+    b.poly_holes("s_winFrame", "white_matte", frame_out, [frame_in], 0.0028, (0.0, -d / 2.0 - 0.0006, zb + zw_rel - 0.0025), rot=(90.0, 0.0, 0.0), smooth=False)
+    b.poly("s_winGlass", "pet_window_frosted", P.arch_window_pts(ww + 0.002, wh + 0.001, n=14), 0.0010, (0.0, -d / 2.0 + wt * 0.72, zb + zw_rel), rot=(90.0, 0.0, 0.0))
+    b.box("s_winSill", "pink_hot", (0.0, -d / 2.0 - 0.0016, zb + zw_rel - 0.0012), (ww + 0.014, 0.0056, 0.0040), bevel=0.0012)
+
+    # Pitched cyan roof + fascia eaves + brass gable star seal + grommets + carry loop + bow
+    rh = 0.36 * w
+    ov = 0.010
+    rw, rd = w + 2 * ov, d + 2 * ov
+    b.poly("s_gable", "box_house_blue", [(-w / 2.0, 0.0), (w / 2.0, 0.0), (0.0, rh)], d * 0.990, (0.0, 0.0, zb + h), rot=(90.0, 0.0, 0.0), uv="fit_front")
+    b.star("s_gableStar", "brass", (0.0, -d * 0.496, zb + h + rh * 0.42), 0.0070, 0.0033, 0.0018, rot=(90.0, 0.0, 0.0))
+    a = math.atan2(rh, rw / 2.0)
+    Lp = math.hypot(rw / 2.0, rh) + 0.004
+    tt = 0.0042
+    for sg, nm in ((-1, "L"), (1, "R")):
+        nx, nz = math.sin(a), math.cos(a)
+        c = (sg * (rw / 4.0 + nx * tt / 2.0), 0.0, zb + h + rh / 2.0 + nz * tt / 2.0)
+        b.box(f"s_roof{nm}", "cyan", c, (Lp, rd, tt), rot=(0.0, sg * math.degrees(a), 0.0), bevel=0.0012)
+        c_f = (sg * (rw / 4.0 - nx * 0.0016), 0.0, zb + h + rh / 2.0 - nz * 0.0016)
+        b.box(f"s_eave{nm}", "white_matte", c_f, (Lp * 0.985, rd * 0.975, 0.0020), rot=(0.0, sg * math.degrees(a), 0.0), bevel=0.0005)
+    ridge = zb + h + rh
+    b.cyl2("s_ridge", "cyan", (0.0, -rd / 2.0, ridge + 0.0012), (0.0, rd / 2.0, ridge + 0.0012), 0.0058)
+    rr = 0.036
+    for s_g, gy in (("F", -rr), ("B", rr)):
+        b.tor(f"s_grom{s_g}", "brass", (0.0, gy, ridge + 0.0030), 0.0040, 0.0012, ms=12, ns=8)
+    arc = [(0.0, -rr * math.cos(math.pi * i / 16), rr * 0.96 * math.sin(math.pi * i / 16)) for i in range(17)]
+    b.tube("s_handle", "mint_ribbon", (0.0, 0.0, ridge + 0.0030), arc, 0.0026, seg=8)
+    b.bow("s_bow", "mint_ribbon", (0.0, -d * 0.495, ridge + 0.001), width=0.068, height=0.036, depth=0.022)
+    b.box("s_topGlow", "emissive_warm", (0.0, -0.015, zb + h - 0.004), (ww * 0.85, 0.012, 0.0025), bevel=0.0005)
+
+    cx_s, cy_s, yaw_s = 0.14, 0.04, -7.0
+    _emit_subassembly(b.items, dst_items, seen, coll, prefix="s3_", translate=(cx_s, cy_s, 0.0), rot_deg=(0.0, 0.0, yaw_s))
+
+    # Full sculpted tux_cat10 cake scaled at 0.56 sitting visibly inside Size S Window Box!
+    b_tux = _new_local_builder(coll)
+    P.tux_cat10(b_tux, "s_tux", 0.0, 0.0, 0.0)
+    z_in = zb + wt + 0.0020
+    _emit_subassembly(
+        b_tux.items,
+        dst_items,
+        seen,
+        coll,
+        prefix="s3_tux_",
+        scale=0.56,
+        translate=(cx_s, cy_s, z_in),
+        rot_deg=(0.0, 0.0, yaw_s),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Station 4: Size XS Standing Boutique Gift Bag
+# ---------------------------------------------------------------------------
+def _build_station_04_size_xs(dst_items: List[T.MeshItem], seen: Dict[str, int]) -> None:
+    coll = "Pkg_04_SizeXS_Gift_Bag"
+    b = _new_local_builder(coll)
+    zb = _add_coaster(b, "xs_pad", 0.0, 0.0, 0.0, 0.165, 0.105, 0.005)
+    bw, bd, bh = 0.135, 0.070, 0.205
+    P.gift_bag(
+        b,
+        "xs_bag",
+        0.0,
+        0.0,
+        zb,
+        w=bw,
+        d=bd,
+        h=bh,
+        mat="packaging_bag_xs",
+        star_mat="brass",
+        window=True,
+        ribbon_mat="mint_ribbon",
+    )
+    # Crisp pleated pink tissue paper puffs cresting gracefully out of the open cuff
+    for ti, (tx, tz_h, ang) in enumerate(((-0.026, 0.030, 14.0), (0.0, 0.036, 2.0), (0.026, 0.028, -15.0))):
+        b.poly(
+            f"xs_tissue{ti}",
+            "pink_soft" if ti != 1 else "white_matte",
+            [(-0.024, 0.0), (0.024, 0.0), (0.032, tz_h), (0.0, tz_h + 0.008), (-0.032, tz_h)],
+            0.0018,
+            (tx, 0.003 * (ti - 1), zb + bh - 0.008),
+            rot=(90.0 - 6.0 * (ti - 1), ang, 0.0),
+        )
+    _emit_subassembly(b.items, dst_items, seen, coll, prefix="s4_", translate=(0.42, 0.21, Z_REAR), rot_deg=(0.0, 0.0, 10.0))
+
+
+# ---------------------------------------------------------------------------
+# Station 5: Embossed Star-Handle Chrome Spoon on Blush Velvet Keepsake Sleeve
+# ---------------------------------------------------------------------------
+def _build_station_05_spoon_sleeve(dst_items: List[T.MeshItem], seen: Dict[str, int]) -> None:
+    coll = "Pkg_05_Spoon_Velvet_Sleeve"
+    b = _new_local_builder(coll)
+    zb = _add_coaster(b, "spn_pad", 0.0, 0.0, 0.0, 0.140, 0.220, 0.0055)
+
+    # Blush Velvet Keepsake Sleeve (plush beveled velvet pouch + satin piping + diamond stitching)
+    sw, sd, sh = 0.072, 0.168, 0.013
+    b.rbox("vel_body", "pink_velvet", (0.0, 0.0, zb + sh / 2.0), (sw, sd, sh), r=0.0045, seg=6)
+    b.box("vel_pipingL", "pink_soft", (-sw / 2.0 + 0.0015, 0.0, zb + sh * 0.54), (0.0032, sd * 0.96, 0.0042), bevel=0.0010)
+    b.box("vel_pipingR", "pink_soft", (sw / 2.0 - 0.0015, 0.0, zb + sh * 0.54), (0.0032, sd * 0.96, 0.0042), bevel=0.0010)
+    # Angled pocket fold flap + satin mouth trim
+    b.poly(
+        "vel_pocketLip",
+        "pink_blush",
+        [(-sw / 2.0 + 0.003, -sd * 0.26), (sw / 2.0 - 0.003, -sd * 0.18), (sw / 2.0 - 0.003, sd * 0.44), (-sw / 2.0 + 0.003, sd * 0.44)],
+        0.0032,
+        (0.0, 0.0, zb + sh + 0.0006),
+        smooth=False,
+    )
+    b.cyl2("vel_lipTrim", "pink_soft", (-sw / 2.0 + 0.003, -sd * 0.26, zb + sh + 0.0022), (sw / 2.0 - 0.003, -sd * 0.18, zb + sh + 0.0022), 0.0014, seg=10)
+    # Embossed Gold Seal Sticker locking sleeve corner
+    sx, sy, sz = -0.015, -sd * 0.22, zb + sh + 0.0024
+    b.cyl("seal_disc", "brass", sx, sy, sz, 0.0014, 0.0125, seg=28)
+    b.ring_band("seal_rim", "brass_aged", (sx, sy, sz), 0.0096, 0.0124, 0.0013, 0.0020, seg=28)
+    b.star("seal_star", "brass", (sx, sy, sz + 0.0018), 0.0072, 0.0034, 0.0012)
+
+    # Diagonal Embossed Star-Handle Chrome Spoon resting proudly atop velvet sleeve
+    g_spn = P.Grp((0.022, -0.056, zb + sh + 0.0026), (0.0, -90.0, 112.0))
+    P.star_spoon(b, "hero_spoon", "chrome", g_spn, s=1.08)
+
+    _emit_subassembly(b.items, dst_items, seen, coll, prefix="s5_", translate=(0.44, -0.20, 0.0), rot_deg=(0.0, 0.0, -16.0))
+
+
+# ---------------------------------------------------------------------------
+# Station 6: Couture Presentation Folder A4 + Wax-Sealed DL Envelope + Acrylic Card Stand
+# ---------------------------------------------------------------------------
+def _build_station_06_stationery(dst_items: List[T.MeshItem], seen: Dict[str, int]) -> None:
+    coll = "Pkg_06_Stationery_Folder_Card"
+
+    # 6A) Couture Presentation Folder A4 tilted gracefully on weighted brass easel on rear tier
+    b_fol = _new_local_builder(coll)
+    zf = _add_coaster(b_fol, "fol_easel", 0.0, 0.0, 0.0, 0.235, 0.115, 0.0055, mat="white_ceramic", rim_mat="brass")
+    b_fol.box("fol_lip", "brass", (0.0, -0.044, zf + 0.006), (0.215, 0.012, 0.012), bevel=0.0012)
+    b_fol.box("fol_prop", "brass", (0.0, 0.030, zf + 0.055), (0.120, 0.006, 0.110), rot=(-12.0, 0.0, 0.0), bevel=0.0010)
+
+    # Tilted A4 portfolio built in local upright plane (rotated backward -18 deg about bottom contact edge)
+    b_a4 = _new_local_builder(coll)
+    fw, fh, ft = 0.195, 0.265, 0.0055
+    b_a4.box("a4_back", "pink_blush", (0.0, 0.004, fh / 2.0), (fw, ft, fh), bevel=0.0016)
+    b_a4.box("a4_sheet0", "white_matte", (0.004, 0.0, fh / 2.0 + 0.006), (fw - 0.014, 0.0025, fh - 0.014), bevel=0.0005)
+    b_a4.box("a4_front", "packaging_couture_m", (0.0, -0.0045, fh / 2.0), (fw, ft, fh), bevel=0.0016, uv="fit_front")
+    b_a4.box("a4_spine", "pink_hot", (-fw / 2.0 + 0.004, 0.0, fh / 2.0), (0.010, 0.015, fh + 0.001), bevel=0.0015)
+    # Embossed WISH brass corner caps + star seal & elastic satin clasp strap
+    for sx, sy_z in ((-fw / 2.0 + 0.009, 0.009), (fw / 2.0 - 0.009, 0.009), (-fw / 2.0 + 0.009, fh - 0.009), (fw / 2.0 - 0.009, fh - 0.009)):
+        b_a4.box(f"a4_cor_{int(sx*1000)}_{int(sy_z*1000)}", "brass", (sx, -0.005, sy_z), (0.018, 0.009, 0.018), bevel=0.0008)
+    b_a4.box("a4_strap", "mint_ribbon", (fw / 2.0 - 0.022, 0.0, fh / 2.0), (0.008, 0.017, fh + 0.004), bevel=0.0008)
+    b_a4.star("a4_sealStar", "brass", (fw * 0.28, -0.008, fh * 0.14), 0.012, 0.0056, 0.0018, rot=(90.0, 0.0, 0.0))
+
+    b_a4_tilted: List[T.MeshItem] = []
+    _emit_subassembly(b_a4.items, b_a4_tilted, {}, coll, prefix="", rot_deg=(-18.0, 0.0, 0.0), translate=(0.0, -0.032, zf + 0.002))
+    _emit_subassembly(b_a4_tilted + b_fol.items, dst_items, seen, coll, prefix="s6a_", translate=(0.82, 0.23, Z_REAR), rot_deg=(0.0, 0.0, -14.0))
+
+    # 6B) Wax-Sealed DL Gift Envelope
+    b_env = _new_local_builder(coll)
+    ze = _add_coaster(b_env, "env_pad", 0.0, 0.0, 0.0, 0.230, 0.130, 0.005)
+    ew, ed, eh = 0.205, 0.105, 0.0065
+    b_env.box("env_body", "pink_blush", (0.0, 0.0, ze + eh / 2.0), (ew, ed, eh), bevel=0.0015)
+    b_env.box("env_cardPeek", "pink_hot", (0.004, 0.005, ze + eh * 0.55), (ew - 0.014, ed - 0.006, 0.002), bevel=0.0006)
+    b_env.poly(
+        "env_flap",
+        "white_matte",
+        [(-ew * 0.48, ed * 0.48), (ew * 0.48, ed * 0.48), (0.0, -ed * 0.10)],
+        0.0022,
+        (0.0, 0.0, ze + eh + 0.0011),
+        smooth=False,
+    )
+    # 3D scalloped hot-pink berry wax seal + raised brass star impression on flap point
+    wx_s, wy_s, wz_s = 0.0, -ed * 0.08, ze + eh + 0.0022
+    b_env.fdome("env_waxPuddle", "pink_hot", (wx_s, wy_s, wz_s), 0.0155, 0.0042, flutes=10, amp=0.09, twist=12.0, seg=24, rings=6)
+    b_env.ring_band("env_waxRim", "pink_deep", (wx_s, wy_s, wz_s), 0.0102, 0.0130, 0.0018, 0.0034, seg=24)
+    b_env.star("env_waxStar", "brass", (wx_s, wy_s, wz_s + 0.0036), 0.0078, 0.0036, 0.0016)
+    _emit_subassembly(b_env.items, dst_items, seen, coll, prefix="s6b_", translate=(0.79, -0.09, 0.0), rot_deg=(0.0, 0.0, -17.0))
+
+    # 6C) Acrylic Card Stand + Tilted WISH VIP Card
+    b_crd = _new_local_builder(coll)
+    b_crd.box("crd_brassFoot", "brass", (0.0, 0.0, 0.0015), (0.106, 0.044, 0.003), bevel=0.0008)
+    b_crd.box("crd_acrylic", "glass_clear", (0.0, 0.0, 0.0120), (0.102, 0.040, 0.018), bevel=0.0022)
+    b_crd.box("crd_slotGlow", "cyan_pale", (0.0, 0.0, 0.0195), (0.094, 0.005, 0.004), bevel=0.0004)
+    b_crd.box("crd_vipCard", "card_loyalty", (0.0, 0.004, 0.044), (0.088, 0.0022, 0.056), rot=(-16.0, 0.0, 0.0), bevel=0.0012, uv="fit_front")
+    _emit_subassembly(b_crd.items, dst_items, seen, coll, prefix="s6c_", translate=(0.70, -0.26, 0.0), rot_deg=(0.0, 0.0, 12.0))
+
+
+# ---------------------------------------------------------------------------
+# Studio Lighting & Macro Cameras
+# ---------------------------------------------------------------------------
+def _build_studio_lights_and_cameras() -> Tuple[List[T.LightSpec], List[T.CameraSpec]]:
+    lights = [
+        T.LightSpec("Key_Studio_Left", "AREA", loc=(-1.35, -1.55, 1.55), target=(0.0, 0.02, 0.12), hex_color="#FFF4E6", energy=225.0, size=1.35),
+        T.LightSpec("Fill_Soft_Right", "AREA", loc=(1.48, -1.35, 1.15), target=(0.0, 0.02, 0.12), hex_color="#EBF7FF", energy=120.0, size=1.50),
+        T.LightSpec("Rim_Crown_Back", "AREA", loc=(0.0, 1.65, 1.28), target=(0.0, 0.04, 0.14), hex_color="#FFF0D2", energy=180.0, size=1.65),
+        T.LightSpec("Accent_OpenL_Glow", "POINT", loc=(-0.62, -0.18, 0.45), target=(-0.64, -0.14, 0.08), hex_color="#FFF3DF", energy=18.0, size=0.18),
+        T.LightSpec("Spec_Chrome_Spoon", "AREA", loc=(0.64, -0.82, 0.78), target=(0.44, -0.20, 0.02), hex_color="#FFFFFF", energy=42.0, size=0.22),
+    ]
+    cameras = [
+        T.CameraSpec("Cam_Pkg_Hero_3Quarter", loc=(0.0, -1.62, 0.68), target=(0.02, 0.02, 0.10), lens_mm=50.0, fov_deg=39.6),
+        T.CameraSpec("Cam_Pkg_Front_Lineup", loc=(0.0, -1.92, 0.30), target=(0.02, 0.04, 0.11), lens_mm=52.0, fov_deg=38.2),
+        T.CameraSpec("Cam_Pkg_Top_Editorial", loc=(0.0, -0.56, 1.72), target=(0.02, 0.02, 0.04), lens_mm=45.0, fov_deg=43.6),
+        T.CameraSpec("Cam_Pkg_Macro_Spoon_M", loc=(0.14, -0.78, 0.34), target=(0.14, -0.12, 0.06), lens_mm=65.0, fov_deg=31.0),
+        T.CameraSpec("Cam_Pkg_Macro_House_S", loc=(-0.38, -0.72, 0.28), target=(-0.58, -0.06, 0.10), lens_mm=62.0, fov_deg=32.4),
+    ]
+    return lights, cameras
+
+
+def build_packaging_scene() -> WS.SceneAssembly:
+    """Construct and validate the complete V3 WISH Packaging Studio SceneAssembly."""
+    seen: Dict[str, int] = {}
+    items: List[T.MeshItem] = []
+    _build_plinth_studio(items, seen)
+    _build_station_01_size_l(items, seen)
+    _build_station_02_size_m(items, seen)
+    _build_station_03_size_s(items, seen)
+    _build_station_04_size_xs(items, seen)
+    _build_station_05_spoon_sleeve(items, seen)
+    _build_station_06_stationery(items, seen)
+
+    lights, cameras = _build_studio_lights_and_cameras()
+    materials = T.build_default_materials()
+    scene = WS.SceneAssembly(
+        items=items,
+        materials=materials,
+        lights=lights,
+        cameras=cameras,
+        collections=list(PACKAGING_COLLECTIONS),
+        layout={"mode": "packaging_lineup_v3", "units": "meters", "plinth_z": Z_MAIN, "rear_z": Z_REAR},
+        cutaway=False,
+    )
+    WS.validate_scene(scene)
+    return scene
+
+
+# ---------------------------------------------------------------------------
+# Pure Python GLB Exporter & Blender bpy Entry Point
+# ---------------------------------------------------------------------------
+def export_packaging_glb(out_path: Optional[Path] = None) -> Dict[str, object]:
+    """Build the packaging scene and export it to a universal GLB file."""
+    target = Path(out_path) if out_path else DEFAULT_GLB_OUT
+    target.parent.mkdir(parents=True, exist_ok=True)
+    scene = build_packaging_scene()
+    return GLB.export_glb(scene, target)
+
+
+def build_blender_packaging_scene(
+    *,
+    samples: int = 96,
+    engine: str = "CYCLES",
+    render_camera: Optional[str] = None,
+    render_out: Optional[str] = None,
+    save_blend: Optional[str] = None,
+    export_glb_path: Optional[str] = None,
+) -> Dict[str, object]:
+    """Assemble and optionally render the packaging studio scene inside Blender bpy."""
+    if not HAS_BPY:
+        raise RuntimeError("build_blender_packaging_scene requires Blender bpy runtime")
+
+    scene_spec = build_packaging_scene()
+    BH.clear_blender_scene()
+    cols = BH.ensure_collections(bpy.context.scene, scene_spec.collections)
+    mat_cache = {mname: BH.build_blender_material(mspec, TEXTURES_DIR) for mname, mspec in scene_spec.materials.items()}
+    mesh_cache = {}
+    for item in scene_spec.items:
+        target_col = cols.get(item.collection) or bpy.context.scene.collection
+        BH.create_mesh_object(item, mat_cache[item.material], target_col, mesh_cache)
+
+    lc_col = cols.get("Pkg_Lights_Cameras") or bpy.context.scene.collection
+    for lspec in scene_spec.lights:
+        BH.create_light(lspec, lc_col)
+    cam_objs = {cspec.name: BH.create_camera(cspec, lc_col) for cspec in scene_spec.cameras}
+
+    BH.configure_world_and_render(scene_spec, engine=engine, samples=samples)
+    if render_camera and render_camera in cam_objs:
+        bpy.context.scene.camera = cam_objs[render_camera]
+    elif "Cam_Pkg_Hero_3Quarter" in cam_objs:
+        bpy.context.scene.camera = cam_objs["Cam_Pkg_Hero_3Quarter"]
+
+    if save_blend:
+        bpy.ops.wm.save_as_mainfile(filepath=str(Path(save_blend).resolve()))
+    if render_out:
+        bpy.context.scene.render.filepath = str(Path(render_out).resolve())
+        bpy.ops.render.render(write_still=True)
+    if export_glb_path:
+        bpy.ops.export_scene.gltf(filepath=str(Path(export_glb_path).resolve()), export_format="GLB")
+
+    return {"objects": len(scene_spec.items), "cameras": len(cam_objs), "lights": len(scene_spec.lights)}
+
+
+def _parse_args(argv: Sequence[str]) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description="Build WISH V3 Packaging Lineup GLB / Blender Scene")
+    ap.add_argument("--out-glb", default=str(DEFAULT_GLB_OUT), help="Output GLB path")
+    ap.add_argument("--samples", type=int, default=96)
+    ap.add_argument("--engine", default="CYCLES")
+    ap.add_argument("--camera", default="Cam_Pkg_Hero_3Quarter")
+    ap.add_argument("--render", default=None)
+    ap.add_argument("--save-blend", default=None)
+    ap.add_argument("--export-glb", default=None)
+    return ap.parse_args(list(argv))
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    raw = argv if argv is not None else (sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:])
+    args = _parse_args(raw)
+    if HAS_BPY:
+        info = build_blender_packaging_scene(
+            samples=args.samples,
+            engine=args.engine,
+            render_camera=args.camera,
+            render_out=args.render,
+            save_blend=args.save_blend,
+            export_glb_path=args.export_glb or args.out_glb,
+        )
+        print("Blender packaging scene built:", info)
+        return 0
+    report = export_packaging_glb(Path(args.out_glb))
+    print("Exported packaging GLB:", report)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

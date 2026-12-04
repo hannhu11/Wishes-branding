@@ -45,6 +45,8 @@ VALID_KINDS = frozenset(
         "tube_curve",
         "lathe",
         "fluted_dome",
+        "drip_crown",
+        "tufted_cushion",
         "croissant_horn",
         "spiral_roll",
         "ruffled_cup",
@@ -236,6 +238,21 @@ def _validate_item_params(item: MeshItem) -> List[str]:
     elif k == "botanical_shrub":
         if float(p.get("height", 0.65)) <= 0.0 or float(p.get("spread", 0.35)) <= 0.0:
             errors.append(f"{item.name}: botanical_shrub height and spread must be > 0")
+
+    elif k == "drip_crown":
+        if float(p.get("radius", 0.09)) <= 0.0 or float(p.get("height", 0.045)) <= 0.0:
+            errors.append(f"{item.name}: drip_crown radius and height must be > 0")
+        if int(p.get("drips", 12)) < 3:
+            errors.append(f"{item.name}: drip_crown drips must be >= 3")
+
+    elif k == "tufted_cushion":
+        size = p.get("size")
+        if not isinstance(size, (tuple, list)) or len(size) != 3 or not _is_finite_vec(size):
+            errors.append(f"{item.name}: tufted_cushion requires 3-tuple 'size'")
+        elif min(float(v) for v in size) <= 0.0:
+            errors.append(f"{item.name}: tufted_cushion 'size' dimensions must be > 0, got {size}")
+        if int(p.get("cols", 6)) < 1 or int(p.get("rows", 1)) < 1:
+            errors.append(f"{item.name}: tufted_cushion cols and rows must be >= 1")
 
     return errors
 
