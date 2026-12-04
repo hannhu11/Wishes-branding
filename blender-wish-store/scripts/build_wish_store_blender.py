@@ -119,6 +119,7 @@ def build_blender_scene(
         "objects": created_objs,
         "unique_meshes": len(mesh_cache),
         "materials": len(mat_map),
+        "images": len(bpy.data.images),
         "lights": len(scene_spec.lights),
         "cameras": len(cam_objects),
         "blend_path": str(blend_path) if save_blend else None,
@@ -145,7 +146,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     print(
         f"[WISH BLENDER BUILD OK] objects={summary['objects']} "
         f"(unique_meshes={summary['unique_meshes']}) materials={summary['materials']} "
-        f"lights={summary['lights']} cameras={summary['cameras']}"
+        f"images={summary['images']} lights={summary['lights']} cameras={summary['cameras']}"
     )
     if summary["blend_path"]:
         print(f"Saved: {summary['blend_path']}")

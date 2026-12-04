@@ -51,7 +51,7 @@ def _freeze_value(val: Any) -> Any:
     return val
 
 
-def _geometry_cache_key(item: MeshItem) -> Tuple[Any, ...]:
+def _geometry_cache_key(item: MeshItem, *, single_front: bool = False) -> Tuple[Any, ...]:
     return (
         item.kind,
         _freeze_value(item.params or {}),
@@ -59,6 +59,7 @@ def _geometry_cache_key(item: MeshItem) -> Tuple[Any, ...]:
         item.uv_mode,
         tuple(round(float(u), 6) for u in item.uv_scale),
         bool(item.smooth),
+        bool(single_front),
     )
 
 
@@ -112,18 +113,28 @@ def _append_accessor(
     return len(gltf.accessors) - 1
 
 
-def _encode_png_compact(tex_path: Path) -> bytes:
-    """Load PNG and re-save compactly (preserving alpha only if actually used)."""
+def _encode_png_compact(tex_path: Path, *, keep_alpha: bool = True) -> Tuple[bytes, Dict[str, Any]]:
+    """Load PNG, inspect channels, and re-save compactly."""
     with PILImage.open(tex_path) as img:
-        if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+        has_alpha = False
+        if keep_alpha and (img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info)):
             rgba = img.convert("RGBA")
             alpha_min, _ = rgba.getchannel("A").getextrema()
-            out_img = rgba if alpha_min < 255 else rgba.convert("RGB")
+            has_alpha = alpha_min < 255
+            out_img = rgba if has_alpha else rgba.convert("RGB")
         else:
             out_img = img.convert("RGB")
+
+        arr = np.asarray(out_img, dtype=np.float64) / 255.0
+        meta = {
+            "has_alpha": has_alpha,
+            "mean_g": float(arr[:, :, 1].mean()) if arr.ndim == 3 and arr.shape[2] >= 2 else 1.0,
+            "mean_b": float(arr[:, :, 2].mean()) if arr.ndim == 3 and arr.shape[2] >= 3 else 0.0,
+            "max_b": float(arr[:, :, 2].max()) if arr.ndim == 3 and arr.shape[2] >= 3 else 0.0,
+        }
         buf = io.BytesIO()
         out_img.save(buf, format="PNG", optimize=True)
-        return buf.getvalue()
+        return buf.getvalue(), meta
 
 
 def _camera_look_quaternion_gltf(loc_bl: Sequence[float], target_bl: Sequence[float]) -> Tuple[List[float], List[float]]:
@@ -155,7 +166,7 @@ def export_glb(scene: SceneAssembly, out_path: Path) -> Dict[str, Any]:
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     gltf = gltf_lib.GLTF2()
-    gltf.asset = gltf_lib.Asset(version="2.0", generator="WISH Pastry Universal GLB Exporter 1.0")
+    gltf.asset = gltf_lib.Asset(version="2.0", generator="WISH Pastry Universal GLB Exporter 2.0")
     gltf.samplers = [
         gltf_lib.Sampler(
             magFilter=gltf_lib.LINEAR,
@@ -168,29 +179,37 @@ def export_glb(scene: SceneAssembly, out_path: Path) -> Dict[str, Any]:
     blob = bytearray()
     extensions_used: set[str] = set()
 
-    # 1. Embed only textures actually referenced by items in this scene
+    # 1. Embed only textures (BaseColor, Normal, ORM) actually referenced by items in this scene
     used_mat_keys = sorted({item.material for item in scene.items})
     texture_cache: Dict[str, int] = {}
+    tex_meta: Dict[str, Dict[str, Any]] = {}
+
+    def _pack_texture(filename: Optional[str], *, keep_alpha: bool) -> None:
+        if not filename or filename in texture_cache:
+            return
+        tex_path = TEXTURES_DIR / filename
+        if not tex_path.is_file():
+            raise FileNotFoundError(f"Missing required texture PNG: {tex_path}")
+        png_bytes, meta = _encode_png_compact(tex_path, keep_alpha=keep_alpha)
+        bv_idx = _append_buffer_view(gltf, blob, png_bytes, target=None, name=f"img_{filename}")
+        img_idx = len(gltf.images)
+        gltf.images.append(
+            gltf_lib.Image(bufferView=bv_idx, mimeType="image/png", name=filename)
+        )
+        tex_idx = len(gltf.textures)
+        gltf.textures.append(
+            gltf_lib.Texture(sampler=0, source=img_idx, name=filename)
+        )
+        texture_cache[filename] = tex_idx
+        tex_meta[filename] = meta
 
     for mat_key in used_mat_keys:
         mat = scene.materials[mat_key]
-        if mat.texture_file and mat.texture_file not in texture_cache:
-            tex_path = TEXTURES_DIR / mat.texture_file
-            if not tex_path.is_file():
-                raise FileNotFoundError(f"Missing required texture PNG: {tex_path}")
-            png_bytes = _encode_png_compact(tex_path)
-            bv_idx = _append_buffer_view(gltf, blob, png_bytes, target=None, name=f"img_{mat.texture_file}")
-            img_idx = len(gltf.images)
-            gltf.images.append(
-                gltf_lib.Image(bufferView=bv_idx, mimeType="image/png", name=mat.texture_file)
-            )
-            tex_idx = len(gltf.textures)
-            gltf.textures.append(
-                gltf_lib.Texture(sampler=0, source=img_idx, name=mat.texture_file)
-            )
-            texture_cache[mat.texture_file] = tex_idx
+        _pack_texture(mat.texture_file, keep_alpha=True)
+        _pack_texture(mat.normal_file, keep_alpha=False)
+        _pack_texture(mat.orm_file, keep_alpha=False)
 
-    # 2. Build glTF PBR materials
+    # 2. Build glTF PBR materials with Normal, ORM (AO + Roughness/Metallic), and KHR_materials_clearcoat
     mat_index_map: Dict[str, int] = {}
     for mat_key in used_mat_keys:
         spec = scene.materials[mat_key]
@@ -200,16 +219,41 @@ def export_glb(scene: SceneAssembly, out_path: Path) -> Dict[str, Any]:
             if spec.texture_file and spec.texture_file in texture_cache
             else None
         )
+
+        normal_tex = (
+            gltf_lib.NormalMaterialTexture(
+                index=texture_cache[spec.normal_file],
+                scale=float(spec.normal_scale),
+            )
+            if spec.normal_file and spec.normal_file in texture_cache
+            else None
+        )
+
+        orm_tex_info = None
+        occlusion_tex = None
+        roughness_factor = float(spec.roughness)
+        metallic_factor = float(spec.metallic)
+
+        if spec.orm_file and spec.orm_file in texture_cache:
+            orm_idx = texture_cache[spec.orm_file]
+            orm_tex_info = gltf_lib.TextureInfo(index=orm_idx)
+            occlusion_tex = gltf_lib.OcclusionTextureInfo(index=orm_idx, strength=0.85)
+            om = tex_meta[spec.orm_file]
+            roughness_factor = min(1.0, float(spec.roughness) / max(om["mean_g"], 0.15))
+            if spec.metallic <= 0.0 and om["mean_b"] < 0.08 and om["max_b"] > 0.50:
+                metallic_factor = 1.0
+
         pbr = gltf_lib.PbrMetallicRoughness(
             baseColorFactor=base_rgba,
-            metallicFactor=float(spec.metallic),
-            roughnessFactor=float(spec.roughness),
+            metallicFactor=metallic_factor,
+            roughnessFactor=roughness_factor,
             baseColorTexture=tex_info,
+            metallicRoughnessTexture=orm_tex_info,
         )
 
         emissive_factor = None
         emissive_tex = None
-        mat_extensions = None
+        mat_extensions: Dict[str, Any] = {}
         if spec.emission_hex and spec.emission_strength > 0.0:
             er, eg, eb, _ = hex_to_linear_rgba(spec.emission_hex)
             if spec.texture_file and spec.texture_file in texture_cache:
@@ -217,24 +261,33 @@ def export_glb(scene: SceneAssembly, out_path: Path) -> Dict[str, Any]:
             if spec.emission_strength > 1.0:
                 emissive_factor = [float(er), float(eg), float(eb)]
                 extensions_used.add("KHR_materials_emissive_strength")
-                mat_extensions = {
-                    "KHR_materials_emissive_strength": {
-                        "emissiveStrength": float(spec.emission_strength)
-                    }
+                mat_extensions["KHR_materials_emissive_strength"] = {
+                    "emissiveStrength": float(spec.emission_strength)
                 }
             else:
                 s = float(spec.emission_strength)
                 emissive_factor = [float(er * s), float(eg * s), float(eb * s)]
 
-        alpha_mode = "BLEND" if spec.alpha < 0.99 else "OPAQUE"
+        if spec.clearcoat > 0.0:
+            extensions_used.add("KHR_materials_clearcoat")
+            mat_extensions["KHR_materials_clearcoat"] = {
+                "clearcoatFactor": float(spec.clearcoat),
+                "clearcoatRoughnessFactor": float(spec.clearcoat_roughness),
+            }
+
+        has_tex_alpha = bool(spec.texture_file and tex_meta.get(spec.texture_file, {}).get("has_alpha", False))
+        alpha_mode = "BLEND" if (spec.alpha < 0.99 or has_tex_alpha) else "OPAQUE"
+        is_double_sided = False if has_tex_alpha else bool(spec.double_sided)
         mat_obj = gltf_lib.Material(
             name=spec.name,
             pbrMetallicRoughness=pbr,
+            normalTexture=normal_tex,
+            occlusionTexture=occlusion_tex,
             emissiveFactor=emissive_factor,
             emissiveTexture=emissive_tex,
             alphaMode=alpha_mode,
-            doubleSided=bool(spec.double_sided),
-            extensions=mat_extensions,
+            doubleSided=is_double_sided,
+            extensions=mat_extensions or None,
         )
         mat_index_map[mat_key] = len(gltf.materials)
         gltf.materials.append(mat_obj)
@@ -245,7 +298,13 @@ def export_glb(scene: SceneAssembly, out_path: Path) -> Dict[str, Any]:
     collection_children: Dict[str, List[int]] = {col: [] for col in scene.collections}
 
     for item in scene.items:
-        gkey = _geometry_cache_key(item)
+        item_spec = scene.materials[item.material]
+        is_single_front = (
+            item.uv_mode == "fit_front"
+            and bool(item_spec.texture_file)
+            and bool(tex_meta.get(item_spec.texture_file, {}).get("has_alpha", False) or item_spec.alpha < 0.99)
+        )
+        gkey = _geometry_cache_key(item, single_front=is_single_front)
         if gkey not in geom_accessor_cache:
             md: MeshData = build_local_mesh(item, convert_to_gltf_yup=True)
             pos = np.ascontiguousarray(md.positions, dtype=np.float32)
@@ -375,16 +434,35 @@ def export_glb(scene: SceneAssembly, out_path: Path) -> Dict[str, Any]:
     }
 
 
-def export_obj_mtl(scene: SceneAssembly, obj_path: Path) -> Dict[str, Any]:
+def export_obj_mtl(scene: SceneAssembly, obj_path: Path, *, max_obj_mb: float = 55.0) -> Dict[str, Any]:
     """Export Wavefront OBJ + MTL in Y-Up coordinates with relative ../textures/ paths."""
     obj_path.parent.mkdir(parents=True, exist_ok=True)
     mtl_path = obj_path.with_suffix(".mtl")
+
+    # Estimate expanded OBJ text bytes at full detail; apply gentle curved-segment LOD if > max_obj_mb
+    lod_factor = 1.0
+    for candidate_lod in (1.0, 0.50, 0.36):
+        est_v = 0
+        est_t = 0
+        probe_cache: Dict[Tuple[Any, ...], Tuple[int, int]] = {}
+        for item in scene.items:
+            gk = _geometry_cache_key(item)
+            if gk not in probe_cache:
+                md_probe = build_local_mesh(item, convert_to_gltf_yup=True, lod_factor=candidate_lod)
+                probe_cache[gk] = (len(md_probe.positions), len(md_probe.indices) // 3)
+            nv, nt = probe_cache[gk]
+            est_v += nv
+            est_t += nt
+        est_mb = (est_v * 74 + est_t * 38) / (1024.0 * 1024.0)
+        lod_factor = candidate_lod
+        if est_mb <= max_obj_mb:
+            break
 
     used_mat_keys = sorted({item.material for item in scene.items})
 
     # Write .mtl using sRGB reflectance values
     mtl_lines = [
-        "# WISH Pastry 3D Storefront Material Library",
+        "# WISH Pastry 3D Storefront Material Library (V2 PBR)",
         f"# Materials: {len(used_mat_keys)}",
         "",
     ]
@@ -406,13 +484,15 @@ def export_obj_mtl(scene: SceneAssembly, obj_path: Path) -> Dict[str, Any]:
         mtl_lines.append("illum 2")
         if spec.texture_file:
             mtl_lines.append(f"map_Kd ../textures/{spec.texture_file}")
+        if spec.normal_file:
+            mtl_lines.append(f"map_Bump -bm {spec.normal_scale:.2f} ../textures/{spec.normal_file}")
         mtl_lines.append("")
 
     mtl_path.write_text("\n".join(mtl_lines), encoding="utf-8")
 
     # Write .obj in glTF Y-Up world coordinates (v_obj = 1.0 - v_gltf)
     obj_lines = [
-        "# WISH Pastry 3D Storefront & Interior (Y-Up Meters)",
+        f"# WISH Pastry 3D Storefront & Interior (Y-Up Meters, lod_factor={lod_factor})",
         f"mtllib {mtl_path.name}",
         "",
     ]
@@ -423,18 +503,18 @@ def export_obj_mtl(scene: SceneAssembly, obj_path: Path) -> Dict[str, Any]:
     total_tris = 0
 
     for item in scene.items:
-        md = build_world_mesh(item, convert_to_gltf_yup=True)
+        md = build_world_mesh(item, convert_to_gltf_yup=True, lod_factor=lod_factor)
         mat_name = scene.materials[item.material].name
         obj_lines.append(f"o {item.collection}")
         obj_lines.append(f"g {item.name}")
         obj_lines.append(f"usemtl {mat_name}")
 
         for px, py, pz in md.positions:
-            obj_lines.append(f"v {px:.6f} {py:.6f} {pz:.6f}")
+            obj_lines.append(f"v {px:.5f} {py:.5f} {pz:.5f}")
         for u, v_gltf in md.uvs:
-            obj_lines.append(f"vt {u:.6f} {1.0 - v_gltf:.6f}")
+            obj_lines.append(f"vt {u:.4f} {1.0 - v_gltf:.4f}")
         for nx, ny, nz in md.normals:
-            obj_lines.append(f"vn {nx:.6f} {ny:.6f} {nz:.6f}")
+            obj_lines.append(f"vn {nx:.4f} {ny:.4f} {nz:.4f}")
 
         tris = md.indices.reshape(-1, 3)
         for i0, i1, i2 in tris:
@@ -458,6 +538,7 @@ def export_obj_mtl(scene: SceneAssembly, obj_path: Path) -> Dict[str, Any]:
         "mtl_bytes": mtl_path.stat().st_size,
         "vertices": v_offset - 1,
         "triangles": total_tris,
+        "lod_factor": lod_factor,
     }
 
 

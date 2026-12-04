@@ -20,10 +20,10 @@ Bạn đã có sẵn bộ file hoàn chỉnh trong thư mục `blender-wish-stor
 
 | Tệp / Thư mục | Công dụng | Cách mở nhanh trên Windows |
 | :--- | :--- | :--- |
-| `exports\WISH_Pastry_Store_3D.glb` *(6.75 MB)* | Mô hình **Full cửa hàng** (2,271 thành phần, 309,384 tam giác, nhúng sẵn 13 PNG & 6 camera) | Click đúp mở bằng **3D Viewer** có sẵn trên Windows 10/11, hoặc kéo thả vào **https://gltf-viewer.donmccurdy.com/** / **Figma** |
-| `exports\WISH_Pastry_Store_Cutaway.glb` *(6.19 MB)* | Phiên bản **Dollhouse Cutaway** (2,215 thành phần — ẩn 56 chi tiết mái và bảng hiệu tầng trên để nhìn xuyên nội thất) | Mở bằng **Windows 3D Viewer** hoặc trình duyệt WebGL |
-| `exports\WISH_Pastry_Store_3D.obj` (+ `.mtl`) *(36.96 MB)* | File lưới đa giác chuẩn trao đổi với SketchUp, Rhino, 3ds Max, Maya, Three.js | Mở bằng mọi phần mềm 3D (đã gán link texture tương đối `../textures/`) |
-| `renders\` | **6 ảnh render 3D PBR đã tạo sẵn** (`01_hero_3quarter_exterior.png` .. `06_cafe_seating_neon_corner.png`) từ 6 góc camera chuẩn; tự cập nhật lại nếu chạy `--render` trong Blender | Mở xem trực tiếp bằng Windows Photos / trình duyệt |
+| `exports\WISH_Pastry_Store_3D.glb` *(16.94 MiB)* | Mô hình **Full cửa hàng PBR V2** (3,080 thành phần, 71 vật liệu có Normal/ORM/Clearcoat, nhúng sẵn 41 PNG & 6 camera) | Click đúp mở bằng **3D Viewer** có sẵn trên Windows 10/11, hoặc kéo thả vào **https://gltf-viewer.donmccurdy.com/** / **Figma** |
+| `exports\WISH_Pastry_Store_Cutaway.glb` *(16.09 MiB)* | Phiên bản **Dollhouse Cutaway** (2,913 thành phần — ẩn 167 chi tiết trần, mái & bảng hiệu trên để nhìn xuyên nội thất) | Mở bằng **Windows 3D Viewer** hoặc trình duyệt WebGL |
+| `exports\WISH_Pastry_Store_3D.obj` (+ `.mtl`) *(48.25 MiB)* | File lưới đa giác chuẩn trao đổi với SketchUp, Rhino, 3ds Max, Maya, Three.js (357,375 đỉnh / 381,296 tam giác) | Mở bằng mọi phần mềm 3D (đã gán link texture tương đối `../textures/`) |
+| `renders\` | **6 ảnh render 3D PBR 1920×1280 đã tạo sẵn** (`01_hero_3quarter_exterior.png` .. `06_cafe_seating_neon_corner.png`) với SSAO, bóng nắng & phản chiếu; tự cập nhật lại nếu chạy `--render` trong Blender | Mở xem trực tiếp bằng Windows Photos / trình duyệt |
 
 ---
 
@@ -34,7 +34,7 @@ Khi ổ cứng có thêm dung lượng và bạn đã cài **Blender 3.6+** (t�
 ### Cách 1: Chạy 1-Click bằng `RUN_IN_BLENDER.bat` (Khuyên dùng)
 1. Mở thư mục `blender-wish-store\`.
 2. Nháy đúp chuột vào **`RUN_IN_BLENDER.bat`**.
-3. Script tự tìm Blender trên máy, dựng toàn bộ 8 Collection, tự động đóng gói 13 file ảnh PNG vào trong file (`Pack Resources`) và xuất ra:
+3. Script tự tìm Blender trên máy, dựng toàn bộ 8 Collection, tự động đóng gói 41 file ảnh PBR (`BaseColor`, `Normal`, `ORM`) vào trong file (`Pack Resources`) và xuất ra:
    - `exports\WISH_Pastry_Store_3D.blend`
 4. Nếu muốn **render tự động tất cả 6 góc Camera** ra ảnh PNG sắc nét trong `renders\`, mở Command Prompt/PowerShell tại thư mục này và chạy:
    ```bat
@@ -57,13 +57,13 @@ Khi ổ cứng có thêm dung lượng và bạn đã cài **Blender 3.6+** (t�
 | Collection | Thành phần chính | Cutaway (`_Cutaway.glb`) |
 | :--- | :--- | :--- |
 | `00_Roof_Ceiling` | Trần phẳng, hệ xà gồ gỗ Oak chéo, ô sáng tầng lửng, tấm mái | **Ẩn** để nhìn xuyên nội thất |
-| `01_Exterior_Facade` | Vỉa hè, mặt tiền sọc `#FF2E9B`, bảng hiệu mái nhà WISH, mái hiên sọc, cửa kính đôi tay nắm ngôi sao, bồn cây, bảng chữ A | Mặt tiền dưới giữ lại; bảng hiệu/mái trên ẩn |
-| `02_Interior_Shell` | Sàn Terrazzo kem, tường gạch Aqua bóng, tường sọc hồng pastel, bảng Menu sáng đèn, 3 tầng kệ nổi, vòm hành lang bếp | Hiển thị đầy đủ |
-| `03_Counters_Display` | Quầy chữ L Terrazzo, tủ kính lạnh trưng bày bánh có dải LED ấm, 3 đèn thả hồng & đèn chùm ngôi sao khu cafe | Hiển thị đầy đủ |
-| `04_Pastries_Cakes` | Toàn bộ bánh trưng bày: Melon Cheesecake Cat (`ø18cm`), Signature Banoffee (`ø20cm` + bản Nơ Mint), Banoffee Tux Cat (`ø10cm`), Mewi Cheesecake (`ø12cm`), các lát bánh, Cinnamon Roll, 3 vị Tart, Croissant phủ hồng & Cookie | Hiển thị đầy đủ |
-| `05_Packaging_Gifts` | Hộp bánh Ngôi Nhà WISH (`Size L` hồng, `Size S/XS` xanh), hũ muỗng ngôi sao, thẻ tích điểm Loyalty, máy POS & chuông đồng | Hiển thị đầy đủ |
-| `06_Cafe_Seating_Decor` | Ghế băng nhung hồng, 2 bàn bistro Terrazzo-đồng, 4 ghế gỗ Oak đan mây, gối tựa ngôi sao vàng, rèm buộc nơ, biển Neon `"Make a Wish. Take a Bite."`, tranh chiến dịch | Hiển thị đầy đủ |
-| `07_Lighting_Cameras` | Đèn mặt trời, đèn sky fill, đèn rọi tủ bánh/khu cafe và 6 góc máy quay chuẩn studio | Hiển thị đầy đủ |
+| `01_Exterior_Facade` | Quảng trường lát đá vỉa hè + chữ `WISH` khảm đồng, hàng rào lan can trái, mặt tiền đá Travertine soi rãnh fluted kết hợp nan hồng `#DF428E`, bảng hiệu Bezier `WISH` & ngôi sao nổi 3D, mái hiên sóng vải gợn nếp 3D, cửa kính đôi mở hé tay nắm ngôi sao, 2 cây cảnh tán lá thật & bảng chữ A gỗ sồi | Mặt tiền dưới, mái hiên & cây cảnh giữ lại; bảng hiệu, gờ mái đứng & cổng phụ tầng trên ẩn |
+| `02_Interior_Shell` | Sàn Terrazzo mài nẹp chỉ đồng, gạch men xanh Aqua nổi khối vát cạnh, tường thạch cao hồng phấn, bảng Menu sáng đèn, 3 tầng kệ nổi, cửa vòm bếp kính sọc hé mở | Hiển thị đầy đủ |
+| `03_Counters_Display` | Quầy chữ L Terrazzo cong, tủ kính lạnh trưng bày 2 tầng (tầng trên nghiêng `18°` viền đồng) có dải LED ấm, 3 đèn thả sứ, đèn ray spotlight & quầy pha chế máy Espresso hồng/inox kiểu La Marzocco kèm máy xay hạt | Hiển thị đầy đủ |
+| `04_Pastries_Cakes` | Điêu khắc chi tiết từng dòng bánh trên đế gốm có chân múi `lathe`: Melon Cheesecake Cat (`ø18cm` kèm cherry lõm cuống), Signature Banoffee (`ø20cm` tai bông kem sò xoắn & bản **Nơ Satin Mint**), Banoffee Tux Cat (`ø10cm`), Mewi Cheesecake (`ø12cm` kèm nến), các lát bánh cắt tầng, Cinnamon Roll cuộn xoắn ốc rưới glaze, 3 vị Tart vỏ xếp ly (`custard` nướng cháy mặt, `ube`, `socola`), Croissant 7 lớp phủ dâu, khay Wishes Cookie gấu & thẻ giá | Hiển thị đầy đủ |
+| `05_Packaging_Gifts` | Hộp bánh Ngôi Nhà WISH (`Size L/M/S/XS`) có cửa sổ kính vòm, ruy băng nơ 3D & quai xách, hũ muỗng ngôi sao lòng sâu, kệ ruy băng, thẻ tích điểm Loyalty, máy POS, tách espresso có quai & lọ trang trí | Hiển thị đầy đủ |
+| `06_Cafe_Seating_Decor` | Ghế băng nhung hồng chia 15 múi kèm gối tựa ngôi sao vàng, 2 bàn bistro Terrazzo-đồng, 4 ghế gỗ Oak đan mây Pháp, rèm sóng vải buộc nơ, biển kính mờ Neon `"Make a Wish. Take a Bite."` không viền đen, logo nổi Bezier `W★` & ngôi nhà, tranh chiến dịch | Hiển thị đầy đủ |
+| `07_Lighting_Cameras` | Nắng mai xiên góc qua cửa kính, đèn Nishita sky, đèn rọi tủ bánh/khu cafe và 6 góc máy quay chuẩn studio (`VERTICAL` FOV) | Hiển thị đầy đủ |
 
 ---
 
@@ -80,16 +80,16 @@ Khi ổ cứng có thêm dung lượng và bạn đã cài **Blender 3.6+** (t�
 
 ---
 
-## 6. Hệ Vật Liệu PBR & Bảng Màu WISH (GFA26GD60)
+## 6. Hệ Vật Liệu PBR (`BaseColor` + `Normal` + `ORM` + `Clearcoat` + `SSS`)
 
 | Nhóm | Token / Tên Vật Liệu | Mã Màu Hex | Thuộc tính PBR nổi bật |
 | :--- | :--- | :--- | :--- |
-| Brand Accent | `WISH_Pink_Hot` | `#FF2E9B` | Sơn satin (`Roughness 0.35`) |
-| Brand Deep | `WISH_Pink_Deep` | `#D4167A` | Viền & chỉ nổi (`Roughness 0.40`) |
-| Pastel Wall | `WISH_Pink_Blush` / `Stripes` | `#FFD3EE` / `#FFE4F5` | Tường lì & giấy dán sọc (`Roughness 0.62`) |
-| Sky Aqua | `WISH_Cyan` / `Wall_Aqua_Tiles` | `#00E5FF` / `#82DDF2` | Gạch men bóng Clearcoat (`Roughness 0.16`) |
-| Accent Spark | `WISH_Lime` / `WISH_Star_Yellow` | `#CEFF05` / `#FFF96D` | Chi tiết ống khói & ngôi sao (`Roughness 0.25–0.35`) |
-| Stone & Base | `WISH_Cream_Plaster` / `Terrazzo` | `#FFF9F5` / `#F5ECE2` | Đá Terrazzo mài (`Roughness 0.18–0.38`) |
-| Wood & Craft | `WISH_Oak_Wood` / `Rattan` | `#BA8C5E` / `#D9B686` | Gỗ sồi tự nhiên & mây đan (`Roughness 0.58–0.74`) |
-| Metal & Glass | `WISH_Brushed_Brass` / `Clear_Glass` | `#E3BE62` / `#ECFDFF` | Kim loại (`Metallic 0.92`) & Kính trong (`Alpha 0.20`) |
-| Neon & LED | `WISH_Sign_Neon_Slogan` / `Warm_LED` | `#FF2E9B` / `#FFE8C2` | Phát sáng (`Emission Strength 2.2–5.5`) |
+| Brand Focal | `WISH_Pink_Hot` / `Pink_Rose_Arch` | `#EB338D` / `#DF428E` | Sơn bóng Clearcoat (`Roughness 0.28–0.32`, `Coat 0.35–0.55`) cho logo nổi & nan gốm |
+| Architectural Stone | `WISH_Limestone_Ivory` / `Venetian_Plaster` | `#F5EFE8` / `#EFE6DC` | Trát vữa đá vôi mài kèm `stucco_plaster_normal` & `ORM` (`Roughness 0.70–0.74`) |
+| Pastel Wall | `WISH_Pink_Blush_Plaster` / `Stripes` | `#F2D2E1` / `#F9E6F0` | Tường limewash phấn & sọc lụa mờ (`Roughness 0.68–0.72`) |
+| Sky Aqua Tiles | `WISH_Wall_Aqua_Tiles` / `Aqua_Ceramic` | `#88D6E4` | Gạch men vát cạnh có `normal` mạch vữa + `Coat 1.0` phản chiếu ánh nắng |
+| Street & Floor | `WISH_Street_Paver` / `Terrazzo_Matte` | `#DED9D4` / `#EDE3D7` | Đá lát vỉa hè & đá mài Terrazzo hạt mịn (`normal` + `ORM` + chỉ đồng `B_metallic`) |
+| Wood & Cane | `WISH_Oak_Timber` / `Woven_Cane` | `#B48458` / `#D4B080` | Thớ gỗ sồi mảnh & mây đan lục giác Pháp (`normal` + `ORM` chiều sâu lỗ đan) |
+| Confectionery | `Pastry_Cake_*` / `Baked_Crust` / `Custard` | Đa sắc WISH | Skin kem bơ vẽ tay + `frosting_swirl_normal`, `Subsurface 0.32`, cherry & glaze `Coat 1.0` |
+| Metal & Glass | `WISH_Champagne_Brass` / `Polished_Chrome` / `Clear_Glass` | `#DBB356` / `#DDE3E9` | Kim loại (`Metallic 0.94–0.96`) & Kính siêu trong (`Alpha 0.035–0.045`, không sương mờ) |
+| Neon & LED | `WISH_Sign_Neon_Decal` / `Warm_LED` | `#FF2E9B` / `#FFE2B3` | Chữ Neon hồng phát sáng trên kính acrylic trong (`doubleSided=False`, `Emission 1.35–4.8`) |

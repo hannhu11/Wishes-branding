@@ -34,6 +34,7 @@ import wish_props_spec
 VALID_KINDS = frozenset(
     {
         "box",
+        "bevel_box",
         "rounded_box",
         "cylinder",
         "sphere",
@@ -42,6 +43,15 @@ VALID_KINDS = frozenset(
         "wedge",
         "prism_poly",
         "tube_curve",
+        "lathe",
+        "fluted_dome",
+        "croissant_horn",
+        "spiral_roll",
+        "ruffled_cup",
+        "wave_sheet",
+        "cherry_fruit",
+        "bow_ribbon",
+        "botanical_shrub",
     }
 )
 
@@ -49,6 +59,7 @@ VALID_UV_MODES = frozenset(
     {
         "box",
         "fit_front",
+        "fit_front_single",
         "fit_top",
         "planar_y",
         "planar_x",
@@ -105,7 +116,7 @@ def _validate_item_params(item: MeshItem) -> List[str]:
     p = item.params or {}
     k = item.kind
 
-    if k in ("box", "rounded_box", "wedge"):
+    if k in ("box", "bevel_box", "rounded_box", "wedge"):
         size = p.get("size")
         if not isinstance(size, (tuple, list)) or len(size) != 3 or not _is_finite_vec(size):
             errors.append(f"{item.name}: {k} requires 3-tuple 'size'")
@@ -115,6 +126,10 @@ def _validate_item_params(item: MeshItem) -> List[str]:
             rad = float(p.get("radius", 0.0))
             if not math.isfinite(rad) or rad < 0.0:
                 errors.append(f"{item.name}: rounded_box invalid radius {rad}")
+        elif k == "bevel_box":
+            bev = float(p.get("bevel", 0.004))
+            if not math.isfinite(bev) or bev < 0.0:
+                errors.append(f"{item.name}: bevel_box invalid bevel {bev}")
 
     elif k == "cylinder":
         r = float(p.get("radius", 0.0))
@@ -137,15 +152,33 @@ def _validate_item_params(item: MeshItem) -> List[str]:
             errors.append(f"{item.name}: torus requires positive major/minor radii, got {maj}, {mn}")
 
     elif k == "prism_poly":
-        pts = p.get("points", p.get("points_2d"))
         depth = float(p.get("depth", p.get("height", p.get("thickness", 0.0))))
         axis = str(p.get("axis", "Z")).upper()
         if axis not in ("X", "Y", "Z"):
             errors.append(f"{item.name}: prism_poly invalid axis '{axis}'")
-        if not isinstance(pts, (list, tuple)) or len(pts) < 3:
-            errors.append(f"{item.name}: prism_poly requires >= 3 2D points")
-        elif not all(len(pt) == 2 and _is_finite_vec(pt) for pt in pts):
-            errors.append(f"{item.name}: prism_poly points contain invalid coordinates")
+        shapes = p.get("shapes")
+        if shapes is not None:
+            if not isinstance(shapes, (list, tuple)) or len(shapes) == 0:
+                errors.append(f"{item.name}: prism_poly 'shapes' must be non-empty")
+            else:
+                for si, sh in enumerate(shapes):
+                    outer = sh.get("outer") if isinstance(sh, dict) else None
+                    if not isinstance(outer, (list, tuple)) or len(outer) < 3:
+                        errors.append(f"{item.name}: prism_poly shapes[{si}] invalid outer")
+        else:
+            pts = p.get("outer", p.get("points", p.get("points_2d")))
+            if not isinstance(pts, (list, tuple)) or len(pts) < 3:
+                errors.append(f"{item.name}: prism_poly requires >= 3 2D points ('points' or 'outer')")
+            elif not all(len(pt) == 2 and _is_finite_vec(pt) for pt in pts):
+                errors.append(f"{item.name}: prism_poly points contain invalid coordinates")
+            holes = p.get("holes")
+            if holes is not None:
+                if not isinstance(holes, (list, tuple)):
+                    errors.append(f"{item.name}: prism_poly 'holes' must be a sequence")
+                else:
+                    for hi, h in enumerate(holes):
+                        if not isinstance(h, (list, tuple)) or len(h) < 3 or not all(len(pt) == 2 and _is_finite_vec(pt) for pt in h):
+                            errors.append(f"{item.name}: prism_poly holes[{hi}] invalid")
         if not math.isfinite(depth) or depth <= 0.0:
             errors.append(f"{item.name}: prism_poly depth must be > 0, got {depth}")
 
@@ -158,6 +191,51 @@ def _validate_item_params(item: MeshItem) -> List[str]:
             errors.append(f"{item.name}: tube_curve points contain invalid coordinates")
         if not math.isfinite(rad) or rad <= 0.0:
             errors.append(f"{item.name}: tube_curve radius must be > 0, got {rad}")
+
+    elif k == "lathe":
+        prof = p.get("profile")
+        if not isinstance(prof, (list, tuple)) or len(prof) < 2:
+            errors.append(f"{item.name}: lathe requires >= 2 (r, z) profile points")
+        elif not all(len(pt) == 2 and _is_finite_vec(pt) and float(pt[0]) >= 0.0 for pt in prof):
+            errors.append(f"{item.name}: lathe profile contains invalid or negative radius coordinates")
+
+    elif k == "fluted_dome":
+        if float(p.get("radius", 0.04)) <= 0.0 or float(p.get("height", 0.05)) <= 0.0:
+            errors.append(f"{item.name}: fluted_dome radius and height must be > 0")
+
+    elif k == "croissant_horn":
+        if float(p.get("length", 0.13)) <= 0.0 or float(p.get("radius", 0.032)) <= 0.0:
+            errors.append(f"{item.name}: croissant_horn length and radius must be > 0")
+
+    elif k == "spiral_roll":
+        if float(p.get("radius", 0.05)) <= 0.0 or float(p.get("height", 0.042)) <= 0.0 or float(p.get("turns", 2.3)) <= 0.0:
+            errors.append(f"{item.name}: spiral_roll radius, height, and turns must be > 0")
+
+    elif k == "ruffled_cup":
+        rb = float(p.get("r_bot", 0.024))
+        rt = float(p.get("r_top", 0.038))
+        h = float(p.get("height", 0.026))
+        if rb < 0.0 or rt <= 0.0 or h <= 0.0:
+            errors.append(f"{item.name}: ruffled_cup invalid r_bot={rb}, r_top={rt}, height={h}")
+
+    elif k == "wave_sheet":
+        w = float(p.get("width", 1.0))
+        d = float(p.get("height", p.get("depth", 1.0)))
+        t = float(p.get("thick", 0.014))
+        if w <= 0.0 or d <= 0.0 or t <= 0.0:
+            errors.append(f"{item.name}: wave_sheet width, depth/height, thick must be > 0")
+
+    elif k == "cherry_fruit":
+        if float(p.get("radius", 0.014)) <= 0.0:
+            errors.append(f"{item.name}: cherry_fruit radius must be > 0")
+
+    elif k == "bow_ribbon":
+        if float(p.get("width", 0.14)) <= 0.0 or float(p.get("height", 0.06)) <= 0.0 or float(p.get("depth", 0.04)) <= 0.0:
+            errors.append(f"{item.name}: bow_ribbon width, height, depth must be > 0")
+
+    elif k == "botanical_shrub":
+        if float(p.get("height", 0.65)) <= 0.0 or float(p.get("spread", 0.35)) <= 0.0:
+            errors.append(f"{item.name}: botanical_shrub height and spread must be > 0")
 
     return errors
 
@@ -257,10 +335,11 @@ def validate_scene(scene: Optional[SceneAssembly] = None) -> Dict[str, object]:
     missing_textures: List[str] = []
     for mat_key in sorted(used_materials):
         mat = scene.materials.get(mat_key)
-        if mat and mat.texture_file:
-            tex_path = textures_dir / mat.texture_file
-            if not tex_path.is_file():
-                missing_textures.append(mat.texture_file)
+        if mat:
+            for tf in (mat.texture_file, mat.normal_file, mat.orm_file):
+                if tf and tf not in missing_textures:
+                    if not (textures_dir / tf).is_file():
+                        missing_textures.append(tf)
     if missing_textures:
         warnings.append(f"Missing texture PNGs in {textures_dir}: {missing_textures}")
 

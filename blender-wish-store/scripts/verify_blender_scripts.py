@@ -1,11 +1,13 @@
 """
-Static Compiler, AST Safety Auditor, and Mock Blender 3.6/4.x Harness.
+Static Compiler, AST Safety Auditor, V2 Geometry Verifier, and Mock Blender 3.6/4.x Harness.
 
 Verifies ALL Python scripts in blender-wish-store/scripts/ without requiring
 a full Blender desktop installation on this machine:
   1. `py_compile` on every .py file
-  2. AST inspection for unguarded deprecated Blender APIs or hardcoded wrong socket keys
-  3. Full end-to-end execution of `build_wish_store_blender.main(["--no-save"])`
+  2. AST inspection for unguarded deprecated Blender APIs or hardcoded legacy/versioned socket keys
+  3. V2 geometry engine audit: `triangulate_2d` across ALL `BRAND_VECTORS` + multi-hole frames,
+     plus outward-CCW / finite / UV checks on ALL 19 primitive kinds
+  4. Full end-to-end execution of `build_wish_store_blender.build_blender_scene(...)`
      under BOTH a strict Blender 4.2 mock AND a strict Blender 3.6 mock!
 """
 
@@ -17,7 +19,9 @@ import py_compile
 import sys
 import types
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List
+
+import numpy as np
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPTS_DIR.parent
@@ -33,24 +37,132 @@ def compile_all_scripts() -> List[str]:
 
 
 def ast_audit_blender_scripts() -> List[str]:
-    """Check Blender scripts for unguarded deprecated attributes or hardcoded legacy sockets."""
+    """Check Blender scripts for unguarded deprecated attributes or hardcoded versioned sockets."""
     issues: List[str] = []
+    versioned_bsdf_keys = {
+        "Specular",
+        "Specular IOR Level",
+        "Transmission",
+        "Transmission Weight",
+        "Emission",
+        "Emission Color",
+        "Clearcoat",
+        "Clearcoat Roughness",
+        "Coat Weight",
+        "Coat Roughness",
+        "Subsurface",
+        "Subsurface Weight",
+        "Subsurface Scale",
+    }
     for fname in ("blender_helpers.py", "build_wish_store_blender.py"):
         src_path = SCRIPTS_DIR / fname
         source = src_path.read_text(encoding="utf-8")
         tree = ast.parse(source, filename=str(src_path))
 
         for node in ast.walk(tree):
-            # Flag direct subscript access like inputs["Specular"] / inputs["Transmission"]
             if isinstance(node, ast.Subscript) and isinstance(node.slice, ast.Constant):
                 key = node.slice.value
-                if key in ("Specular", "Transmission", "Emission", "Clearcoat", "Clearcoat Roughness"):
-                    issues.append(f"{fname}:{node.lineno}: hardcoded Blender 3.x socket key '{key}'")
-            # Flag unguarded mesh_data.use_auto_smooth outside hasattr check (simple check: ensure hasattr guard exists if referenced)
+                if key in versioned_bsdf_keys:
+                    issues.append(f"{fname}:{node.lineno}: hardcoded versioned BSDF socket key '{key}'")
             if isinstance(node, ast.Attribute) and node.attr == "use_auto_smooth":
-                if 'hasattr(mesh_data, "use_auto_smooth")' not in source and "hasattr(mesh, \"use_auto_smooth\")" not in source:
+                if 'hasattr(mesh_data, "use_auto_smooth")' not in source and 'hasattr(mesh, "use_auto_smooth")' not in source:
                     issues.append(f"{fname}:{node.lineno}: unguarded use_auto_smooth access")
     return issues
+
+
+def verify_v2_geometry_engine() -> Dict[str, Any]:
+    """Verify multi-hole BRAND_VECTORS triangulation and all 19 V2 mesh constructors."""
+    if str(SCRIPTS_DIR) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS_DIR))
+
+    from brand_vectors import BRAND_VECTORS
+    from mesh_builder import _cross2, _signed_area_2d, build_local_mesh, triangulate_2d
+    from scene_types import MeshItem
+
+    shape_count = 0
+    for key, entry in BRAND_VECTORS.items():
+        for si, shp in enumerate(entry["shapes"]):
+            outer = shp["outer"]
+            holes = shp["holes"]
+            tris = triangulate_2d(outer, holes if holes else None)
+            flat = list(outer) + [pt for h in holes for pt in h]
+            tri_area = sum(0.5 * _cross2(flat[a], flat[b], flat[c]) for a, b, c in tris)
+            min_ta = min(0.5 * _cross2(flat[a], flat[b], flat[c]) for a, b, c in tris)
+            exp_area = abs(_signed_area_2d(outer)) - sum(abs(_signed_area_2d(h)) for h in holes)
+            assert abs(tri_area - exp_area) < 1e-6, f"{key}[{si}] area mismatch {tri_area} vs {exp_area}"
+            assert min_ta >= -1e-12, f"{key}[{si}] clockwise/degenerate triangle {min_ta}"
+            shape_count += 1
+
+    # Multi-hole architectural window test
+    win_outer = [(-2.0, -1.0), (2.0, -1.0), (2.0, 1.0), (-2.0, 1.0)]
+    win_holes = [
+        [(-1.6, -0.7), (-1.6, 0.7), (-0.6, 0.7), (-0.6, -0.7)],
+        [(-0.4, -0.7), (-0.4, 0.7), (0.4, 0.7), (0.4, -0.7)],
+        [(0.6, -0.7), (0.6, 0.7), (1.6, 0.7), (1.6, -0.7)],
+    ]
+    w_tris = triangulate_2d(win_outer, win_holes)
+    w_flat = win_outer + [pt for h in win_holes for pt in h]
+    w_area = sum(0.5 * _cross2(w_flat[a], w_flat[b], w_flat[c]) for a, b, c in w_tris)
+    assert abs(w_area - 4.08) < 1e-6, f"Multi-hole window area mismatch: {w_area}"
+
+    # All 19 primitives check
+    smoke_items = [
+        MeshItem("v_box", "01_Exterior_Facade", "box", "white_matte", params={"size": (1.0, 1.0, 1.0)}),
+        MeshItem("v_bevel", "01_Exterior_Facade", "bevel_box", "white_matte", params={"size": (0.5, 0.4, 0.3), "bevel": 0.01}),
+        MeshItem("v_rbox", "01_Exterior_Facade", "rounded_box", "white_matte", params={"size": (0.5, 0.4, 0.3), "radius": 0.03, "segments": 4}),
+        MeshItem("v_wedge", "01_Exterior_Facade", "wedge", "white_matte", params={"size": (0.5, 0.4, 0.3)}),
+        MeshItem("v_cyl", "01_Exterior_Facade", "cylinder", "white_matte", params={"radius": 0.1, "radius_top": 0.08, "height": 0.3, "segments": 24}),
+        MeshItem("v_sph", "04_Pastries_Cakes", "sphere", "white_frosting", params={"radius": 0.1, "segments": 24, "rings": 12}),
+        MeshItem("v_dome", "04_Pastries_Cakes", "dome", "cake_melon_frosting", params={"radius": 0.09, "height": 0.07, "segments": 48, "rings": 20}),
+        MeshItem("v_torus", "04_Pastries_Cakes", "torus", "pink_hot", params={"major_radius": 0.1, "minor_radius": 0.02}),
+        MeshItem("v_poly", "01_Exterior_Facade", "prism_poly", "pink_hot", params={"outer": BRAND_VECTORS["W_STAR_MARK"]["shapes"][0]["outer"], "holes": BRAND_VECTORS["W_STAR_MARK"]["shapes"][0]["holes"], "depth": 0.03, "axis": "Y"}),
+        MeshItem("v_tube", "04_Pastries_Cakes", "tube_curve", "white_frosting", params={"points": [(0, 0, 0), (0.05, 0, 0.03), (0.1, 0.02, 0.01)], "radius": 0.01}),
+        MeshItem("v_lathe", "04_Pastries_Cakes", "lathe", "white_ceramic", params={"profile": [(0, 0), (0.07, 0), (0.07, 0.01), (0.02, 0.02), (0.02, 0.09), (0.11, 0.10), (0.11, 0.115), (0, 0.115)], "segments": 36, "flute_count": 16, "flute_amp": 0.05}),
+        MeshItem("v_fdome", "04_Pastries_Cakes", "fluted_dome", "melon_teal", params={"radius": 0.03, "height": 0.04, "flutes": 12, "flute_amp": 0.14, "twist_deg": 75.0}),
+        MeshItem("v_crois", "04_Pastries_Cakes", "croissant_horn", "pastry_gold", params={"length": 0.13, "radius": 0.032, "lobes": 6, "curve_deg": 75.0}),
+        MeshItem("v_roll", "04_Pastries_Cakes", "spiral_roll", "pastry_gold", params={"radius": 0.05, "height": 0.042, "turns": 2.3, "ribbon_w": 0.011}),
+        MeshItem("v_tart", "04_Pastries_Cakes", "ruffled_cup", "pastry_gold", params={"r_bot": 0.024, "r_top": 0.038, "height": 0.026, "flutes": 28, "flute_amp": 0.0028}),
+        MeshItem("v_awn", "01_Exterior_Facade", "wave_sheet", "awning_stripes", params={"width": 3.4, "depth": 1.0, "thick": 0.014, "waves": 14, "wave_amp": 0.022, "slope_deg": 24.0}),
+        MeshItem("v_curt", "06_Cafe_Seating_Decor", "wave_sheet", "pink_curtain", params={"width": 1.1, "depth": 2.6, "thick": 0.014, "waves": 12, "wave_amp": 0.035, "pinch_z": -0.1, "pinch_scale": 0.28}),
+        MeshItem("v_cherry", "04_Pastries_Cakes", "cherry_fruit", "cherry_gloss", params={"radius": 0.014}),
+        MeshItem("v_bow", "05_Packaging_Gifts", "bow_ribbon", "mint_ribbon", params={"width": 0.14, "height": 0.06, "depth": 0.04}),
+        MeshItem("v_shrub", "06_Cafe_Seating_Decor", "botanical_shrub", "foliage", params={"height": 0.65, "spread": 0.35, "seed": 42, "leaves": 85}),
+    ]
+    for it in smoke_items:
+        md = build_local_mesh(it, convert_to_gltf_yup=False)
+        assert np.all(np.isfinite(md.positions)) and np.all(np.isfinite(md.normals)) and np.all(np.isfinite(md.uvs))
+        assert md.indices.max() < len(md.positions)
+        if it.kind != "botanical_shrub":
+            tris = md.positions[md.indices.reshape(-1, 3)].astype(np.float64)
+            vol = float(np.sum(np.einsum("ij,ij->i", tris[:, 0], np.cross(tris[:, 1], tris[:, 2]))) / 6.0)
+            assert vol > 0.0, f"{it.name} non-positive signed volume {vol}"
+        if it.kind == "dome":
+            front_mask = (np.abs(md.positions[:, 0]) < 0.005) & (md.positions[:, 1] < -0.05) & (md.positions[:, 2] > 0.005)
+            assert abs(float(md.uvs[front_mask, 0].mean()) - 0.5) < 0.02, "Dome front -Y must map to u=0.5"
+        if it.kind == "croissant_horn":
+            zmin_c = float(md.positions[:, 2].min())
+            assert abs(zmin_c) < 1e-4, f"Croissant must rest at z=0, got {zmin_c}"
+        if it.name == "v_curt":
+            y_span = float(md.positions[:, 1].max() - md.positions[:, 1].min())
+            assert y_span > 0.09, f"Curtain pleats too shallow: y_span={y_span}"
+
+    # Verify fit_front_single (and translucent fit_front) maps ONLY front (-Y) face and pins back/side faces to (0.002, 0.002)
+    for uv_m in ("fit_front", "fit_front_single"):
+        neon_item = MeshItem(
+            f"v_neon_{uv_m}",
+            "06_Cafe_Seating_Decor",
+            "box",
+            "sign_neon_slogan",
+            params={"size": (1.70, 0.006, 0.52)},
+            uv_mode=uv_m,
+        )
+        md_neon = build_local_mesh(neon_item, convert_to_gltf_yup=False)
+        front_m = md_neon.normals[:, 1] < -0.5
+        back_m = md_neon.normals[:, 1] > -0.5
+        assert float(md_neon.uvs[front_m, 0].max()) > 0.99 and float(md_neon.uvs[front_m, 0].min()) < 0.01
+        assert np.allclose(md_neon.uvs[back_m], 0.002, atol=1e-5), "Back/sides of translucent decal must map to (0.002, 0.002)"
+
+    return {"brand_shapes": shape_count, "primitives": 19}
 
 
 # ---------------------------------------------------------------------------
@@ -61,7 +173,6 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
     """Install strict `bpy` and `mathutils` mock modules into sys.modules."""
     is_v4 = version_profile.startswith("4")
 
-    # 1. mathutils mock
     mathutils_mod = types.ModuleType("mathutils")
 
     class MockEuler(tuple):
@@ -93,7 +204,6 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
     mathutils_mod.Vector = MockVector
     mathutils_mod.Euler = MockEuler
 
-    # 2. Strict Shader Sockets & Materials
     if is_v4:
         bsdf_socket_names = (
             "Base Color",
@@ -101,10 +211,13 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
             "Roughness",
             "IOR",
             "Alpha",
+            "Normal",
             "Specular IOR Level",
             "Transmission Weight",
             "Coat Weight",
             "Coat Roughness",
+            "Subsurface Weight",
+            "Subsurface Scale",
             "Emission Color",
             "Emission Strength",
         )
@@ -115,24 +228,51 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
             "Roughness",
             "IOR",
             "Alpha",
+            "Normal",
             "Specular",
             "Transmission",
             "Clearcoat",
             "Clearcoat Roughness",
+            "Subsurface",
             "Emission",
             "Emission Strength",
         )
 
     class MockSocket:
-        def __init__(self, name: str):
+        def __init__(self, name: str, sock_type: str = "VALUE"):
             self.name = name
+            self.type = sock_type
             self.default_value = None
 
-    class MockSocketDict(dict):
-        def __getitem__(self, key: str) -> MockSocket:
-            if key not in self:
+    class MockSocketCollection:
+        """Models Blender's bpy_prop_collection (iterable of Sockets, string/int subscriptable)."""
+
+        def __init__(self, sockets: List[MockSocket]):
+            self._list = list(sockets)
+            self._by_name = {}
+            for s in self._list:
+                self._by_name.setdefault(s.name, s)
+
+        def __iter__(self):
+            return iter(self._list)
+
+        def __len__(self) -> int:
+            return len(self._list)
+
+        def __contains__(self, key: Any) -> bool:
+            if isinstance(key, str):
+                return key in self._by_name
+            return key in self._list
+
+        def __getitem__(self, key: Any) -> MockSocket:
+            if isinstance(key, int):
+                return self._list[key]
+            if key not in self._by_name:
                 raise KeyError(f"[{version_profile}] Invalid shader socket '{key}'")
-            return super().__getitem__(key)
+            return self._by_name[key]
+
+    def _sock_col(pairs) -> MockSocketCollection:
+        return MockSocketCollection([MockSocket(n, t) for n, t in pairs])
 
     class MockNode:
         def __init__(self, node_type: str, name: str):
@@ -141,20 +281,46 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
             self.location = (0, 0)
             self.image = None
             if node_type == "BSDF_PRINCIPLED":
-                self.inputs = MockSocketDict({k: MockSocket(k) for k in bsdf_socket_names})
-                self.outputs = MockSocketDict({"BSDF": MockSocket("BSDF")})
+                self.inputs = _sock_col([(k, "RGBA" if "Color" in k else "VALUE") for k in bsdf_socket_names])
+                self.outputs = _sock_col([("BSDF", "SHADER")])
             elif node_type == "TEX_COORD":
-                self.inputs = MockSocketDict()
-                self.outputs = MockSocketDict({"UV": MockSocket("UV")})
+                self.inputs = _sock_col([])
+                self.outputs = _sock_col([("UV", "VECTOR")])
             elif node_type == "TEX_IMAGE":
-                self.inputs = MockSocketDict({"Vector": MockSocket("Vector")})
-                self.outputs = MockSocketDict({"Color": MockSocket("Color")})
+                self.inputs = _sock_col([("Vector", "VECTOR")])
+                self.outputs = _sock_col([("Color", "RGBA"), ("Alpha", "VALUE")])
+            elif node_type == "SEPARATE_COLOR":
+                self.inputs = _sock_col([("Color", "RGBA")])
+                self.outputs = _sock_col([("Red", "VALUE"), ("Green", "VALUE"), ("Blue", "VALUE")])
+            elif node_type == "NORMAL_MAP":
+                self.inputs = _sock_col([("Strength", "VALUE"), ("Color", "RGBA")])
+                self.outputs = _sock_col([("Normal", "VECTOR")])
+            elif node_type == "MIX":
+                self.data_type = "FLOAT"
+                self.blend_type = "MIX"
+                self.clamp_result = True
+                self.inputs = _sock_col([
+                    ("Factor", "VALUE"),
+                    ("A", "RGBA"),
+                    ("B", "RGBA"),
+                ])
+                self.outputs = _sock_col([("Result", "RGBA")])
+            elif node_type == "TEX_SKY":
+                self.sky_type = "HOSEK_WILKIE"
+                self.sun_disc = True
+                self.sun_elevation = 0.5
+                self.sun_rotation = 0.0
+                self.air_density = 1.0
+                self.dust_density = 1.0
+                self.ozone_density = 1.0
+                self.inputs = _sock_col([])
+                self.outputs = _sock_col([("Color", "RGBA")])
             elif node_type == "BACKGROUND":
-                self.inputs = MockSocketDict({"Color": MockSocket("Color"), "Strength": MockSocket("Strength")})
-                self.outputs = MockSocketDict({"Background": MockSocket("Background")})
+                self.inputs = _sock_col([("Color", "RGBA"), ("Strength", "VALUE")])
+                self.outputs = _sock_col([("Background", "SHADER")])
             else:
-                self.inputs = MockSocketDict()
-                self.outputs = MockSocketDict()
+                self.inputs = _sock_col([])
+                self.outputs = _sock_col([])
 
     class MockNodeList(list):
         def new(self, bl_idname: str) -> MockNode:
@@ -162,6 +328,10 @@ def _install_blender_mock(version_profile: str = "4.2") -> Dict[str, Any]:
                 "ShaderNodeBsdfPrincipled": ("BSDF_PRINCIPLED", "Principled BSDF"),
                 "ShaderNodeTexCoord": ("TEX_COORD", "Texture Coordinate"),
                 "ShaderNodeTexImage": ("TEX_IMAGE", "Image Texture"),
+                "ShaderNodeSeparateColor": ("SEPARATE_COLOR", "Separate Color"),
+                "ShaderNodeNormalMap": ("NORMAL_MAP", "Normal Map"),
+                "ShaderNodeMix": ("MIX", "Mix"),
+                "ShaderNodeTexSky": ("TEX_SKY", "Sky Texture"),
                 "ShaderNodeBackground": ("BACKGROUND", "Background"),
             }
             ntype, nname = mapping.get(bl_idname, (bl_idname, bl_idname))
@@ -477,7 +647,6 @@ def verify_mock_blender_run(version_profile: str) -> Dict[str, Any]:
     if str(SCRIPTS_DIR) not in sys.path:
         sys.path.insert(0, str(SCRIPTS_DIR))
 
-    # Reload modules cleanly against fresh mock bpy
     for mod_name in ("blender_helpers", "build_wish_store_blender"):
         sys.modules.pop(mod_name, None)
 
@@ -503,6 +672,10 @@ def verify_mock_blender_run(version_profile: str) -> Dict[str, Any]:
     expected_vt = "AgX" if version_profile.startswith("4") else "Filmic"
     assert scene.view_settings.view_transform == expected_vt
 
+    # Check Nishita sky node in world shader
+    sky_nodes = [n for n in scene.world.node_tree.nodes if getattr(n, "type", "") == "TEX_SKY"]
+    assert sky_nodes and getattr(sky_nodes[0], "sky_type", "") == "NISHITA", "Expected Nishita sky texture"
+
     # Also test EEVEE branch under this Blender version
     build_wish_store_blender.build_blender_scene(
         cutaway=True,
@@ -516,22 +689,29 @@ def verify_mock_blender_run(version_profile: str) -> Dict[str, Any]:
 
 def main() -> int:
     compiled = compile_all_scripts()
-    print(f"[1/3] py_compile OK ({len(compiled)} files): {', '.join(compiled)}")
+    print(f"[1/4] py_compile OK ({len(compiled)} files): {', '.join(compiled)}")
 
     issues = ast_audit_blender_scripts()
     if issues:
         for iss in issues:
             print(f"[FAIL] AST audit: {iss}")
         return 1
-    print("[2/3] AST Blender API audit OK (0 deprecated or unguarded patterns)")
+    print("[2/4] AST Blender API audit OK (0 deprecated or unguarded patterns)")
+
+    geom_stats = verify_v2_geometry_engine()
+    print(
+        f"[3/4] V2 geometry engine OK ({geom_stats['brand_shapes']} BRAND_VECTORS shapes + "
+        f"multi-hole frames + all {geom_stats['primitives']} primitives)"
+    )
 
     s4 = verify_mock_blender_run("4.2")
     s3 = verify_mock_blender_run("3.6")
     print(
-        f"[3/3] Mock Blender 4.2 & 3.6 dry-run OK | "
+        f"[4/4] Mock Blender 4.2 & 3.6 dry-run OK | "
         f"objects={s4['objects']}, meshes={s4['unique_meshes']}, "
-        f"materials={s4['materials']}, lights={s4['lights']}, cameras={s4['cameras']} | "
-        f"view_transform 4.2=AgX, 3.6=Filmic"
+        f"materials={s4['materials']}, images={s4['images']}, "
+        f"lights={s4['lights']}, cameras={s4['cameras']} | "
+        f"view_transform 4.2=AgX, 3.6=Filmic, sky=NISHITA"
     )
     return 0
 

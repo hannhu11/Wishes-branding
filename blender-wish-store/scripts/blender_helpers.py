@@ -105,10 +105,22 @@ def build_blender_material(spec: MaterialSpec, textures_dir: Path) -> Any:
         _set_bsdf_input(bsdf, ("Transmission Weight", "Transmission"), float(spec.transmission))
         _set_bsdf_input(bsdf, ("IOR",), 1.48)
 
-    # Glossy clearcoat on ceramic glazes, tiles, and fruit glazes
-    if spec.roughness < 0.22 and spec.metallic < 0.2 and spec.alpha > 0.95:
-        _set_bsdf_input(bsdf, ("Coat Weight", "Clearcoat"), 0.45)
-        _set_bsdf_input(bsdf, ("Coat Roughness", "Clearcoat Roughness"), 0.08)
+    if spec.subsurface > 0.0:
+        _set_bsdf_input(bsdf, ("Subsurface Weight", "Subsurface"), float(spec.subsurface))
+        _set_bsdf_input(bsdf, ("Subsurface Scale",), 0.015)
+
+    # Clearcoat on ceramic glazes, polished terrazzo, lacquers, cherries, and glazed tarts
+    cc_weight = float(spec.clearcoat)
+    cc_rough = float(spec.clearcoat_roughness)
+    if cc_weight > 0.0:
+        _set_bsdf_input(bsdf, ("Coat Weight", "Clearcoat"), cc_weight)
+        _set_bsdf_input(bsdf, ("Coat Roughness", "Clearcoat Roughness"), cc_rough)
+
+    has_any_tex = bool(spec.texture_file or spec.normal_file or spec.orm_file)
+    uv_node = None
+    if has_any_tex:
+        uv_node = nodes.new("ShaderNodeTexCoord")
+        uv_node.location = (-860, 120)
 
     tex_node = None
     if spec.texture_file:
@@ -116,17 +128,81 @@ def build_blender_material(spec: MaterialSpec, textures_dir: Path) -> Any:
         if tex_path.is_file():
             img = bpy.data.images.load(str(tex_path), check_existing=True)
             img.colorspace_settings.name = "sRGB"
-
-            uv_node = nodes.new("ShaderNodeTexCoord")
-            uv_node.location = (-620, 200)
             tex_node = nodes.new("ShaderNodeTexImage")
             tex_node.image = img
-            tex_node.location = (-360, 200)
-
+            tex_node.location = (-560, 280)
             links.new(uv_node.outputs["UV"], tex_node.inputs["Vector"])
-            base_socket = _get_bsdf_input(bsdf, ("Base Color",))
-            if base_socket is not None:
+
+            if spec.alpha < 0.99 or "neon" in spec.texture_file.lower():
+                alpha_sock = _get_bsdf_input(bsdf, ("Alpha",))
+                if alpha_sock is not None and "Alpha" in tex_node.outputs:
+                    links.new(tex_node.outputs["Alpha"], alpha_sock)
+
+    orm_sep = None
+    if spec.orm_file:
+        orm_path = textures_dir / spec.orm_file
+        if orm_path.is_file():
+            orm_img = bpy.data.images.load(str(orm_path), check_existing=True)
+            orm_img.colorspace_settings.name = "Non-Color"
+            tex_orm = nodes.new("ShaderNodeTexImage")
+            tex_orm.image = orm_img
+            tex_orm.location = (-560, 0)
+            links.new(uv_node.outputs["UV"], tex_orm.inputs["Vector"])
+
+            orm_sep = nodes.new("ShaderNodeSeparateColor")
+            orm_sep.location = (-300, 0)
+            links.new(tex_orm.outputs["Color"], orm_sep.inputs["Color"])
+
+            rough_sock = _get_bsdf_input(bsdf, ("Roughness",))
+            if rough_sock is not None and "Green" in orm_sep.outputs:
+                links.new(orm_sep.outputs["Green"], rough_sock)
+            metal_sock = _get_bsdf_input(bsdf, ("Metallic",))
+            if metal_sock is not None and "Blue" in orm_sep.outputs:
+                links.new(orm_sep.outputs["Blue"], metal_sock)
+
+    base_socket = _get_bsdf_input(bsdf, ("Base Color",))
+    if base_socket is not None:
+        if orm_sep is not None and "Red" in orm_sep.outputs:
+            mix_ao = nodes.new("ShaderNodeMix")
+            mix_ao.data_type = "RGBA"
+            mix_ao.blend_type = "MULTIPLY"
+            if hasattr(mix_ao, "clamp_result"):
+                mix_ao.clamp_result = True
+            mix_ao.location = (-160, 240)
+            if "Factor" in mix_ao.inputs:
+                mix_ao.inputs["Factor"].default_value = 0.65
+            rgba_in = [s for s in mix_ao.inputs if getattr(s, "type", "") == "RGBA"]
+            rgba_out = [s for s in mix_ao.outputs if getattr(s, "type", "") == "RGBA"]
+            if len(rgba_in) >= 2 and rgba_out:
+                if tex_node is not None:
+                    links.new(tex_node.outputs["Color"], rgba_in[0])
+                else:
+                    rgba_in[0].default_value = base_rgba
+                links.new(orm_sep.outputs["Red"], rgba_in[1])
+                links.new(rgba_out[0], base_socket)
+            elif tex_node is not None:
                 links.new(tex_node.outputs["Color"], base_socket)
+        elif tex_node is not None:
+            links.new(tex_node.outputs["Color"], base_socket)
+
+    if spec.normal_file:
+        norm_path = textures_dir / spec.normal_file
+        if norm_path.is_file():
+            norm_img = bpy.data.images.load(str(norm_path), check_existing=True)
+            norm_img.colorspace_settings.name = "Non-Color"
+            tex_norm = nodes.new("ShaderNodeTexImage")
+            tex_norm.image = norm_img
+            tex_norm.location = (-560, -280)
+            links.new(uv_node.outputs["UV"], tex_norm.inputs["Vector"])
+
+            norm_map = nodes.new("ShaderNodeNormalMap")
+            norm_map.location = (-260, -280)
+            if "Strength" in norm_map.inputs:
+                norm_map.inputs["Strength"].default_value = float(spec.normal_scale)
+            links.new(tex_norm.outputs["Color"], norm_map.inputs["Color"])
+            norm_sock = _get_bsdf_input(bsdf, ("Normal",))
+            if norm_sock is not None:
+                links.new(norm_map.outputs["Normal"], norm_sock)
 
     if spec.emission_hex and spec.emission_strength > 0.0:
         em_rgba = hex_to_linear_rgba(spec.emission_hex, 1.0)
@@ -137,10 +213,11 @@ def build_blender_material(spec: MaterialSpec, textures_dir: Path) -> Any:
             _set_bsdf_input(bsdf, ("Emission Color", "Emission"), em_rgba)
         _set_bsdf_input(bsdf, ("Emission Strength",), float(spec.emission_strength))
 
-    if spec.alpha < 0.99 and hasattr(mat, "blend_method"):
+    is_rgba_decal = bool(spec.texture_file and (spec.alpha < 0.99 or "neon" in spec.texture_file.lower()))
+    if (spec.alpha < 0.99 or is_rgba_decal) and hasattr(mat, "blend_method"):
         mat.blend_method = "BLEND"
     if hasattr(mat, "use_backface_culling"):
-        mat.use_backface_culling = not spec.double_sided
+        mat.use_backface_culling = True if is_rgba_decal else (not spec.double_sided)
 
     return mat
 
@@ -274,8 +351,8 @@ def configure_world_and_render(
     res_x: int = 1920,
     res_y: int = 1080,
 ) -> None:
-    """Configure soft WISH pastel sky world lighting, render engine, and AgX/Filmic color management."""
-    # World Sky Backdrop (#BDE0FE sky zenith + #FFF5EA warm street bounce)
+    """Configure Nishita physical sky light, render engine, and AgX/Filmic color management."""
+    # Physical Nishita Sky World Backdrop (warm morning daylight without harsh double sun disc)
     world = bpy.data.worlds.get("WISH_Sky_World") or bpy.data.worlds.new("WISH_Sky_World")
     scene.world = world
     world.use_nodes = True
@@ -290,9 +367,34 @@ def configure_world_and_render(
     if bg is None:
         bg = wnodes.new("ShaderNodeBackground")
 
-    sky_col = hex_to_linear_rgba("#BDE0FE", 1.0)
-    bg.inputs["Color"].default_value = sky_col
-    bg.inputs["Strength"].default_value = 0.72
+    sky_tex = None
+    for n in wnodes:
+        if getattr(n, "type", "") == "TEX_SKY":
+            sky_tex = n
+            break
+    if sky_tex is None:
+        sky_tex = wnodes.new("ShaderNodeTexSky")
+    sky_tex.location = (-300, 120)
+    if hasattr(sky_tex, "sky_type"):
+        sky_tex.sky_type = "NISHITA"
+    if hasattr(sky_tex, "sun_disc"):
+        sky_tex.sun_disc = False
+    if hasattr(sky_tex, "sun_elevation"):
+        sky_tex.sun_elevation = math.radians(38.0)
+    if hasattr(sky_tex, "sun_rotation"):
+        sky_tex.sun_rotation = math.radians(32.0)
+    if hasattr(sky_tex, "air_density"):
+        sky_tex.air_density = 1.0
+    if hasattr(sky_tex, "dust_density"):
+        sky_tex.dust_density = 0.75
+    if hasattr(sky_tex, "ozone_density"):
+        sky_tex.ozone_density = 1.2
+
+    if "Color" in sky_tex.outputs and "Color" in bg.inputs:
+        wlinks.new(sky_tex.outputs["Color"], bg.inputs["Color"])
+    else:
+        bg.inputs["Color"].default_value = hex_to_linear_rgba("#BDE0FE", 1.0)
+    bg.inputs["Strength"].default_value = 0.28
 
     # Render Engine selection (supports Blender 3.6 & 4.x)
     req = engine.upper()

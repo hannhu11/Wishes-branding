@@ -1,28 +1,32 @@
-# WISH Pastry 3D Store — Architectural & Spatial Spec Sheet
+# WISH Pastry 3D Store — Architectural & Spatial Spec Sheet (V2)
 
 > **Coordinate System:** Blender Native **Z-Up, Meters** (`X`: Left `-West` → Right `+East`; `Y`: Street `-South` → Back Wall `+North`; `Z`: Elevation Up).
 > **glTF 2.0 Export Basis:** Right-handed Y-Up (`x_gltf = x_bl`, `y_gltf = z_bl`, `z_gltf = -y_bl`, determinant `+1`).
 
 ---
 
-## 1. Site & Architectural Dimensions (`scene_types.LAYOUT`)
+## 1. Site & Architectural Dimensions (`scene_types.LAYOUT` + V2 Millwork)
 
 | Zone / Datum | Bounds / Elevation (Meters) | Notes |
 | :--- | :--- | :--- |
-| **Site Envelope** | `X: -5.40 .. +5.40` (10.80m) × `Y: -2.80 .. +7.40` (10.20m) | Asphalt road (`Y: -2.80..-2.24`), concrete curb (`Z=0.015`), sidewalk (`Z=0.00`) |
-| **Store Footprint** | `X: -4.20 .. +4.20` (8.40m) × `Y: 0.00 .. +6.80` (6.80m) | Wall thickness `0.18m`; clear interior `X: -4.02 .. +4.02` (8.04m) |
-| **Patio Entry Apron** | `X: -2.65 .. -0.35` × `Y: -1.10 .. -0.05` (`Z=0.00..0.007`) | 6×3 pastel blush/cream checkerboard tiles outside double door |
-| **Interior Floor (`Z_FLOOR`)** | `Z = 0.08m` (`X: -4.02..+4.02`, `Y: 0.00..6.80`) | Cream terrazzo slab + brass inlay border around café (`X: 2.00..3.94`, `Y: 1.65..5.95`) |
-| **Fascia & Signboard** | `Z = 3.18 .. 4.06m` (`Y: -0.285..+0.02`) | `4.00m × 0.80m` UV fascia signboard, scalloped pink valance, 3D house-star emblem (`cutaway_hide=True`) |
-| **Asymmetric Gable Crown** | `Z = 4.06 .. 5.38m` (`peak X = -1.10m`) | Blush pentagon parapet, pitched `#FF2E9B` coping, `#CEFF05` chimney (`X=2.60..3.20`), star transom (`cutaway_hide=True`) |
-| **Main Ceiling (`Z_CEIL`)** | `Z = 3.80m` (Light well `Z = 3.80..4.35m`) | Mezzanine oak clerestory transoms + 6 transverse oak rafters (`00_Roof_Ceiling`, `cutaway_hide=True`) |
-| **Display Window Plinth** | `Z_WINDOW_PLINTH = 0.78m` (`X=1.75, Y=0.58`) | Circular blush/terrazzo/brass pedestal inside right picture window |
-| **Left Window Bench** | `Z_LEFT_BENCH = 0.52m` (`X: -4.00..-3.44, Y: 0.34..2.41`) | Terrazzo ledge + pastel pink velvet pad & bolster |
-| **Main L-Counter (`Z_COUNTER_TOP`)** | `Z = 0.94m` (`X: -1.96..+1.66`, `Y: 3.56..4.44`) | Bullnose `r=0.14m` terrazzo counter + left service wing (`X: -1.96..-1.16, Y: 4.44..5.45`) |
-| **Glass Vitrine Decks** | Bottom `0.96m` / Mid `1.24m` / Top `1.52m` | `X: -1.92..+0.44`, `Y: 3.58..4.40`, brushed chrome rails, LED top bar, rear sliders |
-| **Back Wall Shelves** | `Z_SHELF_1=1.98`, `Z_SHELF_2=2.48`, `Z_SHELF_3=2.98` | `Y: 6.44..6.80` (`0.04m` thick, `r=0.07m` front bullnose) in 3 wings (`L`, `CR`, `FR`) |
-| **Wall Menu Board** | `X: -0.78..+0.34, Y=6.76, Z=1.68..3.06` | Slim `#FF2E9B` molding frame tightly enclosing `1.04m × 1.30m` `sign_menu_board` (`4:5`) |
-| **Banquette & Bistro Tables** | Seat `Z_BANQUETTE_SEAT=0.50m`, Table `Z_TABLE_TOP=0.78m` | 15-flute tufted velvet banquette (`X: 3.40..4.00, Y: 2.00..5.80`); 2 Ø0.76m tables + 4 oak/cane chairs |
+| **Site Envelope** | `X: -9.00 .. +9.00` (18.00m) × `Y: -5.50 .. +10.50` (16.00m) | Asphalt road (`Y: -5.50..-2.56`), gutter (`-2.56..-2.40`), 12 chamfered granite curb blocks (`Z=+0.024`), limestone plaza (`paver_plaza` PBR) |
+| **Flanking Wing Walls** | `X: -9.00..-4.20` & `+4.20..+9.00`, `Y: 1.25..1.95` (`Z=0..2.80m`) | Honed limestone courtyard walls (`bevel_box` piers/coping); West bay features airy low `1.08m` balustrade (`5` lathe stone balusters + grounded forged-iron crest rail, 5 spindles, brass finials & `2.4cm` center disc rosette `X=-5.25..-4.20`) |
+| **Brass Curb Mosaic Inlay** | `X: -2.52 .. -0.48` × `Y: -2.18 .. -1.86` (`Z=0.00..0.0048`) | Terrazzo mat framed in `brass` with extruded `BRAND_VECTORS["WISH_WORDMARK"]` flush in sidewalk |
+| **Store Footprint** | `X: -4.20 .. +4.20` (8.40m) × `Y: 0.00 .. +6.80` (6.80m) | Wall thickness `0.18m`; clear interior `X: -4.02 .. +4.02` (8.04m); `3.80m` main ceiling |
+| **Vestibule & Doors** | Recessed to `Y = +0.28`, `X: -2.55 .. -0.45` (`Z=0.08..3.18`) | Checkerboard patio (`Y=-1.24..-0.25`), mosaic terrazzo entry mat (`Y=-0.25..+0.28`), steel French doors (`+28°` open) + hanging `"OPEN"` brass plaque |
+| **Piers & 3D Fluted Dado** | `Z = 0.00 .. 3.18m` (`Y: -0.24 .. 0.00`) | Honed Travertine (`white_matte`) shafts with `8` half-round vertical flutes/pier, stepped capitals, & 3D fluted `pink_rose_arch` / `white_matte` dado slats (including vestibule returns) |
+| **Wave Canvas Awnings** | Window `X: +0.40..+3.80`; Door `X: -2.60..-0.40` | `wave_sheet` pleated canvas (`14` waves, `slope=29°`) & `cyan_tile_solid` canopy (`10` waves, `slope=25°`) + scalloped valances + `lathe` brass spear finials |
+| **Fascia & 3D Bezier Crests** | `Z = 3.16 .. 4.12m` (`Y: -0.39 .. +0.05`) | Triple-stepped cornice framing `3.60m × 0.72m` (`5:1`) ivory porcelain signboard, flanked by extruded `HOUSE_STAR_ICON` & `W_STAR_MARK` (`cutaway_hide=True`) |
+| **Asymmetric Gable Crown** | `Z = 4.12 .. 5.49m` (`peak X = -1.10m`) | Recessed blush pediment, `0.90m` deep standing-seam `pink_deep` roof (`10` L + `14` R low-profile `15mm` ribs inset behind `-0.46` drip lip) & white eaves bargeboard, sculpted stone scroll corbels (`Fascia_Corbel_*`), Star Oculus (`X=-1.10, Z=4.68`), coursed stone/rose masonry chimney + `2` `lathe` pots (`cutaway_hide=True`) |
+| **Interior Floor & Grid** | `Z_FLOOR = 0.08m` (`X: -4.02..+4.02`, `Y: 0.00..6.80`) | `floor_terrazzo_cream` slabs with `2m` brass expansion divider grid + café brass inlay border (`X: 2.02..3.94`, `Y: 1.65..5.95`) |
+| **Main Ceiling & Track** | `Z_CEIL = 3.80m` (Light well `Z = 3.80..4.35m`) | Recessed warm perimeter LED cove, oak clerestory, 6 `bevel_box` oak rafters, 2 black-steel track rails + 8 swivel spots (`cutaway_hide=True`) |
+| **Kitchen Alcove & Door** | `X: 1.82 .. 3.10`, `Y: 6.80 .. 8.20` | Reeded frosted-glass oak door cracked `+10°` revealing stainless steel chef prep table (`Z=0.89m`) & glowing deck oven (alcove walls `Z<=3.12m` & ceiling `cutaway_hide=True`) |
+| **Display Window Plinth** | `Z_WINDOW_PLINTH = 0.78m` (`X=1.75, Y=0.58`) | 20-flute `lathe` blush/travertine French pedestal with brass collar & polished terrazzo top |
+| **Sidewalk Planter Soils** | `L: (-3.85, -0.55)`, `R: (+3.95, -0.55)`, **`Z_PLANTER_SOIL = 0.440m`** | 18-flute `lathe` French urns (`rim Z=0.460m`, `soil r=0.208m`) hosting `confection-sculpt-v2` woody trunks & 95-leaf `botanical_shrub` canopies |
+| **Main L-Counter & Vitrine** | Counter `Z=0.94m`; Vitrine `0.96 / 1.24 / 1.54m` | Bullnose terrazzo counter, rear cold-air grille, center post at `X=-0.47m`, lower risers (`0.985m`, `1.000m`), & 4× `18.0°` upper marble-brass risers (`(cx, 4.116292, 1.294675)`) |
+| **Rear Espresso Bar** | `X: -4.00..+1.65, Y: 6.03..6.78`, **`Z_REAR_BAR_TOP = 0.900m`** | 7-bay oak shaker bar + L-return (`X=-4.00..-3.30, Y=4.85..6.03`), 2-group porcelain/rose-pink/chrome espresso machine (`espresso_gauge` dial, `oak_dark` paddles, V-spouts, 20-bar grille, warmer `Z=1.310m` + 6 C-handled cups) & 48-seg burr grinder (`glass_frosted` hopper + 4 chrome cage struts/collars) |
+| **Back Wall Shelves & Menu** | Shelves `Z=1.98 / 2.48 / 2.98m`; Menu `X=-0.78..+0.34, Z=1.68..3.06` | `1.04m × 1.30m` (`4:5`) menu board in `pink_rose_arch` + `brass` bezel with brass picture lamp; 9 rounded blush shelves in `L`, `CR`, `FR` wings |
+| **Banquette & Bistro Tables** | Seat `Z=0.50m`, Left Bench `0.52m`, Table `Z=0.78m` | 15-flute tufted velvet banquette, 2 `lathe` brass pedestal tables, 4 oak/rattan chairs with tapered `tube_curve` legs & brass ferrules |
 
 ---
 
@@ -30,54 +34,36 @@
 
 | Collection | Architectural Scope (`wish_arch_spec.py`) | Prop Scope (`wish_props_spec.py`) | Cutaway Behavior |
 | :--- | :--- | :--- | :--- |
-| `00_Roof_Ceiling` | Ceiling soffits, mezzanine light well, oak clerestory, 6 oak rafters, roof deck (34 meshes) | — | **Hidden** (`cutaway_hide=True`) |
-| `01_Exterior_Facade` | Site ground/curb, patio apron, floor slabs, striped piers, swung French door, picture window, window plinth, gable fascia/signage, awnings, planters, sconces, A-frame (190 meshes; 18 fascia/gable `cutaway_hide=True`) | — | Lower facade & awnings **Visible**; Fascia & Gable **Hidden** |
-| `02_Interior_Shell` | Sealed back/left/right walls, aqua tile backsplash, kitchen corridor & frosted door, menu board, 9 blush shelves, cyan dado & pink stripe wall (93 meshes; 4 upper clerestory `cutaway_hide=True`) | — | Full back/right walls **Visible**; Front-left upper clerestory **Hidden** |
-| `03_Counters_Display` | L-shaped terrazzo counter & wing, cooling vents, oak cabinets, glass vitrine & mid shelf, 3 cone pendants, star chandelier (77 meshes) | — | **Visible** |
-| `04_Pastries_Cakes` | — | Window cloche cake, vitrine celebration/petite cakes, slices, rolls, tarts, croissants, cookies | **Visible** |
-| `05_Packaging_Gifts` | — | POS monitor, loyalty stand, star-spoon jar, counter & shelf house boxes (`Size L/M/S/XS`) | **Visible** |
-| `06_Cafe_Seating_Decor` | Tufted velvet banquette, left terrazzo bench, 2 brass/terrazzo bistro tables, 4 oak & woven cane chairs (103 meshes) | Tableware, banquette star pillows, neon slogan, `W★` relief, tied-back curtains, framed posters | **Visible** |
-| `07_Lighting_Cameras` | 11 lights (`1 SUN`, `5 AREA`, `5 POINT`) + 6 cameras (`Cam_01`..`Cam_06`) | — | Always active |
+| `00_Roof_Ceiling` | Ceiling soffits, perimeter LED cove, mezzanine light well, oak clerestory, 6 oak rafters, 2 track rails + 8 swivel spots, roof deck (72 meshes) | — | **Hidden** (`cutaway_hide=True`) |
+| `01_Exterior_Facade` | Street plaza (`paver_plaza` `0.65×`), granite curb, brass mosaic inlay, wing walls & low West balustrade + grounded crest rail/disc rosette, fluted piers & 3D rose dado (incl. vestibule), French doors, wave awnings, 3D Bezier/multi-hole fascia, deep standing-seam gable w/ inset seams, scroll corbels, coursed chimney, planters, sconces, oak A-frame (468 meshes; 90 `cutaway_hide=True`) | Botanical planter trunks, 4-canopy `botanical_shrub` foliage & star blossoms | Lower facade & awnings **Visible**; Fascia, Corbels, Gable & Chimney **Hidden** |
+| `02_Interior_Shell` | Sealed walls, oak baseboards (`2.4×`), oak-brass dado cap over aqua tiles, `+10°` kitchen door + prep table + deck oven, menu board & lamp, 9 shelves, shaker wainscoting (133 meshes; 5 `cutaway_hide=True`) | — | Full back/right walls **Visible**; Front-left upper clerestory, alcove walls (`L/R/Back`) & ceiling **Hidden** |
+| `03_Counters_Display` | L-counter (`terrazzo` `1.2×`), vitrine (`Post_FC/BC=-0.47m`) + cold grille + lower/`18.0°` upper marble-brass risers, rear L-shaped oak shaker bar, 2-group espresso machine (`white_ceramic`/`pink_rose_arch` + `chrome` trim, `espresso_gauge` dial, `WISH` badge, paddles, V-spouts, 20-bar grille, 6 C-handled cups), 48-seg burr grinder (`glass_frosted` hopper + chrome cage + bean mound), 3 lathe pendants, starburst chandelier (265 meshes) | — | **Visible** |
+| `04_Pastries_Cakes` | — | Cloche cake, vitrine cakes on fluted lathe stands, `price_tag_card` porcelain price cards, slices, exposed-coil spiral rolls, blistered ruffled tarts, croissants, cookies | **Visible** |
+| `05_Packaging_Gifts` | — | POS monitor, loyalty stand, star-spoon jar, rear bar canisters/spools, counter & shelf house boxes, C-handled cafe/bar cups | **Visible** |
+| `06_Cafe_Seating_Decor` | 15-flute banquette, window bench (`terrazzo` `1.2×`), 2 lathe brass/terrazzo tables, 4 oak (`2.4×`) / rattan (`1.6×`) chairs with brass ferrules (113 meshes) | Tableware, banquette pillows, neon sign on `glass_neon_backing` w/ standoffs, 3D Bezier `W★`/`House`, wave-sheet tied curtains, framed art | **Visible** |
+| `07_Lighting_Cameras` | 12 lights (`1 SUN`, `5 AREA`, `6 POINT`) + 6 cameras (`Cam_01`..`Cam_06`) | — | Always active |
 
-*Architecture totals (`wish_arch_spec.py`): **497 MeshItems** (`84,991` vertices / `127,352` triangles), **56** `cutaway_hide=True` items, **11** lights, **6** cameras.*
+*Architecture totals (`wish_arch_spec.py` V2.1 verified): **1,051 MeshItems** (`145,478` vertices / `154,924` triangles), **167** `cutaway_hide=True` items, **12** lights, **6** cameras.*
 
 ---
 
-## 3. Canonical WISH Brand & Architectural Material Palette (`scene_types.py`)
+## 3. Canonical V2 PBR Material Keys (`scene_types.py`)
 
-| Material Key | Blender Material Name | Hex | Roughness / Metallic | Texture / Optical Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| `pink_hot` | `WISH_Pink_Hot` | `#FF2E9B` | `0.35 / 0.00` | Cornice, gable coping, scalloped valances, A-frame, menu frame |
-| `pink_soft` | `WISH_Pink_Soft` | `#FE82DE` | `0.38 / 0.00` | Left ribbed planter, chandelier accent star |
-| `pink_blush` | `WISH_Pink_Blush` | `#FFD3EE` | `0.62 / 0.00` | Gable parapet, pilasters, upper back plaster, window plinth drum |
-| `pink_blush_gloss` | `WISH_Pink_Blush_Gloss` | `#FFD3EE` | `0.22 / 0.00` | Floating shelves, counter pendant lamp shades |
-| `pink_velvet` | `WISH_Pink_Velvet` | `#F6A6CE` | `0.82 / 0.00` | Tufted banquette seat & fluted backrest, left bench pad |
-| `cyan` | `WISH_Cyan` | `#00E5FF` | `0.28 / 0.00` | Door entrance canopy, star transom ring, awning piping, right planter, dado beadwork |
-| `cyan_pale` | `WISH_Cyan_Pale` | `#ECFDFF` | `0.30 / 0.00` | Right wall wainscot base |
-| `lime` | `WISH_Lime` | `#CEFF05` | `0.35 / 0.00` | Asymmetric gable chimney accent |
-| `yellow_star` | `WISH_Star_Yellow` | `#FFF96D` | `0.25 / 0.00` | 3D star door handles, fascia stars, planter picks, chandelier stars |
-| `white_matte` | `WISH_White_Matte` | `#FFFFFF` | `0.55 / 0.00` | Structural fascia, ceiling soffits, roof deck, baseboards |
-| `cream_plaster` | `WISH_Cream_Plaster` | `#FFF9F5` | `0.68 / 0.00` | Exterior stucco backing, banquette plinth, patio tiles |
-| `plaster_grey` | `WISH_Sidewalk_Grey` | `#E2E4EC` | `0.82 / 0.00` | Street concrete sidewalk and curb |
-| `tuxedo_black` | `Pastry_Tuxedo_Frosting` | `#1D1B1C` | `0.42 / 0.00` | Street asphalt road strip (`Y < -2.24`) |
-| `terrazzo_matte` | `WISH_Terrazzo_Matte` | `#F5ECE2` (base tex) | `0.38 / 0.00` | `floor_terrazzo_cream.png` — floor slab, counter body, pier plinths |
-| `terrazzo_polished` | `WISH_Terrazzo_Polished` | `#F5ECE2` (base tex) | `0.18 / 0.00` | `floor_terrazzo_cream.png` — counter slab, sills, bistro tabletops |
-| `wall_facade_stripes` | `WISH_Wall_Facade_Stripes` | `#FF2E9B`/`#FFFFFF` | `0.45 / 0.00` | `wall_facade_stripes.png` — exterior front piers & window dado |
-| `awning_stripes` | `WISH_Awning_Stripes` | `#FF2E9B`/`#FFFFFF` | `0.72 / 0.00` | `wall_facade_stripes.png` (double-sided) — right sloped awning |
-| `wall_aqua_tiles` | `WISH_Wall_Aqua_Tiles` | `#82DDF2` | `0.16 / 0.00` | `wall_aqua_tiles.png` — back & rear-left glossy subway tiles |
-| `wall_pink_stripes` | `WISH_Wall_Pink_Stripes` | `#FFE4F5`/`#FFD3EE` | `0.62 / 0.00` | `wall_pink_stripes.png` — right wall upper striped wallpaper |
-| `sign_main_fascia` | `WISH_Sign_Main_Fascia` | `#FFFFFF` | `0.62 / 0.00` | `sign_main_fascia.png` (`1600×320`, `5:1` on `4.00m×0.80m`) |
-| `sign_menu_board` | `WISH_Sign_Menu_Board` | `#FFFFFF` | `0.58 / 0.00` | `sign_menu_board.png` (`1024×1280`, `4:5` on `1.04m×1.30m`) |
-| `sign_aframe_street` | `WISH_Sign_AFrame` | `#FFFFFF` | `0.65 / 0.00` | `sign_aframe_street.png` (`640×960`, `2:3` on `0.50m×0.75m`) |
-| `oak` | `WISH_Oak_Wood` | `#BA8C5E` | `0.58 / 0.00` | Ceiling rafters, clerestory, kitchen door, chair frames, cab doors |
-| `rattan` | `WISH_Rattan_Cane` | `#D9B686` | `0.74 / 0.00` | Woven cafe chair seats & backrest ribs |
-| `ink_steel` | `WISH_Black_Steel` | `#1E1B18` | `0.32 / 0.75` | French doors, grid window mullions, counter/banquette toe-kicks |
-| `brass` | `WISH_Brushed_Brass` | `#E3BE62` | `0.22 / 0.92` | Floor inlays, table bases/rims, pendant stems, door handles, sconces |
-| `chrome` | `WISH_Brushed_Chrome` | `#E3E8EE` | `0.18 / 0.95` | Vitrine rails/posts/brackets, cold bed, cooling vent grille |
-| `glass_clear` | `WISH_Clear_Glass` | `#ECFDFF` | `0.04 / 0.05` | `alpha=0.18`, `transmission=0.90`, double-sided — windows, doors, vitrine |
-| `glass_frosted` | `WISH_Frosted_Glass` | `#F5F7FA` | `0.38 / 0.00` | `alpha=0.65`, `transmission=0.45` — kitchen door & mezzanine clerestory |
-| `emissive_warm` | `WISH_Warm_LED_Glow` | `#FFE8C2` | `0.15 / 0.00` | Emission `5.5` — star transom, vitrine LED, pendants, sconces, kitchen alcove |
-| `foliage` / `foliage_deep` | `Planter_Foliage*` | `#74C69D` / `#40916C` | `0.72 / 0.00` | Sculpted sidewalk planter shrubs |
+| Material Key | Surface Role in V2 Architecture |
+| :--- | :--- |
+| `white_matte` | Honed Travertine Cream Ivory (`#F5EFE8`) piers, pilasters, fluted shafts, stepped cornices, chimney, wing walls |
+| `pink_rose_arch` | Architectural Raspberry Rose (`#DF428E`) 3D fluted dado slats, scalloped valances, menu molding, chimney pot |
+| `pink_deep` | Deep Rose-Berry (`#B81968`) standing-seam pitched roof slopes, parapet coping, secondary chimney pot |
+| `pink_blush` / `pink_blush_gloss` | Powdery French blush limewash upper walls & gable tympanum / gloss shelves & spun lathe pendant shades |
+| `pink_hot` / `brass` | Satin extruded `BRAND_VECTORS` 3D fascia emblems (`HOUSE_STAR_ICON`, `W_STAR_MARK`), brushed brass door hardware, floor grid, table pedestals, awning spear finials |
+| `cyan` / `cyan_tile_solid` | Aqua enamel awning fascia trim / glazed aqua doorway wave canopy, star oculus ring, right fluted planter |
+| `wall_aqua_tiles` / `floor_terrazzo_cream` | Glossy glazed ceramic backsplash (`normal`+`orm`+`clearcoat 1.0`) / warm speckled terrazzo slabs (`terrazzo_matte`, `terrazzo_polished`) |
+| `plaster_grey` / `curb_granite` / `road_asphalt` | European limestone plaza (`paver_plaza` PBR) / modular chamfered granite street curb / charcoal street asphalt |
+| `oak` / `oak_dark` / `rattan` | Honey white oak rafters, baseboards, kitchen door, A-frame, chair frames, shaker cabinets / walnut portafilter handles & flutes / woven octagonal chair cane |
+| `ink_steel` / `chrome` | Forged charcoal steel French doors, grid windows, track-light rails, vitrine cold-air grille / mirror-polished espresso machine & vitrine rails |
+| `awning_stripes` / `wall_pink_stripes` | Woven corrugated canvas awning stripes (`fabric_weave` PBR) / tactile silk-matte blush cafe wallpaper |
+| `espresso_gauge` | Dual-scale 0–16 BAR analog espresso pressure dial (`espresso_gauge.png`, `fit_front` square face recessed cleanly inside `brass` torus bezel) |
+| `glass_clear` / `glass_frosted` | Ultra-clear low-glare showcase & storefront glazing (`alpha=0.045`, `clearcoat=0.0`) / reeded frosted kitchen door & mezzanine clerestory |
 
 ---
 
@@ -85,9 +71,9 @@
 
 | Camera Name | Location `(X, Y, Z)` | Target `(X, Y, Z)` | Lens / FOV | Composition Purpose |
 | :--- | :--- | :--- | :--- | :--- |
-| `Cam_01_Hero_3Quarter_Exterior` | `(-4.80, -6.20, 2.55)` | `(0.15, 1.80, 2.25)` | `32mm / 54°` | Hero 3/4 street view: gable crown, lime chimney, fascia, swung door, awning, planters, A-frame |
-| `Cam_02_Front_Facade_Elevation` | `(0.00, -8.80, 2.55)` | `(0.00, 0.00, 2.55)` | `40mm / 44°` | Straight architectural storefront elevation across full `8.40m` frontage |
-| `Cam_03_Interior_Counter_Showcase` | `(-2.90, 0.85, 1.58)` | `(0.30, 4.45, 1.38)` | `26mm / 62°` | Matches `wish-govap-store.jpg` composition: bullnose counter, vitrine, shelves, rafters, kitchen door |
-| `Cam_04_Pastry_Vitrine_Closeup` | `(-0.75, 2.35, 1.42)` | `(-0.65, 3.98, 1.14)` | `42mm / 42°` | Close-up into both lower Celebration/Petite and upper Daily Bakes glass vitrine decks |
-| `Cam_05_Dollhouse_Cutaway_Iso` | `(-6.20, -6.80, 10.40)` | `(0.30, 3.60, 0.40)` | `33mm / 40°` | High isometric dollhouse cutaway capturing entire interior, counter, café, neon, and street A-frame |
-| `Cam_06_Cafe_Photospot_Corner` | `(1.15, 1.15, 1.48)` | `(3.45, 3.95, 1.55)` | `30mm / 56°` | Cozy café zone: bistro tables, oak/cane chairs, tufted banquette, neon sign, curtains, star chandelier |
+| `Cam_01_Hero_3Quarter_Exterior` | `(-5.10, -6.50, 2.35)` | `(0.10, 1.80, 2.25)` | `35mm / 48°` | Grounded 3/4 street view: limestone plaza, granite curb, brass `"WISH"` inlay, travertine piers, wave awnings, 3D Bezier crests, gable & chimney |
+| `Cam_02_Front_Facade_Elevation` | `(0.00, -8.90, 2.40)` | `(0.00, 0.20, 2.40)` | `41mm / 43°` | Full frontage elevation framed by flanking cream limestone garden wing walls |
+| `Cam_03_Interior_Counter_Showcase` | `(-2.95, 0.78, 1.56)` | `(0.35, 4.55, 1.36)` | `27mm / 60°` | Hero boutique interior: terrazzo counter, vitrine, behind-counter espresso bar, menu board, shelves, rafters & track lights |
+| `Cam_04_Pastry_Vitrine_Closeup` | `(-0.72, 2.08, 1.42)` | `(-0.68, 3.98, 1.20)` | `44mm / 40°` | Full-frame vitrine showcase: lower celebration/petite cakes (`Melon` through `Slices`) and `18.0°` angled upper pastry risers (minimized apron, clear of center post & menu board) |
+| `Cam_05_Dollhouse_Cutaway_Iso` | `(-6.10, -6.70, 10.20)` | `(0.30, 3.55, 0.45)` | `33mm / 40°` | Isometric cutaway showcasing full site, espresso bar, counter, vitrine, illuminated kitchen glimpse & café |
+| `Cam_06_Cafe_Photospot_Corner` | `(1.10, 1.15, 1.46)` | `(3.45, 3.95, 1.52)` | `31mm / 55°` | Cozy café corner: bistro tables, oak/rattan chairs, tufted banquette, neon sign, drapes, `W★`/`House`, & framed art |
