@@ -72,23 +72,26 @@ except Exception:
 # ---------------------------------------------------------------------------
 # Unified V3 Maison Couture Color System (RGBA)
 # ---------------------------------------------------------------------------
-C_IVORY = (250, 245, 240, 255)        # #FAF5F0 Porcelain Ivory primary canvas
-C_WHITE = (255, 255, 255, 255)        # #FFFFFF Gallery white
-C_CREAM = (255, 251, 247, 255)        # #FFFBF7 Warm editorial card
-C_BLUSH = (255, 232, 244, 255)        # #FFE8F4 Blush Pearl
-C_BLUSH_DEEP = (255, 212, 234, 255)   # #FFD4EA Soft Petal
-C_AQUA = (220, 246, 252, 255)         # #DCF6FC Whisper Aqua
-C_AQUA_SOFT = (237, 251, 254, 255)    # #EDFBFE Pale Aqua tint
-C_BUTTER = (255, 251, 227, 255)       # #FFFBE3 Buttercream
-C_BRASS = (200, 160, 72, 255)         # #C8A048 Champagne Brass Foil
-C_BRASS_DARK = (154, 114, 34, 255)    # #9A7222 Antique Brass (high contrast)
-C_BRASS_SOFT = (226, 200, 138, 255)   # #E2C88A Soft Champagne Gold
-C_PINK = (255, 46, 155, 255)          # #FF2E9B WISH Signature Magenta (logo/accents)
-C_PINK_DEEP = (200, 20, 115, 255)     # #C81473 WCAG AA+ Deep Magenta text
-C_CYAN_DEEP = (0, 114, 132, 255)      # #007284 WCAG AA+ Deep Cyan text
-C_INK = (58, 36, 26, 255)             # #3A241A Dark Espresso Ink (13.2:1 on Ivory)
-C_COCOA = (104, 79, 67, 255)          # #684F43 Soft Cocoa secondary text (6.8:1)
-C_HAIRLINE = (212, 186, 146, 255)     # Warm hairline rule
+C_IVORY = (255, 255, 255, 255)        # #FFFFFF Pure coated gallery canvas (replaces V3 warm beige AI tint)
+C_WHITE = (255, 255, 255, 255)        # #FFFFFF Pure gallery white
+C_CREAM = (255, 255, 255, 255)        # #FFFFFF Clean editorial surface
+C_BLUSH = (254, 130, 222, 255)        # #FE82DE Official Slide 15 Sweetcore Pink
+C_BLUSH_SOFT = (255, 232, 246, 255)   # #FFE8F6 Airy pastel blossom tint
+C_BLUSH_DEEP = (255, 46, 155, 255)    # #FF2E9B Signature WISH Hot Pink
+C_AQUA = (0, 229, 255, 255)           # #00E5FF Official Slide 15 Electric Aqua
+C_AQUA_SOFT = (224, 251, 255, 255)    # #E0FBFF Whisper Glacier Sky tint
+C_BUTTER = (255, 249, 109, 255)       # #FFF96D Official Slide 15 Starlight Yellow
+C_LIME = (206, 255, 5, 255)           # #CEFF05 Official Slide 15 Zest Lime micro-sparkle
+C_BRASS = (255, 46, 155, 255)         # Deprecated brass remapped -> #FF2E9B Signature Rose
+C_BRASS_DARK = (0, 122, 140, 255)     # Deprecated dark brass remapped -> #007A8C Teal-Cyan Ink
+C_BRASS_SOFT = (254, 130, 222, 255)   # Deprecated soft brass remapped -> #FE82DE Blush Pink
+C_PINK = (255, 46, 155, 255)          # #FF2E9B WISH Signature Magenta
+C_PINK_DEEP = (200, 20, 115, 255)     # #C81473 WCAG AA+ Deep Rose text
+C_CYAN_DEEP = (0, 122, 140, 255)      # #007A8C WCAG AA+ Deep Cyan text
+C_INK = (30, 27, 24, 255)             # #1E1B18 Architectural Neutral Charcoal Ink
+C_COCOA = (94, 86, 80, 255)           # #5E5650 Clean Neutral Cool Slate copy
+C_HAIRLINE = (222, 226, 232, 255)     # Crisp hairline silver divider
+PKG_SOLO_DIR = ROOT_DIR / "blender-wish-store" / "renders_pkg_v4"
 
 # ---------------------------------------------------------------------------
 # Font Management + Strict TTF Cmap Verification (Zero Tofu Guarantee)
@@ -1184,177 +1187,83 @@ def build_kv_01() -> LayeredArtwork:
     W, H = 2560, 1440
     art = LayeredArtwork("KV_01_Hero_Billboard_16x9", W, H)
 
-    # Group 1: Background
-    art.add("Background", "Porcelain Ivory Cotton Paper", make_cotton_paper(W, H, seed=101))
-    art.add(
-        "Background",
-        "Blush Editorial Side Pinstripe",
-        draw_pinstripe_band(W, H, (0, 0, 62, H), C_BLUSH, stripe_w=10, gap_w=12, orientation="vertical"),
-    )
-    # Soft blush glow panel behind right editorial gallery
-    bg_right = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(bg_right).rectangle([1078, 0, W, H], fill=(255, 241, 248, 175))
-    art.add("Background", "Gallery Right Blush Wash", bg_right)
+    # Group 1: Background (Pure Coated White Gallery Canvas + Signature Left Vertical Accent Stripe)
+    art.add("Background", "Pure White Editorial Gallery", make_cotton_paper(W, H, base_rgb=(255, 255, 255), seed=101, grain_sigma=1.0))
+    trim = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    td = ImageDraw.Draw(trim)
+    td.rectangle([0, 0, 22, H // 2], fill=C_AQUA)
+    td.rectangle([0, H // 2, 22, H], fill=C_PINK)
+    td.rectangle([22, 0, 1084, 10], fill=C_BUTTER)
+    art.add("Background", "Signature Brand Trim", trim)
 
-    # Group 2: Photography (3 authentic high-res campaign frames matching native aspect ratios!)
-    # A) Hero pastry table W0653.jpg (1.25 ratio -> 810x680 = 1.19)
-    p1_x, p1_y, p1_w, p1_h = 1126, 98, 810, 680
-    p1_img = cover_crop(CAMPAIGN_DIR / "W0653.jpg", p1_w, p1_h, focus=(0.50, 0.54), zoom=1.08)
-    p1_mask = make_rounded_mask(p1_w, p1_h, 18)
-    sh1, sx1, sy1 = make_soft_shadow(p1_w, p1_h, p1_mask, offset=(0, 14), blur=24)
-    art.add("Photography", "Shadow Hero Table W0653", sh1, p1_x + sx1, p1_y + sy1)
-    art.add("Photography", "Hero Pastry Spread W0653", apply_mask(p1_img, p1_mask), p1_x, p1_y)
+    # Group 2: Photography — Bold Full-Bleed Edge Editorial Spread (Zero Rounded Box Borders!)
+    # Right 57% Full-Bleed Campaign Hero (W0581.jpg: Blue-haired patissiere + House Cake Box + Pastel Cakes)
+    p1_x, p1_y, p1_w, p1_h = 1084, 0, W - 1084, H
+    p1_img = cover_crop(CAMPAIGN_DIR / "W0581.jpg", p1_w, p1_h, focus=(0.48, 0.45), zoom=1.00)
+    art.add("Photography", "Full-Bleed Campaign Hero W0581", p1_img, p1_x, p1_y)
 
-    # B) Tall Arched Baker with Giant Blue Star Spoon W0404.jpg (0.80 ratio -> 496x680 = 0.73)
-    p2_x, p2_y, p2_w, p2_h = 1966, 98, 496, 680
-    p2_img = cover_crop(CAMPAIGN_DIR / "W0404.jpg", p2_w, p2_h, focus=(0.50, 0.48), zoom=1.06)
-    p2_mask = make_arch_mask(p2_w, p2_h, top_radius=248, bottom_radius=18)
-    sh2, sx2, sy2 = make_soft_shadow(p2_w, p2_h, p2_mask, offset=(0, 14), blur=24)
-    art.add("Photography", "Shadow Baker Spoon W0404", sh2, p2_x + sx2, p2_y + sy2)
-    art.add("Photography", "Baker Giant Spoon W0404", apply_mask(p2_img, p2_mask), p2_x, p2_y)
+    # Floating Crisp Offset Editorial Cut-In Bottom-Left of Photo Seam (W0301.jpg playful spoons portrait)
+    p2_x, p2_y, p2_w, p2_h = 840, 888, 396, 464
+    p2_img = cover_crop(CAMPAIGN_DIR / "W0301.jpg", p2_w, p2_h, focus=(0.55, 0.48), zoom=1.18)
+    p2_mask = make_rounded_mask(p2_w, p2_h, 0)
+    sh2, sx2, sy2 = make_soft_shadow(p2_w, p2_h, p2_mask, offset=(-12, 16), blur=26, color=(30, 27, 24, 48))
+    art.add("Photography", "Shadow Inset W0301", sh2, p2_x + sx2, p2_y + sy2)
+    # Crisp 10px gallery white matte cut-out seam around insert
+    mat2 = Image.new("RGBA", (p2_w + 20, p2_h + 20), C_WHITE)
+    art.add("Photography", "White Mat Frame W0301", mat2, p2_x - 10, p2_y - 10)
+    art.add("Photography", "Playful Baker Inset W0301", p2_img, p2_x, p2_y)
 
-    # C) Playful Peeking Baker W0273.jpg (1.25 ratio -> 810x528 = 1.53 cinematic crop around eyes & spoons)
-    p3_x, p3_y, p3_w, p3_h = 1126, 812, 810, 528
-    p3_img = cover_crop(CAMPAIGN_DIR / "W0273.jpg", p3_w, p3_h, focus=(0.48, 0.46), zoom=1.06)
-    p3_mask = make_rounded_mask(p3_w, p3_h, 18)
-    sh3, sx3, sy3 = make_soft_shadow(p3_w, p3_h, p3_mask, offset=(0, 14), blur=24)
-    art.add("Photography", "Shadow Peeking Baker W0273", sh3, p3_x + sx3, p3_y + sy3)
-    art.add("Photography", "Peeking Baker W0273", apply_mask(p3_img, p3_mask), p3_x, p3_y)
-
-    # Group 3: Frames_Ornament
+    # Group 3: Frames_Ornament (Minimal hairline typographic rules + star accents ONLY, zero bronze boxes!)
     orn = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     odr = ImageDraw.Draw(orn)
-    # Outer left/whole subtle double champagne brass border
-    border = draw_editorial_border(W, H, margin=36, inner_gap=10, color=C_BRASS, corner_stars=True)
-    orn.alpha_composite(border, (0, 0))
-    # Crisp vertical split rule separating Editorial Ivory & Gallery
-    odr.line([(1078, 52), (1078, H - 52)], fill=C_BRASS, width=3)
-    # Champagne brass frames around all 3 photographs
-    orn.alpha_composite(draw_arch_frame(p1_w + 16, p1_h + 16, top_radius=24, bottom_radius=24, border_color=C_BRASS, stroke=3), (p1_x - 8, p1_y - 8))
-    orn.alpha_composite(draw_arch_frame(p2_w + 16, p2_h + 16, top_radius=256, bottom_radius=24, border_color=C_BRASS, stroke=3), (p2_x - 8, p2_y - 8))
-    orn.alpha_composite(draw_arch_frame(p3_w + 16, p3_h + 16, top_radius=24, bottom_radius=24, border_color=C_BRASS, stroke=3), (p3_x - 8, p3_y - 8))
-
-    # Bottom-right Editorial Heritage Card (x=1966..2462, y=812..1340) in Whisper Aqua + Brass Frame
-    c4_x, c4_y, c4_w, c4_h = 1966, 812, 496, 528
-    c4_bg = Image.new("RGBA", (c4_w, c4_h), C_AQUA_SOFT)
-    orn.alpha_composite(apply_mask(c4_bg, make_rounded_mask(c4_w, c4_h, 18)), (c4_x, c4_y))
-    orn.alpha_composite(
-        draw_arch_frame(c4_w, c4_h, top_radius=18, bottom_radius=18, border_color=C_BRASS, stroke=3, double_inset=10),
-        (c4_x, c4_y),
-    )
-
-    # Top editorial rule on left spread
-    odr.line([(120, 148), (1016, 148)], fill=C_HAIRLINE, width=2)
-    # Decorative divider below display headline
-    div = draw_ornament_divider(560, color=C_BRASS, star_r=11)
-    orn.alpha_composite(div, (120, 816))
-    # Bottom footer rule on left spread
-    odr.line([(120, 1272), (1016, 1272)], fill=C_HAIRLINE, width=2)
-    art.add("Frames_Ornament", "Champagne Brass Frames & Rules", orn)
+    odr.line([(106, 136), (984, 136)], fill=C_HAIRLINE, width=2)
+    odr.line([(106, 1296), (780, 1296)], fill=C_HAIRLINE, width=2)
+    odr.polygon(draw_star4_poly(784, 520, 18, 5), fill=C_BUTTER)
+    odr.polygon(draw_star4_poly(784, 520, 10, 3), fill=C_PINK)
+    odr.polygon(draw_star4_poly(138, 1218, 12, 3.5), fill=C_LIME)
+    art.add("Frames_Ornament", "Minimal Editorial Rules & Stars", orn)
 
     # Group 4: Brand_Logo
-    logo = get_wish_logo(410, color=C_PINK)
-    art.add("Brand_Logo", "WISH Signature Wordmark", logo, 120, 212)
+    logo = get_wish_logo(380, color=C_PINK)
+    art.add("Brand_Logo", "WISH Signature Wordmark", logo, 106, 198)
 
     # Group 5: Typography
     typo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     tdr = ImageDraw.Draw(typo)
-    # Left masthead
-    draw_text(tdr, (120, 102), "MAISON WISH PATISSERIE", "semibold", 20, C_COCOA, tracking=4.5)
-    draw_text(tdr, (1016, 102), "CAMPAIGN 2026", "semibold", 20, C_BRASS_DARK, align="right", tracking=4.0)
+    draw_text(tdr, (106, 92), "WISH PASTRY  •  SAIGON", "bold", 20, C_CYAN_DEEP, tracking=4.2)
+    draw_text(tdr, (984, 92), "ARTISANAL SWEETCORE 2026", "bold", 18, C_PINK_DEEP, align="right", tracking=3.2)
 
-    # Hero Display Headline (AButterflyOnaDaffodil, pure ASCII English)
-    draw_text(tdr, (118, 492), "Make a Wish.", "display", 122, C_INK)
-    draw_text(tdr, (118, 636), "Take a Bite.", "display", 122, C_PINK_DEEP)
+    # Bold Asymmetric Display Headlines
+    draw_text(tdr, (104, 476), "Make a Wish.", "display", 134, C_INK)
+    draw_text(tdr, (104, 628), "Take a Bite.", "display", 134, C_PINK)
 
     # Campaign Tagline
-    draw_text(tdr, (120, 882), "The Sweet Revenge of an Adult", "semibold_italic", 36, C_CYAN_DEEP)
+    draw_text(tdr, (108, 822), "The Sweet Revenge of an Adult", "semibold_italic", 36, C_CYAN_DEEP)
 
-    # Vietnamese Editorial Copy (Epilogue)
+    # Concise Vietnamese Editorial Copy
     draw_wrapped(
         tdr,
-        120,
-        960,
-        "Không cần chờ một dịp đặc biệt để tự thưởng cho chính mình. "
+        108,
+        896,
+        "Không cần chờ một dịp đặc biệt để tự thưởng cho bản thân. "
         "Mỗi chiếc bánh kem nghệ thuật và bánh nướng tại WISH đều được làm thủ công mới mỗi sáng — ít đường, không hương liệu nhân tạo.",
         "regular",
-        25,
+        24,
         C_COCOA,
-        max_width=880,
+        max_width=680,
         line_gap=14,
     )
 
-    # Left bottom brand details
-    draw_text(tdr, (120, 1304), "wishesvn.store   •   @wish.bake", "bold", 24, C_INK, tracking=1.0)
-    draw_text(tdr, (1016, 1306), "08:00 – 21:00 Daily  •  Gò Vấp", "medium", 22, C_COCOA, align="right")
-
-    # Right bottom card micro-copy under circular seal
-    draw_text(tdr, (c4_x + c4_w / 2, c4_y + 372), "ARTISANAL SWEETCORE", "bold", 21, C_CYAN_DEEP, align="center", tracking=3.5)
-    draw_text(tdr, (c4_x + c4_w / 2, c4_y + 412), "Handcrafted Fresh Daily", "semibold", 21, C_INK, align="center")
-    draw_text(tdr, (c4_x + c4_w / 2, c4_y + 448), "Low Sugar  •  No Artificial Flavor", "regular", 18, C_COCOA, align="center")
+    draw_text(tdr, (108, 1326), "wishesvn.store   •   @wish.bake   •   Phan Huy Ích, Gò Vấp", "bold", 19, C_INK, tracking=0.4)
     art.add("Typography", "Billboard Editorial Typography", typo)
 
-    # Group 6: Badges
+    # Group 6: Badges (Clean Highlight Strip + Scannable QR Code bottom left)
     badges = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    # Authentic circular Champagne Brass Seal inside bottom-right card
-    seal = draw_circular_seal(
-        296,
-        top_text="MAISON WISH PATISSERIE",
-        bottom_text="GO VAP • SAIGON",
-        center_top="EST.",
-        center_main="2026",
-        ring_color=C_BRASS_DARK,
-        bg_color=C_CREAM,
-    )
-    badges.alpha_composite(seal, (c4_x + (c4_w - seal.width) // 2, c4_y + 46))
-    # Subtle pill badge on left spread above footer
-    draw_pill(
-        badges,
-        120,
-        1196,
-        "EST. 2026  •  PHAN HUY ÍCH, GÒ VẤP, HCMC",
-        style="semibold",
-        size=19,
-        bg_color=C_BLUSH,
-        text_color=C_PINK_DEEP,
-        border_color=C_BRASS,
-        pad_x=28,
-        pad_y=12,
-        tracking=2.2,
-        align_x="left",
-    )
-    # Subtle caption pills on hero photo corners
-    draw_pill(
-        badges,
-        p1_x + 24,
-        p1_y + 38,
-        "01  •  SIGNATURE TABLE",
-        style="semibold",
-        size=15,
-        bg_color=(250, 245, 240, 232),
-        text_color=C_INK,
-        border_color=C_BRASS,
-        pad_x=18,
-        pad_y=8,
-        tracking=2.0,
-        align_x="left",
-    )
-    draw_pill(
-        badges,
-        p3_x + 24,
-        p3_y + 38,
-        "02  •  PLAYFUL CRAFT",
-        style="semibold",
-        size=15,
-        bg_color=(250, 245, 240, 232),
-        text_color=C_INK,
-        border_color=C_BRASS,
-        pad_x=18,
-        pad_y=8,
-        tracking=2.0,
-        align_x="left",
-    )
-    art.add("Badges", "Maison Seal & Editorial Tags", badges)
+    qr_img = render_qr_image("https://wishesvn.store", 122, fg=C_INK, bg=C_WHITE)
+    badges.alpha_composite(qr_img, (108, 1142))
+    draw_text(ImageDraw.Draw(badges), (252, 1180), "ORDER ARTISANAL CAKES ONLINE", "bold", 16, C_PINK_DEEP, tracking=2.4)
+    draw_text(ImageDraw.Draw(badges), (252, 1212), "Handcrafted Fresh Daily • Enjoy Within 48 Hours", "semibold", 18, C_INK)
+    art.add("Badges", "Clean Brand QR Lockup", badges)
     return art
 
 
@@ -1365,167 +1274,67 @@ def build_kv_02() -> LayeredArtwork:
     W, H = 1600, 2000
     art = LayeredArtwork("KV_02_POSM_Standee_4x5", W, H)
 
-    # Group 1: Background (Blush Pearl outer luxury mat + delicate scalloped Ivory card)
-    bg = make_cotton_paper(W, H, base_rgb=(255, 234, 245), seed=202)
-    art.add("Background", "Blush Pearl Outer Gallery Mat", bg)
-    art.add(
-        "Background",
-        "Subtle Diagonal Lace Pinstripe",
-        draw_pinstripe_band(W, H, (0, 0, W, H), (255, 255, 255, 85), stripe_w=8, gap_w=24, orientation="vertical"),
-    )
-    scallop = draw_scalloped_card(W, H, (56, 56, W - 56, H - 56), fill=C_IVORY, stroke_color=C_BRASS, scallop_r=22, stroke_w=3)
-    art.add("Background", "Scalloped Porcelain Lace Card", scallop)
+    # Group 1: Background (Clean Full-White Gallery Base + Bottom Aqua/Pink Asymmetric Ribbon Accent)
+    art.add("Background", "Pure Coated White Base", make_cotton_paper(W, H, base_rgb=(255, 255, 255), seed=202, grain_sigma=0.9))
+    acc = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ad = ImageDraw.Draw(acc)
+    ad.rectangle([0, 1298, W // 2, 1314], fill=C_AQUA)
+    ad.rectangle([W // 2, 1298, W, 1314], fill=C_PINK)
+    ad.rectangle([0, H - 14, W, H], fill=C_BUTTER)
+    art.add("Background", "Editorial Ribbon Dividers", acc)
 
-    # Group 2: Photography
-    # Main Tall Arched LookBook Model (W0741.jpg 0.80 -> 810x1040 = 0.78)
-    m_x, m_y, m_w, m_h = 122, 392, 810, 1040
-    m_img = cover_crop(LOOKBOOK_DIR / "W0741.jpg", m_w, m_h, focus=(0.50, 0.49), zoom=1.06, studio_warm_lift=True)
-    m_mask = make_arch_mask(m_w, m_h, top_radius=405, bottom_radius=20)
-    sh_m, smx, smy = make_soft_shadow(m_w, m_h, m_mask, offset=(0, 12), blur=20)
-    art.add("Photography", "Shadow LookBook Model W0741", sh_m, m_x + smx, m_y + smy)
-    art.add("Photography", "LookBook Atelier Model W0741", apply_mask(m_img, m_mask), m_x, m_y)
+    # Group 2: Photography — Bold Full-Bleed Upper Key Shot (W0404.jpg: Blue-haired baker + oversized star spoon!)
+    h_hero = 1298
+    m_img = cover_crop(CAMPAIGN_DIR / "W0404.jpg", W, h_hero, focus=(0.50, 0.44), zoom=1.00)
+    art.add("Photography", "Full-Bleed Campaign Hero W0404", m_img, 0, 0)
 
-    # Cut-in 1: Dessert Table Macro W0688.jpg (top right — framed to show full Banoffee + Tux Cat + slices)
-    c1_x, c1_y, c1_w, c1_h = 974, 392, 504, 368
-    c1_img = cover_crop(CAMPAIGN_DIR / "W0688.jpg", c1_w, c1_h, focus=(0.50, 0.35), zoom=1.00)
-    c1_mask = make_rounded_mask(c1_w, c1_h, 18)
-    sh_c1, s1x, s1y = make_soft_shadow(c1_w, c1_h, c1_mask, offset=(0, 10), blur=16)
-    art.add("Photography", "Shadow Dessert Table W0688", sh_c1, c1_x + s1x, c1_y + s1y)
-    art.add("Photography", "Dessert Table Cut-In W0688", apply_mask(c1_img, c1_mask), c1_x, c1_y)
+    # Secondary Clean Square Cut-In on Right Editorial Zone (W0697.jpg real pastry showcase!)
+    c_x, c_y, c_w, c_h = 1044, 1348, 468, 326
+    c_img = cover_crop(CAMPAIGN_DIR / "W0697.jpg", c_w, c_h, focus=(0.48, 0.54), zoom=1.08)
+    art.add("Photography", "Signature Pastry Table W0697", c_img, c_x, c_y)
 
-    # Cut-in 2: Melon Cheesecake studio macro (middle right — generous headroom above cherry!)
-    c2_x, c2_y, c2_w, c2_h = 974, 796, 504, 310
-    c2_img = cover_crop(
-        CATALOGUE_DIR / "BÁNH KEM - BÁNH SINH NHẬT" / "Melon Cheesecake _ ⌀18cm.jpg",
-        c2_w,
-        c2_h,
-        focus=(0.50, 0.45),
-        zoom=1.18,
-        studio_warm_lift=True,
-    )
-    c2_mask = make_rounded_mask(c2_w, c2_h, 18)
-    sh_c2, s2x, s2y = make_soft_shadow(c2_w, c2_h, c2_mask, offset=(0, 10), blur=16)
-    art.add("Photography", "Shadow Melon Cake Cut-In", sh_c2, c2_x + s2x, c2_y + s2y)
-    art.add("Photography", "Melon Cheesecake Cut-In", apply_mask(c2_img, c2_mask), c2_x, c2_y)
-
-    # Group 3: Frames_Ornament
+    # Group 3: Frames_Ornament (Floating translucent white masthead strip & crisp minimal typographic hairlines ONLY!)
     orn = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     odr = ImageDraw.Draw(orn)
-    # Inner champagne brass rectangle framing the scalloped card interior
-    odr.rectangle([94, 94, W - 94, H - 94], outline=(200, 160, 72, 165), width=2)
-    # Frames around model & cut-ins
-    orn.alpha_composite(draw_arch_frame(m_w + 16, m_h + 16, top_radius=413, bottom_radius=24, border_color=C_BRASS, stroke=3), (m_x - 8, m_y - 8))
-    orn.alpha_composite(draw_arch_frame(c1_w + 12, c1_h + 12, top_radius=22, bottom_radius=22, border_color=C_BRASS, stroke=3), (c1_x - 6, c1_y - 6))
-    orn.alpha_composite(draw_arch_frame(c2_w + 12, c2_h + 12, top_radius=22, bottom_radius=22, border_color=C_BRASS, stroke=3), (c2_x - 6, c2_y - 6))
+    # Minimal hairline above footer
+    odr.line([(88, 1714), (W - 88, 1714)], fill=C_HAIRLINE, width=2)
+    odr.polygon(draw_star4_poly(964, 1412, 16, 4.5), fill=C_BUTTER)
+    odr.polygon(draw_star4_poly(964, 1412, 8, 2.5), fill=C_PINK)
+    art.add("Frames_Ornament", "Minimal Editorial Hairlines", orn)
 
-    # Tasting Notes Card (bottom right aligned with bottom of LookBook arch y=1142..1432)
-    tn_x, tn_y, tn_w, tn_h = 974, 1142, 504, 290
-    tn_fill = Image.new("RGBA", (tn_w, tn_h), C_CREAM)
-    orn.alpha_composite(apply_mask(tn_fill, make_rounded_mask(tn_w, tn_h, 18)), (tn_x, tn_y))
-    orn.alpha_composite(
-        draw_arch_frame(tn_w, tn_h, top_radius=18, bottom_radius=18, border_color=C_BRASS, stroke=3, double_inset=9),
-        (tn_x, tn_y),
-    )
-    # Header flanking lines & 4-point sparkles
-    odr.line([(140, 232), (558, 232)], fill=C_BRASS, width=2)
-    odr.line([(1042, 232), (1460, 232)], fill=C_BRASS, width=2)
-    odr.polygon(draw_star4_poly(586, 232, 13, 4), fill=C_BRASS)
-    odr.polygon(draw_star4_poly(1014, 232, 13, 4), fill=C_BRASS)
-    # Footer brass hairline divider
-    odr.line([(122, 1694), (W - 122, 1694)], fill=C_BRASS, width=2)
-    art.add("Frames_Ornament", "Arch Frames & Tasting Card", orn)
-
-    # Group 4: Brand_Logo
-    logo = get_wish_logo(356, color=C_PINK)
-    art.add("Brand_Logo", "WISH Centerpiece Wordmark", logo, (W - logo.width) // 2, 152)
+    # Group 4: Brand_Logo (Commanding WISH Wordmark anchored cleanly over pale sky upper-left sky!)
+    logo = get_wish_logo(330, color=C_PINK)
+    art.add("Brand_Logo", "WISH Poster Wordmark", logo, 82, 72)
 
     # Group 5: Typography
     typo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     tdr = ImageDraw.Draw(typo)
-    draw_text(tdr, (W / 2, 112), "ATELIER DE PATISSERIE  •  SAIGON  •  EST. 2026", "semibold", 19, C_COCOA, align="center", tracking=4.2)
-    draw_text(tdr, (W / 2, 336), "Wish for Every Sweet Moment", "semibold_italic", 27, C_CYAN_DEEP, align="center")
+    draw_text(tdr, (W - 82, 92), "WHIMSICAL  •  PLAYFUL  •  HYPERREAL", "bold", 19, C_INK, align="right", tracking=3.2)
 
-    # Tasting Notes Card copy
-    draw_text(tdr, (tn_x + tn_w / 2, tn_y + 28), "TASTING NOTES", "bold", 20, C_BRASS_DARK, align="center", tracking=3.8)
-    tdr.line([(tn_x + 58, tn_y + 66), (tn_x + tn_w - 58, tn_y + 66)], fill=C_HAIRLINE, width=2)
-    notes = [
-        ("Melon Soda Mousse", "Hương dưa lưới thanh mát & kem phô mai mịn"),
-        ("Signature Banoffee", "Caramel chuối chín, đế bơ giòn & cacao đắng nhẹ"),
-        ("Artisanal Promise", "Ít đường • Không hương liệu nhân tạo mỗi sáng"),
-    ]
-    ny = tn_y + 84
-    for title, desc in notes:
-        tdr.polygon(draw_star4_poly(tn_x + 38, ny + 12, 8, 2.5), fill=C_PINK_DEEP)
-        draw_text(tdr, (tn_x + 56, ny), title, "bold", 19, C_INK)
-        draw_text(tdr, (tn_x + 56, ny + 26), desc, "regular", 16, C_COCOA)
-        ny += 64
+    # Oversized Poster Display Type in clean White Zone (x = 88 .. 980, y = 1356 .. 1680)
+    draw_text(tdr, (86, 1354), "Make a Wish.", "display", 104, C_INK)
+    draw_text(tdr, (86, 1468), "Take a Bite.", "display", 104, C_PINK)
+    draw_text(tdr, (88, 1592), "The Sweet Revenge of an Adult", "semibold_italic", 30, C_CYAN_DEEP)
+    draw_text(tdr, (88, 1638), "Tự trao cho mình niềm vui ngọt ngào — làm thủ công mới mỗi sáng.", "medium", 22, C_COCOA)
 
-    # Editorial Quote Band (y=1474..1660)
-    draw_text(tdr, (W / 2, 1484), "Make a Wish. Take a Bite.", "display", 82, C_INK, align="center")
-    draw_text(
-        tdr,
-        (W / 2, 1600),
-        "Tự trao cho mình những niềm vui ngọt ngào mà tuổi thơ từng phải chờ đợi.",
-        "medium",
-        24,
-        C_COCOA,
-        align="center",
-    )
+    # Clean Unboxed Boutique Footer + QR
+    fx = 88
+    draw_text(tdr, (fx, 1744), "FLAGSHIP BOUTIQUE  •  GÒ VẤP", "extrabold", 17, C_PINK_DEEP, tracking=2.8)
+    draw_text(tdr, (fx, 1778), "Phan Huy Ích, Gò Vấp, TP. Hồ Chí Minh", "bold", 28, C_INK)
+    draw_text(tdr, (fx, 1824), "Mở cửa mỗi ngày: 08:00 – 21:00   •   Đặt bánh trước 2 ngày", "regular", 21, C_COCOA)
+    draw_text(tdr, (fx, 1864), "wishesvn.store   •   @wish.bake   •   wishbake@gmail.com", "bold", 21, C_CYAN_DEEP)
 
-    # Footer Boutique Info (left of QR)
-    fx = 130
-    draw_text(tdr, (fx, 1724), "FLAGSHIP BOUTIQUE", "bold", 18, C_PINK_DEEP, tracking=3.4)
-    draw_text(tdr, (fx, 1758), "Phan Huy Ích, Gò Vấp, TP. Hồ Chí Minh", "bold", 27, C_INK)
-    draw_text(tdr, (fx, 1802), "Mở cửa mỗi ngày: 08:00 – 21:00   •   Giao bánh bán kính 12km", "regular", 21, C_COCOA)
-    draw_text(tdr, (fx, 1844), "wishesvn.store   •   @wish.bake   •   wishbake@gmail.com", "semibold", 21, C_CYAN_DEEP)
+    qr_x = W - 88 - 170
+    draw_text(tdr, (qr_x - 24, 1782), "SCAN TO ORDER", "extrabold", 17, C_CYAN_DEEP, align="right", tracking=2.2)
+    draw_text(tdr, (qr_x - 24, 1814), "wishesvn.store", "bold", 24, C_INK, align="right")
+    draw_text(tdr, (qr_x - 24, 1850), "Menu  •  Cake Lab  •  Wish Club", "regular", 17, C_COCOA, align="right")
+    art.add("Typography", "POSM Editorial Typography", typo)
 
-    # QR Caption right side
-    qr_box_x = W - 128 - 166
-    draw_text(tdr, (qr_box_x - 26, 1756), "SCAN TO ORDER", "bold", 17, C_BRASS_DARK, align="right", tracking=2.6)
-    draw_text(tdr, (qr_box_x - 26, 1788), "wishesvn.store", "bold", 24, C_INK, align="right")
-    draw_text(tdr, (qr_box_x - 26, 1824), "Menu • Cake Lab • Wish Club", "regular", 17, C_COCOA, align="right")
-    art.add("Typography", "POSM Standee Typography", typo)
-
-    # Group 6: Badges (Cut-in captions + Genuine scannable QR code)
+    # Group 6: Badges (Scannable QR Code — zero AI pill clutter!)
     badges = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    draw_pill(
-        badges,
-        c1_x + 18,
-        c1_y + c1_h - 30,
-        "01  •  CELEBRATION TABLE",
-        style="semibold",
-        size=14,
-        bg_color=(250, 245, 240, 240),
-        text_color=C_INK,
-        border_color=C_BRASS,
-        pad_x=16,
-        pad_y=7,
-        tracking=1.8,
-        align_x="left",
-    )
-    draw_pill(
-        badges,
-        c2_x + 18,
-        c2_y + 30,
-        "02  •  MELON CHEESECAKE",
-        style="semibold",
-        size=13,
-        bg_color=(250, 245, 240, 240),
-        text_color=C_CYAN_DEEP,
-        border_color=C_BRASS,
-        pad_x=14,
-        pad_y=6,
-        tracking=1.6,
-        align_x="left",
-    )
-    # Genuine ISO/IEC 18004 QR Code card for https://wishesvn.store
-    qr_size = 152
-    qr_img = render_qr_image("https://wishesvn.store", qr_size, fg=C_INK, bg=C_WHITE)
-    qr_card = Image.new("RGBA", (qr_size + 18, qr_size + 18), C_WHITE)
-    qr_card.alpha_composite(qr_img, (9, 9))
-    ImageDraw.Draw(qr_card).rectangle([0, 0, qr_card.width - 1, qr_card.height - 1], outline=C_BRASS, width=3)
-    badges.alpha_composite(qr_card, (W - 126 - qr_card.width, 1712))
-    art.add("Badges", "Cut-In Tags & Scannable QR Code", badges)
+    qr_img = render_qr_image("https://wishesvn.store", 168, fg=C_INK, bg=C_WHITE)
+    badges.alpha_composite(qr_img, (qr_x, 1746))
+    art.add("Badges", "Scannable QR Lockup", badges)
     return art
 
 
@@ -1536,170 +1345,99 @@ def build_kv_03() -> LayeredArtwork:
     W, H = 2048, 2048
     art = LayeredArtwork("KV_03_Flagship_Square_1x1", W, H)
 
-    # Group 1: Background + Symmetrical WISH Star Trellis Grid
-    art.add("Background", "Porcelain Ivory Cotton Paper", make_cotton_paper(W, H, seed=303))
-    art.add(
-        "Background",
-        "WISH Star Emblem Trellis Grid",
-        draw_star_trellis_bg(W, H, spacing=136, star_r=12.0, color=(200, 160, 72, 30), line_color=(200, 160, 72, 16)),
-    )
+    # Group 1: Background (Crisp Pure Coated White Split Canvas + Soft Sky & Blossom Halves)
+    art.add("Background", "Pure White Editorial Sheet", make_cotton_paper(W, H, base_rgb=(255, 255, 255), seed=303, grain_sigma=0.9))
+    split = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(split)
+    sd.rectangle([0, 380, W // 2, 1520], fill=C_AQUA_SOFT)
+    sd.rectangle([W // 2, 380, W, 1520], fill=C_BLUSH_SOFT)
+    sd.rectangle([0, 0, W // 2, 10], fill=C_AQUA)
+    sd.rectangle([W // 2, 0, W, 10], fill=C_PINK)
+    art.add("Background", "Split Color Stage", split)
 
-    # Group 2: Photography (Symmetrical Melon Cheesecake + Signature Banoffee + Ribbon Inset)
-    card_w, card_h = 824, 1020
-    left_x, right_x = 156, W - 156 - card_w
-    card_y = 486
-    photo_h = 700
-    pad_in = 24
+    # Group 2: Photography — Crisp Unframed Studio Product Duet (Melon Cheesecake vs Signature Banoffee + Lookbook Crop)
+    col_w = 880
+    lx0, rx0 = 96, W - 96 - col_w
+    py0, ph = 440, 840
 
-    # Left Cake: Melon Cheesecake
-    l_px, l_py, l_pw, l_ph = left_x + pad_in, card_y + pad_in, card_w - 2 * pad_in, photo_h
     l_img = cover_crop(
         CATALOGUE_DIR / "BÁNH KEM - BÁNH SINH NHẬT" / "Melon Cheesecake _ ⌀18cm.jpg",
-        l_pw,
-        l_ph,
-        focus=(0.50, 0.49),
-        zoom=1.36,
-        studio_warm_lift=True,
+        col_w, ph, focus=(0.50, 0.49), zoom=1.28, studio_warm_lift=False,
     )
-    arch_m = make_arch_mask(l_pw, l_ph, top_radius=l_pw // 2, bottom_radius=18)
-
-    # Right Cake: Signature Banoffee (Front)
-    r_px, r_py, r_pw, r_ph = right_x + pad_in, card_y + pad_in, card_w - 2 * pad_in, photo_h
     r_img = cover_crop(
         CATALOGUE_DIR / "BÁNH KEM - BÁNH SINH NHẬT" / "Signature Banoffee _ ⌀20cm.jpg",
-        r_pw,
-        r_ph,
-        focus=(0.50, 0.50),
-        zoom=1.28,
-        studio_warm_lift=True,
+        col_w, ph, focus=(0.50, 0.50), zoom=1.22, studio_warm_lift=False,
     )
+    art.add("Photography", "Melon Cheesecake 18cm Studio", l_img, lx0, py0)
+    art.add("Photography", "Signature Banoffee 20cm Studio", r_img, rx0, py0)
 
-    # Bonus Mint Ribbon Back-View Circular Inset on right card
-    rib_d = 176
+    # Circular mint ribbon detail inset cleanly overlapped on right edge
+    rib_d = 216
     rib_img = cover_crop(
         CATALOGUE_DIR / "BÁNH KEM - BÁNH SINH NHẬT" / "Signature Banoffee _ ⌀20cm (1).jpg",
-        rib_d,
-        rib_d,
-        focus=(0.50, 0.52),
-        zoom=1.32,
-        studio_warm_lift=True,
+        rib_d, rib_d, focus=(0.50, 0.52), zoom=1.26, studio_warm_lift=False,
     )
-    rib_mask = make_circle_mask(rib_d)
+    rib_m = make_circle_mask(rib_d)
+    rib_x, rib_y = rx0 + col_w - rib_d - 28, py0 + ph - rib_d - 28
+    art.add("Photography", "Banoffee Mint Ribbon Inset", apply_mask(rib_img, rib_m), rib_x, rib_y)
 
-    # Soft card backdrops (under photos, placed in Frames_Ornament below, wait: Photography is Layer 2,
-    # so put card base panels in Background so they sit BEHIND Photography!)
-    cards_bg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    card_mask = make_rounded_mask(card_w, card_h, 28)
-    for cx0, tint in [(left_x, C_AQUA_SOFT), (right_x, (255, 241, 248, 255))]:
-        sh, sx, sy = make_soft_shadow(card_w, card_h, card_mask, offset=(0, 16), blur=26)
-        cards_bg.alpha_composite(sh, (cx0 + sx, card_y + sy))
-        panel = Image.new("RGBA", (card_w, card_h), C_WHITE)
-        # Soft tinted upper backdrop behind arch
-        ImageDraw.Draw(panel).rectangle([0, 0, card_w, photo_h + pad_in + 16], fill=tint)
-        cards_bg.alpha_composite(apply_mask(panel, card_mask), (cx0, card_y))
-    art.add("Background", "Symmetrical Pedestal Cards", cards_bg)
-
-    art.add("Photography", "Melon Cheesecake 18cm", apply_mask(l_img, arch_m), l_px, l_py)
-    art.add("Photography", "Signature Banoffee 20cm", apply_mask(r_img, arch_m), r_px, r_py)
-    rib_x, rib_y = r_px + r_pw - rib_d - 16, r_py + r_ph - rib_d - 16
-    sh_r, srx, sry = make_soft_shadow(rib_d, rib_d, rib_mask, offset=(0, 6), blur=12)
-    art.add("Photography", "Shadow Ribbon Detail Inset", sh_r, rib_x + srx, rib_y + sry)
-    art.add("Photography", "Banoffee Mint Ribbon Inset", apply_mask(rib_img, rib_mask), rib_x, rib_y)
-
-    # Group 3: Frames_Ornament
+    # Group 3: Frames_Ornament (Minimal architectural hairlines ONLY — zero bronze borders!)
     orn = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    orn.alpha_composite(draw_editorial_border(W, H, margin=54, inner_gap=14, color=C_BRASS, corner_stars=True), (0, 0))
-    # Pedestal outer frames & inner arched aperture frames
-    for cx0, px0 in [(left_x, l_px), (right_x, r_px)]:
-        orn.alpha_composite(draw_arch_frame(card_w, card_h, top_radius=28, bottom_radius=28, border_color=C_BRASS, stroke=3), (cx0, card_y))
-        orn.alpha_composite(draw_arch_frame(l_pw + 10, l_ph + 10, top_radius=(l_pw + 10) // 2, bottom_radius=20, border_color=C_BRASS, stroke=3), (px0 - 5, l_py - 5))
-    # Ribbon inset circular champagne brass ring
-    ss = 2
-    ring = Image.new("RGBA", ((rib_d + 12) * ss, (rib_d + 12) * ss), (0, 0, 0, 0))
-    ImageDraw.Draw(ring).ellipse([2, 2, ring.width - 3, ring.height - 3], outline=C_WHITE, width=10)
-    ImageDraw.Draw(ring).ellipse([6, 6, ring.width - 7, ring.height - 7], outline=C_BRASS, width=5)
-    orn.alpha_composite(ring.resize((rib_d + 12, rib_d + 12), Image.Resampling.LANCZOS), (rib_x - 6, rib_y - 6))
-
-    # Symmetrical header lines & bottom divider
     odr = ImageDraw.Draw(orn)
-    odr.line([(160, 232), (790, 232)], fill=C_BRASS, width=2)
-    odr.line([(1258, 232), (W - 160, 232)], fill=C_BRASS, width=2)
-    odr.polygon(draw_star4_poly(818, 232, 13, 4), fill=C_BRASS)
-    odr.polygon(draw_star4_poly(1230, 232, 13, 4), fill=C_BRASS)
-
-    div = draw_ornament_divider(1260, color=C_BRASS, star_r=12)
-    orn.alpha_composite(div, ((W - div.width) // 2, 1554))
-    odr.line([(160, 1844), (W - 160, 1844)], fill=C_HAIRLINE, width=2)
-    art.add("Frames_Ornament", "Symmetrical Couture Borders", orn)
+    odr.ellipse([rib_x - 4, rib_y - 4, rib_x + rib_d + 4, rib_y + rib_d + 4], outline=C_WHITE, width=8)
+    odr.line([(96, 1558), (W - 96, 1558)], fill=C_HAIRLINE, width=2)
+    odr.line([(96, 1864), (W - 96, 1864)], fill=C_HAIRLINE, width=2)
+    odr.polygon(draw_star4_poly(W // 2, 1558, 16, 4.5), fill=C_BUTTER)
+    odr.polygon(draw_star4_poly(W // 2, 1558, 8, 2.5), fill=C_PINK)
+    art.add("Frames_Ornament", "Clean Architectural Divider Rules", orn)
 
     # Group 4: Brand_Logo
-    logo = get_wish_logo(370, color=C_PINK)
-    art.add("Brand_Logo", "WISH Crown Wordmark", logo, (W - logo.width) // 2, 142)
+    logo = get_wish_logo(336, color=C_PINK)
+    art.add("Brand_Logo", "WISH Crown Wordmark", logo, (W - logo.width) // 2, 72)
 
     # Group 5: Typography
     typo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     tdr = ImageDraw.Draw(typo)
-    draw_text(tdr, (W / 2, 98), "FLAGSHIP CELEBRATION COLLECTION  •  EST. 2026", "semibold", 22, C_CYAN_DEEP, align="center", tracking=4.6)
-    draw_text(tdr, (W / 2, 360), "Signature Celebration Cakes", "display", 92, C_INK, align="center")
+    draw_text(tdr, (96, 108), "CELEBRATION COLLECTION", "extrabold", 19, C_CYAN_DEEP, tracking=3.2)
+    draw_text(tdr, (W - 96, 108), "EST. 2026  •  SAIGON", "extrabold", 19, C_PINK_DEEP, align="right", tracking=3.2)
+    draw_text(tdr, (W / 2, 246), "Signature Celebration Cakes", "display", 94, C_INK, align="center")
 
-    # Left Card Placard
-    lx_c = left_x + card_w / 2
-    draw_text(tdr, (lx_c, card_y + 754), "Melon Cheesecake", "display", 58, C_INK, align="center")
-    draw_text(tdr, (lx_c, card_y + 840), "ø18cm   •   450.000đ", "extrabold", 34, C_PINK_DEEP, align="center")
-    draw_text(tdr, (lx_c, card_y + 900), "Japanese Melon Soda & Velvety Cream Cheese", "medium", 23, C_COCOA, align="center")
-    draw_text(tdr, (lx_c, card_y + 940), "Ít đường  •  Không hương liệu nhân tạo", "regular", 21, C_CYAN_DEEP, align="center")
+    # Open Unboxed Captions Beneath Clean Photography Plates
+    draw_text(tdr, (lx0 + 18, py0 + ph + 34), "Melon Cheesecake", "display", 56, C_INK)
+    draw_text(tdr, (lx0 + col_w - 18, py0 + ph + 44), "ø18cm  •  450.000đ", "extrabold", 30, C_CYAN_DEEP, align="right")
+    draw_text(tdr, (lx0 + 18, py0 + ph + 114), "Dưa lưới Nhật thanh mát & kem phô mai mịn — ít đường", "medium", 23, C_COCOA)
 
-    # Right Card Placard
-    rx_c = right_x + card_w / 2
-    draw_text(tdr, (rx_c, card_y + 754), "Signature Banoffee", "display", 58, C_INK, align="center")
-    draw_text(tdr, (rx_c, card_y + 840), "ø20cm   •   400.000đ", "extrabold", 34, C_PINK_DEEP, align="center")
-    draw_text(tdr, (rx_c, card_y + 900), "Ripe Banana Caramel, Whipped Cream & Cocoa", "medium", 23, C_COCOA, align="center")
-    draw_text(tdr, (rx_c, card_y + 940), "Kèm nơ lụa xanh mint thủ công phía sau", "regular", 21, C_PINK_DEEP, align="center")
+    draw_text(tdr, (rx0 + 18, py0 + ph + 34), "Signature Banoffee", "display", 56, C_INK)
+    draw_text(tdr, (rx0 + col_w - 18, py0 + ph + 44), "ø20cm  •  400.000đ", "extrabold", 30, C_PINK_DEEP, align="right")
+    draw_text(tdr, (rx0 + 18, py0 + ph + 114), "Caramel chuối chín, cacao đắng nhẹ & nơ lụa xanh mint", "medium", 23, C_COCOA)
 
-    # Bottom Editorial Footer
-    draw_text(tdr, (W / 2, 1612), "Make a Wish. Take a Bite.", "display", 84, C_PINK_DEEP, align="center")
+    # Bottom Campaign Manifesto + Logistics
+    draw_text(tdr, (W / 2, 1612), "Make a Wish. Take a Bite.", "display", 88, C_PINK, align="center")
     draw_text(
         tdr,
-        (W / 2, 1738),
+        (W / 2, 1742),
         "Đặt trước tối thiểu 2 ngày  •  Giao bán kính 12km từ WISH Gò Vấp (<10km: 30k | 10-12km: 50k)",
-        "medium",
-        26,
+        "semibold",
+        25,
         C_INK,
         align="center",
     )
     draw_text(
         tdr,
-        (W / 2, 1882),
-        "wishesvn.store    •    @wish.bake    •    Phan Huy Ích, Gò Vấp, HCMC    •    08:00 – 21:00",
-        "semibold",
-        24,
-        C_COCOA,
+        (W / 2, 1906),
+        "wishesvn.store   •   @wish.bake   •   Phan Huy Ích, Gò Vấp   •   08:00 – 21:00",
+        "bold",
+        23,
+        C_CYAN_DEEP,
         align="center",
     )
-    art.add("Typography", "Flagship Square Typography", typo)
+    art.add("Typography", "Flagship Square Editorial Copy", typo)
 
-    # Group 6: Badges (Center Axis WISH House-Star Emblem + Card Status Pills)
+    # Group 6: Badges (Subtle corner category micro-tags)
     badges = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    draw_pill(badges, lx_c, card_y + 38, "NEW IN  •  01", style="bold", size=18, bg_color=C_CYAN_DEEP, text_color=C_WHITE, pad_x=28, pad_y=10, tracking=2.4)
-    draw_pill(badges, rx_c, card_y + 38, "SIGNATURE  •  02", style="bold", size=18, bg_color=C_PINK_DEEP, text_color=C_WHITE, pad_x=28, pad_y=10, tracking=2.4)
-
-    # Center Axis Maison Medallion floating crisply between the two arches (WISH 5-star + sparkle seal)
-    med_d = 152
-    med = Image.new("RGBA", (med_d * 2, med_d * 2), (0, 0, 0, 0))
-    mdr = ImageDraw.Draw(med)
-    mcx, mcy = med.width / 2, med.height / 2
-    mdr.ellipse([4, 4, med.width - 5, med.height - 5], fill=C_CREAM, outline=C_BRASS, width=8)
-    mdr.ellipse([20, 20, med.width - 21, med.height - 21], outline=(200, 160, 72, 165), width=3)
-    # Symmetrical couture WISH 5-point star + golden sparkle core + orbiting micro stars
-    mdr.polygon(draw_star5_poly(mcx, mcy - 4, 72, 31), fill=C_PINK_DEEP)
-    mdr.polygon(draw_star4_poly(mcx, mcy - 4, 30, 9), fill=C_CREAM)
-    for ox, oy in [(-78, -56), (78, -56), (0, 82)]:
-        mdr.polygon(draw_star4_poly(mcx + ox, mcy + oy, 13, 4), fill=C_BRASS)
-    med = med.resize((med_d, med_d), Image.Resampling.LANCZOS)
-    sh_med, smdx, smdy = make_soft_shadow(med_d, med_d, make_circle_mask(med_d), offset=(0, 8), blur=16)
-    badges.alpha_composite(sh_med, ((W - med_d) // 2 + smdx, card_y + 340 + smdy))
-    badges.alpha_composite(med, ((W - med_d) // 2, card_y + 340))
-    art.add("Badges", "Center Emblem & Cake Status Pills", badges)
+    draw_pill(badges, lx0 + 24, py0 + 36, "MELON SODA MOUSSE", style="bold", size=15, bg_color=C_INK, text_color=C_AQUA, pad_x=20, pad_y=8, tracking=1.8, align_x="left")
+    draw_pill(badges, rx0 + 24, py0 + 36, "CARAMEL BANOFFEE", style="bold", size=15, bg_color=C_PINK, text_color=C_WHITE, pad_x=20, pad_y=8, tracking=1.8, align_x="left")
+    art.add("Badges", "Product Flavor Accents", badges)
     return art
 
 
@@ -1711,94 +1449,69 @@ def build_social_01() -> LayeredArtwork:
     art = LayeredArtwork("SOCIAL_01_Brand_Manifesto_4x5", W, H)
 
     # Group 1: Background
-    art.add("Background", "Porcelain Ivory Cotton Paper", make_cotton_paper(W, H, seed=401))
-    # Subtle top & bottom Blush Pearl ribbons
+    art.add("Background", "Pure White Editorial Paper", make_cotton_paper(W, H, base_rgb=(255, 255, 255), seed=401, grain_sigma=0.9))
     rib = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(rib).rectangle([0, 0, W, 20], fill=C_BLUSH_DEEP)
-    ImageDraw.Draw(rib).rectangle([0, H - 20, W, H], fill=C_BLUSH_DEEP)
-    art.add("Background", "Top & Bottom Blush Ribbons", rib)
+    ImageDraw.Draw(rib).rectangle([0, 0, W, 10], fill=C_AQUA)
+    ImageDraw.Draw(rib).rectangle([0, H - 10, W, H], fill=C_PINK)
+    art.add("Background", "Top & Bottom Brand Edge Bars", rib)
 
-    # Group 2: Photography — W0565.jpg (Baker making a wish over Melon Cheesecake — generous arch headroom!)
-    px, py, pw, ph = 92, 152, 896, 686
-    p_img = cover_crop(CAMPAIGN_DIR / "W0565.jpg", pw, ph, focus=(0.50, 0.39), zoom=1.08)
-    p_mask = make_arch_mask(pw, ph, top_radius=300, bottom_radius=20)
-    sh, sx, sy = make_soft_shadow(pw, ph, p_mask, offset=(0, 14), blur=22)
-    art.add("Photography", "Shadow Manifesto Hero W0565", sh, px + sx, py + sy)
-    art.add("Photography", "Baker Making A Wish W0565", apply_mask(p_img, p_mask), px, py)
+    # Group 2: Photography — Full-Bleed Top Editorial Shot (W0565.jpg: joyful wish ceremony over cake)
+    ph = 796
+    p_img = cover_crop(CAMPAIGN_DIR / "W0565.jpg", W, ph, focus=(0.50, 0.36), zoom=1.02)
+    art.add("Photography", "Full-Bleed Campaign Hero W0565", p_img, 0, 0)
 
-    # Group 3: Frames_Ornament
+    # Secondary Clean LookBook Portrait Cut-In on Bottom Right (LookBook/W0759.jpg waist-up hero crop!)
+    lk_w, lk_h = 248, 304
+    lk_x, lk_y = W - 64 - lk_w, ph + 54
+    lk_img = cover_crop(LOOKBOOK_DIR / "W0759.jpg", lk_w, lk_h, focus=(0.50, 0.36), zoom=1.45)
+    art.add("Photography", "Uniform LookBook Accent W0759", lk_img, lk_x, lk_y)
+
+    # Group 3: Frames_Ornament (Pure hairline footer rule + starlight accent, ZERO border boxes!)
     orn = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    orn.alpha_composite(draw_editorial_border(W, H, margin=34, inner_gap=10, color=C_BRASS, corner_stars=True), (0, 0))
-    orn.alpha_composite(draw_arch_frame(pw + 16, ph + 16, top_radius=308, bottom_radius=24, border_color=C_BRASS, stroke=3), (px - 8, py - 8))
-    div = draw_ornament_divider(480, color=C_BRASS, star_r=9)
-    orn.alpha_composite(div, ((W - div.width) // 2, 1088))
-    ImageDraw.Draw(orn).line([(96, 1252), (W - 96, 1252)], fill=C_HAIRLINE, width=2)
-    art.add("Frames_Ornament", "Arched Gallery Frame & Brass Rules", orn)
+    odr = ImageDraw.Draw(orn)
+    odr.line([(64, 1254), (W - 64, 1254)], fill=C_HAIRLINE, width=2)
+    odr.polygon(draw_star4_poly(64, ph + 32, 14, 4), fill=C_PINK)
+    art.add("Frames_Ornament", "Minimal Typographic Rule", orn)
 
     # Group 4: Brand_Logo
-    logo = get_wish_logo(172, color=C_PINK)
-    art.add("Brand_Logo", "WISH Header Wordmark", logo, 86, 56)
+    logo = get_wish_logo(174, color=C_PINK)
+    art.add("Brand_Logo", "WISH Manifesto Wordmark", logo, 64, 48)
 
     # Group 5: Typography
     typo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     tdr = ImageDraw.Draw(typo)
-    draw_text(tdr, (W - 86, 82), "BRAND MANIFESTO  •  01", "semibold", 18, C_COCOA, align="right", tracking=3.2)
+    draw_text(tdr, (W - 64, 72), "Make a Wish. Take a Bite.", "display", 34, C_INK, align="right")
 
-    # Manifesto Headline (2 crisp lines in AButterflyOnaDaffodil)
-    draw_text(tdr, (W / 2, 902), "Don't wait for a special occasion.", "display", 60, C_INK, align="center")
-    # Line 2 with emphasized magenta "Wish."
-    f_d, fp_d = get_font("display", 68)
+    # Left Asymmetric Manifesto Headline & Copy
+    draw_text(tdr, (64, ph + 54), "Don't wait for a special occasion.", "display", 52, C_INK)
+    f_d, fp_d = get_font("display", 58)
     s_pre = "Make every Tuesday a "
     s_hi = "Wish."
     assert_glyphs(fp_d, s_pre + s_hi)
     w_pre = f_d.getlength(s_pre)
-    w_hi = f_d.getlength(s_hi)
-    start_x = (W - (w_pre + w_hi)) / 2
-    draw_text(tdr, (start_x, 982), s_pre, "display", 68, C_INK)
-    draw_text(tdr, (start_x + w_pre, 982), s_hi, "display", 68, C_PINK_DEEP)
+    draw_text(tdr, (64, ph + 118), s_pre, "display", 58, C_INK)
+    draw_text(tdr, (64 + w_pre, ph + 118), s_hi, "display", 58, C_PINK)
 
-    # Vietnamese Manifesto Insight
-    draw_text(
+    draw_wrapped(
         tdr,
-        (W / 2, 1140),
-        "Bạn không cần một lý do để tự thưởng cho bản thân.",
-        "semibold",
-        23,
-        C_INK,
-        align="center",
-    )
-    draw_text(
-        tdr,
-        (W / 2, 1180),
-        "Hãy ăn bánh khi vui, khi mệt, hay đơn giản chỉ là lúc thèm.",
+        64,
+        ph + 206,
+        "Bạn không cần một lý do để tự thưởng cho bản thân. Hãy ăn bánh khi vui, khi mệt, hay đơn giản chỉ là lúc thèm.",
         "regular",
-        22,
+        21,
         C_COCOA,
-        align="center",
+        max_width=648,
+        line_gap=10,
     )
+    draw_text(tdr, (64, ph + 320), "THE SWEET REVENGE OF AN ADULT", "extrabold", 16, C_CYAN_DEEP, tracking=2.6)
 
     # Footer
-    draw_text(tdr, (96, 1272), "wishesvn.store  •  @wish.bake", "bold", 19, C_INK)
-    draw_text(tdr, (W - 96, 1274), "Gò Vấp, HCMC  •  08:00 – 21:00", "medium", 18, C_COCOA, align="right")
+    draw_text(tdr, (64, 1276), "wishesvn.store   •   @wish.bake", "bold", 19, C_INK)
+    draw_text(tdr, (W - 64, 1278), "Phan Huy Ích, Gò Vấp   •   08:00 – 21:00", "semibold", 18, C_PINK_DEEP, align="right")
     art.add("Typography", "Manifesto Editorial Copy", typo)
 
-    # Group 6: Badges (Floating Champagne Brass pill cleanly bridging photo base & text)
     badges = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    draw_pill(
-        badges,
-        W / 2,
-        py + ph + 2,
-        "THE SWEET REVENGE OF AN ADULT",
-        style="bold",
-        size=18,
-        bg_color=C_CREAM,
-        text_color=C_PINK_DEEP,
-        border_color=C_BRASS,
-        pad_x=30,
-        pad_y=12,
-        tracking=2.8,
-    )
-    art.add("Badges", "Campaign Tagline Pill", badges)
+    art.add("Badges", "Clean Typographic Layer", badges)
     return art
 
 
@@ -1809,183 +1522,98 @@ def build_social_02() -> LayeredArtwork:
     W, H = 1080, 1350
     art = LayeredArtwork("SOCIAL_02_CatCake_Menu_4x5", W, H)
 
-    # Group 1: Background
-    art.add("Background", "Porcelain Ivory Cotton Paper", make_cotton_paper(W, H, seed=402))
-    art.add(
-        "Background",
-        "Subtle Side Pinstripe Accents",
-        draw_pinstripe_band(W, H, (0, 0, 24, H), C_BLUSH_DEEP, stripe_w=6, gap_w=6, orientation="vertical"),
-    )
-    art.add(
-        "Background",
-        "Subtle Right Pinstripe Accents",
-        draw_pinstripe_band(W, H, (W - 24, 0, W, H), C_AQUA, stripe_w=6, gap_w=6, orientation="vertical"),
-    )
+    # Group 1: Background (Clean Pure White Gallery Canvas + Edge Brand Strip)
+    art.add("Background", "Pure Coated White Paper", make_cotton_paper(W, H, base_rgb=(255, 255, 255), seed=402, grain_sigma=0.9))
+    acc = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(acc).rectangle([0, 0, W, 10], fill=C_PINK)
+    art.add("Background", "Top Pink Trim", acc)
 
-    # 2x2 Catalogue Card Geometry
     cards = [
         {
             "name": "Melon Cheesecake",
-            "meta": "Celebration Cake  •  ø18cm",
+            "meta": "Celebration  •  ø18cm",
             "price": "450.000đ",
-            "tag": "NEW IN",
-            "tag_bg": C_CYAN_DEEP,
-            "tint": C_AQUA_SOFT,
             "photo": CATALOGUE_DIR / "BÁNH KEM - BÁNH SINH NHẬT" / "Melon Cheesecake _ ⌀18cm.jpg",
             "focus": (0.50, 0.46),
-            "zoom": 1.26,
-        },
-        {
-            "name": "Signature Banoffee",
-            "meta": "Celebration Cake  •  ø20cm",
-            "price": "400.000đ",
-            "tag": "SIGNATURE",
-            "tag_bg": C_PINK_DEEP,
-            "tint": (255, 240, 248, 255),
-            "photo": CATALOGUE_DIR / "BÁNH KEM - BÁNH SINH NHẬT" / "Signature Banoffee _ ⌀20cm.jpg",
-            "focus": (0.50, 0.49),
             "zoom": 1.24,
         },
         {
+            "name": "Signature Banoffee",
+            "meta": "Celebration  •  ø20cm",
+            "price": "400.000đ",
+            "photo": CATALOGUE_DIR / "BÁNH KEM - BÁNH SINH NHẬT" / "Signature Banoffee _ ⌀20cm.jpg",
+            "focus": (0.50, 0.49),
+            "zoom": 1.22,
+        },
+        {
             "name": "Banoffee Tux Cat",
-            "meta": "Petite Cake  •  ø10cm",
+            "meta": "Petite  •  ø10cm",
             "price": "280.000đ",
-            "tag": "PETITE",
-            "tag_bg": C_BRASS_DARK,
-            "tint": C_BUTTER,
             "photo": CATALOGUE_DIR / "BÁNH KEM NHỎ" / "Banoffee tux cat _ ⌀10cm.jpg",
             "focus": (0.50, 0.52),
-            "zoom": 1.50,
+            "zoom": 1.46,
         },
         {
             "name": "Mewi Cheesecake",
-            "meta": "Petite Cake  •  ø12cm",
+            "meta": "Petite  •  ø12cm",
             "price": "300.000đ",
-            "tag": "NEW IN",
-            "tag_bg": C_CYAN_DEEP,
-            "tint": (255, 240, 248, 255),
             "photo": CATALOGUE_DIR / "BÁNH KEM NHỎ" / "Mewi Cheesecake _ ⌀12cm.jpg",
             "focus": (0.50, 0.48),
-            "zoom": 1.35,
+            "zoom": 1.32,
         },
     ]
 
-    cw, ch = 446, 444
-    gap_x, gap_y = 28, 28
+    cw, ch = 452, 434
+    gap_x, gap_y = 32, 34
     gx0 = (W - (2 * cw + gap_x)) // 2
-    gy0 = 262
-    ph_h = 286
-    pad = 14
+    gy0 = 264
+    ph_h = 316
 
-    # Card white bases in Background
-    cards_bg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    cmask = make_rounded_mask(cw, ch, 20)
+    # Group 2: Photography (Unboxed crisp rectangular editorial studio plates!)
     for idx, c in enumerate(cards):
         row, col = divmod(idx, 2)
         cx0 = gx0 + col * (cw + gap_x)
         cy0 = gy0 + row * (ch + gap_y)
-        sh, sx, sy = make_soft_shadow(cw, ch, cmask, offset=(0, 10), blur=18)
-        cards_bg.alpha_composite(sh, (cx0 + sx, cy0 + sy))
-        panel = Image.new("RGBA", (cw, ch), C_WHITE)
-        ImageDraw.Draw(panel).rectangle([0, 0, cw, ph_h + pad], fill=c["tint"])
-        cards_bg.alpha_composite(apply_mask(panel, cmask), (cx0, cy0))
-    art.add("Background", "2x2 Menu Card Surfaces", cards_bg)
+        img = cover_crop(c["photo"], cw, ph_h, focus=c["focus"], zoom=c["zoom"], studio_warm_lift=False)
+        art.add("Photography", f"Cake {idx+1} {c['name']}", img, cx0, cy0)
 
-    # Group 2: Photography
-    pmask = make_rounded_mask(cw - 2 * pad, ph_h - pad, 14)
-    for idx, c in enumerate(cards):
-        row, col = divmod(idx, 2)
-        cx0 = gx0 + col * (cw + gap_x)
-        cy0 = gy0 + row * (ch + gap_y)
-        img = cover_crop(c["photo"], cw - 2 * pad, ph_h - pad, focus=c["focus"], zoom=c["zoom"], studio_warm_lift=True)
-        art.add("Photography", f"Cake {idx+1} {c['name']}", apply_mask(img, pmask), cx0 + pad, cy0 + pad)
-
-    # Group 3: Frames_Ornament
+    # Group 3: Frames_Ornament (Minimal hairlines below each caption — zero rounded borders or pill badges!)
     orn = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    orn.alpha_composite(draw_editorial_border(W, H, margin=34, inner_gap=0, color=C_BRASS, corner_stars=False), (0, 0))
+    odr = ImageDraw.Draw(orn)
     for idx in range(4):
         row, col = divmod(idx, 2)
         cx0 = gx0 + col * (cw + gap_x)
         cy0 = gy0 + row * (ch + gap_y)
-        orn.alpha_composite(draw_arch_frame(cw, ch, top_radius=20, bottom_radius=20, border_color=C_BRASS, stroke=2), (cx0, cy0))
-    # Footer bar frame
-    fb_x, fb_y, fb_w, fb_h = gx0, 1206, 2 * cw + gap_x, 90
-    fb_fill = Image.new("RGBA", (fb_w, fb_h), C_BLUSH)
-    orn.alpha_composite(apply_mask(fb_fill, make_rounded_mask(fb_w, fb_h, 16)), (fb_x, fb_y))
-    orn.alpha_composite(draw_arch_frame(fb_w, fb_h, top_radius=16, bottom_radius=16, border_color=C_BRASS, stroke=2), (fb_x, fb_y))
-    art.add("Frames_Ornament", "Menu Grid Hairline Frames", orn)
+        odr.line([(cx0, cy0 + ch - 4), (cx0 + cw, cy0 + ch - 4)], fill=C_HAIRLINE, width=2)
+    odr.line([(gx0, 1218), (W - gx0, 1218)], fill=C_PINK, width=2)
+    art.add("Frames_Ornament", "Clean Editorial Grid Rules", orn)
 
     # Group 4: Brand_Logo
-    logo = get_wish_logo(156, color=C_PINK)
-    art.add("Brand_Logo", "WISH Menu Logo", logo, (W - logo.width) // 2, 54)
+    logo = get_wish_logo(152, color=C_PINK)
+    art.add("Brand_Logo", "WISH Menu Logo", logo, (W - logo.width) // 2, 48)
 
     # Group 5: Typography
     typo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     tdr = ImageDraw.Draw(typo)
-    draw_text(tdr, (gx0, 74), "CAT CAKE MENU", "semibold", 16, C_COCOA, tracking=3.0)
-    draw_text(tdr, (W - gx0, 74), "WISHESVN.STORE", "semibold", 16, C_BRASS_DARK, align="right", tracking=3.0)
-    draw_text(tdr, (W / 2, 138), "Signature Cat Cakes", "display", 66, C_INK, align="center")
-    draw_text(
-        tdr,
-        (W / 2, 218),
-        "Bánh kem tạo hình thủ công  •  Ít đường, không hương liệu nhân tạo",
-        "medium",
-        20,
-        C_CYAN_DEEP,
-        align="center",
-    )
+    draw_text(tdr, (gx0, 72), "CAT CAKE COLLECTION", "bold", 15, C_CYAN_DEEP, tracking=2.8)
+    draw_text(tdr, (W - gx0, 72), "WISHESVN.STORE", "bold", 15, C_PINK_DEEP, align="right", tracking=2.8)
+    draw_text(tdr, (W / 2, 134), "Signature Cat Cakes", "display", 68, C_INK, align="center")
+    draw_text(tdr, (W / 2, 214), "Bánh kem tạo hình thủ công mỗi sáng  •  Ít đường, không hương liệu nhân tạo", "medium", 20, C_COCOA, align="center")
 
     for idx, c in enumerate(cards):
         row, col = divmod(idx, 2)
         cx0 = gx0 + col * (cw + gap_x)
         cy0 = gy0 + row * (ch + gap_y)
-        center_x = cx0 + cw / 2
-        draw_text(tdr, (center_x, cy0 + ph_h + 18), c["name"], "bold", 26, C_INK, align="center")
-        draw_text(tdr, (center_x, cy0 + ph_h + 56), c["meta"], "regular", 18, C_COCOA, align="center")
-        draw_text(tdr, (center_x, cy0 + ph_h + 90), c["price"], "extrabold", 30, C_PINK_DEEP, align="center")
+        draw_text(tdr, (cx0, cy0 + ph_h + 18), c["name"], "extrabold", 25, C_INK)
+        draw_text(tdr, (cx0, cy0 + ph_h + 52), c["meta"], "medium", 18, C_COCOA)
+        draw_text(tdr, (cx0 + cw, cy0 + ph_h + 30), c["price"], "extrabold", 28, C_PINK_DEEP, align="right")
 
-    # Footer delivery details (exact Website.docx)
-    draw_text(
-        tdr,
-        (W / 2, fb_y + 18),
-        "Đặt trước tối thiểu 2 ngày  •  Giao 12km từ WISH Gò Vấp (<10km: 30k | 10-12km: 50k)",
-        "semibold",
-        19,
-        C_INK,
-        align="center",
-    )
-    draw_text(
-        tdr,
-        (W / 2, fb_y + 52),
-        "wishesvn.store   •   @wish.bake   •   Phan Huy Ích, Gò Vấp   •   08:00 – 21:00",
-        "medium",
-        18,
-        C_PINK_DEEP,
-        align="center",
-    )
+    draw_text(tdr, (W / 2, 1244), "Đặt trước tối thiểu 2 ngày  •  Giao 12km từ WISH Gò Vấp (<10km: 30k | 10-12km: 50k)", "semibold", 19, C_INK, align="center")
+    draw_text(tdr, (W / 2, 1280), "wishesvn.store   •   @wish.bake   •   Phan Huy Ích, Gò Vấp   •   08:00 – 21:00", "bold", 18, C_CYAN_DEEP, align="center")
     art.add("Typography", "Cat Cake Menu Prices & Copy", typo)
 
-    # Group 6: Badges
     badges = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    for idx, c in enumerate(cards):
-        row, col = divmod(idx, 2)
-        cx0 = gx0 + col * (cw + gap_x)
-        cy0 = gy0 + row * (ch + gap_y)
-        draw_pill(
-            badges,
-            cx0 + pad + 14,
-            cy0 + pad + 26,
-            c["tag"],
-            style="bold",
-            size=14,
-            bg_color=c["tag_bg"],
-            text_color=C_WHITE,
-            pad_x=16,
-            pad_y=6,
-            tracking=1.8,
-            align_x="left",
-        )
-    art.add("Badges", "Product Status Badges", badges)
+    art.add("Badges", "Zero-Clutter Layer", badges)
     return art
 
 
@@ -1997,615 +1625,270 @@ def build_social_03() -> LayeredArtwork:
     W, H = 1080, 1350
     art = LayeredArtwork("SOCIAL_03_Couture_Packaging_Unboxing_4x5", W, H)
 
-    # Resolve V3 packaging sources (prefer clean V3 sheets in public/assets/packaging/)
-    pkg_l = PACKAGING_DIR / "packaging-size-l.png"
-    pkg_m = PACKAGING_DIR / "packaging-size-m.png"
-    pkg_sxs = PACKAGING_DIR / "packaging-size-s-xs.png"
-    pkg_spoon = PACKAGING_DIR / "gift-star-spoon.png"
+    # V4 Real Path-Traced 3D Studio Photography + Authentic Campaign Shoot (zero flat beige CAD cards!)
+    pkg_lineup = STORE_RENDERS_DIR / "09_packaging_lineup_studio.png"
+    pkg_solo_l = PKG_SOLO_DIR / "hero_size_l.png"
+    pkg_solo_m = PKG_SOLO_DIR / "hero_size_m.png"
+    pkg_solo_sxs = PKG_SOLO_DIR / "hero_size_s_xs.png"
+    pkg_spoon = PKG_SOLO_DIR / "hero_star_spoon.png"
+    fallback_photo = CAMPAIGN_DIR / "W0518.jpg"
 
-    # Group 1: Background
-    art.add("Background", "Porcelain Ivory Cotton Paper", make_cotton_paper(W, H, seed=403))
-    art.add(
-        "Background",
-        "Maison Star Trellis Watermark",
-        draw_star_trellis_bg(W, H, spacing=110, star_r=8.5, color=(200, 160, 72, 22), line_color=(200, 160, 72, 12)),
-    )
+    art.add("Background", "Pure White Studio Sheet", make_cotton_paper(W, H, base_rgb=(255, 255, 255), seed=403, grain_sigma=0.9))
+    acc = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ad = ImageDraw.Draw(acc)
+    ad.rectangle([0, 0, W // 2, 10], fill=C_AQUA)
+    ad.rectangle([W // 2, 0, W, 10], fill=C_PINK)
+    ad.rectangle([0, 260, W, 718], fill=C_AQUA_SOFT)
+    art.add("Background", "Studio Packaging Color Bands", acc)
 
-    # Card coordinates:
-    # Hero Top Wide (Size L House Box): 920 x 430 (ratio 2.14, fits 2400x1350 = 1.78 cleanly inside padded card!)
-    # Middle Row Duo (Size M + Size S/XS): two 448 x 308 cards
-    # Bottom Wide Spotlight (Embossed Star Spoon): 920 x 216 horizontal editorial showcase + spec copy
-    mx = 80
-    top_rect = (mx, 242, 920, 424)
-    mid_l_rect = (mx, 690, 448, 302)
-    mid_r_rect = (mx + 472, 690, 448, 302)
-    bot_rect = (mx, 1016, 920, 214)
+    # Hero Studio Lineup (full bleed width x=64..1016, y=260..718)
+    hero_src = pkg_lineup if pkg_lineup.is_file() else fallback_photo
+    hero_im = cover_crop(hero_src, W - 128, 458, focus=(0.50, 0.56), zoom=1.06, studio_warm_lift=False)
+    art.add("Photography", "3D Path-Traced Packaging Studio Lineup", hero_im, 64, 260)
 
-    cards_bg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    for rx, ry, rw, rh in [top_rect, mid_l_rect, mid_r_rect, bot_rect]:
-        m = make_rounded_mask(rw, rh, 18)
-        sh, sx, sy = make_soft_shadow(rw, rh, m, offset=(0, 10), blur=18)
-        cards_bg.alpha_composite(sh, (rx + sx, ry + sy))
-        cards_bg.alpha_composite(apply_mask(Image.new("RGBA", (rw, rh), C_WHITE), m), (rx, ry))
-    art.add("Background", "Packaging Showcase Card Bases", cards_bg)
+    # Bottom 3 Solo Macro Studio Tiles (L | M | S & XS + Spoon)
+    cols = [
+        ("Size L House", pkg_solo_l if pkg_solo_l.is_file() else CAMPAIGN_DIR / "W0565.jpg"),
+        ("Size M Sleeve", pkg_solo_m if pkg_solo_m.is_file() else CAMPAIGN_DIR / "W0688.jpg"),
+        ("Size S/XS + Spoon", pkg_solo_sxs if pkg_solo_sxs.is_file() else pkg_spoon if pkg_spoon.is_file() else CAMPAIGN_DIR / "W0404.jpg"),
+    ]
+    cw = 296
+    ch = 248
+    gap = 32
+    x0 = 64
+    y_row = 762
+    for idx, (lbl, src) in enumerate(cols):
+        cx = x0 + idx * (cw + gap)
+        im = cover_crop(src, cw, ch, focus=(0.50, 0.50), zoom=1.08, studio_warm_lift=False)
+        art.add("Photography", f"Packaging Trio {idx+1} {lbl}", im, cx, y_row)
 
-    # Group 2: Photography (Surgical crops of @pkg-atelier-v3's 2400x1350 V3 Packaging Boards —
-    # strips outer technical board headers/footers so the couture dielines & hero studio spoon shine!)
-    # Top Hero: Size L Couture House Cake Box (Exterior + Blush Toile Interior + 3D View + Gold Seal)
-    im_l = contain_fit(
-        pkg_l,
-        top_rect[2] - 20,
-        top_rect[3] - 58,
-        bg_color=C_IVORY,
-        pad=4,
-        crop_box=(76, 236, 2328, 1144),
-    )
-    art.add("Photography", "V3 Size L Couture House Box", apply_mask(im_l, make_rounded_mask(im_l.width, im_l.height, 12)), top_rect[0] + 10, top_rect[1] + 10)
-
-    # Mid Left: Size M Pastry Tray & Couture Sleeve (Inner Buttercream Tray + Outer Lace Sleeve)
-    im_m = contain_fit(
-        pkg_m,
-        mid_l_rect[2] - 16,
-        mid_l_rect[3] - 54,
-        bg_color=C_IVORY,
-        pad=4,
-        crop_box=(52, 238, 1732, 1104),
-    )
-    art.add("Photography", "V3 Size M Pastry Sleeve", apply_mask(im_m, make_rounded_mask(im_m.width, im_m.height, 12)), mid_l_rect[0] + 8, mid_l_rect[1] + 8)
-
-    # Mid Right: Size S Petite Cube & Size XS Boutique Carry Bag (clean full dieline crop)
-    im_s = contain_fit(
-        pkg_sxs,
-        mid_r_rect[2] - 16,
-        mid_r_rect[3] - 54,
-        bg_color=C_IVORY,
-        pad=6,
-        crop_box=(292, 174, 2258, 996),
-    )
-    art.add("Photography", "V3 Size S Cube & XS Bag", apply_mask(im_s, make_rounded_mask(im_s.width, im_s.height, 12)), mid_r_rect[0] + 8, mid_r_rect[1] + 8)
-
-    # Bottom Left inside bot_rect: Macro Studio Hero of Embossed Chrome Star Spoon + Velvet Sleeve + Gold Seal
-    sp_w, sp_h = 310, bot_rect[3] - 20
-    im_sp = contain_fit(
-        pkg_spoon,
-        sp_w,
-        sp_h,
-        bg_color=(252, 246, 248, 255),
-        pad=0,
-        crop_box=(150, 256, 1500, 1126),
-    )
-    art.add("Photography", "V3 Embossed Star Spoon", apply_mask(im_sp, make_rounded_mask(sp_w, sp_h, 12)), bot_rect[0] + 10, bot_rect[1] + 10)
-
-    # Group 3: Frames_Ornament
+    # Clean minimal architectural rules (zero heavy rounded frames!)
     orn = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    orn.alpha_composite(draw_editorial_border(W, H, margin=34, inner_gap=0, color=C_BRASS, corner_stars=True), (0, 0))
-    for rx, ry, rw, rh in [top_rect, mid_l_rect, mid_r_rect, bot_rect]:
-        orn.alpha_composite(draw_arch_frame(rw, rh, top_radius=18, bottom_radius=18, border_color=C_BRASS, stroke=2), (rx, ry))
-    art.add("Frames_Ornament", "Packaging Board Brass Frames", orn)
+    odr = ImageDraw.Draw(orn)
+    odr.line([(64, 1146), (W - 64, 1146)], fill=C_HAIRLINE, width=2)
+    odr.line([(64, 1252), (W - 64, 1252)], fill=C_HAIRLINE, width=2)
+    art.add("Frames_Ornament", "Clean Studio Rules", orn)
 
-    # Group 4: Brand_Logo
     logo = get_wish_logo(156, color=C_PINK)
-    art.add("Brand_Logo", "WISH Packaging Header Logo", logo, (W - logo.width) // 2, 52)
+    art.add("Brand_Logo", "WISH Packaging Header Logo", logo, 64, 48)
 
-    # Group 5: Typography
     typo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     tdr = ImageDraw.Draw(typo)
-    draw_text(tdr, (mx, 72), "MAISON UNBOXING", "semibold", 16, C_COCOA, tracking=3.0)
-    draw_text(tdr, (W - mx, 72), "V3 COUTURE SYSTEM", "semibold", 16, C_BRASS_DARK, align="right", tracking=2.8)
-    draw_text(tdr, (W / 2, 134), "Couture Maison Packaging", "display", 62, C_INK, align="center")
-    draw_text(
-        tdr,
-        (W / 2, 206),
-        "Hệ thống bao bì thủ công  •  Porcelain Ivory, Blush Pearl & Champagne Foil",
-        "medium",
-        19,
-        C_CYAN_DEEP,
-        align="center",
-    )
+    draw_text(tdr, (W - 64, 70), "3D STUDIO & PRINT ARCHITECTURE", "bold", 16, C_CYAN_DEEP, align="right", tracking=2.6)
+    draw_text(tdr, (W - 64, 102), "Size L  •  Size M  •  Size S  •  Size XS", "extrabold", 18, C_PINK_DEEP, align="right", tracking=1.5)
+    draw_text(tdr, (64, 148), "Unwrap Your Wish.", "display", 74, C_INK)
 
-    # Panel Captions (aligned neatly beside inline size pills — zero overlap over packaging artwork!)
-    draw_text(tdr, (top_rect[0] + 152, top_rect[1] + top_rect[3] - 36), "COUTURE HOUSE CAKE BOX (24x24x18 cm)", "bold", 17, C_INK, tracking=1.0)
-    draw_text(tdr, (top_rect[0] + top_rect[2] - 20, top_rect[1] + top_rect[3] - 35), "Frosted PET Arch Window", "medium", 16, C_PINK_DEEP, align="right")
+    specs = [
+        ("HOUSE BOX (SIZE L)", "24 × 24 × 18 cm • Celebration"),
+        ("PASTRY SLEEVE (SIZE M)", "22 × 14 × 9 cm • Ribbon Tray"),
+        ("PETITE & BAG (S / XS)", "Gingham Cube • Carry Bag + Spoon"),
+    ]
+    for idx, (head, sub) in enumerate(specs):
+        cx = x0 + idx * (cw + gap)
+        draw_text(tdr, (cx, y_row + ch + 18), head, "extrabold", 17, C_INK, tracking=0.8)
+        draw_text(tdr, (cx, y_row + ch + 46), sub, "medium", 16, C_COCOA)
 
-    draw_text(tdr, (mid_l_rect[0] + 114, mid_l_rect[1] + mid_l_rect[3] - 36), "PASTRY TRAY & SLEEVE", "bold", 16, C_INK, tracking=0.9)
-    draw_text(tdr, (mid_r_rect[0] + 144, mid_r_rect[1] + mid_r_rect[3] - 36), "CUBE & GIFT BAG", "bold", 16, C_INK, tracking=0.9)
+    draw_text(tdr, (64, 1172), "Make a Wish. Take a Bite.", "display", 42, C_PINK)
+    draw_text(tdr, (W - 64, 1184), "Handcrafted Fresh Daily • Best Within 48 Hours", "semibold", 18, C_INK, align="right")
+    draw_text(tdr, (64, 1278), "wishesvn.store   •   @wish.bake   •   Phan Huy Ích, Gò Vấp, Saigon", "bold", 19, C_CYAN_DEEP)
+    art.add("Typography", "Packaging Showcase Copy", typo)
 
-    # Bottom Right Spoon Editorial Spec Block
-    sx_txt = bot_rect[0] + sp_w + 34
-    draw_text(tdr, (sx_txt, bot_rect[1] + 26), "KEEPSAKE GIFT", "bold", 15, C_BRASS_DARK, tracking=3.0)
-    draw_text(tdr, (sx_txt, bot_rect[1] + 54), "Embossed Star Spoon", "display", 42, C_INK)
-    draw_wrapped(
-        tdr,
-        sx_txt,
-        bot_rect[1] + 114,
-        "Thìa thép không gỉ dập nổi biểu tượng ngôi sao WISH, kèm túi nhung hồng pastel & tem niêm phong ánh kim.",
-        "regular",
-        18,
-        C_COCOA,
-        max_width=bot_rect[2] - sp_w - 62,
-        line_gap=8,
-    )
-
-    # Footer
-    draw_text(
-        tdr,
-        (W / 2, 1264),
-        "Handcrafted Fresh Daily  •  Best Enjoyed Within 48 Hours  •  Keep Chilled 2°C – 6°C",
-        "semibold",
-        17,
-        C_COCOA,
-        align="center",
-    )
-    draw_text(
-        tdr,
-        (W / 2, 1296),
-        "wishesvn.store   •   @wish.bake   •   Phan Huy Ích, Gò Vấp, Saigon",
-        "bold",
-        18,
-        C_PINK_DEEP,
-        align="center",
-    )
-    art.add("Typography", "Couture Packaging Copy", typo)
-
-    # Group 6: Badges (inline on caption bars so 100% of V3 dieline art stays completely unobstructed!)
     badges = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    draw_pill(badges, top_rect[0] + 18, top_rect[1] + top_rect[3] - 28, "SIZE L", style="bold", size=14, bg_color=C_PINK_DEEP, text_color=C_WHITE, pad_x=22, pad_y=6, tracking=1.8, align_x="left")
-    draw_pill(badges, mid_l_rect[0] + 16, mid_l_rect[1] + mid_l_rect[3] - 28, "SIZE M", style="bold", size=13, bg_color=C_CYAN_DEEP, text_color=C_WHITE, pad_x=16, pad_y=6, tracking=1.6, align_x="left")
-    draw_pill(badges, mid_r_rect[0] + 16, mid_r_rect[1] + mid_r_rect[3] - 28, "SIZE S / XS", style="bold", size=13, bg_color=C_BRASS_DARK, text_color=C_WHITE, pad_x=14, pad_y=6, tracking=1.4, align_x="left")
-    art.add("Badges", "Packaging Size Badges", badges)
+    art.add("Badges", "Clean Brand Layer", badges)
     return art
 
 
-# ---------------------------------------------------------------------------
-# 7. SOCIAL_04_WishClub_Loyalty_1x1 (1200 x 1200)
-# Exact Website.docx Loyalty Tiers: 10.000đ = 1 Point | Ode to Wish vs Wish-Chu
-# ---------------------------------------------------------------------------
 def build_social_04() -> LayeredArtwork:
     W, H = 1200, 1200
     art = LayeredArtwork("SOCIAL_04_WishClub_Loyalty_1x1", W, H)
 
-    # Group 1: Background
-    art.add("Background", "Porcelain Ivory Cotton Paper", make_cotton_paper(W, H, seed=404))
-    art.add(
-        "Background",
-        "Maison Star Trellis Watermark",
-        draw_star_trellis_bg(W, H, spacing=124, star_r=9.5, color=(200, 160, 72, 24), line_color=(200, 160, 72, 13)),
-    )
+    art.add("Background", "Pure White Loyalty Canvas", make_cotton_paper(W, H, base_rgb=(255, 255, 255), seed=404, grain_sigma=0.9))
+    bands = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(bands)
+    # Bold unboxed split blocks in official WISH #00E5FF / #FE82DE / #FFF96D tints
+    bd.rectangle([0, 0, W, 10], fill=C_AQUA)
+    bd.rectangle([68, 376, 578, 996], fill=C_AQUA_SOFT)
+    bd.rectangle([622, 376, W - 68, 996], fill=C_BLUSH_SOFT)
+    bd.rectangle([68, 294, W - 68, 350], fill=C_INK)
+    art.add("Background", "Swiss Color Block Columns", bands)
 
-    # Two Side-by-Side Membership Tier Cards
-    cw, ch = 504, 628
-    gap = 36
-    x_l = (W - (2 * cw + gap)) // 2
-    x_r = x_l + cw + gap
-    cy0 = 374
+    # Human Lifestyle Accent Vignette at bottom right
+    vig_d = 96
+    vig_img = cover_crop(CAMPAIGN_DIR / "W0625.jpg", vig_d, vig_d, focus=(0.45, 0.42), zoom=1.30)
+    art.add("Photography", "Wish Club Lifestyle W0625", apply_mask(vig_img, make_circle_mask(vig_d)), W - 68 - vig_d, 1036)
 
-    cards_bg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    cmask = make_rounded_mask(cw, ch, 24)
-    # Left Card: Ode to Wish (Whisper Aqua header + Pure White body)
-    sh_l, slx, sly = make_soft_shadow(cw, ch, cmask, offset=(0, 12), blur=20)
-    cards_bg.alpha_composite(sh_l, (x_l + slx, cy0 + sly))
-    p_l = Image.new("RGBA", (cw, ch), C_WHITE)
-    ImageDraw.Draw(p_l).rectangle([0, 0, cw, 186], fill=C_AQUA)
-    ImageDraw.Draw(p_l).rounded_rectangle([28, 212, cw - 28, 344], radius=16, fill=C_AQUA_SOFT)
-    cards_bg.alpha_composite(apply_mask(p_l, cmask), (x_l, cy0))
-
-    # Right Card: Wish-Chu VIP (Blush Pearl header + Warm Ivory body)
-    sh_r, srx, sry = make_soft_shadow(cw, ch, cmask, offset=(0, 12), blur=20)
-    cards_bg.alpha_composite(sh_r, (x_r + srx, cy0 + sry))
-    p_r = Image.new("RGBA", (cw, ch), C_CREAM)
-    ImageDraw.Draw(p_r).rectangle([0, 0, cw, 186], fill=C_BLUSH)
-    ImageDraw.Draw(p_r).rounded_rectangle([28, 212, cw - 28, 344], radius=16, fill=(255, 242, 249, 255))
-    cards_bg.alpha_composite(apply_mask(p_r, cmask), (x_r, cy0))
-    art.add("Background", "Membership Tier Card Surfaces", cards_bg)
-
-    # Group 2: Photography (Subtle circular lifestyle vignette in bottom footer strip for human warmth!)
-    vig_d = 92
-    vig_img = cover_crop(CAMPAIGN_DIR / "W0625.jpg", vig_d, vig_d, focus=(0.45, 0.42), zoom=1.32)
-    art.add("Photography", "Wish Club Member Vignette W0625", apply_mask(vig_img, make_circle_mask(vig_d)), x_l + 18, 1034)
-
-    # Group 3: Frames_Ornament
     orn = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    orn.alpha_composite(draw_editorial_border(W, H, margin=34, inner_gap=10, color=C_BRASS, corner_stars=True), (0, 0))
-    orn.alpha_composite(draw_arch_frame(cw, ch, top_radius=24, bottom_radius=24, border_color=C_CYAN_DEEP, stroke=3), (x_l, cy0))
-    orn.alpha_composite(draw_arch_frame(cw, ch, top_radius=24, bottom_radius=24, border_color=C_BRASS, stroke=4, double_inset=8), (x_r, cy0))
     odr = ImageDraw.Draw(orn)
-    # Header dividers inside cards
-    odr.line([(x_l + 28, cy0 + 186), (x_l + cw - 28, cy0 + 186)], fill=(0, 114, 132, 90), width=2)
-    odr.line([(x_r + 28, cy0 + 186), (x_r + cw - 28, cy0 + 186)], fill=(200, 160, 72, 140), width=2)
-    # Circular gold ring around bottom vignette
-    odr.ellipse([x_l + 15, 1031, x_l + 18 + vig_d + 3, 1034 + vig_d + 3], outline=C_BRASS, width=3)
-    # Bottom info card frame
-    odr.rounded_rectangle([x_l, 1020, x_r + cw, 1140], radius=20, outline=C_BRASS, width=2)
-    art.add("Frames_Ornament", "Loyalty Cards & Brass Frames", orn)
+    odr.line([(68, 376), (578, 376)], fill=C_AQUA, width=6)
+    odr.line([(622, 376), (W - 68, 376)], fill=C_PINK, width=6)
+    odr.line([(68, 1020), (W - 68, 1020)], fill=C_HAIRLINE, width=2)
+    art.add("Frames_Ornament", "Clean Geometric Accent Bars", orn)
 
-    # Group 4: Brand_Logo
     logo = get_wish_logo(170, color=C_PINK)
-    art.add("Brand_Logo", "WISH Club Wordmark", logo, (W - logo.width) // 2, 56)
+    art.add("Brand_Logo", "WISH Club Wordmark", logo, 68, 48)
 
-    # Group 5: Typography
     typo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     tdr = ImageDraw.Draw(typo)
-    draw_text(tdr, (W / 2, 144), "Wish Club", "display", 82, C_INK, align="center")
-    draw_text(
-        tdr,
-        (W / 2, 232),
-        "Chương trình Khách Hàng Thân Thiết  •  Tích điểm & Đổi quà WISH",
-        "medium",
-        21,
-        C_COCOA,
-        align="center",
-    )
+    draw_text(tdr, (W - 68, 72), "MEMBERSHIP & REWARDS", "extrabold", 17, C_CYAN_DEEP, align="right", tracking=2.6)
+    draw_text(tdr, (W / 2, 134), "Wish Club", "display", 94, C_INK, align="center")
+    draw_text(tdr, (W / 2, 232), "Chương trình Khách Hàng Thân Thiết  •  Tích điểm & Đổi quà WISH", "medium", 21, C_COCOA, align="center")
+    draw_text(tdr, (W / 2, 322), "10.000đ  =  1 POINT   •   TỰ ĐỘNG KÍCH HOẠT BẰNG SỐ ĐIỆN THOẠI", "extrabold", 20, C_BUTTER, align="center", tracking=1.6)
 
-    # Left Card: Ode to Wish
-    lcx = x_l + cw / 2
-    draw_text(tdr, (lcx, cy0 + 58), "Ode to Wish", "display", 56, C_CYAN_DEEP, align="center")
-    draw_text(tdr, (lcx, cy0 + 132), "Tích lũy dưới 2.000.000đ hoặc 200 điểm", "semibold", 18, C_INK, align="center")
-    draw_text(tdr, (lcx, cy0 + 228), "10% OFF", "extrabold", 52, C_CYAN_DEEP, align="center")
-    draw_text(tdr, (lcx, cy0 + 294), "Tặng ngay cho hóa đơn đầu tiên", "semibold", 19, C_INK, align="center")
-
+    # Left Column: Ode to Wish
+    lx = 104
+    draw_text(tdr, (lx, 412), "WELCOME TIER", "extrabold", 15, C_CYAN_DEEP, tracking=2.4)
+    draw_text(tdr, (lx, 444), "Ode to Wish", "display", 60, C_INK)
+    draw_text(tdr, (lx, 520), "Tích lũy < 2.000.000đ (200 điểm)", "semibold", 18, C_COCOA)
+    draw_text(tdr, (lx, 578), "10% OFF", "extrabold", 58, C_CYAN_DEEP)
+    draw_text(tdr, (lx, 646), "Tặng ngay cho hóa đơn đầu tiên", "bold", 19, C_INK)
     ode_perks = [
         "Nhận voucher sinh nhật 50.000đ",
         "Tích điểm mọi hóa đơn bánh kem & bánh ngọt",
         "Đăng ký tự động bằng số điện thoại chính chủ",
-        "Dùng điểm tích lũy nâng hạng hoặc đổi quà",
+        "Quy đổi điểm nâng hạng hoặc đổi quà WISH",
     ]
-    py_l = cy0 + 368
+    py_l = 714
     for perk in ode_perks:
-        tdr.polygon(draw_star4_poly(x_l + 40, py_l + 11, 8, 2.5), fill=C_CYAN_DEEP)
-        end_y = draw_wrapped(tdr, x_l + 58, py_l, perk, "medium", 19, C_INK, max_width=cw - 86, line_gap=6)
-        py_l = end_y + 22
+        tdr.polygon(draw_star4_poly(lx + 8, py_l + 10, 7, 2.5), fill=C_CYAN_DEEP)
+        end_y = draw_wrapped(tdr, lx + 26, py_l, perk, "medium", 19, C_INK, max_width=418, line_gap=6)
+        py_l = end_y + 20
 
-    # Right Card: Wish-Chu
-    rcx = x_r + cw / 2
-    draw_text(tdr, (rcx, cy0 + 58), "Wish-Chu", "display", 56, C_PINK_DEEP, align="center")
-    draw_text(tdr, (rcx, cy0 + 132), "Tích lũy từ 5.000.000đ hoặc 400 điểm", "semibold", 18, C_INK, align="center")
-    draw_text(tdr, (rcx, cy0 + 228), "25% OFF", "extrabold", 52, C_PINK_DEEP, align="center")
-    draw_text(tdr, (rcx, cy0 + 294), "Quà lên hạng 1 hóa đơn (tối đa 100.000đ)", "semibold", 18, C_INK, align="center")
-
+    # Right Column: Wish-Chu VIP
+    rx = 658
+    draw_text(tdr, (rx, 412), "VIP TIER", "extrabold", 15, C_PINK_DEEP, tracking=2.4)
+    draw_text(tdr, (rx, 444), "Wish-Chu", "display", 60, C_PINK)
+    draw_text(tdr, (rx, 520), "Tích lũy ≥ 5.000.000đ (400 điểm)", "semibold", 18, C_COCOA)
+    draw_text(tdr, (rx, 578), "25% OFF", "extrabold", 58, C_PINK_DEEP)
+    draw_text(tdr, (rx, 646), "Quà lên hạng 1 hóa đơn (tối đa 100.000đ)", "bold", 18, C_INK)
     chu_perks = [
         "Nhận voucher sinh nhật 100.000đ",
         "Tích điểm mọi hóa đơn bánh kem & bánh ngọt",
         "Ưu tiên nhận tin bánh mới & ưu đãi độc quyền",
         "Quy đổi điểm nhận merchandise từ WISH",
     ]
-    py_r = cy0 + 368
+    py_r = 714
     for perk in chu_perks:
-        tdr.polygon(draw_star4_poly(x_r + 40, py_r + 11, 8, 2.5), fill=C_PINK_DEEP)
-        end_y = draw_wrapped(tdr, x_r + 58, py_r, perk, "medium", 19, C_INK, max_width=cw - 86, line_gap=6)
-        py_r = end_y + 22
+        tdr.polygon(draw_star4_poly(rx + 8, py_r + 10, 7, 2.5), fill=C_PINK)
+        end_y = draw_wrapped(tdr, rx + 26, py_r, perk, "medium", 19, C_INK, max_width=418, line_gap=6)
+        py_r = end_y + 20
 
-    # Bottom Registration Strip
-    bx_t = x_l + 130
-    draw_text(tdr, (bx_t, 1038), "CÁCH ĐĂNG KÝ WISH CLUB", "bold", 16, C_PINK_DEEP, tracking=2.6)
-    draw_text(tdr, (bx_t, 1066), "Tự động kích hoạt bằng số điện thoại ngay hóa đơn đầu tiên tại cửa hàng hoặc online.", "medium", 18, C_INK)
-    draw_text(tdr, (bx_t, 1098), "wishesvn.store   •   @wish.bake   •   Phan Huy Ích, Gò Vấp, TP. Hồ Chí Minh", "semibold", 18, C_CYAN_DEEP)
+    draw_text(tdr, (68, 1044), "JOIN AT WISHESVN.STORE", "extrabold", 16, C_PINK_DEEP, tracking=2.4)
+    draw_text(tdr, (68, 1076), "Tự động kích hoạt bằng SĐT ngay từ hóa đơn đầu tiên tại cửa hàng hoặc đặt bánh online.", "medium", 19, C_INK)
+    draw_text(tdr, (68, 1110), "wishesvn.store   •   @wish.bake   •   Phan Huy Ích, Gò Vấp   •   08:00 – 21:00", "bold", 18, C_CYAN_DEEP)
     art.add("Typography", "Wish Club Tiers & Benefits", typo)
 
-    # Group 6: Badges (Central 10.000đ = 1 Point Banner + Tier Badges)
     badges = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    draw_pill(
-        badges,
-        W / 2,
-        308,
-        "10.000đ  =  1 POINT   •   ĐỔI QUÀ & NÂNG HẠNG",
-        style="bold",
-        size=21,
-        bg_color=C_INK,
-        text_color=C_BUTTER,
-        border_color=C_BRASS,
-        pad_x=40,
-        pad_y=14,
-        tracking=2.2,
-    )
-    draw_pill(badges, lcx, cy0 + 24, "TIER 01  •  WELCOME", style="bold", size=14, bg_color=C_CYAN_DEEP, text_color=C_WHITE, pad_x=22, pad_y=7, tracking=2.0)
-    draw_pill(badges, rcx, cy0 + 24, "TIER 02  •  VIP MEMBER", style="bold", size=14, bg_color=C_PINK_DEEP, text_color=C_WHITE, pad_x=22, pad_y=7, tracking=2.0)
-    art.add("Badges", "Points Rate Banner & Tier Pills", badges)
+    art.add("Badges", "Clean Brand Layer", badges)
     return art
 
 
-# ---------------------------------------------------------------------------
-# 8. SOCIAL_05_GoVap_Boutique_Invite_4x5 (1080 x 1350)
-# Framed cleanly around blender-wish-store/renders/01_hero_3quarter_exterior.png
-# Modular so re-running after V3 3D Store renders immediately updates it!
-# ---------------------------------------------------------------------------
 def build_social_05() -> LayeredArtwork:
     W, H = 1080, 1350
     art = LayeredArtwork("SOCIAL_05_GoVap_Boutique_Invite_4x5", W, H)
 
-    render_path = STORE_RENDERS_DIR / "01_hero_3quarter_exterior.png"
+    ext_path = STORE_RENDERS_DIR / "01_hero_3quarter_exterior.png"
+    int_path = STORE_RENDERS_DIR / "03_interior_counter_showcase.png"
 
-    # Group 1: Background
-    art.add("Background", "Porcelain Ivory Cotton Paper", make_cotton_paper(W, H, seed=405))
-    # Soft Blush top architectural frieze band
-    frieze = draw_pinstripe_band(W, H, (0, 0, W, 38), C_BLUSH_DEEP, stripe_w=18, gap_w=18, orientation="vertical")
-    art.add("Background", "Awning Stripe Top Frieze", frieze)
+    art.add("Background", "Pure White Boutique Card", make_cotton_paper(W, H, base_rgb=(255, 255, 255), seed=405, grain_sigma=0.9))
+    acc = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(acc).rectangle([0, 0, W, 10], fill=C_PINK)
+    art.add("Background", "Top Boutique Bar", acc)
 
-    # Group 2: Photography — 3D Flagship Boutique Render (1920x1280 = 1.50 -> exact 936x624 = 1.50!)
-    rx, ry, rw, rh = 72, 316, 936, 624
-    r_img = cover_crop(render_path, rw, rh, focus=(0.50, 0.50), zoom=1.00)
-    r_mask = make_rounded_mask(rw, rh, 20)
-    sh, sx, sy = make_soft_shadow(rw, rh, r_mask, offset=(0, 14), blur=22)
-    art.add("Photography", "Shadow 3D Boutique Render", sh, rx + sx, ry + sy)
-    art.add("Photography", "3D Flagship Boutique Exterior", apply_mask(r_img, r_mask), rx, ry)
+    # Full-Bleed Architectural Exterior V4 Path-Traced Render + Interior Strip Preview
+    r_img = cover_crop(ext_path, W - 128, 566, focus=(0.50, 0.50), zoom=1.04)
+    art.add("Photography", "3D Flagship Boutique Exterior V4", r_img, 64, 286)
 
-    # Group 3: Frames_Ornament
+    if int_path.is_file():
+        i_img = cover_crop(int_path, W - 128, 224, focus=(0.50, 0.54), zoom=1.06)
+        art.add("Photography", "3D Boutique Interior Counter V4", i_img, 64, 868)
+
     orn = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    orn.alpha_composite(draw_editorial_border(W, H, margin=36, inner_gap=0, color=C_BRASS, corner_stars=False), (0, 0))
-    orn.alpha_composite(draw_arch_frame(rw + 16, rh + 16, top_radius=24, bottom_radius=24, border_color=C_BRASS, stroke=3), (rx - 8, ry - 8))
-
-    # Boutique Invitation Architectural Info Card (y=978..1234)
-    bx, by, bw, bh = 72, 978, 936, 248
-    card_fill = Image.new("RGBA", (bw, bh), C_CREAM)
-    orn.alpha_composite(apply_mask(card_fill, make_rounded_mask(bw, bh, 20)), (bx, by))
-    orn.alpha_composite(draw_arch_frame(bw, bh, top_radius=20, bottom_radius=20, border_color=C_BRASS, stroke=3, double_inset=8), (bx, by))
     odr = ImageDraw.Draw(orn)
-    # Center vertical brass rule splitting Address & Hours
-    odr.line([(W // 2, by + 30), (W // 2, by + bh - 30)], fill=C_BRASS, width=2)
-    # Clean vector Location Pin & Clock icons
-    orn.alpha_composite(draw_pin_icon(34, C_PINK_DEEP), (bx + 44, by + 40))
-    orn.alpha_composite(draw_clock_icon(34, C_CYAN_DEEP), (W // 2 + 44, by + 40))
-    art.add("Frames_Ornament", "Architectural Mat & Invite Card", orn)
+    odr.line([(64, 1126), (W - 64, 1126)], fill=C_HAIRLINE, width=2)
+    odr.line([(W // 2, 1144), (W // 2, 1244)], fill=C_HAIRLINE, width=2)
+    orn.alpha_composite(draw_pin_icon(30, C_PINK_DEEP), (64, 1146))
+    orn.alpha_composite(draw_clock_icon(30, C_CYAN_DEEP), (W // 2 + 32, 1146))
+    art.add("Frames_Ornament", "Clean Architectural Dividers", orn)
 
-    # Group 4: Brand_Logo
-    logo = get_wish_logo(188, color=C_PINK)
-    art.add("Brand_Logo", "WISH Flagship Logo", logo, (W - logo.width) // 2, 92)
+    logo = get_wish_logo(172, color=C_PINK)
+    art.add("Brand_Logo", "WISH Flagship Logo", logo, 64, 48)
 
-    # Group 5: Typography
     typo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     tdr = ImageDraw.Draw(typo)
-    draw_text(tdr, (W / 2, 58), "FLAGSHIP BOUTIQUE REVEAL  •  SAIGON", "semibold", 17, C_CYAN_DEEP, align="center", tracking=3.8)
-    draw_text(tdr, (W / 2, 194), "Visit Our Go Vap Boutique", "display", 62, C_INK, align="center")
-    draw_text(tdr, (W / 2, 266), "Góc tiệm bánh thủ công Parisian-Seoul Sweetcore giữa lòng Gò Vấp", "medium_italic", 21, C_COCOA, align="center")
+    draw_text(tdr, (W - 64, 72), "SAIGON FLAGSHIP  •  BLENDER 3D ARCHITECTURAL LOOKDEV", "bold", 15, C_CYAN_DEEP, align="right", tracking=2.0)
+    draw_text(tdr, (64, 146), "Visit Our Go Vap Boutique", "display", 70, C_INK)
+    draw_text(tdr, (64, 228), "Góc tiệm bánh thủ công Parisian-Seoul Sweetcore giữa lòng Gò Vấp", "medium_italic", 21, C_COCOA)
 
-    # Left Column: Location
-    draw_text(tdr, (bx + 88, by + 48), "BOUTIQUE ADDRESS", "bold", 16, C_PINK_DEEP, tracking=2.8)
-    draw_text(tdr, (bx + 44, by + 98), "Phan Huy Ích, Gò Vấp", "bold", 28, C_INK)
-    draw_text(tdr, (bx + 44, by + 138), "TP. Hồ Chí Minh, Việt Nam", "medium", 21, C_COCOA)
-    draw_text(tdr, (bx + 44, by + 184), "Giao bánh tươi bán kính 12km", "semibold", 18, C_CYAN_DEEP)
+    draw_text(tdr, (104, 1152), "Phan Huy Ích, Gò Vấp", "extrabold", 26, C_INK)
+    draw_text(tdr, (104, 1188), "TP. Hồ Chí Minh • Giao tươi bán kính 12km", "medium", 19, C_COCOA)
 
-    # Right Column: Hours
-    draw_text(tdr, (W // 2 + 88, by + 48), "OPENING HOURS", "bold", 16, C_CYAN_DEEP, tracking=2.8)
-    draw_text(tdr, (W // 2 + 44, by + 96), "08:00 – 21:00", "extrabold", 34, C_INK)
-    draw_text(tdr, (W // 2 + 44, by + 142), "Mở cửa tất cả các ngày trong tuần", "medium", 20, C_COCOA)
-    draw_text(tdr, (W // 2 + 44, by + 184), "Dine-in  •  Takeaway  •  Pre-order", "semibold", 18, C_PINK_DEEP)
+    draw_text(tdr, (W // 2 + 72, 1152), "08:00 – 21:00 Daily", "extrabold", 26, C_INK)
+    draw_text(tdr, (W // 2 + 72, 1188), "Dine-in  •  Takeaway  •  Pre-order", "medium", 19, C_PINK_DEEP)
 
-    # Footer
-    draw_text(tdr, (W / 2, 1264), "wishesvn.store   •   @wish.bake   •   wishbake@gmail.com", "bold", 20, C_INK, align="center")
-    art.add("Typography", "Boutique Invite Typography", typo)
+    draw_text(tdr, (W / 2, 1278), "wishesvn.store   •   @wish.bake   •   wishbake@gmail.com", "bold", 20, C_CYAN_DEEP, align="center")
+    art.add("Typography", "Boutique Invite Copy", typo)
 
-    # Group 6: Badges
     badges = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    draw_pill(
-        badges,
-        rx + 22,
-        ry + 34,
-        "FLAGSHIP EXTERIOR  •  EST. 2026",
-        style="bold",
-        size=14,
-        bg_color=(250, 245, 240, 236),
-        text_color=C_INK,
-        border_color=C_BRASS,
-        pad_x=18,
-        pad_y=7,
-        tracking=2.0,
-        align_x="left",
-    )
-    draw_pill(
-        badges,
-        rx + rw - 22,
-        ry + rh - 34,
-        "OPEN DAILY 08:00 – 21:00",
-        style="bold",
-        size=14,
-        bg_color=C_PINK_DEEP,
-        text_color=C_WHITE,
-        pad_x=18,
-        pad_y=7,
-        tracking=1.8,
-        align_x="right",
-    )
-    art.add("Badges", "Boutique Reveal Badges", badges)
+    art.add("Badges", "Clean Brand Layer", badges)
     return art
 
 
-# ---------------------------------------------------------------------------
-# 9. SOCIAL_06_Story_DailyBakes_9x16 (1080 x 1920)
-# Instagram Story Vertical — Fresh Morning Bakes (55k / 45k / 120k)
-# Respects IG Story top (140px) & bottom (160px) safe zones!
-# ---------------------------------------------------------------------------
 def build_social_06() -> LayeredArtwork:
     W, H = 1080, 1920
     art = LayeredArtwork("SOCIAL_06_Story_DailyBakes_9x16", W, H)
 
-    # Group 1: Background
-    art.add("Background", "Porcelain Ivory Cotton Paper", make_cotton_paper(W, H, seed=406))
-    art.add(
-        "Background",
-        "Left Blush Stripe Trim",
-        draw_pinstripe_band(W, H, (0, 0, 22, H), C_BLUSH_DEEP, stripe_w=7, gap_w=7, orientation="vertical"),
-    )
-    art.add(
-        "Background",
-        "Right Aqua Stripe Trim",
-        draw_pinstripe_band(W, H, (W - 22, 0, W, H), C_AQUA, stripe_w=7, gap_w=7, orientation="vertical"),
-    )
-
+    art.add("Background", "Pure White Vertical Story Canvas", make_cotton_paper(W, H, base_rgb=(255, 255, 255), seed=406, grain_sigma=0.9))
+    bg_blk = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(bg_blk)
+    bd.rectangle([0, 0, W, 12], fill=C_AQUA)
     items = [
-        {
-            "idx": "01",
-            "title": "Cinnamon Roll",
-            "price_short": "55k",
-            "price_full": "55.000đ / chiếc",
-            "tag": "WARM BAKE",
-            "tag_bg": C_BRASS_DARK,
-            "tint": C_BUTTER,
-            "desc": "Bánh cuộn quế mềm xốp, nhân kem cacao–quế thơm ấm, phủ lớp glaze đường mịn.",
-            "photo": CATALOGUE_DIR / "BÁNH NƯỚNG" / "Cinnamon Roll.jpg",
-            "focus": (0.50, 0.50),
-            "zoom": 1.95,
-            "photo_left": True,
-        },
-        {
-            "idx": "02",
-            "title": "Signature Tart",
-            "price_short": "45k",
-            "price_full": "45.000đ  •  Combo 3: 120k",
-            "tag": "3 FLAVORS",
-            "tag_bg": C_CYAN_DEEP,
-            "tint": C_AQUA_SOFT,
-            "desc": "Vỏ puff pastry giòn xốp ít đường. Đủ 3 vị: Trứng sữa Ube, Kem trứng & Socola.",
-            "photo": CATALOGUE_DIR / "BÁNH NƯỚNG" / "Tart.jpg",
-            "focus": (0.49, 0.55),
-            "zoom": 1.24,
-            "photo_left": False,
-        },
-        {
-            "idx": "03",
-            "title": "Wishes Cookie",
-            "price_short": "120k",
-            "price_full": "120.000đ / hộp 6 mẫu (Lẻ 25k)",
-            "tag": "BOX OF 6",
-            "tag_bg": C_PINK_DEEP,
-            "tint": (255, 240, 248, 255),
-            "desc": "Bánh quy bơ thủ công ngoài giòn trong dẻo mềm với 6 mẫu tạo hình độc quyền.",
-            "photo": CATALOGUE_DIR / "BÁNH NƯỚNG" / "Wishes Cookie.jpg",
-            "focus": (0.51, 0.47),
-            "zoom": 1.44,
-            "photo_left": True,
-        },
+        {"title": "Cinnamon Roll", "price": "55.000đ", "meta": "WARM BAKE • Cacao Quế", "desc": "Bánh cuộn quế mềm xốp, nhân kem cacao-quế thơm ấm, phủ glaze đường mịn.", "photo": CATALOGUE_DIR / "BÁNH NƯỚNG" / "Cinnamon Roll.jpg", "focus": (0.50, 0.50), "zoom": 1.85, "bg": C_AQUA_SOFT, "accent": C_CYAN_DEEP},
+        {"title": "Signature Tart", "price": "45.000đ", "meta": "COMBO 3: 120.000đ", "desc": "Vỏ puff pastry giòn xốp ít đường. 3 vị: Trứng sữa Ube, Kem trứng & Socola.", "photo": CATALOGUE_DIR / "BÁNH NƯỚNG" / "Tart.jpg", "focus": (0.49, 0.55), "zoom": 1.24, "bg": C_BLUSH_SOFT, "accent": C_PINK_DEEP},
+        {"title": "Wishes Cookie", "price": "120.000đ", "meta": "BOX 6 MẪU (LẺ 25K)", "desc": "Bánh quy bơ thủ công ngoài giòn trong dẻo mềm với 6 tạo hình độc quyền.", "photo": CATALOGUE_DIR / "BÁNH NƯỚNG" / "Wishes Cookie.jpg", "focus": (0.51, 0.47), "zoom": 1.44, "bg": (255, 252, 224, 255), "accent": C_INK},
     ]
-
-    cw, ch = 924, 340
-    cx0 = (W - cw) // 2
-    y_start = 488
-    y_gap = 38
-    pw, ph = 338, 304
-    ppad = 18
-
-    # Card white bases in Background
-    cards_bg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    cmask = make_rounded_mask(cw, ch, 24)
+    y_start = 468
+    ch = 356
+    gap = 36
     for i, it in enumerate(items):
-        cy0 = y_start + i * (ch + y_gap)
-        sh, sx, sy = make_soft_shadow(cw, ch, cmask, offset=(0, 12), blur=20)
-        cards_bg.alpha_composite(sh, (cx0 + sx, cy0 + sy))
-        panel = Image.new("RGBA", (cw, ch), C_WHITE)
-        if it["photo_left"]:
-            ImageDraw.Draw(panel).rectangle([0, 0, pw + ppad * 2, ch], fill=it["tint"])
-        else:
-            ImageDraw.Draw(panel).rectangle([cw - pw - ppad * 2, 0, cw, ch], fill=it["tint"])
-        cards_bg.alpha_composite(apply_mask(panel, cmask), (cx0, cy0))
-    art.add("Background", "Daily Bakes Story Card Bases", cards_bg)
+        cy0 = y_start + i * (ch + gap)
+        bd.rectangle([64, cy0, W - 64, cy0 + ch], fill=it["bg"])
+    art.add("Background", "Editorial Story Color Blocks", bg_blk)
 
-    # Group 2: Photography
-    pmask = make_rounded_mask(pw, ph, 16)
+    pw, ph = 384, ch
     for i, it in enumerate(items):
-        cy0 = y_start + i * (ch + y_gap)
-        px = (cx0 + ppad) if it["photo_left"] else (cx0 + cw - ppad - pw)
-        py = cy0 + ppad
-        img = cover_crop(it["photo"], pw, ph, focus=it["focus"], zoom=it["zoom"], studio_warm_lift=True)
-        art.add("Photography", f"Daily Bake {it['idx']} {it['title']}", apply_mask(img, pmask), px, py)
+        cy0 = y_start + i * (ch + gap)
+        px = 64 if i % 2 == 0 else (W - 64 - pw)
+        img = cover_crop(it["photo"], pw, ph, focus=it["focus"], zoom=it["zoom"], studio_warm_lift=False)
+        art.add("Photography", f"Story Item {i+1} {it['title']}", img, px, cy0)
 
-    # Group 3: Frames_Ornament
     orn = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    orn.alpha_composite(draw_editorial_border(W, H, margin=36, inner_gap=0, color=C_BRASS, corner_stars=True), (0, 0))
-    for i in range(3):
-        cy0 = y_start + i * (ch + y_gap)
-        orn.alpha_composite(draw_arch_frame(cw, ch, top_radius=24, bottom_radius=24, border_color=C_BRASS, stroke=3), (cx0, cy0))
-    div = draw_ornament_divider(520, color=C_BRASS, star_r=9)
-    orn.alpha_composite(div, ((W - div.width) // 2, 438))
-    art.add("Frames_Ornament", "Story Brass Frames & Dividers", orn)
+    odr = ImageDraw.Draw(orn)
+    odr.line([(64, 428), (W - 64, 428)], fill=C_HAIRLINE, width=2)
+    art.add("Frames_Ornament", "Clean Story Rule", orn)
 
-    # Group 4: Brand_Logo
-    logo = get_wish_logo(224, color=C_PINK)
-    art.add("Brand_Logo", "WISH Story Wordmark", logo, (W - logo.width) // 2, 204)
+    logo = get_wish_logo(206, color=C_PINK)
+    art.add("Brand_Logo", "WISH Story Wordmark", logo, (W - logo.width) // 2, 162)
 
-    # Group 5: Typography
     typo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     tdr = ImageDraw.Draw(typo)
-    draw_text(tdr, (W / 2, 326), "Fresh Morning Bakes", "display", 74, C_INK, align="center")
-    draw_text(
-        tdr,
-        (W / 2, 404),
-        "Nướng mới mỗi sáng  •  Ít đường, không chất bảo quản",
-        "medium",
-        22,
-        C_COCOA,
-        align="center",
-    )
+    draw_text(tdr, (W / 2, 286), "Fresh Morning Bakes", "display", 80, C_INK, align="center")
+    draw_text(tdr, (W / 2, 376), "Nướng mới mỗi sáng 08:00 AM  •  Ít đường, không chất bảo quản", "medium", 21, C_COCOA, align="center")
 
     for i, it in enumerate(items):
-        cy0 = y_start + i * (ch + y_gap)
-        tx = (cx0 + pw + ppad * 2 + 32) if it["photo_left"] else (cx0 + 36)
-        tw_avail = cw - pw - ppad * 2 - 64
-        draw_text(tdr, (tx, cy0 + 28), f"{it['idx']}  •  DAILY BAKE", "bold", 16, C_BRASS_DARK, tracking=2.6)
-        draw_text(tdr, (tx, cy0 + 58), it["title"], "display", 52, C_INK)
-        draw_wrapped(tdr, tx, cy0 + 132, it["desc"], "regular", 20, C_COCOA, max_width=tw_avail, line_gap=7)
-        # Price lockup cleanly anchored near bottom of card with dynamic optical gap
-        p_box = draw_text(tdr, (tx, cy0 + 252), it["price_short"], "extrabold", 46, C_PINK_DEEP)
-        draw_text(tdr, (p_box[2] + 22, cy0 + 270), it["price_full"], "semibold", 19, C_INK)
+        cy0 = y_start + i * (ch + gap)
+        tx = (64 + pw + 38) if i % 2 == 0 else 96
+        tw = W - 128 - pw - 68
+        draw_text(tdr, (tx, cy0 + 36), it["meta"], "extrabold", 16, it["accent"], tracking=2.0)
+        draw_text(tdr, (tx, cy0 + 70), it["title"], "display", 54, C_INK)
+        draw_wrapped(tdr, tx, cy0 + 144, it["desc"], "regular", 20, C_COCOA, max_width=tw, line_gap=8)
+        draw_text(tdr, (tx, cy0 + 266), it["price"], "extrabold", 42, C_PINK_DEEP)
 
-    # Story Bottom Safe-Zone Footer
-    draw_text(
-        tdr,
-        (W / 2, 1784),
-        "Phan Huy Ích, Gò Vấp  •  08:00 – 21:00 Daily  •  @wish.bake",
-        "semibold",
-        21,
-        C_COCOA,
-        align="center",
-    )
+    draw_text(tdr, (W / 2, 1784), "Phan Huy Ích, Gò Vấp  •  08:00 – 21:00 Daily  •  @wish.bake", "semibold", 21, C_INK, align="center")
     art.add("Typography", "Story Daily Bakes Menu Copy", typo)
 
-    # Group 6: Badges (Top Freshness Pill + Card Badges + Bottom Story Link Pill)
     badges = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    draw_pill(
-        badges,
-        W / 2,
-        162,
-        "BAKED FRESH EVERY MORNING  •  08:00 AM",
-        style="bold",
-        size=17,
-        bg_color=C_AQUA,
-        text_color=C_CYAN_DEEP,
-        border_color=C_BRASS,
-        pad_x=28,
-        pad_y=10,
-        tracking=2.2,
-    )
-    for i, it in enumerate(items):
-        cy0 = y_start + i * (ch + y_gap)
-        px = (cx0 + ppad) if it["photo_left"] else (cx0 + cw - ppad - pw)
-        draw_pill(
-            badges,
-            px + 14,
-            cy0 + ppad + 26,
-            it["tag"],
-            style="bold",
-            size=14,
-            bg_color=it["tag_bg"],
-            text_color=C_WHITE,
-            pad_x=16,
-            pad_y=6,
-            tracking=1.8,
-            align_x="left",
-        )
-    # Instagram Story CTA Link Pill (above bottom IG reply bar safe zone)
-    draw_pill(
-        badges,
-        W / 2,
-        1710,
-        "ORDER FRESH NOW  •  WISHESVN.STORE",
-        style="bold",
-        size=24,
-        bg_color=C_PINK_DEEP,
-        text_color=C_WHITE,
-        border_color=C_BRASS,
-        pad_x=48,
-        pad_y=18,
-        tracking=2.4,
-    )
-    art.add("Badges", "Story Pills & Link Sticker CTA", badges)
+    draw_pill(badges, W / 2, 1704, "ORDER FRESH NOW  •  WISHESVN.STORE", style="bold", size=24, bg_color=C_PINK, text_color=C_WHITE, pad_x=48, pad_y=18, tracking=2.2)
+    art.add("Badges", "Story CTA Link Pill", badges)
     return art
 
 

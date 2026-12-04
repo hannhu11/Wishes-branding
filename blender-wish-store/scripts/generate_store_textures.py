@@ -537,19 +537,15 @@ def make_terrazzo_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
 
     rng = np.random.default_rng(202606)
 
-    # Clear, refined WISH boutique terrazzo marble palette (visible across floor & showcase counter!)
+    # Authentic wish-govap-store.jpg mineral limestone/terrazzo aggregates (subtle, fine-scale, ZERO toy neon confetti!)
     chip_palette: List[Tuple[RGB, float, int, int]] = [
-        (hex_rgb("#D5C3AE"), 0.16, 36, 52),   # warm travertine stone
-        (hex_rgb("#BEA890"), 0.14, 38, 54),   # medium taupe limestone
-        (hex_rgb("#F8F2EA"), 0.08, 30, 44),   # polished ivory marble
-        (hex_rgb("#AF7E52"), 0.13, 34, 48),   # warm caramel travertine
-        (hex_rgb("#785235"), 0.13, 32, 46),   # roasted walnut mineral
-        (hex_rgb("#3B2B20"), 0.08, 30, 44),   # dark espresso basalt
-        (hex_rgb("#CE4888"), 0.09, 30, 46),   # rich dusty-rose quartz
-        (hex_rgb("#E88AB8"), 0.06, 32, 48),   # pastel blush marble
-        (hex_rgb("#3BAEC5"), 0.07, 28, 44),   # rich sky-aqua marble
-        (hex_rgb("#88D4E4"), 0.03, 30, 46),   # pale turquoise chip
-        (hex_rgb("#D6B458"), 0.03, 32, 48),   # warm champagne ochre
+        (hex_rgb("#D8CFC3"), 0.24, 38, 54),   # warm limestone sand
+        (hex_rgb("#C4B7A7"), 0.20, 40, 56),   # travertine stone
+        (hex_rgb("#F7F3EC"), 0.16, 32, 46),   # ivory calcite fleck
+        (hex_rgb("#9B8977"), 0.14, 36, 52),   # warm sandstone mineral
+        (hex_rgb("#685A4E"), 0.12, 34, 48),   # roasted umber aggregate
+        (hex_rgb("#35302C"), 0.09, 32, 46),   # fine basalt speckle
+        (hex_rgb("#D7BEC6"), 0.05, 36, 50),   # ultra-subtle dusty-rose quartz hint
     ]
     weights = np.array([w for _, w, _, _ in chip_palette], dtype=np.float64)
     weights /= weights.sum()
@@ -595,11 +591,11 @@ def make_terrazzo_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
                 d_h.polygon(pts_1x, fill=chip_h)
                 d_r.polygon(pts_1x, fill=chip_g)
 
-    # Sweet-spot 1.2-2.8 cm mineral aggregates (distinct boutique character at uv_scale ~ 1.2!)
+    # Fine architectural microcement terrazzo mineral grain (3-9mm refined scale like wish-govap-store.jpg)
     tiers = [
-        (260, 5.5, 12.2, 5, 8),    # 1.8-2.8 cm focal mineral marble chips
-        (820, 2.8, 6.2, 5, 7),     # 1.0-1.8 cm medium terrazzo pebbles
-        (1900, 1.2, 2.9, 4, 6),    # Fine mineral salt-and-pepper grains
+        (360, 2.8, 6.2, 5, 8),
+        (1150, 1.5, 3.4, 5, 7),
+        (2600, 0.8, 1.8, 4, 6),
     ]
     for count, r_lo, r_hi, v_lo, v_hi in tiers:
         choices = rng.choice(len(chip_palette), size=count, p=weights)
@@ -636,9 +632,9 @@ def make_terrazzo_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
     for x0, x1, y0, y1, sh in quad_shifts:
         alb_arr[y0:y1, x0:x1, :] += sh[None, None, :]
 
-    # Refined narrow 2x2 hairline brass expansion joints (subtle architectural scale)
-    brass_rgb = np.array(hex_rgb("#CEB272"), dtype=np.float32)
-    joint_dark = np.array(hex_rgb("#BCB0A2"), dtype=np.float32)
+    # Subtle hairline pewter/limestone expansion joint (never chunky fake gold stripe!)
+    brass_rgb = np.array(hex_rgb("#CBC3B8"), dtype=np.float32)
+    joint_dark = np.array(hex_rgb("#BEB5A8"), dtype=np.float32)
 
     for jc in (0, W // 2):
         for off in (-1, 0, 1):
@@ -690,34 +686,34 @@ def make_wall_aqua_tiles_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
     soft pillowed glazed edge bevel in normal map + recessed pale mineral grout!
     """
     W, H = 512, 512
-    cols, rows = 6, 3
-    grout_rgb = np.array(hex_rgb("#E7F2F4"), dtype=np.float32)
+    cols, rows = 16, 3
+    grout_rgb = np.array(hex_rgb("#DDDAD4"), dtype=np.float32)
 
     alb = np.broadcast_to(grout_rgb, (H, W, 3)).copy()
-    grout_grain = periodic_grain(H, W, seed=307, amp=2.2, sigma_x=0.9)
+    grout_grain = periodic_grain(H, W, seed=307, amp=1.8, sigma_x=0.9)
     alb += grout_grain[:, :, None]
 
-    height = np.full((H, W), 0.08, dtype=np.float32) + grout_grain * 0.008
+    height = np.full((H, W), 0.14, dtype=np.float32) + grout_grain * 0.008
     rough = np.full((H, W), 0.84, dtype=np.float32) + periodic_grain(H, W, seed=308, amp=0.03, sigma_x=1.2)
-    ao = np.full((H, W), 0.58, dtype=np.float32)
+    ao = np.full((H, W), 0.72, dtype=np.float32)
 
     xs = [int(round(i * W / cols)) for i in range(cols + 1)]
     ys = [int(round(j * H / rows)) for j in range(rows + 1)]
 
-    # Authentic hand-fired aqua ceramic glazes (#7FD0DF .. #9CE3EE)
+    # Authentic wish-govap-store.jpg desaturated mist-celadon handmade vertical ceramic glazes
     glaze_palette = [
-        np.array(hex_rgb("#7FD0DF"), dtype=np.float32),
-        np.array(hex_rgb("#88D6E4"), dtype=np.float32),
-        np.array(hex_rgb("#93DFEB"), dtype=np.float32),
-        np.array(hex_rgb("#9CE3EE"), dtype=np.float32),
-        np.array(hex_rgb("#83D3E1"), dtype=np.float32),
-        np.array(hex_rgb("#8FDCE8"), dtype=np.float32),
+        np.array(hex_rgb("#A3BCC3"), dtype=np.float32),
+        np.array(hex_rgb("#ACC3CA"), dtype=np.float32),
+        np.array(hex_rgb("#B5CBD2"), dtype=np.float32),
+        np.array(hex_rgb("#9CB5BC"), dtype=np.float32),
+        np.array(hex_rgb("#BDD0D6"), dtype=np.float32),
+        np.array(hex_rgb("#A8BFC6"), dtype=np.float32),
     ]
     rng = np.random.default_rng(7071)
 
-    # 4px total crisp grout channel (2px left/top + 2px right/bottom -> uniform 4px across tile wrap!)
-    g_lt = 2
-    g_rb = 2
+    # Crisp 2px grout seam across slender vertical tiles
+    g_lt = 1
+    g_rb = 1
 
     for r in range(rows):
         for c in range(cols):
@@ -795,31 +791,31 @@ def make_paver_plaza_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
     warm stone variation + chamfered recessed stone joints).
     """
     W, H = 512, 512
-    cols, rows = 4, 8  # 128x64 px -> 2:1 running-bond European limestone slabs
+    cols, rows = 2, 4  # Large honed 256x128px sidewalk limestone/granite flagstones
     block_w = W // cols
     block_h = H // rows
 
-    mortar_rgb = np.array(hex_rgb("#8C857D"), dtype=np.float32)
+    mortar_rgb = np.array(hex_rgb("#C4BEB5"), dtype=np.float32)
     base_stone = np.array(COLORS["paver"], dtype=np.float32)  # #DFDAD4
 
     # Seamless fine limestone surface noise & sedimentary mineral streaks
-    stone_vein = periodic_fbm(H, W, seed=411, sigmas=[(18.0, 9.0, 0.45), (6.0, 4.0, 0.35), (1.8, 1.8, 0.20)])
-    stone_pits = periodic_grain(H, W, seed=412, amp=1.0, sigma_x=1.1)
+    stone_vein = periodic_fbm(H, W, seed=411, sigmas=[(22.0, 12.0, 0.45), (7.0, 5.0, 0.35), (2.2, 2.2, 0.20)])
+    stone_pits = periodic_grain(H, W, seed=412, amp=0.8, sigma_x=1.2)
 
     alb = np.broadcast_to(mortar_rgb, (H, W, 3)).copy()
-    alb += periodic_grain(H, W, seed=413, amp=6.5, sigma_x=1.0)[:, :, None]
+    alb += periodic_grain(H, W, seed=413, amp=4.5, sigma_x=1.0)[:, :, None]
 
-    height = np.full((H, W), 0.05, dtype=np.float32) + periodic_grain(H, W, seed=414, amp=0.022, sigma_x=1.0)
-    rough = np.full((H, W), 0.94, dtype=np.float32)
-    ao = np.full((H, W), 0.38, dtype=np.float32)
+    height = np.full((H, W), 0.18, dtype=np.float32) + periodic_grain(H, W, seed=414, amp=0.015, sigma_x=1.0)
+    rough = np.full((H, W), 0.90, dtype=np.float32)
+    ao = np.full((H, W), 0.65, dtype=np.float32)
 
     rng = np.random.default_rng(42026)
-    joint_half = 2.8
-    chamfer_w = 6.8
+    joint_half = 1.4
+    chamfer_w = 4.0
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     row_idx = (yy // block_h).astype(np.int32)
-    # Half-brick running bond shift on odd rows
+    # Subtle running-bond offset on odd rows
     x_shifted = (xx + (row_idx % 2) * (block_w * 0.5)) % W
     col_idx = (x_shifted // block_w).astype(np.int32)
 
@@ -830,33 +826,29 @@ def make_paver_plaza_set() -> Tuple[Image.Image, Image.Image, Image.Image]:
     dy_edge = np.minimum(ly, block_h - ly)
     edge_d = np.minimum(dx_edge, dy_edge)
 
-    # Richer natural European limestone color jitter (warm travertine / cool limestone variance)
-    lum_shift = rng.uniform(-16.0, 12.0, size=(rows, cols, 1)).astype(np.float32)
-    warm_drift = rng.uniform(-4.5, 4.8, size=(rows, cols, 1)).astype(np.float32)
+    lum_shift = rng.uniform(-9.0, 8.0, size=(rows, cols, 1)).astype(np.float32)
+    warm_drift = rng.uniform(-3.0, 3.2, size=(rows, cols, 1)).astype(np.float32)
     warm_vec = np.array([[[1.0, 0.42, -0.85]]], dtype=np.float32)
     block_rgb_shift = lum_shift + warm_drift * warm_vec
-    block_h_off = rng.uniform(-0.065, 0.065, size=(rows, cols)).astype(np.float32)
-    block_r_off = rng.uniform(-0.08, 0.08, size=(rows, cols)).astype(np.float32)
+    block_h_off = rng.uniform(-0.04, 0.04, size=(rows, cols)).astype(np.float32)
+    block_r_off = rng.uniform(-0.06, 0.06, size=(rows, cols)).astype(np.float32)
 
     per_px_shift = block_rgb_shift[row_idx, col_idx]
     per_px_h = block_h_off[row_idx, col_idx]
     per_px_r = block_r_off[row_idx, col_idx]
 
-    # Mask: joint (edge_d < joint_half) -> deep chamfer ramp -> flat honed paver top
     chamfer_t = np.clip((edge_d - joint_half) / chamfer_w, 0.0, 1.0)
     bevel = chamfer_t * chamfer_t * (3.0 - 2.0 * chamfer_t)
     in_stone = edge_d >= joint_half
 
-    # Stone surface height & albedo
-    stone_h = 0.24 + (0.68 + per_px_h) * bevel + (stone_vein - 0.5) * 0.075 + np.clip(stone_pits, -2.2, 0.8) * 0.016
+    stone_h = 0.28 + (0.64 + per_px_h) * bevel + (stone_vein - 0.5) * 0.06 + np.clip(stone_pits, -2.0, 0.8) * 0.012
     stone_col = (
         base_stone[None, None, :]
         + per_px_shift
-        + (stone_vein[:, :, None] - 0.5) * 18.0
-        + np.clip(stone_pits, -2.5, 1.5)[:, :, None] * 2.8
+        + (stone_vein[:, :, None] - 0.5) * 14.0
+        + np.clip(stone_pits, -2.0, 1.2)[:, :, None] * 2.0
     )
-    # Deeper bevel shading along stone slab joints
-    stone_col = stone_col * (0.85 + 0.15 * bevel[:, :, None])
+    stone_col = stone_col * (0.94 + 0.06 * bevel[:, :, None])
 
     alb = np.where(in_stone[:, :, None], stone_col, alb)
     height = np.where(in_stone, np.clip(stone_h, 0.08, 1.0), height)
@@ -1128,9 +1120,9 @@ def make_wall_facade_stripes() -> Image.Image:
     stripe_w = W // n_stripes
     arr = np.zeros((H, W, 3), dtype=np.float32)
 
-    c_rose = np.array(hex_rgb("#EA8EBA"), dtype=np.float32)
+    c_rose = np.array(hex_rgb("#DEC2CB"), dtype=np.float32)
     c_ivory = np.array(COLORS["ivory_stripe"], dtype=np.float32)   # #FAF4EC
-    c_pin = np.array(hex_rgb("#F7C7DF"), dtype=np.float32)
+    c_pin = np.array(hex_rgb("#F1DFE6"), dtype=np.float32)
 
     for i in range(n_stripes):
         x0 = i * stripe_w

@@ -21,11 +21,12 @@ from __future__ import annotations
 
 import math
 import sys
+import textwrap
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 THIS_DIR = Path(__file__).resolve().parent
 CAPSTONE_DIR = THIS_DIR.parent
@@ -87,15 +88,106 @@ from psd_writer import LayerTuple, validate_psd, wrap_layer_group, write_psd  # 
 PUBLIC_PKG_DIR = PROJECT_ROOT / "public" / "assets" / "packaging"
 SHEETS_DIR = THIS_DIR / "sheets"
 PSD_DIR = THIS_DIR / "psd"
+RENDERS_V4_DIR = PROJECT_ROOT / "blender-wish-store" / "renders_pkg_v4"
+RENDERS_STORE_DIR = PROJECT_ROOT / "blender-wish-store" / "renders"
 
 V3_CORE_SWATCHES = [
-    ("Ivory", PALETTE["ivory"]),
-    ("Blush", PALETTE["blush"]),
-    ("Aqua", PALETTE["aqua"]),
-    ("Rose", PALETTE["rose_deep"]),
-    ("Gold Foil", PALETTE["gold"]),
-    ("Espresso", PALETTE["espresso"]),
+    ("Snow White", PALETTE["ivory"]),
+    ("Hot Rose", PALETTE["rose_deep"]),
+    ("Electric Cyan", PALETTE["aqua_mid"]),
+    ("Blush Pink", PALETTE["blush_mid"]),
+    ("Star Yellow", PALETTE["buttercream"]),
+    ("Atelier Ink", PALETTE["espresso"]),
 ]
+
+
+def _place_studio_photo_card(
+    layer: Image.Image,
+    image_path: Path,
+    box: Tuple[int, int, int, int],
+    *,
+    caption: str = "",
+    subcaption: str = "",
+    crop_norm: Tuple[float, float, float, float] = (0.04, 0.03, 0.96, 0.96),
+    accent: Tuple[int, int, int] = PALETTE["rose_deep"],
+    frame_bg: Tuple[int, int, int] = PALETTE["white"],
+    fit_mode: str = "cover",
+) -> None:
+    """Place a crisp un-rounded gallery RTX 3050 path-traced studio render with fine hairline rule."""
+    x0, y0, w, h = box
+    cap_h = 44 if caption else 0
+    photo_h = max(48, h - cap_h - 16)
+    photo_w = max(48, w - 16)
+
+    card = Image.new("RGBA", (w, h), (*frame_bg, 255))
+    dc = ImageDraw.Draw(card)
+    dc.rectangle([0, 0, w - 1, h - 1], outline=(*PALETTE["espresso"], 55), width=2)
+    dc.rectangle([0, 0, w - 1, 4], fill=(*accent, 255))
+
+    if image_path.is_file():
+        src = Image.open(image_path).convert("RGB")
+        sw, sh = src.size
+        cx0 = int(round(sw * crop_norm[0]))
+        cy0 = int(round(sh * crop_norm[1]))
+        cx1 = int(round(sw * crop_norm[2]))
+        cy1 = int(round(sh * crop_norm[3]))
+        cropped = src.crop((max(0, cx0), max(0, cy0), min(sw, cx1), min(sh, cy1)))
+        if fit_mode == "contain":
+            fitted = ImageOps.contain(cropped, (photo_w, photo_h), method=Image.Resampling.LANCZOS)
+            bg_fill = cropped.getpixel((2, 2))
+            canvas_p = Image.new("RGB", (photo_w, photo_h), bg_fill)
+            canvas_p.paste(fitted, ((photo_w - fitted.width) // 2, (photo_h - fitted.height) // 2))
+            fitted = canvas_p
+        else:
+            fitted = ImageOps.fit(cropped, (photo_w, photo_h), method=Image.Resampling.LANCZOS, centering=(0.5, 0.52))
+        card.paste(fitted, (8, 8))
+    else:
+        dc.rectangle([8, 8, 8 + photo_w, 8 + photo_h], fill=(*PALETTE["aqua_pale"], 255))
+        draw_text_centered(dc, 8 + photo_w / 2.0, 8 + photo_h / 2.0, f"MISSING: {image_path.name}", font_epilogue(12, "Bold"), accent)
+
+    if caption:
+        cy = 8 + photo_h + 14
+        draw_text_left(dc, 12, cy, caption, font_epilogue(11, "ExtraBold"), accent, tracking=1.4)
+        if subcaption:
+            draw_text_left(dc, 12, cy + 18, subcaption, font_epilogue(10, "Medium"), PALETTE["taupe"])
+
+    shadow = add_soft_drop_shadow(card, offset=(0, 8), blur=12.0, opacity=0.12)
+    layer.alpha_composite(shadow, (x0, y0))
+    layer.alpha_composite(card, (x0, y0))
+
+
+def _draw_swiss_spec_row(
+    draw: ImageDraw.ImageDraw,
+    x0: float,
+    y0: float,
+    w: float,
+    tag: str,
+    title: str,
+    subtitle: str,
+    *,
+    tag_color: Tuple[int, int, int] = PALETTE["magenta"],
+    tag_w: float = 88.0,
+) -> None:
+    """Draw a pure Swiss-editorial spec entry with top hairline divider (zero AI pills or rounded boxes)."""
+    draw.line([(x0, y0), (x0 + w, y0)], fill=(*PALETTE["espresso"], 48), width=1)
+    draw_text_left(draw, x0, y0 + 22, tag, font_epilogue(10, "ExtraBold"), tag_color, tracking=1.4)
+    draw_text_left(draw, x0 + tag_w, y0 + 22, title, font_epilogue(14, "ExtraBold"), PALETTE["espresso"])
+    f_sub = font_epilogue(11, "Medium")
+    avail_w = max(120, int(w - tag_w - 4))
+    words = subtitle.split()
+    lines: List[str] = []
+    cur = ""
+    for wd in words:
+        cand = f"{cur} {wd}".strip()
+        if f_sub.getlength(cand) <= avail_w or not cur:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = wd
+    if cur:
+        lines.append(cur)
+    for li, ltxt in enumerate(lines[:2]):
+        draw_text_left(draw, x0 + tag_w, y0 + 46 + li * 17, ltxt, f_sub, PALETTE["taupe"])
 
 
 def _composite_stack(w: int, h: int, layers: Sequence[LayerTuple]) -> Image.Image:
@@ -120,7 +212,7 @@ def _export_board_sheet_and_psd(
     bg_layer: Image.Image,
     artwork_groups: List[Tuple[str, List[LayerTuple]]],
     header_footer_layer: Image.Image,
-    sheet_crop: Tuple[int, int, int, int] = (56, 178, BOARD_W - 56, 1166),
+    sheet_crop: Tuple[int, int, int, int] = (8, 178, BOARD_W - 8, 1166),
 ) -> Dict[str, object]:
     """Save 2400x1350 presentation PNG, clean standalone 300 DPI print sheet PNG, and verified layered PSD."""
     PUBLIC_PKG_DIR.mkdir(parents=True, exist_ok=True)
@@ -249,9 +341,15 @@ def build_size_l_house_box() -> Dict[str, object]:
                 depth_ratio=0.44,
                 outline_w=2,
             )
-            # Foil-stamped WISH logo on gable!
-            logo_f = render_wish_logo_foil(60)
-            foil_lyr.alpha_composite(logo_f, (int((px0 + px1 - logo_f.width) / 2), int(y_roof0 + 44)))
+            # Crisp snow-white stamped WISH logo on hot-rose gable so contrast pops cleanly
+            logo_w_src = load_wish_logo_rgba(recolor=PALETTE["white"])
+            lw_g = int(round(logo_w_src.width * (58.0 / logo_w_src.height)))
+            logo_roof = logo_w_src.resize((lw_g, 58), Image.Resampling.LANCZOS)
+            logo_roof_sh = load_wish_logo_rgba(recolor=PALETTE["rose_velvet"]).resize((lw_g, 58), Image.Resampling.LANCZOS)
+            lx_g = int((px0 + px1 - lw_g) / 2)
+            ly_g = int(y_roof0 + 44)
+            foil_lyr.alpha_composite(logo_roof_sh, (lx_g + 1, ly_g + 2))
+            foil_lyr.alpha_composite(logo_roof, (lx_g, ly_g))
         else:
             flap_poly = [(px0 + 8, y_wall0), (px0 + 40, y_roof0 + 26), (px1 - 40, y_roof0 + 26), (px1 - 8, y_wall0)]
             d_ext.polygon(flap_poly, fill=(*PALETTE["blush"], 255))
@@ -409,41 +507,50 @@ def build_size_l_house_box() -> Dict[str, object]:
     draw_dimension_arrow(dg, (x_start, y_roof0 - 24), (x_start + pw, y_roof0 - 24), "240 mm", offset_label=(0, -14))
     draw_dimension_arrow(dg, (x_start - 72, y_wall0), (x_start - 72, y_wall1), "180 mm", offset_label=(-36, 0))
 
-    # Numbered Couture Feature Badges cleanly aligned below dieline (zero lines crossing artwork!)
-    draw_feature_badge_card(dg, 118, 976, 440, 68, "01", "Scalloped Porcelain Lace Eaves", "2x smooth die-cut rose cornice + gold foil stitch")
-    draw_feature_badge_card(dg, 582, 976, 444, 68, "02", "Verified 48-Hour Freshness Plaque", "High-contrast Epilogue ink on clean ivory card")
-    draw_feature_badge_card(dg, 1050, 976, 444, 68, "03", "Frosted PET Arch & Star Windows", "Food-safe matte acetate with gold inner trim")
+    # Clean Swiss editorial callouts aligned below dieline (zero AI pill cards!)
+    _draw_swiss_spec_row(dg, 118, 976, 440, "EAVES", "Scalloped Lace Gable Roof", "Die-cut hot-rose lace cornice + foil stitch", tag_color=PALETTE["rose_deep"], tag_w=78)
+    _draw_swiss_spec_row(dg, 582, 976, 444, "FRESH 48H", "48-Hour Freshness Plaque", "High-contrast Epilogue ink on snow white stock", tag_color=PALETTE["cyan_deep"], tag_w=92)
+    _draw_swiss_spec_row(dg, 1050, 976, 444, "PET ARCH", "Frosted Arch & Star Windows", "Food-safe matte acetate showcasing frosted cake", tag_color=PALETTE["rose_deep"], tag_w=88)
 
-    # --- 3D ASSEMBLED PREVIEW + FOIL SEAL CARD (Right-Bottom: y = 710..1138) ---
-    draw_iso_house_box_card(preview_lyr, 1580, 710, 444, 428)
+    # --- 3D PATH-TRACED STUDIO PHOTOGRAPHY + HOT-ROSE SEAL STRIP (Right-Bottom: y = 682..1138) ---
+    _place_studio_photo_card(
+        preview_lyr,
+        RENDERS_V4_DIR / "hero_size_l.png",
+        (1580, 682, 472, 456),
+        caption="RTX 3050 PATH-TRACED STUDIO",
+        subcaption="24 × 24 × 18 cm • Frosted PET Window & Mint Satin Bow",
+        crop_norm=(0.06, 0.03, 0.94, 0.96),
+        accent=PALETTE["rose_deep"],
+    )
 
-    # Foil Tamper Seal Card (Rightmost bottom)
-    sx0, sy0, sw, sh = 2046, 710, 258, 428
+    # Minimal un-rounded Tamper Seal Strip (Rightmost bottom)
+    sx0, sy0, sw, sh = 2070, 682, 234, 456
     dp = ImageDraw.Draw(preview_lyr)
-    dp.rounded_rectangle([sx0, sy0, sx0 + sw, sy0 + sh], radius=18, fill=(*PALETTE["alabaster"], 255), outline=(*PALETTE["gold"], 210), width=2)
-    dp.rounded_rectangle([sx0 + 8, sy0 + 8, sx0 + sw - 8, sy0 + sh - 8], radius=12, fill=(*PALETTE["ivory"], 255), outline=(*PALETTE["blush_mid"], 160), width=1)
-    draw_text_centered(dp, sx0 + sw / 2, sy0 + 32, "GOLD FOIL SEAL", font_epilogue(12, "ExtraBold"), PALETTE["rose_deep"], tracking=1.6)
-    seal = make_foil_seal_badge(152)
-    preview_lyr.alpha_composite(seal, (int(sx0 + (sw - seal.width) / 2), sy0 + 82))
-    draw_text_centered(dp, sx0 + sw / 2, sy0 + 278, "Ø 28 mm Scalloped", font_epilogue(13, "Bold"), PALETTE["espresso"])
-    draw_text_centered(dp, sx0 + sw / 2, sy0 + 298, "Champagne Brass Foil", font_epilogue(12, "Medium"), PALETTE["taupe"])
-    dp.line([(sx0 + 36, sy0 + 324), (sx0 + sw - 36, sy0 + 324)], fill=(*PALETTE["gold"], 180), width=1)
-    draw_text_centered(dp, sx0 + sw / 2, sy0 + 350, "W-Star Monogram", font_epilogue(12, "Bold"), PALETTE["cyan_deep"])
-    draw_text_centered(dp, sx0 + sw / 2, sy0 + 372, "Tamper-Evident Closure", font_epilogue(11, "Medium"), PALETTE["taupe"])
+    dp.rectangle([sx0, sy0, sx0 + sw, sy0 + sh], fill=(*PALETTE["white"], 255), outline=(*PALETTE["espresso"], 55), width=2)
+    dp.rectangle([sx0, sy0, sx0 + sw, sy0 + 4], fill=(*PALETTE["aqua_mid"], 255))
+    draw_text_centered(dp, sx0 + sw / 2, sy0 + 28, "TAMPER SEAL", font_epilogue(11, "ExtraBold"), PALETTE["cyan_deep"], tracking=1.6)
+    seal = make_foil_seal_badge(144)
+    preview_lyr.alpha_composite(seal, (int(sx0 + (sw - seal.width) / 2), sy0 + 74))
+    draw_text_centered(dp, sx0 + sw / 2, sy0 + 266, "Ø 28 mm Scalloped", font_epilogue(13, "Bold"), PALETTE["espresso"])
+    draw_text_centered(dp, sx0 + sw / 2, sy0 + 288, "Hot-Rose Satin Foil", font_epilogue(12, "Medium"), PALETTE["taupe"])
+    dp.line([(sx0 + 28, sy0 + 318), (sx0 + sw - 28, sy0 + 318)], fill=(*PALETTE["espresso"], 45), width=1)
+    draw_text_centered(dp, sx0 + sw / 2, sy0 + 344, "W-Star Monogram", font_epilogue(12, "Bold"), PALETTE["rose_deep"])
+    draw_text_centered(dp, sx0 + sw / 2, sy0 + 368, "Tamper-Evident Closure", font_epilogue(11, "Medium"), PALETTE["taupe"])
+    draw_text_centered(dp, sx0 + sw / 2, sy0 + 422, "#FF2E9B • #00E5FF", font_epilogue(10, "ExtraBold"), PALETTE["cyan_deep"], tracking=1.2)
 
     # Soft paper shadow beneath dielines
     shadow_lyr = add_soft_drop_shadow(ext_lyr, offset=(0, 8), blur=12.0, opacity=0.14)
     shadow_lyr.alpha_composite(add_soft_drop_shadow(int_lyr, offset=(0, 8), blur=12.0, opacity=0.14))
 
     header_footer = build_board_header_and_footer_layer(
-        sheet_code="SIZE L • 01/06",
+        sheet_code="SIZE L • V4",
         title_en="Couture House Cake Box",
-        title_sub="Hộp Bánh Kem Ngôi Nhà Mái Hồng • Interior Maison Toile & Frosted Arch Display Window",
+        title_sub="Hộp Bánh Kem Ngôi Nhà Mái Hồng • Maison Toile Interior, Frosted PET Window & 3D Path-Traced LookDev",
         dimensions_badge="24 × 24 × 18 cm  (Celebration Cakes)",
         materials=[
-            "350gsm Uncoated Ivory Cotton Board + Soft-Touch Matte Food-Safe Interior",
-            "Hot-Stamped Champagne Brass Foil (#C8A048) Logo & Scalloped Gable Eaves",
-            "0.25mm Frosted PET Arch Display Window + Blush Satin Grosgrain Top Bow",
+            "350gsm Snow White Cotton Board (#FFFFFF) + Food-Safe Blush Toile Interior",
+            "Hot-Rose Foil (#FF2E9B) Logo, Sky Cyan (#00E5FF) Pinstripes & Scalloped Eaves",
+            "0.25mm Frosted PET Arch Display Window + Mint/Blush Satin Grosgrain Top Bow",
         ],
         swatches=V3_CORE_SWATCHES,
     )
@@ -618,50 +725,45 @@ def build_size_m_pastry_sleeve() -> Dict[str, object]:
     draw_dimension_arrow(dg, (sx1 + 28, y_top0), (sx1 + 28, y_top1), "140 mm", offset_label=(42, 0))
     draw_dimension_arrow(dg, (sx1 + 28, y_s1_0), (sx1 + 28, y_s1_1), "90 mm", offset_label=(38, 0))
 
-    # --- RIGHT: 3D SLEEVE-AND-TRAY PREVIEW + CRAFT DETAILS CARD ---
-    draw_iso_sleeve_box_card(preview_lyr, 1796, 236, 514, 434)
+    # --- RIGHT: 3D PATH-TRACED STUDIO PHOTOGRAPHY + UNBOXED SWISS SPECS ---
+    _place_studio_photo_card(
+        preview_lyr,
+        RENDERS_V4_DIR / "hero_size_m.png",
+        (1786, 224, 526, 472),
+        caption="RTX 3050 PATH-TRACED STUDIO",
+        subcaption="22 × 14 × 9 cm • Pull-Out Tray & Mint Satin Ribbon",
+        crop_norm=(0.06, 0.03, 0.94, 0.96),
+        accent=PALETTE["cyan_deep"],
+    )
 
-    cx0, cy0, cw, ch = 1796, 696, 514, 430
+    cx0, cy0, cw, ch = 1786, 718, 526, 412
     dp = ImageDraw.Draw(preview_lyr)
-    dp.rounded_rectangle([cx0, cy0, cx0 + cw, cy0 + ch], radius=18, fill=(*PALETTE["alabaster"], 255), outline=(*PALETTE["gold"], 210), width=2)
-    dp.rounded_rectangle([cx0 + 8, cy0 + 8, cx0 + cw - 8, cy0 + ch - 8], radius=12, fill=(*PALETTE["ivory"], 255), outline=(*PALETTE["blush_mid"], 160), width=1)
-    draw_text_centered(dp, cx0 + cw / 2, cy0 + 34, "COUTURE DESIGN HIGHLIGHTS", font_epilogue(12, "ExtraBold"), PALETTE["rose_deep"], tracking=1.8)
-    dp.line([(cx0 + 38, cy0 + 54), (cx0 + cw - 38, cy0 + 54)], fill=(*PALETTE["gold"], 180), width=1)
+    dp.rectangle([cx0, cy0, cx0 + cw, cy0 + 3], fill=(*PALETTE["rose_deep"], 255))
+    draw_text_left(dp, cx0, cy0 + 24, "STRUCTURAL & PRINT SPECIFICATION", font_epilogue(11, "ExtraBold"), PALETTE["cyan_deep"], tracking=1.6)
 
     notes = [
-        ("01", "Zero Clip-Art Refinement", "Replaced neon cyan & treble clefs with Blush/Aqua pinstripes"),
-        ("02", "Greaseproof Buttercream Tray", "Food-safe PE-free barrier protects Cinnamon Roll & Tart glaze"),
-        ("03", "Double Scalloped Porcelain Lace", "2x smooth scalloped borders trimmed with Champagne Gold"),
-        ("04", "Rose Grosgrain Ribbon Lockup", "18 mm satin bow secures the slide-drawer unboxing ritual"),
+        ("PALETTE", "Slide 15 Sweetcore Pinstripes", "Sky Cyan #00E5FF & Hot Rose #FF2E9B on #FFFFFF card"),
+        ("TRAY", "Greaseproof Starlight Liner", "Food-safe barrier protects Cinnamon Roll & Tart glaze"),
+        ("EAVES", "Double Scalloped Lace Rim", "2x precision die-cut lace borders with satin highlight"),
+        ("RIBBON", "Satin Mint Grosgrain Bow", "18 mm satin bow secures the drawer unboxing ritual"),
     ]
-    for idx, (num, head, desc) in enumerate(notes):
-        ny = cy0 + 96 + idx * 82
-        dp.ellipse([cx0 + 28, ny - 16, cx0 + 60, ny + 16], fill=(*PALETTE["rose_deep"], 255), outline=(*PALETTE["gold_hi"], 255), width=2)
-        draw_text_centered(dp, cx0 + 44, ny, num, font_epilogue(12, "Bold"), PALETTE["alabaster"])
-        draw_text_left(dp, cx0 + 76, ny - 10, head, font_epilogue(14, "Bold"), PALETTE["espresso"])
-        draw_text_left(dp, cx0 + 76, ny + 12, desc, font_epilogue(11, "Medium"), PALETTE["taupe"])
+    for idx, (tag, head, desc) in enumerate(notes):
+        _draw_swiss_spec_row(dp, cx0, cy0 + 52 + idx * 88, cw, tag, head, desc, tag_color=PALETTE["rose_deep"] if idx % 2 == 0 else PALETTE["cyan_deep"], tag_w=86)
 
     shadow_lyr = add_soft_drop_shadow(tray_lyr, offset=(0, 8), blur=12.0, opacity=0.14)
     shadow_lyr.alpha_composite(add_soft_drop_shadow(sleeve_lyr, offset=(0, 8), blur=12.0, opacity=0.14))
 
     header_footer = build_board_header_and_footer_layer(
-        sheet_code="SIZE M • 02/06",
+        sheet_code="SIZE M • V4",
         title_en="Signature Pastry Sleeve & Tray",
-        title_sub="Hộp Khay Trượt Pastry (Cinnamon Roll, Tart, Cookie) • Coordinated Pastel Aqua & Rose Ribbon Lockup",
+        title_sub="Hộp Khay Trượt Pastry (Cinnamon Roll, Tart, Cookie) • Sky Cyan & Blush Pinstripe Drawer",
         dimensions_badge="22 × 14 × 9 cm  (Pastry Combo)",
         materials=[
-            "Outer Sleeve: 330gsm Ivory Cotton Board + Blush/Aqua Pinstripe & Gold Foil",
-            "Inner Tray: 350gsm Buttercream Food-Safe Grease-Resistant Board + Gold Pull Notch",
-            "Finishing: Frosted PET Arch Peek Window + 18mm Rose Satin Grosgrain Ribbon",
+            "Outer Sleeve: 330gsm Snow White Art Card + Blush/Cyan Pinstripe & Hot-Rose Foil",
+            "Inner Tray: 350gsm Star Yellow (#FFF96D) Grease-Resistant Board + Pull Notch",
+            "Finishing: Frosted PET Arch Peek Window + 18mm Mint/Blush Satin Ribbon Bow",
         ],
-        swatches=[
-            ("Blush", PALETTE["blush"]),
-            ("Aqua", PALETTE["aqua"]),
-            ("Buttercream", PALETTE["buttercream"]),
-            ("Rose", PALETTE["rose_deep"]),
-            ("Gold Foil", PALETTE["gold"]),
-            ("Teal Ink", PALETTE["cyan_deep"]),
-        ],
+        swatches=V3_CORE_SWATCHES,
     )
 
     return _export_board_sheet_and_psd(
@@ -902,26 +1004,44 @@ def build_size_s_and_xs() -> Dict[str, object]:
     draw_dimension_arrow(dg, (bag_x0 + bw_front, bag_y_bot + 32), (bag_x0 + bw_front + bw_gusset, bag_y_bot + 32), "100 mm", offset_label=(0, 16))
     draw_dimension_arrow(dg, (bag_x0 - 30, bag_y0), (bag_x0 - 30, bag_y1), "200 mm", offset_label=(-38, 0))
 
-    # Clean Corner 3D Assembly Previews (in open bottom corners!)
-    draw_iso_bag_and_cube_card(preview_lyr, 92, 876, 250, 260, mode="cube")
-    draw_iso_bag_and_cube_card(preview_lyr, 2036, 902, 270, 238, mode="bag")
+    # Clean Corner 3D Path-Traced Studio Previews (uncropped contain framing, clear of dielines!)
+    _place_studio_photo_card(
+        preview_lyr,
+        RENDERS_V4_DIR / "hero_size_s_xs.png",
+        (88, 868, 312, 266),
+        caption="SIZE S CUBE • 3D STUDIO",
+        subcaption="Gingham Walls & Frosted PET Window",
+        crop_norm=(0.06, 0.24, 0.56, 0.95),
+        accent=PALETTE["rose_deep"],
+        fit_mode="contain",
+    )
+    _place_studio_photo_card(
+        preview_lyr,
+        RENDERS_V4_DIR / "hero_size_s_xs.png",
+        (1940, 882, 372, 256),
+        caption="SIZE XS CARRY BAG • RTX 3050",
+        subcaption="Twisted Cord Handles & Star Charm Tag",
+        crop_norm=(0.39, 0.00, 0.97, 0.99),
+        accent=PALETTE["cyan_deep"],
+        fit_mode="contain",
+    )
 
-    # Compact Uncrossed Feature Badges under Size XS left-bottom
-    draw_feature_badge_card(dg, 1268, 964, 738, 68, "01", "Brass Grommets & Twisted Rose Grosgrain Handles", "5 mm satin cord rope • 3 kg boutique load rated • zero plastic clip-ins")
-    draw_feature_badge_card(dg, 1268, 1046, 738, 68, "02", "Frosted Arch & Star Window + 48-Hour Freshness Plaque", "Replaces legacy winged heart & typo with crisp Epilogue care copy")
+    # Compact Unboxed Swiss Specs under Size XS left-bottom
+    _draw_swiss_spec_row(dg, 1236, 956, 670, "HANDLE", "Brushed Eyelets & Twisted Cord", "5 mm grosgrain rope • 3 kg boutique load rated", tag_color=PALETTE["rose_deep"], tag_w=88)
+    _draw_swiss_spec_row(dg, 1236, 1040, 670, "PET ARCH", "Frosted Star Window + 48H Care", "Authentic typography & refrigerated 2°C–6°C guidance", tag_color=PALETTE["cyan_deep"], tag_w=88)
 
     shadow_lyr = add_soft_drop_shadow(size_s_lyr, offset=(0, 8), blur=12.0, opacity=0.14)
     shadow_lyr.alpha_composite(add_soft_drop_shadow(size_xs_lyr, offset=(0, 8), blur=12.0, opacity=0.14))
 
     header_footer = build_board_header_and_footer_layer(
-        sheet_code="S & XS • 03/06",
+        sheet_code="S & XS • V4",
         title_en="Petite Cake Cube (S) & Boutique Carry Bag (XS)",
-        title_sub="Hộp Bánh Mini Vuông Size S & Túi Xách Quà Tặng Size XS • Twisted Grosgrain Handles & Frosted Arch Window",
+        title_sub="Hộp Bánh Mini Vuông Size S & Túi Xách Quà Tặng Size XS • Gingham Checks, Frosted Star Window & 3D Studio",
         dimensions_badge="S: 12×12×10 cm  •  XS: 15×10×20 cm",
         materials=[
-            "Size S: 330gsm Ivory/Buttercream Linen Board + Blush Toile Lid & Gold Star Tab",
-            "Size XS: 280gsm Aqua Pinstripe Art Card + Blush Scalloped Turnover Cuff",
-            "Hardware: Champagne Brass Grommets + 5mm Twisted Rose Grosgrain Rope Handles",
+            "Size S: 330gsm Snow White Board + Aqua Gingham Walls, Lace Lid & Star Tuck Tab",
+            "Size XS: 280gsm Sky Cyan (#00E5FF) Pinstripe Card + Scalloped Blush Turnover Cuff",
+            "Hardware: Brushed Enamel Eyelets + 5mm Twisted Satin Cord Rope Handles & Tag",
         ],
         swatches=V3_CORE_SWATCHES,
     )
@@ -1111,21 +1231,21 @@ def build_cip_folder() -> Dict[str, object]:
     draw_dimension_arrow(dg, (ox0 - 34, y0), (ox0 - 34, y1), "310 mm", offset_label=(-36, 0))
     draw_dimension_arrow(dg, (ix0, y1 + 32), (ix1, y1 + 32), "445 mm OPEN SPREAD  (5 mm TWIN-SCORE SPINE)", offset_label=(0, 16))
 
-    draw_feature_badge_card(dg, 114, 1048, 684, 68, "01", "100% Upright Couture Typography & Calm Ivory Palette", "Eliminates inverted lettering & neon cyan eye-strain completely")
-    draw_feature_badge_card(dg, 836, 1048, 684, 68, "02", "5 mm Twin-Score Spine + Maison Toile Interior Lining", "Holds 25+ A4 dossier sheets cleanly without board cracking")
-    draw_feature_badge_card(dg, 1558, 1048, 704, 68, "03", "Curved Die-Cut Presentation Pocket + Business Card Slits", "Precision diagonal corner slits fit 90 × 54 mm WISH Boutique Cards")
+    _draw_swiss_spec_row(dg, 114, 1044, 684, "PALETTE", "Upright Typography & Slide 15 Colors", "Pure #FFFFFF snow white, #00E5FF sky cyan & #FF2E9B hot rose", tag_color=PALETTE["rose_deep"], tag_w=88)
+    _draw_swiss_spec_row(dg, 836, 1044, 684, "SPINE", "5 mm Twin-Score Spine + Maison Toile", "Holds 25+ A4 dossier sheets cleanly without board cracking", tag_color=PALETTE["cyan_deep"], tag_w=78)
+    _draw_swiss_spec_row(dg, 1558, 1044, 704, "POCKET", "Curved Die-Cut Pocket + Card Slits", "Precision diagonal corner slits fit 90 × 54 mm WISH Boutique Cards", tag_color=PALETTE["rose_deep"], tag_w=88)
 
     shadow_lyr = add_soft_drop_shadow(out_lyr, offset=(0, 8), blur=12.0, opacity=0.14)
     shadow_lyr.alpha_composite(add_soft_drop_shadow(in_lyr, offset=(0, 8), blur=12.0, opacity=0.14))
 
     header_footer = build_board_header_and_footer_layer(
-        sheet_code="CIP A4 • 04/06",
+        sheet_code="CIP A4 • V4",
         title_en="A4 Couture Presentation Folder",
-        title_sub="Bìa Hồ Sơ & Thiệp Quà Tặng A4 • Calm Porcelain Ivory, Blush Pinstripe, Foil Crest & Toile Interior",
+        title_sub="Bìa Hồ Sơ & Thiệp Quà Tặng A4 • Snow White Cotton Stock, Blush Pinstripe & Maison Toile Pocket",
         dimensions_badge="22 × 31 cm Closed  •  44.5 × 31 cm Open",
         materials=[
-            "350gsm Archival Ivory Cotton Board with Soft-Touch Matte Velvet Lamination",
-            "Front Arched Crest: Hot-Stamped Champagne Brass Foil (#C8A048) + Blind Deboss",
+            "350gsm Snow White Cotton Board (#FFFFFF) with Soft-Touch Matte Velvet Lamination",
+            "Front Arched Crest: Hot-Rose Satin Foil (#FF2E9B) + Blind Deboss",
             "Inside Right: Die-Cut Curved Presentation Pocket + 90×54mm Business Card Slits",
         ],
         swatches=V3_CORE_SWATCHES,
@@ -1291,7 +1411,7 @@ def build_cip_envelope() -> Dict[str, object]:
     dg = ImageDraw.Draw(guide_lyr)
     draw_section_label_pill(dg, 148, 192, "UNFOLDED FLAT DIELINE  •  INTERIOR STRIPED FLAP LINER", bg=PALETTE["aqua"], fg=PALETTE["cyan_deep"])
     draw_section_label_pill(dg, mx0, 192, "CLOSED FRONT FACE  •  220 × 110 MM", bg=PALETTE["blush"], fg=PALETTE["rose_deep"])
-    draw_section_label_pill(dg, mx0, 666, "CLOSED BACK FACE  •  CHAMPAGNE GOLD STAR SEAL", bg=PALETTE["buttercream"], fg=PALETTE["espresso"])
+    draw_section_label_pill(dg, mx0, 666, "CLOSED BACK FACE  •  HOT-ROSE W-STAR SEAL", bg=PALETTE["buttercream"], fg=PALETTE["espresso"])
 
     # Outer Cut lines
     dg.line(flap_outer, fill=(*PALETTE["cut_line"], 225), width=2)
@@ -1310,16 +1430,29 @@ def build_cip_envelope() -> Dict[str, object]:
     shadow_lyr.alpha_composite(add_soft_drop_shadow(mockup_lyr, offset=(0, 10), blur=16.0, opacity=0.18))
 
     header_footer = build_board_header_and_footer_layer(
-        sheet_code="CIP DL • 05/06",
+        sheet_code="CIP DL • V4",
         title_en="DL Couture Gift Envelope",
-        title_sub="Bao Thư Quà Tặng Tiêu Chuẩn DL (22 × 11 cm) • Crisp Upright Typography, Striped Flap Liner & Gold Star Seal",
+        title_sub="Bao Thư Quà Tặng Tiêu Chuẩn DL (22 × 11 cm) • Crisp Upright Typography, Striped Flap Liner & W-Star Seal",
         dimensions_badge="22 × 11 cm  (Standard DL Gift Card)",
         materials=[
-            "160gsm Uncoated Porcelain Ivory Cotton-Rag Envelope Stock (Acid-Free Archival)",
-            "Interior Flap Liner: 110gsm Whisper Aqua & Blush Pearl Parisian Pinstripe Insert",
-            "Closure: Peel-and-Seal Strip + Ø 24 mm Embossed Champagne Gold W-Star Foil Seal",
+            "160gsm Uncoated Snow White Cotton-Rag Envelope Stock (Acid-Free Archival)",
+            "Interior Flap Liner: 110gsm Sky Cyan (#00E5FF) & Blush Pearl Pinstripe Insert",
+            "Closure: Peel-and-Seal Strip + Ø 24 mm Embossed Hot-Rose W-Star Foil Seal",
         ],
         swatches=V3_CORE_SWATCHES,
+    )
+
+    # Optional 3D Stationery Render inset in empty bottom-left whitespace (excluded from print dieline sheet)
+    preview_env_lyr = Image.new("RGBA", (BOARD_W, BOARD_H), (0, 0, 0, 0))
+    _place_studio_photo_card(
+        preview_env_lyr,
+        RENDERS_V4_DIR / "hero_stationery.png",
+        (88, 882, 326, 254),
+        caption="STATIONERY • RTX 3050 STUDIO",
+        subcaption="DL Envelope, Folder Stand & VIP Card",
+        crop_norm=(0.24, 0.06, 0.80, 0.98),
+        accent=PALETTE["rose_deep"],
+        fit_mode="contain",
     )
 
     return _export_board_sheet_and_psd(
@@ -1331,8 +1464,9 @@ def build_cip_envelope() -> Dict[str, object]:
             ("Dieline_Paper_Shadows", [("Drop_Shadows", shadow_lyr, 0, 0, 255, True)]),
             ("Envelope_Flat_Dieline", [("DL_Unfolded_with_Liner", dieline_lyr, 0, 0, 255, True)]),
             ("Envelope_Closed_Previews", [("Front_and_Back_Mockups", mockup_lyr, 0, 0, 255, True)]),
-            ("Foil_and_Brand_Marks", [("Champagne_Foil_Seal_and_Copy", foil_lyr, 0, 0, 255, True)]),
+            ("Foil_and_Brand_Marks", [("HotRose_Foil_Seal_and_Copy", foil_lyr, 0, 0, 255, True)]),
             ("Dieline_Cut_Fold_Guides", [("Cut_Fold_and_Dimensions", guide_lyr, 0, 0, 255, True)]),
+            ("Assembly_3D_Preview", [("PathTraced_Stationery_Scene", preview_env_lyr, 0, 0, 255, True)]),
         ],
         header_footer_layer=header_footer,
     )
@@ -1433,199 +1567,93 @@ def build_gift_star_spoon() -> Dict[str, object]:
     foil_lyr = Image.new("RGBA", (BOARD_W, BOARD_H), (0, 0, 0, 0))
     specs_lyr = Image.new("RGBA", (BOARD_W, BOARD_H), (0, 0, 0, 0))
 
-    # --- LEFT-CENTER: MUSEUM PORCELAIN MARBLE STUDIO PLINTH (x = 84..1524, y = 196..1146) ---
-    px0, py0, px1, py1 = 84, 196, 1524, 1146
-    pw, ph = px1 - px0, py1 - py0
+    # --- LEFT: FULL-BLEED GALLERY RTX 3050 PATH-TRACED STUDIO PHOTO (x = 84..1480, y = 196..1142) ---
+    px0, py0, px1, py1 = 84, 196, 1480, 1142
+    _place_studio_photo_card(
+        spoon_lyr,
+        RENDERS_V4_DIR / "hero_star_spoon.png",
+        (px0, py0, px1 - px0, py1 - py0),
+        caption="RTX 3050 PATH-TRACED STUDIO  •  EDITION 2026",
+        subcaption="304 Mirror Chrome Star Spoon & Blush Velvet Keepsake Sleeve with Hot-Rose W-Star Medallion",
+        crop_norm=(0.05, 0.03, 0.95, 0.96),
+        accent=PALETTE["rose_deep"],
+    )
 
-    # Soft studio radial light gradient + subtle warm travertine/porcelain marble veining
-    yy, xx = np.mgrid[0:ph, 0:pw].astype(np.float32)
-    xn = (xx / pw - 0.48) * 2.0
-    yn = (yy / ph - 0.44) * 2.0
-    rad_glow = np.exp(-(xn * xn * 0.55 + yn * yn * 0.70))
-
-    c_center = np.array((255.0, 252.0, 249.0), dtype=np.float32)
-    c_edge = np.array((244.0, 232.0, 236.0), dtype=np.float32)  # Whisper blush studio falloff
-    stage = c_edge[None, None, :] * (1.0 - rad_glow[..., None]) + c_center[None, None, :] * rad_glow[..., None]
-
-    # Delicate diagonal warm champagne marble veins (ultra-subtle luxury studio plinth!)
-    vein = np.sin((xx * 0.0085 + yy * 0.0055) + np.sin(yy * 0.011) * 1.4)
-    vein_line = np.exp(-((vein) ** 2) * 38.0) * 6.5
-    stage[..., 0] -= vein_line * 0.65
-    stage[..., 1] -= vein_line * 0.85
-    stage[..., 2] -= vein_line * 0.90
-
-    rng = np.random.default_rng(601)
-    stage += rng.normal(0.0, 1.2, (ph, pw, 1)).astype(np.float32)
-    plinth_im = Image.fromarray(np.clip(stage, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
-
-    # Clip to rounded studio frame
-    pmask = Image.new("L", (pw, ph), 0)
-    ImageDraw.Draw(pmask).rounded_rectangle([0, 0, pw - 1, ph - 1], radius=26, fill=255)
-    plinth_im.putalpha(pmask)
-    plinth_lyr.alpha_composite(plinth_im, (px0, py0))
-
-    dp = ImageDraw.Draw(plinth_lyr)
-    dp.rounded_rectangle([px0, py0, px1, py1], radius=26, outline=(*PALETTE["gold"], 215), width=2)
-    dp.rounded_rectangle([px0 + 12, py0 + 12, px1 - 12, py1 - 12], radius=20, outline=(*PALETTE["blush_mid"], 180), width=1)
-
-    # Subtle architectural studio plinth horizon line & pedestal ellipse shadow
-    dp.ellipse([px0 + 180, py1 - 210, px1 - 180, py1 - 54], fill=(*PALETTE["blush"], 75))
-    draw_section_label_pill(dp, px0 + 28, py0 + 24, "STUDIO HERO PRESENTATION  •  EDITION 2026", bg=PALETTE["alabaster"], fg=PALETTE["rose_deep"])
-
-    # --- BLUSH VELVET KEEPSAKE SLEEVE (Tilted -15° on Left-Center of Studio Plinth) ---
-    sleeve_raw = _render_velvet_keepsake_sleeve(300, 740)
-    sleeve_rot = sleeve_raw.rotate(15.0, resample=Image.Resampling.BICUBIC, expand=True)
-    sv_x, sv_y = px0 + 148, py0 + 74
-    # Soft studio ambient shadow + grounded contact shadow beneath velvet sleeve
-    sv_sh1 = add_soft_drop_shadow(sleeve_rot, offset=(16, 26), blur=22.0, opacity=0.22)
-    sv_sh2 = add_soft_drop_shadow(sleeve_rot, offset=(6, 10), blur=7.0, opacity=0.18)
-    velvet_lyr.alpha_composite(sv_sh1, (sv_x, sv_y))
-    velvet_lyr.alpha_composite(sv_sh2, (sv_x, sv_y))
-    velvet_lyr.alpha_composite(sleeve_rot, (sv_x, sv_y))
-
-    # --- AUTHENTIC WISH EMBOSSED CHROME STAR SPOON (Right-Center Foreground!) ---
-    spoon_src = Image.open(SPOON_CUTOUT_PATH).convert("RGBA")
-    # Gently polish metallic contrast & cool-champagne specular brightness while preserving authentic embossed WISH mark!
-    sp_rgb = spoon_src.convert("RGB")
-    sp_rgb = ImageEnhance.Contrast(sp_rgb).enhance(1.14)
-    sp_rgb = ImageEnhance.Brightness(sp_rgb).enhance(1.07)
-    sp_rgb = ImageEnhance.Sharpness(sp_rgb).enhance(1.18)
-    spoon_polished = sp_rgb.convert("RGBA")
-    spoon_polished.putalpha(spoon_src.getchannel("A"))
-
-    # Resize to commanding hero scale (~800 px tall) & stage elegantly beside velvet sleeve
-    sp_h = 808
-    sp_w = int(round(spoon_polished.width * (sp_h / spoon_polished.height)))
-    spoon_hero = spoon_polished.resize((sp_w, sp_h), Image.Resampling.LANCZOS)
-    # Slight graceful rotation (-4°) for poised editorial balance with the velvet sleeve
-    spoon_hero = spoon_hero.rotate(-4.0, resample=Image.Resampling.BICUBIC, expand=True)
-
-    sp_x = px0 + 628
-    sp_y = py0 + 62
-    # Realistic two-tier studio cast shadow (wide soft ambient + tight crisp rim shadow)
-    sp_sh_amb = add_soft_drop_shadow(spoon_hero, offset=(22, 34), blur=26.0, opacity=0.24)
-    sp_sh_con = add_soft_drop_shadow(spoon_hero, offset=(8, 12), blur=7.0, opacity=0.22)
-    spoon_lyr.alpha_composite(sp_sh_amb, (sp_x, sp_y))
-    spoon_lyr.alpha_composite(sp_sh_con, (sp_x, sp_y))
-    spoon_lyr.alpha_composite(spoon_hero, (sp_x, sp_y))
-
-    # --- MINIATURE KEEPSAKE GIFT CARD + CHAMPAGNE BRASS SEAL (Foreground Right) ---
-    card_w, card_h = 316, 178
-    card_im = make_paper_canvas(card_w, card_h, PALETTE["alabaster"], grain_amp=1.2, linen_amp=0.6, seed=618)
-    dc = ImageDraw.Draw(card_im)
-    dc.rectangle([0, 0, card_w - 1, card_h - 1], outline=(*PALETTE["gold"], 230), width=2)
-    dc.rectangle([10, 10, card_w - 11, card_h - 11], outline=(*PALETTE["blush_mid"], 210), width=1)
-    draw_text_centered(dc, card_w / 2, 42, "COMPLIMENTARY GIFT", font_epilogue(10, "ExtraBold"), PALETTE["cyan_deep"], tracking=2.0)
-    draw_text_centered(dc, card_w / 2, 84, COPY_SLOGAN, font_display(28), PALETTE["rose_deep"])
-    dc.line([(54, 112), (card_w - 54, 112)], fill=(*PALETTE["gold"], 195), width=1)
-    draw_text_centered(dc, card_w / 2, 134, "Handcrafted Keepsake • 304 Chrome", font_epilogue(10, "SemiBold"), PALETTE["espresso"])
-    draw_text_centered(dc, card_w / 2, 152, COPY_WEB, font_epilogue(10, "Bold"), PALETTE["taupe"])
-    card_rot = card_im.rotate(-4.5, resample=Image.Resampling.BICUBIC, expand=True)
-    cx_c, cy_c = px1 - 404, py1 - 246
-    foil_lyr.alpha_composite(add_soft_drop_shadow(card_rot, offset=(8, 14), blur=14.0, opacity=0.18), (cx_c, cy_c))
-    foil_lyr.alpha_composite(card_rot, (cx_c, cy_c))
-
-    # Gleaming Champagne Brass Collector's Seal perched neatly at upper-right corner (zero text overlap!)
-    seal_hero = make_foil_seal_badge(136)
-    sl_x, sl_y = px1 - 196, py1 - 372
-    foil_lyr.alpha_composite(add_soft_drop_shadow(seal_hero, offset=(8, 12), blur=12.0, opacity=0.22), (sl_x, sl_y))
+    # Gleaming W-Star Collector's Seal perched neatly in open upper-right corner of gallery frame
+    seal_hero = make_foil_seal_badge(128)
+    sl_x, sl_y = px1 - 156, py0 + 28
+    foil_lyr.alpha_composite(add_soft_drop_shadow(seal_hero, offset=(6, 10), blur=10.0, opacity=0.18), (sl_x, sl_y))
     foil_lyr.alpha_composite(seal_hero, (sl_x, sl_y))
 
-    # Delicate Atelier Sparkle Glint near spoon star handle
-    df = ImageDraw.Draw(foil_lyr)
-    draw_sparkle4(df, sp_x + 216, sp_y + 72, 14, (*PALETTE["gold_hi"], 235))
-    draw_sparkle4(df, sp_x + 216, sp_y + 72, 6, (*PALETTE["white"], 255))
-
-    # --- RIGHT COLUMN: EDITORIAL CRAFT & TECHNICAL BLUEPRINT (x = 1564..2316, y = 196..1146) ---
-    rx0, ry0, rx1, ry1 = 1564, 196, 2316, 1146
+    # --- RIGHT COLUMN: UNBOXED SWISS EDITORIAL SPEC + ORTHOGRAPHIC CAD BLUEPRINT ---
+    rx0, ry0, rx1, ry1 = 1528, 196, 2316, 1142
     rw = rx1 - rx0
     ds = ImageDraw.Draw(specs_lyr)
 
-    # Editorial Title Header
-    draw_text_left(ds, rx0 + 4, ry0 + 20, "SIGNATURE COLLECTOR'S ACCESSORY", font_epilogue(12, "ExtraBold"), PALETTE["cyan_deep"], tracking=2.2)
-    draw_text_left(ds, rx0 + 2, ry0 + 68, "Star-Handle Spoon", font_display(54), PALETTE["rose_deep"])
-    draw_text_left(ds, rx0 + 4, ry0 + 114, "THÌA NGÔI SAO DẬP NỔI LOGO WISH", font_epilogue(18, "ExtraBold"), PALETTE["espresso"], tracking=0.8)
-    ds.line([(rx0 + 4, ry0 + 138), (rx1 - 4, ry0 + 138)], fill=(*PALETTE["gold"], 210), width=2)
+    draw_text_left(ds, rx0, ry0 + 18, "SIGNATURE COLLECTOR'S ACCESSORY", font_epilogue(11, "ExtraBold"), PALETTE["cyan_deep"], tracking=2.0)
+    draw_text_left(ds, rx0, ry0 + 66, "Star-Handle Spoon", font_display(54), PALETTE["rose_deep"])
+    draw_text_left(ds, rx0, ry0 + 114, "THÌA NGÔI SAO DẬP NỔI LOGO WISH", font_epilogue(17, "ExtraBold"), PALETTE["espresso"], tracking=0.8)
+    ds.line([(rx0, ry0 + 140), (rx1, ry0 + 140)], fill=(*PALETTE["rose_deep"], 220), width=2)
 
-    # 3 Craftsmanship Spec Cards
     craft_cards = [
         (
-            "01",
-            "Mirror-Polished 304 Stainless Chrome",
-            "Hollow 5-point signature star crown with precision-embossed",
-            "WISH wordmark along the ergonomic neck (138 mm • 28g).",
+            "304 STEEL",
+            "Mirror-Polished Stainless Chrome",
+            "Hollow 5-point signature star crown with precision-embossed WISH wordmark (138 mm • 28g).",
+            PALETTE["cyan_deep"],
         ),
         (
-            "02",
-            "Blush Pearl Velvet Keepsake Sleeve",
-            "Plush rosewater velveteen protective sleeve (165 × 48 mm)",
-            "with gold top-stitching & hot-stamped Champagne Brass logo.",
+            "SLEEVE",
+            "Blush Pearl Velvet Keepsake Pouch",
+            "Soft-touch pastel blush sleeve (165 × 48 mm) with satin cord piping & hot-rose logo.",
+            PALETTE["rose_deep"],
         ),
         (
-            "03",
-            "Champagne Brass Collector's Seal",
-            "Die-struck Ø 24 mm scalloped Maison W-Star seal included",
-            "with every Celebration Cake (Size L) & Couture Gift Box.",
+            "MEDALLION",
+            "Scalloped Maison W-Star Collector Seal",
+            "Die-struck Ø 24 mm satin foil seal included with Celebration Cakes & Couture Gift Sets.",
+            PALETTE["cyan_deep"],
         ),
     ]
     cy_card_cur = ry0 + 162
-    for num, title, l1, l2 in craft_cards:
-        ch_card = 132
-        ds.rounded_rectangle([rx0, cy_card_cur, rx1, cy_card_cur + ch_card], radius=16, fill=(*PALETTE["alabaster"], 250), outline=(*PALETTE["blush_mid"], 230), width=2)
-        ds.ellipse([rx0 + 22, cy_card_cur + 24, rx0 + 62, cy_card_cur + 64], fill=(*PALETTE["rose_deep"], 255), outline=(*PALETTE["gold_hi"], 255), width=2)
-        draw_text_centered(ds, rx0 + 42, cy_card_cur + 44, num, font_epilogue(14, "ExtraBold"), PALETTE["alabaster"])
-        draw_text_left(ds, rx0 + 82, cy_card_cur + 38, title, font_epilogue(16, "Bold"), PALETTE["espresso"])
-        draw_text_left(ds, rx0 + 82, cy_card_cur + 72, l1, font_epilogue(13, "Medium"), PALETTE["taupe"])
-        draw_text_left(ds, rx0 + 82, cy_card_cur + 94, l2, font_epilogue(13, "Medium"), PALETTE["taupe"])
-        cy_card_cur += ch_card + 18
+    for tag, title, l1, col in craft_cards:
+        _draw_swiss_spec_row(ds, rx0, cy_card_cur, rw, tag, title, l1, tag_color=col, tag_w=108)
+        cy_card_cur += 116
 
-    # Lower Technical Orthographic Blueprint Card (y = 812 .. 1146)
-    bp_y0, bp_y1 = 812, 1146
-    ds.rounded_rectangle([rx0, bp_y0, rx1, bp_y1], radius=18, fill=(*PALETTE["alabaster"], 255), outline=(*PALETTE["gold"], 215), width=2)
-    ds.rounded_rectangle([rx0 + 10, bp_y0 + 10, rx1 - 10, bp_y1 - 10], radius=12, fill=(*PALETTE["ivory"], 255), outline=(*PALETTE["blush_mid"], 170), width=1)
-    draw_text_left(ds, rx0 + 28, bp_y0 + 34, "ORTHOGRAPHIC TECHNICAL SPECIFICATIONS", font_epilogue(12, "ExtraBold"), PALETTE["cyan_deep"], tracking=1.6)
+    # Clean Technical Orthographic Blueprint Block (y = 758..1142 — crisp white Swiss engineering frame!)
+    bp_y0, bp_y1 = 758, 1142
+    ds.rectangle([rx0, bp_y0, rx1, bp_y1], fill=(*PALETTE["white"], 255), outline=(*PALETTE["espresso"], 55), width=2)
+    ds.rectangle([rx0, bp_y0, rx1, bp_y0 + 4], fill=(*PALETTE["aqua_mid"], 255))
+    draw_text_left(ds, rx0 + 24, bp_y0 + 30, "ORTHOGRAPHIC TECHNICAL SPECIFICATIONS", font_epilogue(11, "ExtraBold"), PALETTE["cyan_deep"], tracking=1.6)
 
-    # Clean horizontal blueprint drawing of Spoon (138 mm) & Velvet Sleeve (165 × 48 mm)
-    # 1. Spoon technical silhouette (horizontal at y = bp_y0 + 114)
-    sy_sp = bp_y0 + 118
-    sx_l, sx_r = rx0 + 86, rx1 - 86
-    # Hollow Star Handle at left
+    sy_sp = bp_y0 + 132
+    sx_l, sx_r = rx0 + 78, rx1 - 78
     draw_star5(ds, sx_l + 32, sy_sp, 32, (*PALETTE["ivory"], 255), outline=(*PALETTE["espresso"], 230), outline_w=2, rot_deg=-18)
     draw_star5(ds, sx_l + 32, sy_sp, 15, (*PALETTE["ivory"], 255), outline=(*PALETTE["rose_deep"], 210), outline_w=2, rot_deg=-18)
     # Stem
-    ds.rectangle([sx_l + 58, sy_sp - 8, sx_r - 134, sy_sp + 8], fill=(*PALETTE["alabaster"], 255), outline=(*PALETTE["espresso"], 230), width=2)
-    draw_text_centered(ds, (sx_l + 58 + sx_r - 134) / 2, sy_sp, "EMBOSSED WISH", font_epilogue(9, "Bold"), PALETTE["rose_deep"], tracking=1.4)
-    # Spoon Bowl at right
+    ds.rectangle([sx_l + 58, sy_sp - 10, sx_r - 134, sy_sp + 10], fill=(*PALETTE["alabaster"], 255), outline=(*PALETTE["espresso"], 230), width=2)
+    draw_text_centered(ds, (sx_l + 58 + sx_r - 134) / 2, sy_sp, "EMBOSSED WISH", font_epilogue(8, "Bold"), PALETTE["rose_deep"], tracking=1.2)
     ds.ellipse([sx_r - 140, sy_sp - 30, sx_r, sy_sp + 30], fill=(*PALETTE["alabaster"], 255), outline=(*PALETTE["espresso"], 230), width=2)
     ds.ellipse([sx_r - 126, sy_sp - 20, sx_r - 12, sy_sp + 20], outline=(*PALETTE["taupe_light"], 220), width=1)
-    # Blueprint dimension arrow above spoon
     draw_dimension_arrow(ds, (sx_l, sy_sp - 48), (sx_r, sy_sp - 48), "138 mm TOTAL SPOON LENGTH  •  Ø 32 mm BOWL", color=PALETTE["taupe"], font_size=11, offset_label=(0, -14))
 
-    # 2. Velvet Sleeve schematic below (y = bp_y0 + 204 .. 278)
-    vy0, vy1 = bp_y0 + 198, bp_y0 + 266
-    ds.rounded_rectangle([sx_l - 24, vy0, sx_r + 24, vy1], radius=16, fill=(*PALETTE["blush"], 220), outline=(*PALETTE["rose_deep"], 220), width=2)
-    draw_dashed_rect(ds, (sx_l - 16, vy0 + 8, sx_r + 16, vy1 - 8), PALETTE["gold"], width=1, dash=5, gap=4)
+    vy0, vy1 = bp_y0 + 216, bp_y0 + 286
+    ds.rounded_rectangle([sx_l - 24, vy0, sx_r + 24, vy1], radius=10, fill=(*PALETTE["blush"], 220), outline=(*PALETTE["rose_deep"], 220), width=2)
+    draw_dashed_rect(ds, (sx_l - 16, vy0 + 8, sx_r + 16, vy1 - 8), PALETTE["aqua_mid"], width=1, dash=5, gap=4)
     draw_text_centered(ds, (sx_l + sx_r) / 2, (vy0 + vy1) / 2, "BLUSH VELVET KEEPSAKE SLEEVE  •  165 × 48 mm", font_epilogue(11, "Bold"), PALETTE["espresso"], tracking=1.0)
     draw_dimension_arrow(ds, (sx_l - 24, vy1 + 26), (sx_r + 24, vy1 + 26), "165 mm SLEEVE LENGTH  •  FOOD-SAFE GIFT PRESENTATION", color=PALETTE["taupe"], font_size=11, offset_label=(0, 16))
 
     header_footer = build_board_header_and_footer_layer(
-        sheet_code="GIFT • 06/06",
+        sheet_code="GIFT • V4",
         title_en="WISH Embossed Chrome Star Spoon",
-        title_sub="Thìa Ngôi Sao Dập Nổi Độc Quyền • Mirror-Polished Chrome, Blush Velvet Keepsake Sleeve & Brass Seal",
+        title_sub="Thìa Ngôi Sao Dập Nổi Độc Quyền • RTX 3050 Path-Traced Chrome, Blush Velvet Keepsake Sleeve & W-Star Seal",
         dimensions_badge="138 mm Spoon  •  165×48 mm Sleeve",
         materials=[
             "Spoon: Food-Grade 304 Mirror-Polished Stainless Chrome + Embossed WISH Stem",
-            "Sleeve: Soft-Touch Blush Pearl Velveteen Pouch + Champagne Brass Foil Stamping",
-            "Seal: Ø 24 mm Die-Struck Champagne Gold Scalloped W-Star Keepsake Medallion",
+            "Sleeve: Soft-Touch Blush Pearl Velveteen Pouch + Hot-Rose Foil Stamping (#FF2E9B)",
+            "Seal: Ø 24 mm Die-Struck Hot-Rose Scalloped W-Star Keepsake Medallion",
         ],
-        swatches=[
-            ("Chrome", (158, 146, 152)),
-            ("Velvet", PALETTE["velvet_rose"]),
-            ("Blush", PALETTE["blush"]),
-            ("Ivory", PALETTE["ivory"]),
-            ("Gold Foil", PALETTE["gold"]),
-            ("Rose", PALETTE["rose_deep"]),
-        ],
+        swatches=V3_CORE_SWATCHES,
         show_dieline_legend=False,
     )
 
@@ -1637,8 +1665,8 @@ def build_gift_star_spoon() -> Dict[str, object]:
         artwork_groups=[
             ("Studio_Porcelain_Plinth", [("Porcelain_Marble_Stage", plinth_lyr, 0, 0, 255, True)]),
             ("Blush_Velvet_Sleeve", [("Velvet_Keepsake_Sleeve", velvet_lyr, 0, 0, 255, True)]),
-            ("Hero_Chrome_Star_Spoon", [("WISH_Embossed_Chrome_Spoon", spoon_lyr, 0, 0, 255, True)]),
-            ("Foil_and_Brand_Marks", [("Brass_Seal_and_Gift_Card", foil_lyr, 0, 0, 255, True)]),
+            ("Hero_Chrome_Star_Spoon", [("WISH_PathTraced_Studio_Spoon", spoon_lyr, 0, 0, 255, True)]),
+            ("Foil_and_Brand_Marks", [("Collector_W_Star_Seal", foil_lyr, 0, 0, 255, True)]),
             ("Craft_Technical_Specs", [("Editorial_Specs_and_Blueprint", specs_lyr, 0, 0, 255, True)]),
         ],
         header_footer_layer=header_footer,

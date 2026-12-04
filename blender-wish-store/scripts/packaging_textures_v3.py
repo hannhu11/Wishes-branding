@@ -53,6 +53,7 @@ from pkg_atelier_core import (  # noqa: E402
     draw_text_left,
     font_display,
     font_epilogue,
+    hex_rgb,
     load_wish_logo_rgba,
     make_paper_canvas,
     render_brand_vector,
@@ -71,89 +72,79 @@ def make_v3_box_house_pink_tex() -> Image.Image:
     clean ivory slogan cartouche, and delicate Blush Pearl bottom molding.
     """
     W = H = TEX_SIZE
-    im = make_paper_canvas(W, H, PALETTE["alabaster"], grain_amp=1.8, linen_amp=0.8, seed=901)
+    im = make_paper_canvas(W, H, PALETTE["white"], grain_amp=1.4, linen_amp=0.6, seed=901)
 
-    # Refined fine-gauge vertical Whisper Aqua & Warm Alabaster Parisian pinstripes
+    # Crisp snow-white cotton card with sky-aqua pinstripes (W0518.jpg & 70% PDF Size L DNA!)
     draw_pinstripe_panel(
         im,
         (0, 0, W, H),
-        PALETTE["alabaster"],
-        PALETTE["aqua"],
+        PALETTE["white"],
+        hex_rgb("#9BF3FF"),
         stripe_w=32,
         orientation="vertical",
-        hairline_col=PALETTE["aqua_mid"],
+        hairline_col=hex_rgb("#C9F9FF"),
         paper_seed=902,
     )
 
     d = ImageDraw.Draw(im)
 
-    # Top Couture Deep Rose scalloped cornice eaves (y = 0 .. 184)
+    # Top Signature Hot Pink scalloped cornice eaves (y = 0 .. 178)
     top_h = 178
-    d.rectangle([0, 0, W, top_h], fill=(*PALETTE["rose_deep"], 255))
-    # Subtle fluted cornice shading lines
-    for x in range(0, W, 64):
-        d.line([(x, 0), (x, top_h)], fill=(*PALETTE["rose_velvet"], 90), width=3)
-    d.line([(0, 22), (W, 22)], fill=(*PALETTE["gold_hi"], 220), width=3)
+    d.rectangle([0, 0, W, top_h], fill=(*PALETTE["magenta"], 255))
+    d.line([(0, 20), (W, 20)], fill=(*PALETTE["white"], 220), width=3)
     draw_scalloped_lace(
         im,
         0,
         W,
         top_h,
         count=12,
-        fill=PALETTE["rose_deep"],
-        outline=PALETTE["gold_hi"],
-        dot_fill=PALETTE["alabaster"],
+        fill=PALETTE["magenta"],
+        outline=PALETTE["white"],
+        dot_fill=PALETTE["white"],
         direction="down",
         depth_ratio=0.45,
-        outline_w=3,
+        outline_w=4,
     )
 
-    # Foil-stamped WISH logo centered on cornice eaves
-    logo_top = render_wish_logo_foil(108)
-    im.alpha_composite(logo_top, ((W - logo_top.width) // 2, 36))
+    # Crisp Snow-White Embossed WISH logo centered on pink cornice eaves
+    raw_logo = load_wish_logo_rgba(recolor=PALETTE["white"])
+    lh = 104
+    lw = max(2, int(round(raw_logo.width * (lh / raw_logo.height))))
+    logo_top = raw_logo.resize((lw, lh), Image.Resampling.LANCZOS)
+    im.alpha_composite(logo_top, ((W - logo_top.width) // 2, 34))
 
-    # Subtle top-left provenance micro-mark (legible, understated)
-    draw_text_left(d, 38, 250, "EST. 2026", font_epilogue(20, "ExtraBold"), PALETTE["cyan_deep"], tracking=2.0)
-    draw_text_left(d, 38, 276, "MAISON WISH", font_epilogue(16, "Bold"), PALETTE["rose_deep"], tracking=1.6)
-
-    # Center Frosted Arch Display Window Frame (NO neon lime sill!)
+    # Clean minimal gable front around arched window (authentic W0518.jpg luxury restraint)
     draw_frosted_arch_window(
         im,
         W / 2.0,
-        526,
+        516,
         304,
-        312,
-        frame_col=PALETTE["rose_deep"],
-        gold_trim=True,
+        308,
+        frame_col=PALETTE["magenta"],
+        gold_trim=False,
         with_star_accent=True,
-        sill_col=PALETTE["blush"],
+        sill_col=PALETTE["white"],
     )
 
-    # Flanking poised Champagne Gold atelier 4-point sparkles
-    for sx, sy, sr in ((176, 464, 22), (192, 622, 13), (W - 176, 464, 22), (W - 192, 622, 13)):
-        draw_sparkle4(d, sx, sy, sr, (*PALETTE["gold"], 235))
-        draw_sparkle4(d, sx, sy, sr * 0.45, (*PALETTE["alabaster"], 255))
+    # Delicate butter-yellow starlight sparkles flanking the arch
+    for sx, sy, sr in ((176, 456, 20), (192, 608, 12), (W - 176, 456, 20), (W - 192, 608, 12)):
+        draw_sparkle4(d, sx, sy, sr, (*PALETTE["buttercream"], 255))
+        draw_sparkle4(d, sx, sy, sr * 0.42, (*PALETTE["magenta"], 255))
 
-    # Clean Porcelain Ivory Slogan Cartouche below window
-    c_y0, c_y1 = 774, 886
+    # Clean White Cotton Slogan Ribbon Band (uncluttered, crisp magenta type)
+    c_y0, c_y1 = 776, 884
     d.rounded_rectangle(
-        [84, c_y0, W - 84, c_y1],
-        radius=52,
-        fill=(*PALETTE["alabaster"], 252),
-        outline=(*PALETTE["gold"], 245),
-        width=5,
+        [92, c_y0, W - 92, c_y1],
+        radius=50,
+        fill=(*PALETTE["white"], 252),
+        outline=(*PALETTE["blush_mid"], 245),
+        width=3,
     )
-    d.rounded_rectangle(
-        [94, c_y0 + 10, W - 94, c_y1 - 10],
-        radius=44,
-        outline=(*PALETTE["blush_mid"], 220),
-        width=2,
-    )
-    draw_text_centered(d, W / 2.0, (c_y0 + c_y1) / 2.0, COPY_SLOGAN, font_display(72), PALETTE["rose_deep"])
+    draw_text_centered(d, W / 2.0, (c_y0 + c_y1) / 2.0, COPY_SLOGAN, font_display(70), PALETTE["magenta"])
 
-    # Refined Blush Pearl & Gold Plinth Footer Molding (y = 936 .. 1024)
+    # Clean Soft Pink Base Rim (y = 936 .. 1024)
     d.rectangle([0, 936, W, H], fill=(*PALETTE["blush"], 255))
-    d.line([(0, 936), (W, 936)], fill=(*PALETTE["gold"], 245), width=4)
+    d.line([(0, 936), (W, 936)], fill=(*PALETTE["blush_mid"], 220), width=3)
     draw_text_centered(
         d,
         W / 2.0,
@@ -170,24 +161,19 @@ def make_v3_box_house_pink_tex() -> Image.Image:
 def make_v3_box_house_blue_tex() -> Image.Image:
     """
     `box_house_blue_tex.png` (1024x1024):
-    COMPLETELY REPLACES old winged-heart + yellow polka-dot art!
-    V3 Couture Size S / Aqua Edition Maison Box:
-    Whisper Aqua & Alabaster luxury pastel gingham linen, Blush Pearl scalloped lace eaves,
-    Champagne Gold double-framed Arched Maison Crest with authentic `WISH` logo,
-    `"Make a Wish. Take a Bite."`, `"Handcrafted Fresh Daily • Best Enjoyed Within 48 Hours"`,
-    and Buttercream & Gold bottom plinth trim!
+    V4 Size S Petite Cake Box skin aligned with 70% PDF + W0518.jpg:
+    Crisp pure white + sky-aqua (#B5F7FF) pastel gingham, whisper blush scalloped eaves,
+    clean white arched shield with hot-pink (#FF2E9B) WISH script mark, and butter-yellow base trim.
     """
     W = H = TEX_SIZE
-    im = make_paper_canvas(W, H, PALETTE["alabaster"], grain_amp=1.8, linen_amp=0.8, seed=911)
+    im = make_paper_canvas(W, H, PALETTE["white"], grain_amp=1.3, linen_amp=0.5, seed=911)
 
-    # Delicate Whisper Aqua & Warm Alabaster Pastel Gingham Linen
-    draw_gingham_panel(im, (0, 0, W, H), PALETTE["alabaster"], PALETTE["aqua"], cell=36, paper_seed=912)
+    draw_gingham_panel(im, (0, 0, W, H), PALETTE["white"], hex_rgb("#BFF6FF"), cell=36, paper_seed=912)
     d = ImageDraw.Draw(im)
 
-    # Top Blush Pearl & Rose Scalloped Porcelain Lace Cornice (y = 0 .. 148)
-    top_h = 144
+    # Top Whisper Blush Scalloped Lace Cornice (clean soft contrast, zero muddy gold boxes)
+    top_h = 136
     d.rectangle([0, 0, W, top_h], fill=(*PALETTE["blush"], 255))
-    d.line([(0, 20), (W, 20)], fill=(*PALETTE["gold"], 225), width=3)
     draw_scalloped_lace(
         im,
         0,
@@ -195,65 +181,56 @@ def make_v3_box_house_blue_tex() -> Image.Image:
         top_h,
         count=14,
         fill=PALETTE["blush"],
-        outline=PALETTE["gold"],
-        dot_fill=PALETTE["rose_deep"],
+        outline=PALETTE["blush_mid"],
+        dot_fill=PALETTE["white"],
         direction="down",
-        depth_ratio=0.45,
+        depth_ratio=0.42,
         outline_w=3,
     )
     draw_text_centered(
         d,
         W / 2.0,
-        78,
-        "MAISON WISH PASTRY  •  PETITE EDITION",
+        70,
+        "WISH PASTRY  •  PETITE EDITION",
         font_epilogue(22, "ExtraBold"),
-        PALETTE["rose_deep"],
-        tracking=3.0,
+        PALETTE["magenta"],
+        tracking=2.8,
     )
 
-    # Centered Luxury Porcelain Ivory Arched Maison Crest (ZERO winged heart!)
+    # Crisp Snow-White Arched Crest (clean hairline, zero clutter)
     cx = W / 2.0
-    aw, ah = 592, 566
-    ax0, ay0 = int(cx - aw / 2), 230
+    aw, ah = 576, 540
+    ax0, ay0 = int(cx - aw / 2), 232
     ax1, ay1 = ax0 + aw, ay0 + ah
     r = aw // 2
 
-    # Champagne Gold Outer Frame
-    d.pieslice([ax0 - 10, ay0 - 10, ax1 + 10, ay0 + aw + 10], 180, 360, fill=(*PALETTE["gold"], 255))
-    d.rectangle([ax0 - 10, ay0 + r, ax1 + 10, ay1 + 10], fill=(*PALETTE["gold"], 255))
-    # Alabaster Plaque Fill
-    d.pieslice([ax0, ay0, ax1, ay0 + aw], 180, 360, fill=(*PALETTE["alabaster"], 255))
-    d.rectangle([ax0, ay0 + r, ax1, ay1], fill=(*PALETTE["alabaster"], 255))
-    # Inner Rose Petal Double Hairline
-    d.arc([ax0 + 18, ay0 + 18, ax1 - 18, ay0 + aw - 18], 180, 360, fill=(*PALETTE["blush_mid"], 240), width=3)
-    d.line(
-        [(ax0 + 18, ay0 + r), (ax0 + 18, ay1 - 18), (ax1 - 18, ay1 - 18), (ax1 - 18, ay0 + r)],
-        fill=(*PALETTE["blush_mid"], 240),
-        width=3,
-    )
+    d.pieslice([ax0 - 5, ay0 - 5, ax1 + 5, ay0 + aw + 5], 180, 360, fill=(*PALETTE["blush_mid"], 255))
+    d.rectangle([ax0 - 5, ay0 + r, ax1 + 5, ay1 + 5], fill=(*PALETTE["blush_mid"], 255))
+    d.pieslice([ax0, ay0, ax1, ay0 + aw], 180, 360, fill=(*PALETTE["white"], 255))
+    d.rectangle([ax0, ay0 + r, ax1, ay1], fill=(*PALETTE["white"], 255))
 
-    # Top Atelier Sparkle inside Crest
-    draw_sparkle4(d, cx, ay0 + 78, 22, (*PALETTE["gold"], 245))
-    draw_sparkle4(d, cx, ay0 + 78, 9, (*PALETTE["alabaster"], 255))
+    draw_sparkle4(d, cx, ay0 + 74, 20, (*PALETTE["buttercream"], 255))
+    draw_sparkle4(d, cx, ay0 + 74, 9, (*PALETTE["magenta"], 255))
 
-    # Crisp Foil WISH Logo inside Crest
-    logo_c = render_wish_logo_foil(140)
-    im.alpha_composite(logo_c, (int(cx - logo_c.width / 2), ay0 + 138))
+    raw_w = load_wish_logo_rgba(recolor=PALETTE["magenta"])
+    lh = 138
+    lw = max(2, int(round(raw_w.width * (lh / raw_w.height))))
+    logo_c = raw_w.resize((lw, lh), Image.Resampling.LANCZOS)
+    im.alpha_composite(logo_c, (int(cx - logo_c.width / 2), ay0 + 132))
 
-    draw_text_centered(d, cx, ay0 + 314, "HAUTE PÂTISSERIE  •  SAIGON", font_epilogue(20, "ExtraBold"), PALETTE["cyan_deep"], tracking=2.6)
-    d.line([(cx - 176, ay0 + 346), (cx + 176, ay0 + 346)], fill=(*PALETTE["gold"], 220), width=2)
-    draw_text_centered(d, cx, ay0 + 402, COPY_SLOGAN, font_display(46), PALETTE["rose_deep"])
-    draw_text_centered(d, cx, ay0 + 474, "Handcrafted Fresh Daily • Enjoy Within 48 Hours", font_epilogue(18, "Bold"), PALETTE["espresso"])
-    draw_text_centered(d, cx, ay0 + 508, COPY_STORAGE, font_epilogue(16, "SemiBold"), PALETTE["cyan_deep"])
+    draw_text_centered(d, cx, ay0 + 308, "PATISSERIE & BOUTIQUE  •  SAIGON", font_epilogue(19, "ExtraBold"), PALETTE["cyan_deep"], tracking=2.4)
+    d.line([(cx - 160, ay0 + 340), (cx + 160, ay0 + 340)], fill=(*PALETTE["aqua_mid"], 180), width=2)
+    draw_text_centered(d, cx, ay0 + 394, COPY_SLOGAN, font_display(46), PALETTE["magenta"])
+    draw_text_centered(d, cx, ay0 + 468, "Handcrafted Fresh Daily • Enjoy Within 48H", font_epilogue(18, "Bold"), PALETTE["espresso"])
 
-    # Delicate corner flanking gold 4-pt stars (poised & airy)
-    for sx, sy, sr in ((128, 360, 20), (W - 128, 360, 20), (128, 720, 16), (W - 128, 720, 16)):
-        draw_sparkle4(d, sx, sy, sr, (*PALETTE["gold"], 235))
+    # Delicate butter-yellow & cyan flanking 4-pt stars
+    for sx, sy, sr in ((128, 360, 18), (W - 128, 360, 18), (128, 700, 14), (W - 128, 700, 14)):
+        draw_sparkle4(d, sx, sy, sr, (*PALETTE["buttercream"], 255))
+        draw_sparkle4(d, sx, sy, sr * 0.42, (*PALETTE["cyan_deep"], 220))
 
-    # Bottom Buttercream & Champagne Gold Base Plinth Molding (y = 900 .. 1024)
-    draw_pinstripe_panel(im, (0, 900, W, H), PALETTE["buttercream"], PALETTE["alabaster"], stripe_w=28, orientation="vertical", paper_seed=914)
-    d.line([(0, 900), (W, 900)], fill=(*PALETTE["gold"], 245), width=5)
-    d.line([(0, 912), (W, 912)], fill=(*PALETTE["rose_deep"], 210), width=2)
+    # Crisp Pastel Yellow (#FFF96D) Base Starlight Plinth Rim (matching W0518.jpg yellow accent)
+    draw_pinstripe_panel(im, (0, 906, W, H), hex_rgb("#FFF96D"), PALETTE["white"], stripe_w=28, orientation="vertical", paper_seed=914)
+    d.line([(0, 906), (W, 906)], fill=(*PALETTE["magenta"], 220), width=4)
     draw_text_centered(
         d,
         W / 2.0,
@@ -270,58 +247,57 @@ def make_v3_box_house_blue_tex() -> Image.Image:
 def make_v3_packaging_couture_m_tex() -> Image.Image:
     """
     `packaging_couture_m_tex.png` (1024x1024):
-    V3 Couture Size M Signature Pastry Sleeve & Tray wrap matching `packaging-size-m.png`.
-    Coordinated Blush Pearl & Whisper Aqua dual-band pinstripes, scalloped porcelain lace,
-    Champagne Gold emblem frame with foil WISH wordmark, and verified 48h freshness copy.
+    V4 Size M Signature Pastry Sleeve & Folder skin synced with 70% PDF (#FFFFFF, #FF2E9B, #FE82DE, #00E5FF).
     """
     W = H = TEX_SIZE
-    im = make_paper_canvas(W, H, PALETTE["alabaster"], grain_amp=1.8, linen_amp=0.8, seed=921)
+    im = make_paper_canvas(W, H, PALETTE["white"], grain_amp=1.3, linen_amp=0.5, seed=921)
 
-    # Top & Bottom Whisper Aqua Pastel Horizontal Pinstripe Bands (y = 0..220 & 804..1024)
-    draw_pinstripe_panel(im, (0, 0, W, 224), PALETTE["aqua"], PALETTE["aqua_pale"], stripe_w=20, orientation="horizontal", paper_seed=922)
-    draw_pinstripe_panel(im, (0, 800, W, H), PALETTE["aqua"], PALETTE["aqua_pale"], stripe_w=20, orientation="horizontal", paper_seed=923)
+    # Crisp White & Sky-Aqua Horizontal Pinstripe Borders (top & bottom)
+    draw_pinstripe_panel(im, (0, 0, W, 212), hex_rgb("#BFF6FF"), PALETTE["white"], stripe_w=22, orientation="horizontal", paper_seed=922)
+    draw_pinstripe_panel(im, (0, 812, W, H), hex_rgb("#BFF6FF"), PALETTE["white"], stripe_w=22, orientation="horizontal", paper_seed=923)
 
-    # Center Hero Band: Blush Pearl & Alabaster Vertical Pinstripes (y = 224..800)
+    # Center Hero Band: Soft Pink (#FFE5F4) & Pure White Vertical Pinstripes
     draw_pinstripe_panel(
         im,
-        (0, 224, W, 800),
+        (0, 212, W, 812),
         PALETTE["blush"],
-        PALETTE["alabaster"],
+        PALETTE["white"],
         stripe_w=28,
         orientation="vertical",
-        hairline_col=PALETTE["blush_mid"],
+        hairline_col=hex_rgb("#FFC4E7"),
         paper_seed=924,
     )
 
     d = ImageDraw.Draw(im)
-    # Deep Rose & Gold Scalloped Porcelain Lace Dividers at y = 224 & y = 800
-    d.rectangle([0, 200, W, 240], fill=(*PALETTE["rose_deep"], 255))
-    d.rectangle([0, 784, W, 824], fill=(*PALETTE["rose_deep"], 255))
-    draw_scalloped_lace(im, 0, W, 240, count=16, fill=PALETTE["rose_deep"], outline=PALETTE["gold_hi"], dot_fill=PALETTE["alabaster"], direction="down", depth_ratio=0.42, outline_w=3)
-    draw_scalloped_lace(im, 0, W, 784, count=16, fill=PALETTE["rose_deep"], outline=PALETTE["gold_hi"], dot_fill=PALETTE["alabaster"], direction="up", depth_ratio=0.42, outline_w=3)
+    # Clean Hot-Pink Scalloped Porcelain Lace Dividers
+    d.rectangle([0, 198, W, 224], fill=(*PALETTE["magenta"], 255))
+    d.rectangle([0, 800, W, 826], fill=(*PALETTE["magenta"], 255))
+    draw_scalloped_lace(im, 0, W, 224, count=16, fill=PALETTE["magenta"], outline=PALETTE["white"], dot_fill=PALETTE["white"], direction="down", depth_ratio=0.40, outline_w=3)
+    draw_scalloped_lace(im, 0, W, 800, count=16, fill=PALETTE["magenta"], outline=PALETTE["white"], dot_fill=PALETTE["white"], direction="up", depth_ratio=0.40, outline_w=3)
 
-    # Top & Bottom Aqua Band Legible Ivory Cartouches
-    d.rounded_rectangle([92, 62, W - 92, 146], radius=40, fill=(*PALETTE["alabaster"], 250), outline=(*PALETTE["gold"], 235), width=3)
-    draw_text_centered(d, W / 2.0, 104, COPY_FRESHNESS, font_epilogue(22, "Bold"), PALETTE["espresso"])
+    # Clean Top & Bottom White Ribbons
+    d.rounded_rectangle([108, 66, W - 108, 142], radius=38, fill=(*PALETTE["white"], 252), outline=(*PALETTE["aqua_mid"], 220), width=3)
+    draw_text_centered(d, W / 2.0, 104, COPY_FRESHNESS, font_epilogue(21, "Bold"), PALETTE["espresso"])
 
-    d.rounded_rectangle([120, 878, W - 120, 962], radius=40, fill=(*PALETTE["alabaster"], 250), outline=(*PALETTE["gold"], 235), width=3)
-    draw_text_centered(d, W / 2.0, 920, f"{COPY_STORAGE}   •   {COPY_WEB}", font_epilogue(22, "Bold"), PALETTE["cyan_deep"])
+    d.rounded_rectangle([136, 882, W - 136, 958], radius=38, fill=(*PALETTE["white"], 252), outline=(*PALETTE["blush_mid"], 220), width=3)
+    draw_text_centered(d, W / 2.0, 920, f"{COPY_STORAGE}   •   {COPY_WEB}", font_epilogue(21, "Bold"), PALETTE["cyan_deep"])
 
-    # Central Couture Gold-Framed Medallion on Blush Band
+    # Central Crisp Pure-White Maison Crest Medallion (clean minimalist elevation)
     cx, cy = W / 2.0, 512
-    d.rounded_rectangle([156, cy - 178, W - 156, cy + 178], radius=48, fill=(*PALETTE["alabaster"], 252), outline=(*PALETTE["gold"], 248), width=6)
-    d.rounded_rectangle([174, cy - 160, W - 174, cy + 160], radius=36, outline=(*PALETTE["blush_mid"], 235), width=2)
+    d.rounded_rectangle([168, cy - 170, W - 168, cy + 170], radius=44, fill=(*PALETTE["white"], 255), outline=(*PALETTE["blush_mid"], 240), width=4)
 
-    logo_m = render_wish_logo_foil(128)
+    raw_m = load_wish_logo_rgba(recolor=PALETTE["magenta"])
+    lhm = 126
+    lwm = max(2, int(round(raw_m.width * (lhm / raw_m.height))))
+    logo_m = raw_m.resize((lwm, lhm), Image.Resampling.LANCZOS)
     im.alpha_composite(logo_m, (int(cx - logo_m.width / 2), int(cy - 134)))
-    draw_text_centered(d, cx, cy + 16, "SIGNATURE PASTRY COLLECTION", font_epilogue(22, "ExtraBold"), PALETTE["cyan_deep"], tracking=3.2)
-    d.line([(cx - 196, cy + 48), (cx + 196, cy + 48)], fill=(*PALETTE["gold"], 220), width=2)
-    draw_text_centered(d, cx, cy + 106, COPY_SLOGAN, font_display(62), PALETTE["rose_deep"])
+    draw_text_centered(d, cx, cy + 16, "SIGNATURE PASTRY COLLECTION", font_epilogue(21, "ExtraBold"), PALETTE["cyan_deep"], tracking=3.0)
+    d.line([(cx - 180, cy + 48), (cx + 180, cy + 48)], fill=(*PALETTE["blush_mid"], 200), width=2)
+    draw_text_centered(d, cx, cy + 104, COPY_SLOGAN, font_display(60), PALETTE["magenta"])
 
-    # Flanking golden 4-pt atelier sparkles
-    for sx in (82, W - 82):
-        draw_sparkle4(d, sx, cy, 24, (*PALETTE["gold"], 240))
-        draw_sparkle4(d, sx, cy, 10, (*PALETTE["alabaster"], 255))
+    for sx in (88, W - 88):
+        draw_sparkle4(d, sx, cy, 22, (*PALETTE["buttercream"], 255))
+        draw_sparkle4(d, sx, cy, 10, (*PALETTE["magenta"], 255))
 
     return im.convert("RGB")
 
@@ -329,31 +305,26 @@ def make_v3_packaging_couture_m_tex() -> Image.Image:
 def make_v3_packaging_bag_xs_tex() -> Image.Image:
     """
     `packaging_bag_xs_tex.png` (1024x1024):
-    V3 Couture Size XS Boutique Carry Bag front texture matching `packaging-size-s-xs.png`.
-    Whisper Aqua & Alabaster refined vertical pinstripes, Blush Pearl scalloped turnover cuff
-    with twin Champagne Brass Grommets, foil WISH logo crown, Frosted Arch & Star Window
-    medallion (ZERO winged heart!), and verified Saigon provenance footer.
+    V4 Size XS Carry Bag skin synced with 70% PDF (#FFFFFF, #9BF3FF, #FF2E9B, #FFF96D).
     """
     W = H = TEX_SIZE
-    im = make_paper_canvas(W, H, PALETTE["alabaster"], grain_amp=1.8, linen_amp=0.8, seed=931)
+    im = make_paper_canvas(W, H, PALETTE["white"], grain_amp=1.3, linen_amp=0.5, seed=931)
 
-    # Whisper Aqua & Warm Alabaster Refined Vertical Pinstripes
     draw_pinstripe_panel(
         im,
         (0, 0, W, H),
-        PALETTE["alabaster"],
-        PALETTE["aqua"],
+        PALETTE["white"],
+        hex_rgb("#A8F4FF"),
         stripe_w=30,
         orientation="vertical",
-        hairline_col=PALETTE["aqua_mid"],
+        hairline_col=hex_rgb("#D2FAFF"),
         paper_seed=932,
     )
     d = ImageDraw.Draw(im)
 
-    # Top Blush Pearl Reinforced Scalloped Turnover Cuff (y = 0 .. 168)
-    cuff_h = 166
+    # Top Soft Blush Pink Turnover Cuff + Scalloped White Trim
+    cuff_h = 160
     d.rectangle([0, 0, W, cuff_h], fill=(*PALETTE["blush"], 255))
-    d.line([(0, 22), (W, 22)], fill=(*PALETTE["gold"], 225), width=3)
     draw_scalloped_lace(
         im,
         0,
@@ -361,48 +332,49 @@ def make_v3_packaging_bag_xs_tex() -> Image.Image:
         cuff_h,
         count=12,
         fill=PALETTE["blush"],
-        outline=PALETTE["gold"],
-        dot_fill=PALETTE["rose_deep"],
+        outline=PALETTE["blush_mid"],
+        dot_fill=PALETTE["white"],
         direction="down",
-        depth_ratio=0.44,
+        depth_ratio=0.42,
         outline_w=3,
     )
 
-    # Twin Metallic Champagne Brass Handle Eyelets / Grommets
+    # Satin Rose & Pearl Ribbon Eyelets
     for gx in (310, W - 310):
-        gy = 86
-        d.ellipse([gx - 30, gy - 30, gx + 30, gy + 30], fill=(*PALETTE["gold_lo"], 255))
-        d.ellipse([gx - 25, gy - 25, gx + 25, gy + 25], fill=(*PALETTE["gold_hi"], 255))
-        d.ellipse([gx - 15, gy - 15, gx + 15, gy + 15], fill=(*PALETTE["espresso"], 255))
+        gy = 84
+        d.ellipse([gx - 28, gy - 28, gx + 28, gy + 28], fill=(*PALETTE["magenta"], 255))
+        d.ellipse([gx - 22, gy - 22, gx + 22, gy + 22], fill=(*PALETTE["white"], 255))
+        d.ellipse([gx - 14, gy - 14, gx + 14, gy + 14], fill=(*PALETTE["espresso"], 255))
 
-    # Upper Crown Foil WISH Logo
-    logo_b = render_wish_logo_foil(114)
-    im.alpha_composite(logo_b, ((W - logo_b.width) // 2, 226))
+    raw_b = load_wish_logo_rgba(recolor=PALETTE["magenta"])
+    lhb = 112
+    lwb = max(2, int(round(raw_b.width * (lhb / raw_b.height))))
+    logo_b = raw_b.resize((lwb, lhb), Image.Resampling.LANCZOS)
+    im.alpha_composite(logo_b, ((W - logo_b.width) // 2, 224))
 
-    # Signature Frosted Arch & 5-Point Star Window Medallion (ZERO winged heart!)
     draw_frosted_arch_window(
         im,
         W / 2.0,
-        558,
+        548,
         336,
         326,
-        frame_col=PALETTE["rose_deep"],
-        gold_trim=True,
+        frame_col=PALETTE["magenta"],
+        gold_trim=False,
         with_star_accent=True,
-        sill_col=PALETTE["blush"],
+        sill_col=PALETTE["white"],
     )
 
-    # Flanking Champagne Gold 4-pt Sparkles
-    for sx, sy, sr in ((170, 500, 22), (W - 170, 500, 22), (190, 646, 13), (W - 190, 646, 13)):
-        draw_sparkle4(d, sx, sy, sr, (*PALETTE["gold"], 235))
+    for sx, sy, sr in ((170, 494, 20), (W - 170, 494, 20), (190, 640, 12), (W - 190, 640, 12)):
+        draw_sparkle4(d, sx, sy, sr, (*PALETTE["buttercream"], 255))
+        draw_sparkle4(d, sx, sy, sr * 0.42, (*PALETTE["magenta"], 255))
 
-    # Crisp Alabaster Slogan Cartouche
-    d.rounded_rectangle([120, 774, W - 120, 872], radius=46, fill=(*PALETTE["alabaster"], 252), outline=(*PALETTE["gold"], 240), width=4)
-    draw_text_centered(d, W / 2.0, 823, COPY_SLOGAN, font_display(64), PALETTE["rose_deep"])
+    # Crisp Snow-White Slogan Pill
+    d.rounded_rectangle([120, 774, W - 120, 870], radius=46, fill=(*PALETTE["white"], 255), outline=(*PALETTE["blush_mid"], 240), width=3)
+    draw_text_centered(d, W / 2.0, 822, COPY_SLOGAN, font_display(64), PALETTE["magenta"])
 
-    # Bottom Buttercream & Gold Plinth Trim + Provenance Copy
-    d.rectangle([0, 916, W, H], fill=(*PALETTE["buttercream"], 255))
-    d.line([(0, 916), (W, 916)], fill=(*PALETTE["gold"], 245), width=4)
+    # Bottom Starlight Butter-Yellow (#FFF96D) Base Band + Clean Ink Provenance
+    d.rectangle([0, 916, W, H], fill=(*hex_rgb("#FFF96D"), 255))
+    d.line([(0, 916), (W, 916)], fill=(*PALETTE["magenta"], 220), width=4)
     draw_text_centered(d, W / 2.0, 956, COPY_ADDRESS, font_epilogue(19, "Bold"), PALETTE["espresso"], tracking=1.0)
     draw_text_centered(d, W / 2.0, 990, f"{COPY_FRESHNESS}   •   {COPY_WEB}", font_epilogue(15, "SemiBold"), PALETTE["cyan_deep"])
 

@@ -42,7 +42,7 @@ export default function PackagingUnboxing() {
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#FE82DE]/35">
           <div>
             <span className="text-[11px] font-black uppercase tracking-widest text-[#FF2E9B]">
-              01 • Bộ Sưu Tập Hộp Bánh Ngôi Nhà
+              Bộ Sưu Tập Hộp Bánh Ngôi Nhà
             </span>
             <h2 className="text-xl sm:text-2xl font-black text-[#1E1B18] mt-1">
               {activeBox.title}
@@ -202,7 +202,7 @@ export default function PackagingUnboxing() {
       >
         <div className="lg:col-span-5 space-y-3">
           <span className="text-[11px] font-black uppercase tracking-widest text-[#FF2E9B] block">
-            02 • Quà Tặng Độc Quyền Từ WISH
+            Quà Tặng Độc Quyền Từ WISH
           </span>
           <h2 className="font-display text-3xl sm:text-4xl text-[#FF2E9B]">
             Star-Handle Spoon
@@ -220,7 +220,7 @@ export default function PackagingUnboxing() {
             type="button"
             onClick={() =>
               setZoomedImg({
-                src: "/assets/packaging/gift-star-spoon.png?v=32",
+                src: "/assets/packaging/gift-star-spoon.png?v=40",
                 title: "Thìa Ngôi Sao Độc Quyền WISH",
               })
             }
@@ -228,7 +228,7 @@ export default function PackagingUnboxing() {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/packaging/gift-star-spoon.png?v=32"
+              src="/assets/packaging/gift-star-spoon.png?v=40"
               alt="Thìa Ngôi Sao WISH"
               className="w-full h-auto rounded-xl object-contain"
             />
@@ -241,7 +241,7 @@ export default function PackagingUnboxing() {
         <div className="text-center max-w-xl mx-auto">
           <span className="text-[11px] font-black uppercase tracking-widest text-[#007A8C] inline-flex items-center gap-1.5">
             <WishesStarIcon size={14} className="text-[#FF2E9B]" />
-            <span>03 • Thiệp Chúc &amp; Chuẩn Đóng Gói Tận Tâm</span>
+            <span>Thiệp Chúc &amp; Chuẩn Đóng Gói Tận Tâm</span>
           </span>
           <h2 className="font-display text-3xl sm:text-4xl text-[#1E1B18] mt-1">
             Gift Stationery &amp; Care
@@ -253,16 +253,16 @@ export default function PackagingUnboxing() {
             type="button"
             onClick={() =>
               setZoomedImg({
-                src: "/assets/packaging/cip-folder.png?v=32",
+                src: "/assets/packaging/cip-folder.png?v=40",
                 title: "Folder Đựng Thiệp & Hướng Dẫn Thưởng Thức WISH",
               })
             }
             className="group bg-white rounded-3xl border border-[#FE82DE]/60 hover:border-[#FF2E9B] p-4 shadow-editorial text-left transition-all"
           >
-            <div className="rounded-2xl overflow-hidden border border-[#1E1B18]/10 bg-[#FFF6FB] mb-3">
+            <div className="rounded-2xl overflow-hidden border border-[#1E1B18]/10 bg-white mb-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/packaging/cip-folder.png?v=32"
+                src="/assets/packaging/cip-folder.png?v=40"
                 alt="Folder WISH"
                 loading="lazy"
                 className="w-full h-48 object-contain group-hover:scale-[1.03] transition-transform"
@@ -278,16 +278,16 @@ export default function PackagingUnboxing() {
             type="button"
             onClick={() =>
               setZoomedImg({
-                src: "/assets/packaging/cip-envelope.png?v=32",
+                src: "/assets/packaging/cip-envelope.png?v=40",
                 title: "Bao Thư Quà Tặng WISH",
               })
             }
             className="group bg-white rounded-3xl border border-[#FE82DE]/60 hover:border-[#FF2E9B] p-4 shadow-editorial text-left transition-all"
           >
-            <div className="rounded-2xl overflow-hidden border border-[#1E1B18]/10 bg-[#FFF6FB] mb-3">
+            <div className="rounded-2xl overflow-hidden border border-[#1E1B18]/10 bg-white mb-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/packaging/cip-envelope.png?v=32"
+                src="/assets/packaging/cip-envelope.png?v=40"
                 alt="Bao thư WISH"
                 loading="lazy"
                 className="w-full h-48 object-contain group-hover:scale-[1.03] transition-transform"

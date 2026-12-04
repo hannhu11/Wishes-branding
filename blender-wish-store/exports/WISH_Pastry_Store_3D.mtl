@@ -1,5 +1,5 @@
 # WISH Pastry 3D Storefront Material Library (V2 PBR)
-# Materials: 79
+# Materials: 80
 
 newmtl WISH_Awning_Canvas_Stripes
 Ka 0.2000 0.2000 0.2000
@@ -24,7 +24,7 @@ newmtl WISH_Box_House_Blue
 Ka 0.2000 0.2000 0.2000
 Kd 1.0000 1.0000 1.0000
 Ks 0.2500 0.2500 0.2500
-Ns 149.30
+Ns 40.14
 d 1.0000
 illum 2
 map_Kd ../textures/box_house_blue_tex.png
@@ -33,22 +33,22 @@ newmtl WISH_Box_House_Pink
 Ka 0.2000 0.2000 0.2000
 Kd 1.0000 1.0000 1.0000
 Ks 0.2500 0.2500 0.2500
-Ns 149.30
+Ns 40.14
 d 1.0000
 illum 2
 map_Kd ../textures/box_house_pink_tex.png
 
 newmtl WISH_Champagne_Brass
-Ka 0.1647 0.1333 0.0643
-Kd 0.8235 0.6667 0.3216
+Ka 0.1561 0.1373 0.0988
+Kd 0.7804 0.6863 0.4941
 Ks 0.8675 0.8675 0.8675
 Ns 311.50
 d 1.0000
 illum 2
 
 newmtl WISH_Brass_Aged
-Ka 0.1427 0.1122 0.0518
-Kd 0.7137 0.5608 0.2588
+Ka 0.1349 0.1153 0.0792
+Kd 0.6745 0.5765 0.3961
 Ks 0.8545 0.8545 0.8545
 Ns 265.42
 d 1.0000
@@ -129,8 +129,8 @@ d 1.0000
 illum 2
 
 newmtl WISH_Venetian_Plaster
-Ka 0.1875 0.1804 0.1725
-Kd 0.9373 0.9020 0.8627
+Ka 0.1867 0.1827 0.1773
+Kd 0.9333 0.9137 0.8863
 Ks 0.2500 0.2500 0.2500
 Ns 46.08
 d 1.0000
@@ -138,8 +138,8 @@ illum 2
 map_Bump -bm 0.60 ../textures/stucco_plaster_normal.png
 
 newmtl WISH_Street_Granite
-Ka 0.1098 0.1067 0.1051
-Kd 0.5490 0.5333 0.5255
+Ka 0.1122 0.1090 0.1059
+Kd 0.5608 0.5451 0.5294
 Ks 0.2500 0.2500 0.2500
 Ns 40.14
 d 1.0000
@@ -173,8 +173,8 @@ d 1.0000
 illum 2
 
 newmtl WISH_Cyan_Wainscot
-Ka 0.1686 0.1890 0.1929
-Kd 0.8431 0.9451 0.9647
+Ka 0.1765 0.1851 0.1875
+Kd 0.8824 0.9255 0.9373
 Ks 0.2500 0.2500 0.2500
 Ns 172.24
 d 1.0000
@@ -182,8 +182,8 @@ illum 2
 map_Bump -bm 0.35 ../textures/stucco_plaster_normal.png
 
 newmtl WISH_Aqua_Ceramic
-Ka 0.1067 0.1678 0.1788
-Kd 0.5333 0.8392 0.8941
+Ka 0.1349 0.1529 0.1584
+Kd 0.6745 0.7647 0.7922
 Ks 0.2500 0.2500 0.2500
 Ns 378.68
 d 1.0000
@@ -235,16 +235,16 @@ illum 2
 map_Kd ../textures/espresso_gauge.png
 
 newmtl Planter_Olive_Leaf
-Ka 0.0769 0.1318 0.0973
-Kd 0.3843 0.6588 0.4863
+Ka 0.0706 0.1114 0.0769
+Kd 0.3529 0.5569 0.3843
 Ks 0.2500 0.2500 0.2500
 Ns 149.30
 d 1.0000
 illum 2
 
 newmtl Planter_Ficus_Leaf
-Ka 0.0463 0.0918 0.0643
-Kd 0.2314 0.4588 0.3216
+Ka 0.0400 0.0753 0.0486
+Kd 0.2000 0.3765 0.2431
 Ks 0.2500 0.2500 0.2500
 Ns 172.24
 d 1.0000
@@ -260,19 +260,19 @@ illum 2
 map_Bump -bm 0.82 ../textures/frosting_swirl_normal.png
 
 newmtl WISH_Clear_Architectural_Glass
-Ka 0.0282 0.0455 0.0502
-Kd 0.1412 0.2275 0.2510
-Ks 0.2825 0.2825 0.2825
-Ns 491.72
-d 0.0450
+Ka 0.1875 0.1953 0.1929
+Kd 0.9373 0.9765 0.9647
+Ks 0.2500 0.2500 0.2500
+Ns 496.76
+d 1.0000
 illum 2
 
 newmtl WISH_Frosted_Reeded_Glass
 Ka 0.1859 0.1898 0.1929
 Kd 0.9294 0.9490 0.9647
 Ks 0.2500 0.2500 0.2500
-Ns 216.32
-d 0.6200
+Ns 223.03
+d 1.0000
 illum 2
 map_Bump -bm 0.35 ../textures/wall_aqua_tiles_normal.png
 
@@ -285,11 +285,11 @@ d 0.1600
 illum 2
 
 newmtl WISH_Picture_Frame_Glass
-Ka 0.0235 0.0282 0.0314
-Kd 0.1176 0.1412 0.1569
-Ks 0.2630 0.2630 0.2630
+Ka 0.1906 0.1937 0.1945
+Kd 0.9529 0.9686 0.9725
+Ks 0.2500 0.2500 0.2500
 Ns 491.72
-d 0.0350
+d 1.0000
 illum 2
 
 newmtl Pastry_Glaze_Caramel
@@ -309,8 +309,8 @@ d 1.0000
 illum 2
 
 newmtl WISH_Forged_Black_Steel
-Ka 0.0251 0.0227 0.0212
-Kd 0.1255 0.1137 0.1059
+Ka 0.0227 0.0212 0.0204
+Kd 0.1137 0.1059 0.1020
 Ks 0.7700 0.7700 0.7700
 Ns 223.03
 d 1.0000
@@ -359,6 +359,15 @@ d 1.0000
 illum 2
 map_Bump -bm 0.45 ../textures/fabric_weave_normal.png
 
+newmtl WISH_Neighbor_Stucco
+Ka 0.1851 0.1780 0.1631
+Kd 0.9255 0.8902 0.8157
+Ks 0.2500 0.2500 0.2500
+Ns 13.11
+d 1.0000
+illum 2
+map_Bump -bm 0.55 ../textures/stucco_plaster_normal.png
+
 newmtl WISH_Oak_Timber
 Ka 0.2000 0.2000 0.2000
 Kd 1.0000 1.0000 1.0000
@@ -370,8 +379,8 @@ map_Kd ../textures/oak_wood_albedo.png
 map_Bump -bm 0.85 ../textures/oak_wood_normal.png
 
 newmtl WISH_Walnut_Trim
-Ka 0.1098 0.0745 0.0463
-Kd 0.5490 0.3725 0.2314
+Ka 0.0965 0.0675 0.0447
+Kd 0.4824 0.3373 0.2235
 Ks 0.2500 0.2500 0.2500
 Ns 172.24
 d 1.0000
@@ -382,7 +391,7 @@ newmtl WISH_Packaging_Bag_XS
 Ka 0.2000 0.2000 0.2000
 Kd 1.0000 1.0000 1.0000
 Ks 0.2500 0.2500 0.2500
-Ns 138.44
+Ns 40.14
 d 1.0000
 illum 2
 map_Kd ../textures/packaging_bag_xs_tex.png
@@ -398,8 +407,8 @@ map_Kd ../textures/pastry_crust_albedo.png
 map_Bump -bm 1.15 ../textures/pastry_crust_normal.png
 
 newmtl WISH_Periwinkle_Linen
-Ka 0.1208 0.1443 0.1882
-Kd 0.6039 0.7216 0.9412
+Ka 0.1561 0.1710 0.1906
+Kd 0.7804 0.8549 0.9529
 Ks 0.2500 0.2500 0.2500
 Ns 29.49
 d 1.0000
@@ -407,25 +416,25 @@ illum 2
 map_Bump -bm 0.24 ../textures/fabric_weave_normal.png
 
 newmtl WISH_PET_Window_Frosted
-Ka 0.1945 0.1984 0.2000
-Kd 0.9725 0.9922 1.0000
+Ka 0.1914 0.1961 0.1976
+Kd 0.9569 0.9804 0.9882
 Ks 0.2500 0.2500 0.2500
-Ns 265.42
-d 0.3600
+Ns 378.68
+d 1.0000
 illum 2
 
 newmtl WISH_Pink_Blush_Plaster
-Ka 0.1898 0.1647 0.1765
-Kd 0.9490 0.8235 0.8824
+Ka 0.1741 0.1522 0.1592
+Kd 0.8706 0.7608 0.7961
 Ks 0.2500 0.2500 0.2500
-Ns 40.14
+Ns 16.59
 d 1.0000
 illum 2
-map_Bump -bm 0.65 ../textures/stucco_plaster_normal.png
+map_Bump -bm 0.72 ../textures/stucco_plaster_normal.png
 
 newmtl WISH_Pink_Lacquer
-Ka 0.1898 0.1647 0.1765
-Kd 0.9490 0.8235 0.8824
+Ka 0.1741 0.1522 0.1592
+Kd 0.8706 0.7608 0.7961
 Ks 0.2500 0.2500 0.2500
 Ns 327.68
 d 1.0000
@@ -441,12 +450,13 @@ illum 2
 map_Bump -bm 0.24 ../textures/fabric_weave_normal.png
 
 newmtl WISH_Pink_Deep
-Ka 0.1443 0.0196 0.0816
-Kd 0.7216 0.0980 0.4078
-Ks 0.2500 0.2500 0.2500
-Ns 209.72
+Ka 0.1404 0.1004 0.1161
+Kd 0.7020 0.5020 0.5804
+Ks 0.3930 0.3930 0.3930
+Ns 90.32
 d 1.0000
 illum 2
+map_Bump -bm 0.24 ../textures/stucco_plaster_normal.png
 
 newmtl WISH_Pink_Hot
 Ka 0.1843 0.0400 0.1106
@@ -457,24 +467,25 @@ d 1.0000
 illum 2
 
 newmtl WISH_Pink_Rose_Arch
-Ka 0.1749 0.0518 0.1114
-Kd 0.8745 0.2588 0.5569
+Ka 0.1600 0.1153 0.1318
+Kd 0.8000 0.5765 0.6588
 Ks 0.2500 0.2500 0.2500
-Ns 265.42
+Ns 59.19
 d 1.0000
 illum 2
+map_Bump -bm 0.35 ../textures/stucco_plaster_normal.png
 
 newmtl WISH_Pink_Soft
 Ka 0.1914 0.1114 0.1537
 Kd 0.9569 0.5569 0.7686
 Ks 0.2500 0.2500 0.2500
-Ns 196.81
+Ns 184.32
 d 1.0000
 illum 2
 
 newmtl WISH_Pink_Velvet
-Ka 0.1906 0.1490 0.1694
-Kd 0.9529 0.7451 0.8471
+Ka 0.1804 0.1490 0.1592
+Kd 0.9020 0.7451 0.7961
 Ks 0.2500 0.2500 0.2500
 Ns 24.78
 d 1.0000
@@ -482,8 +493,8 @@ illum 2
 map_Bump -bm 0.26 ../textures/fabric_weave_normal.png
 
 newmtl WISH_Pink_Wainscot
-Ka 0.1953 0.1725 0.1843
-Kd 0.9765 0.8627 0.9216
+Ka 0.1835 0.1686 0.1741
+Kd 0.9176 0.8431 0.8706
 Ks 0.2500 0.2500 0.2500
 Ns 99.12
 d 1.0000
@@ -491,8 +502,8 @@ illum 2
 map_Bump -bm 0.38 ../textures/stucco_plaster_normal.png
 
 newmtl WISH_Street_Paver
-Ka 0.1741 0.1702 0.1663
-Kd 0.8706 0.8510 0.8314
+Ka 0.1710 0.1671 0.1608
+Kd 0.8549 0.8353 0.8039
 Ks 0.2500 0.2500 0.2500
 Ns 24.78
 d 1.0000
@@ -538,8 +549,8 @@ map_Kd ../textures/rattan_cane_albedo.png
 map_Bump -bm 1.10 ../textures/rattan_cane_normal.png
 
 newmtl WISH_Road_Asphalt
-Ka 0.0424 0.0424 0.0463
-Kd 0.2118 0.2118 0.2314
+Ka 0.0455 0.0455 0.0494
+Kd 0.2275 0.2275 0.2471
 Ks 0.2500 0.2500 0.2500
 Ns 7.37
 d 1.0000
@@ -547,8 +558,8 @@ illum 2
 map_Bump -bm 1.10 ../textures/stucco_plaster_normal.png
 
 newmtl WISH_Satin_Steel
-Ka 0.1678 0.1725 0.1773
-Kd 0.8392 0.8627 0.8863
+Ka 0.1647 0.1686 0.1725
+Kd 0.8235 0.8431 0.8627
 Ks 0.8480 0.8480 0.8480
 Ns 280.37
 d 1.0000
@@ -666,10 +677,10 @@ map_Kd ../textures/wall_pink_stripes.png
 map_Bump -bm 0.40 ../textures/stucco_plaster_normal.png
 
 newmtl WISH_Porcelain_White
-Ka 0.1937 0.1914 0.1882
-Kd 0.9686 0.9569 0.9412
+Ka 0.1929 0.1914 0.1890
+Kd 0.9647 0.9569 0.9451
 Ks 0.2500 0.2500 0.2500
-Ns 396.49
+Ns 184.32
 d 1.0000
 illum 2
 
@@ -683,8 +694,8 @@ illum 2
 map_Bump -bm 0.78 ../textures/frosting_swirl_normal.png
 
 newmtl WISH_Limestone_Ivory
-Ka 0.1922 0.1875 0.1820
-Kd 0.9608 0.9373 0.9098
+Ka 0.1898 0.1867 0.1827
+Kd 0.9490 0.9333 0.9137
 Ks 0.2500 0.2500 0.2500
 Ns 34.61
 d 1.0000

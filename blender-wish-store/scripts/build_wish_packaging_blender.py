@@ -43,6 +43,7 @@ import brand_vectors as BV
 import export_universal_glb as GLB
 import mesh_builder as MB
 import scene_types as T
+import wish_arch_spec as WA
 import wish_props_spec as P
 import wish_scene_spec as WS
 
@@ -148,13 +149,12 @@ def _add_coaster(
     z0: float,
     w: float,
     d: float,
-    h: float = 0.0055,
+    h: float = 0.0040,
     mat: str = "white_ceramic",
-    rim_mat: str = "brass",
+    rim_mat: str = "satin_steel",
 ) -> float:
-    """Chamfered display coaster with thin recessed brass base bezel. Returns top Z."""
-    b.box(f"{tag}_rim", rim_mat, (cx, cy, z0 + 0.0012), (w + 0.004, d + 0.004, 0.0024), bevel=0.0008)
-    b.box(f"{tag}_pad", mat, (cx, cy, z0 + h / 2.0), (w, d, h), bevel=0.0018)
+    """Thin chamfered porcelain / cake-board plinth pad with clean contact edge. Returns top Z."""
+    b.box(f"{tag}_pad", mat, (cx, cy, z0 + h / 2.0), (w, d, h), bevel=0.0014)
     return z0 + h
 
 
@@ -226,25 +226,41 @@ Z_REAR = 0.042
 def _build_plinth_studio(dst_items: List[T.MeshItem], seen: Dict[str, int]) -> None:
     coll = "Pkg_Plinth_Studio"
     b = _new_local_builder(coll)
-    # Main terrazzo presentation tabletop (top strictly at Z=0.0)
-    b.box("plinth_topSlab", "terrazzo_polished", (0.0, 0.02, -0.022), (2.28, 0.96, 0.044), bevel=0.004, uv="tile")
-    b.box("plinth_brassApron", "brass", (0.0, 0.02, -0.011), (2.295, 0.975, 0.009), bevel=0.002)
-    b.box("plinth_underFoot", "terrazzo_matte", (0.0, 0.02, -0.066), (2.10, 0.80, 0.044), bevel=0.004, uv="tile")
-    # Elevated rear showcase tier (top at Z=Z_REAR=0.042)
-    b.box("plinth_rearReveal", "brass", (0.0, 0.25, 0.0025), (2.06, 0.35, 0.005), bevel=0.001)
-    b.box("plinth_rearTier", "pink_blush", (0.0, 0.25, Z_REAR / 2.0), (2.04, 0.34, Z_REAR), bevel=0.003)
-    # Center front luxury brass WISH nameplate flush on slab front edge
-    b.box("plinth_plaqueBase", "white_ceramic", (0.0, -0.37, 0.0035), (0.34, 0.085, 0.007), bevel=0.0015)
-    b.box("plinth_plaqueRim", "brass", (0.0, -0.37, 0.0015), (0.348, 0.092, 0.003), bevel=0.0008)
+    # Seamless Infinite Studio Cyclorama Curved Backdrop spanning X = -4.6 .. +4.6 along (Y, Z)
+    cyc_pts: List[Tuple[float, float]] = [
+        (-3.20, -0.34),
+        (0.55, -0.34),
+    ]
+    r_cov = 1.05
+    for k in range(19):
+        ang = -math.pi / 2.0 + (math.pi / 2.0) * (k / 18.0)
+        cyc_pts.append((0.55 + r_cov * math.cos(ang), -0.34 + r_cov + r_cov * math.sin(ang)))
+    cyc_pts.extend([(0.55 + r_cov, 2.80), (0.55 + r_cov + 0.04, 2.80), (0.55 + r_cov + 0.04, -0.38), (-3.20, -0.38)])
+    dst_items.append(WA.prism_side_x_at("studio_cyclorama_sweep", coll, -4.60, 4.60, 0.0, 0.0, cyc_pts, "studio_cyclorama"))
+
+    # Full Honed Carrara Marble Table Surface + Ice-Blue Embroidered Campaign Linen Drape (W0518.jpg!)
+    b.box("studio_marble_slab", "studio_marble", (0.0, 0.08, -0.024), (3.80, 2.00, 0.048), bevel=0.004)
+    b.box("studio_marble_apron", "studio_marble", (0.0, 0.08, -0.220), (3.50, 1.70, 0.340), bevel=0.004)
+    # Draped Sky-Ice Campaign Linen Runner + Front Cascading Tablecloth Pleats reaching floor
+    b.box("linen_runner_top", "studio_linen_drape", (0.0, 0.02, -0.0005), (2.70, 1.24, 0.003), bevel=0.001)
+    for pf in range(20):
+        px = -1.28 + pf * (2.56 / 19.0)
+        pamp = 0.011 if pf % 2 == 0 else -0.011
+        b.box(f"linen_pleat_{pf:02d}", "studio_linen_drape", (px, -0.600 + pamp, -0.19), (0.145, 0.014, 0.38), bevel=0.004)
+
+    # Elevated Soft Matte Pastel Tier for Rear Display Stations (top at Z=Z_REAR=0.042)
+    b.box("plinth_rearTier", "white_matte", (0.0, 0.25, Z_REAR / 2.0), (2.06, 0.36, Z_REAR), bevel=0.004)
+    # Crisp Porcelain WISH Sculpted Signature Plaque centered at foreground
+    b.box("plinth_plaqueBase", "white_ceramic", (0.0, -0.37, 0.0032), (0.34, 0.085, 0.0064), bevel=0.0016)
     wm = BV.BRAND_VECTORS["WISH_WORDMARK"]["shapes"]
     b.add(
         "plinth_wordmark",
         "prism_poly",
-        "brass",
-        (0.0, -0.37, 0.0085),
+        "pink_hot",
+        (0.0, -0.37, 0.0075),
         rot=(0.0, 0.0, 0.0),
         scale=(0.24, 0.24, 1.0),
-        params={"shapes": wm, "depth": 0.0035},
+        params={"shapes": wm, "depth": 0.0032},
         smooth=False,
     )
     _emit_subassembly(b.items, dst_items, seen, coll, prefix="studio_")
@@ -318,8 +334,8 @@ def _build_station_01_size_l(dst_items: List[T.MeshItem], seen: Dict[str, int]) 
             seg=12,
         )
 
-    # Interior warm luminous rim under cake board + full sculpted melon_cheesecake scaled cleanly inside
-    b_open.ring_band("lOpen_glowRing", "emissive_warm", (0.0, -0.006, z_bed), 0.062, 0.072, 0.0, 0.0014, seg=36)
+    # Interior satin porcelain rim under cake board + full sculpted melon_cheesecake scaled cleanly inside
+    b_open.ring_band("lOpen_glowRing", "white_matte", (0.0, -0.006, z_bed), 0.062, 0.072, 0.0, 0.0014, seg=36)
     b_open.ring_band("lOpen_trimRing", "brass", (0.0, -0.006, z_bed), 0.072, 0.075, 0.0, 0.0018, seg=36)
     _emit_subassembly(b_open.items, dst_items, seen, coll, prefix="s1b_", translate=(-0.64, -0.14, 0.0), rot_deg=(0.0, 0.0, 8.0))
 
@@ -364,8 +380,8 @@ def _build_station_01_size_l(dst_items: List[T.MeshItem], seen: Dict[str, int]) 
     for s_g, gy in (("F", -rr), ("B", rr)):
         b_lid.tor(f"lid_grom{s_g}", "brass", (0.0, cy_lid + gy, rh + 0.0032), 0.0048, 0.0015, ms=14, ns=8)
     arc = [(0.0, -rr * math.cos(math.pi * i / 18), rr * 0.96 * math.sin(math.pi * i / 18)) for i in range(19)]
-    b_lid.tube("lid_handle", "mint_ribbon", (0.0, cy_lid, rh + 0.0032), arc, 0.0032, seg=10)
-    b_lid.bow("lid_bow", "mint_ribbon", (0.0, cy_lid - d * 0.49, rh + 0.001), width=0.086, height=0.048, depth=0.028)
+    b_lid.tube("lid_handle", "satin_bow_white", (0.0, cy_lid, rh + 0.0032), arc, 0.0032, seg=10)
+    b_lid.bow("lid_bow", "satin_bow_white", (0.0, cy_lid - d * 0.49, rh + 0.001), width=0.086, height=0.048, depth=0.028)
 
     # First tilt backward around hinge X by -58 deg, then yaw +8 deg and translate to box back hinge world point
     b_lid_tilted: List[T.MeshItem] = []
@@ -527,8 +543,8 @@ def _build_station_03_size_s(dst_items: List[T.MeshItem], seen: Dict[str, int]) 
     for s_g, gy in (("F", -rr), ("B", rr)):
         b.tor(f"s_grom{s_g}", "brass", (0.0, gy, ridge + 0.0030), 0.0040, 0.0012, ms=12, ns=8)
     arc = [(0.0, -rr * math.cos(math.pi * i / 16), rr * 0.96 * math.sin(math.pi * i / 16)) for i in range(17)]
-    b.tube("s_handle", "mint_ribbon", (0.0, 0.0, ridge + 0.0030), arc, 0.0026, seg=8)
-    b.bow("s_bow", "mint_ribbon", (0.0, -d * 0.495, ridge + 0.001), width=0.068, height=0.036, depth=0.022)
+    b.tube("s_handle", "pink_soft", (0.0, 0.0, ridge + 0.0030), arc, 0.0026, seg=8)
+    b.bow("s_bow", "pink_soft", (0.0, -d * 0.495, ridge + 0.001), width=0.068, height=0.036, depth=0.022)
     b.box("s_topGlow", "emissive_warm", (0.0, -0.015, zb + h - 0.004), (ww * 0.85, 0.012, 0.0025), bevel=0.0005)
 
     cx_s, cy_s, yaw_s = 0.14, 0.04, -7.0
@@ -685,18 +701,24 @@ def _build_station_06_stationery(dst_items: List[T.MeshItem], seen: Dict[str, in
 # ---------------------------------------------------------------------------
 def _build_studio_lights_and_cameras() -> Tuple[List[T.LightSpec], List[T.CameraSpec]]:
     lights = [
-        T.LightSpec("Key_Studio_Left", "AREA", loc=(-1.35, -1.55, 1.55), target=(0.0, 0.02, 0.12), hex_color="#FFF4E6", energy=225.0, size=1.35),
-        T.LightSpec("Fill_Soft_Right", "AREA", loc=(1.48, -1.35, 1.15), target=(0.0, 0.02, 0.12), hex_color="#EBF7FF", energy=120.0, size=1.50),
-        T.LightSpec("Rim_Crown_Back", "AREA", loc=(0.0, 1.65, 1.28), target=(0.0, 0.04, 0.14), hex_color="#FFF0D2", energy=180.0, size=1.65),
-        T.LightSpec("Accent_OpenL_Glow", "POINT", loc=(-0.62, -0.18, 0.45), target=(-0.64, -0.14, 0.08), hex_color="#FFF3DF", energy=18.0, size=0.18),
-        T.LightSpec("Spec_Chrome_Spoon", "AREA", loc=(0.64, -0.82, 0.78), target=(0.44, -0.20, 0.02), hex_color="#FFFFFF", energy=42.0, size=0.22),
+        T.LightSpec("Key_Studio_Left", "AREA", loc=(-1.35, -1.65, 1.65), target=(0.0, 0.02, 0.12), hex_color="#FFF7EE", energy=240.0, size=1.80),
+        T.LightSpec("Fill_Soft_Right", "AREA", loc=(1.55, -1.45, 1.25), target=(0.0, 0.02, 0.12), hex_color="#EDF7FF", energy=140.0, size=1.90),
+        T.LightSpec("Rim_Crown_Back", "AREA", loc=(0.0, 1.75, 1.45), target=(0.0, 0.04, 0.14), hex_color="#FFF8EC", energy=165.0, size=2.10),
+        T.LightSpec("Accent_OpenL_Glow", "POINT", loc=(-0.62, -0.22, 0.45), target=(-0.64, -0.14, 0.08), hex_color="#FFF5E6", energy=14.0, size=0.22),
+        T.LightSpec("Spec_Chrome_Spoon", "AREA", loc=(0.64, -0.85, 0.82), target=(0.44, -0.20, 0.02), hex_color="#FFFFFF", energy=48.0, size=0.35),
     ]
     cameras = [
-        T.CameraSpec("Cam_Pkg_Hero_3Quarter", loc=(0.0, -1.62, 0.68), target=(0.02, 0.02, 0.10), lens_mm=50.0, fov_deg=39.6),
-        T.CameraSpec("Cam_Pkg_Front_Lineup", loc=(0.0, -1.92, 0.30), target=(0.02, 0.04, 0.11), lens_mm=52.0, fov_deg=38.2),
-        T.CameraSpec("Cam_Pkg_Top_Editorial", loc=(0.0, -0.56, 1.72), target=(0.02, 0.02, 0.04), lens_mm=45.0, fov_deg=43.6),
+        T.CameraSpec("Cam_Pkg_Hero_3Quarter", loc=(0.0, -1.48, 0.56), target=(0.02, 0.02, 0.10), lens_mm=50.0, fov_deg=39.6),
+        T.CameraSpec("Cam_Pkg_Front_Lineup", loc=(0.0, -1.82, 0.28), target=(0.02, 0.04, 0.11), lens_mm=52.0, fov_deg=38.2),
+        T.CameraSpec("Cam_Pkg_Top_Editorial", loc=(0.0, -0.42, 1.48), target=(0.02, 0.02, 0.04), lens_mm=45.0, fov_deg=43.6),
         T.CameraSpec("Cam_Pkg_Macro_Spoon_M", loc=(0.14, -0.78, 0.34), target=(0.14, -0.12, 0.06), lens_mm=65.0, fov_deg=31.0),
         T.CameraSpec("Cam_Pkg_Macro_House_S", loc=(-0.38, -0.72, 0.28), target=(-0.58, -0.06, 0.10), lens_mm=62.0, fov_deg=32.4),
+        # Dedicated Solo Hero Studio Shots for Website & Packaging Spreads!
+        T.CameraSpec("Cam_Pkg_Solo_SizeL", loc=(-0.68, -0.82, 0.32), target=(-0.68, 0.02, 0.10), lens_mm=58.0, fov_deg=33.0),
+        T.CameraSpec("Cam_Pkg_Solo_SizeM", loc=(-0.18, -0.76, 0.28), target=(-0.22, -0.02, 0.06), lens_mm=62.0, fov_deg=30.0),
+        T.CameraSpec("Cam_Pkg_Solo_SizeS_XS", loc=(0.24, -0.76, 0.30), target=(0.25, 0.10, 0.11), lens_mm=58.0, fov_deg=32.0),
+        T.CameraSpec("Cam_Pkg_Solo_StarSpoon", loc=(0.44, -0.66, 0.28), target=(0.44, -0.20, 0.025), lens_mm=72.0, fov_deg=26.0),
+        T.CameraSpec("Cam_Pkg_Solo_Stationery", loc=(0.76, -0.76, 0.34), target=(0.76, 0.04, 0.11), lens_mm=58.0, fov_deg=32.0),
     ]
     return lights, cameras
 

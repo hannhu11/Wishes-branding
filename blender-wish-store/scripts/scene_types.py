@@ -49,28 +49,28 @@ def hex_to_linear_rgba(hex_code: str, alpha: float = 1.0) -> Tuple[float, float,
 # Calibrated PBR Boutique Palette merging GFA26GD60 Guideline + wish-govap-store.jpg Luxury Realism
 # Physical albedos avoid 1.0 white clipping so highlights, moldings, and AO crevices remain razor sharp.
 BRAND_HEX: Dict[str, str] = {
-    "pink_hot": "#EB338D",         # Wishes Magenta calibrated for daylight PBR (vibrant without clipping)
-    "pink_deep": "#B81968",        # Deep raspberry rose architectural shadow trim
-    "pink_rose_arch": "#DF428E",   # Architectural fluted ceramic & canvas awning rose
+    "pink_hot": "#EB338D",         # Wishes Magenta calibrated for editorial brand mark & cake accents
+    "pink_deep": "#B38094",        # Muted dusty architectural rose standing-seam zinc (zero plastic toy roof!)
+    "pink_rose_arch": "#CC93A8",   # Muted limestone dusty-rose trim & fluted architectural detail
     "pink_soft": "#F48EC4",        # Cotton-candy satin/trim
-    "pink_blush": "#F2D2E1",       # Tactile powdery French blush limewash plaster
-    "pink_wainscot": "#F9DCEB",    # Muted French boutique blush architectural wainscot panel
-    "pink_velvet": "#F3BED8",      # Couture dusty rose banquette & cushion velvet
-    "pink_stripe": "#F9E6F0",      # Silk-sheen interior stripe backdrop
-    "cyan": "#00D4ED",             # Wishes Bright Aqua accent
+    "pink_blush": "#DEC2CB",       # Artisanal dusty-rose mineral limewash plaster (wish-govap-store.jpg)
+    "pink_wainscot": "#EAD7DE",    # Subtle muted French wainscot blush
+    "pink_velvet": "#E6BECB",      # Matte brushed dusty rose banquette velvet
+    "pink_stripe": "#F6EBF0",      # Soft silk-matte pastel blush stripe
+    "cyan": "#00D4ED",             # Wishes Bright Aqua signature brand accent
     "cyan_deep": "#007A8C",        # Deep teal ceramic accent / copy
-    "cyan_tile": "#88D6E4",        # Glazed vertical boutique subway tiles (wish-govap-store)
-    "cyan_pale": "#D7F1F6",        # Mist blue wood wainscot
-    "periwinkle": "#9AB8F0",       # Campaign lookbook soft periwinkle drapery
+    "cyan_tile": "#ACC3CA",        # Vertical matte-glazed celadon grey-blue stoneware (wish-govap-store.jpg)
+    "cyan_pale": "#E1ECEF",        # Atmospheric mist grey-blue wood trim
+    "periwinkle": "#C7DAF3",       # Soft campaign sky/ice-blue studio tablecloth drape (W0518.jpg)
     "lime": "#BBE522",             # Mint-lime botanical/packaging sparkle accent
     "yellow": "#F7EB6A",           # Warm starlight yellow
-    "white_limestone": "#F5EFE8",  # Honed cream travertine / limestone facade (never blows out to 255)
-    "cream": "#EFE6DC",            # Warm architectural cream stucco & shelving
-    "terrazzo": "#EDE3D7",         # Warm speckled terrazzo floor & counter stone
-    "paver_stone": "#DED9D4",      # Honed street plaza limestone paver
-    "curb_granite": "#8C8886",     # Architectural granite street curb
-    "road_asphalt": "#36363B",     # Charcoal street asphalt
-    "ink": "#201D1B",              # Matte charcoal forged-steel French mullions & track rails
+    "white_limestone": "#F2EEE9",  # Architectural gallery plaster / honed limestone
+    "cream": "#EEE9E2",            # Warm architectural lime-plaster upper walls
+    "terrazzo": "#EAE2D7",         # Honed warm mineral terrazzo / microcement base
+    "paver_stone": "#DAD5CD",      # Honed European basalt-sandstone plaza slab
+    "curb_granite": "#8F8B87",     # Weathered granite street curb
+    "road_asphalt": "#3A3A3F",     # Urban street asphalt
+    "ink": "#1D1B1A",              # Forged matte charcoal black-steel mullions
     "choco": "#4B2E1E",            # Roasted dark cocoa chocolate & espresso hardware
     "caramel": "#C87428",          # Rich amber translucent caramel drip
     "glaze_caramel": "#C87428",    # Rich amber caramel glaze
@@ -83,17 +83,20 @@ BRAND_HEX: Dict[str, str] = {
     "ube_purple": "#B27CF5",       # Ube taro custard dome
     "cherry": "#C80828",           # Deep ruby glazed cherry
     "mint_ribbon": "#6ED8C0",      # Satin Signature Banoffee mint ribbon
-    "oak": "#B48458",              # Natural honey white oak beams, chairs & joinery
-    "oak_dark": "#8C5F3B",         # Walnut portafilter & espresso trim
-    "rattan": "#D4B080",           # Woven cane chair webbing
-    "brass": "#D2AA52",            # Satin brushed champagne brass
-    "brass_aged": "#B68F42",       # Patinated antique boutique brass
+    "oak": "#B88A5E",              # Natural honey white oak beams, chairs & joinery (wish-govap-store.jpg)
+    "oak_dark": "#7B5639",         # Walnut portafilter & rear shutter trim
+    "rattan": "#D4B488",           # Woven French cane chair webbing
+    "brass": "#C7AF7E",            # Soft brushed champagne brass (never loud toy gold)
+    "brass_aged": "#AC9365",       # Muted patinated bronze-brass hardware
     "chrome": "#DDE3E9",           # Mirror/brushed stainless espresso & vitrine chrome
-    "satin_steel": "#D6DCE2",      # Chilled vitrine grilles & machined brackets
-    "pet_window_frosted": "#F8FDFF",  # Translucent frosty packaging window PET
-    "sage": "#62A87C",             # Botanical olive/ficus leaf sunlit green
-    "foliage_dark": "#3B7552",     # Deep botanical canopy shadow green
+    "satin_steel": "#D2D7DC",      # Hairline vitrine base channel & machined brackets
+    "pet_window_frosted": "#F4FAFC",  # Crisp clear/frosted packaging showcase PET
+    "sage": "#5A8E62",             # Sunlit botanical olive/ficus leaf green
+    "foliage_dark": "#33603E",     # Deep canopy shadow green
     "soil": "#38261C",             # Rich potting soil bed
+    "neighbor_plaster": "#ECE3D0", # Saigon shophouse warm lime facade across the street
+    "studio_backdrop": "#E8ECF2",  # Soft pearl-grey editorial studio cyclorama so white packaging pops crisp
+    "studio_marble": "#EFECE7",    # Honed warm white Carrara marble plinth slab
 }
 
 
@@ -269,26 +272,67 @@ def build_default_materials() -> Dict[str, MaterialSpec]:
         "pink_hot": MaterialSpec(
             "WISH_Pink_Hot", BRAND_HEX["pink_hot"], roughness=0.32, clearcoat=0.35
         ),
-        "pink_deep": MaterialSpec(
-            "WISH_Pink_Deep", BRAND_HEX["pink_deep"], roughness=0.36, clearcoat=0.25
-        ),
         "pink_rose_arch": MaterialSpec(
             "WISH_Pink_Rose_Arch",
             BRAND_HEX["pink_rose_arch"],
-            roughness=0.28,
-            clearcoat=0.55,
-            clearcoat_roughness=0.08,
+            roughness=0.66,
+            normal_file="stucco_plaster_normal.png",
+            normal_scale=0.35,
+            clearcoat=0.05,
+        ),
+        "pink_deep": MaterialSpec(
+            "WISH_Pink_Deep",
+            BRAND_HEX["pink_deep"],
+            roughness=0.58,
+            metallic=0.22,
+            normal_file="stucco_plaster_normal.png",
+            normal_scale=0.24,
         ),
         "pink_soft": MaterialSpec(
-            "WISH_Pink_Soft", BRAND_HEX["pink_soft"], roughness=0.38, clearcoat=0.20
+            "WISH_Pink_Soft",
+            BRAND_HEX["pink_soft"],
+            roughness=0.40,
+            clearcoat=0.15,
         ),
         "pink_blush": MaterialSpec(
             "WISH_Pink_Blush_Plaster",
             BRAND_HEX["pink_blush"],
-            roughness=0.72,
+            roughness=0.82,
             normal_file="stucco_plaster_normal.png",
             orm_file="stucco_plaster_orm.png",
-            normal_scale=0.65,
+            normal_scale=0.72,
+        ),
+        "studio_cyclorama": MaterialSpec(
+            "WISH_Studio_Cyclorama",
+            BRAND_HEX["studio_backdrop"],
+            roughness=0.88,
+            specular=0.18,
+            double_sided=True,
+        ),
+        "studio_marble": MaterialSpec(
+            "WISH_Studio_Carrara_Marble",
+            BRAND_HEX["studio_marble"],
+            roughness=0.20,
+            clearcoat=0.45,
+            clearcoat_roughness=0.10,
+        ),
+        "studio_linen_drape": MaterialSpec(
+            "WISH_Studio_IceBlue_Linen",
+            BRAND_HEX["periwinkle"],
+            roughness=0.84,
+            normal_file="fabric_weave_normal.png",
+            orm_file="fabric_weave_orm.png",
+            normal_scale=0.32,
+            sheen=0.65,
+            sheen_roughness=0.45,
+            double_sided=True,
+        ),
+        "neighbor_plaster": MaterialSpec(
+            "WISH_Neighbor_Stucco",
+            BRAND_HEX["neighbor_plaster"],
+            roughness=0.84,
+            normal_file="stucco_plaster_normal.png",
+            normal_scale=0.55,
         ),
         "pink_blush_gloss": MaterialSpec(
             "WISH_Pink_Lacquer", BRAND_HEX["pink_blush"], roughness=0.20, clearcoat=0.80
@@ -391,11 +435,10 @@ def build_default_materials() -> Dict[str, MaterialSpec]:
         ),
         "white_ceramic": MaterialSpec(
             "WISH_Porcelain_White",
-            "#F7F4F0",
-            roughness=0.12,
-            clearcoat=1.0,
-            clearcoat_roughness=0.04,
-            subsurface=0.15,
+            "#F6F4F1",
+            roughness=0.40,
+            clearcoat=0.14,
+            clearcoat_roughness=0.18,
         ),
         "cream_plaster": MaterialSpec(
             "WISH_Venetian_Plaster",
@@ -543,44 +586,50 @@ def build_default_materials() -> Dict[str, MaterialSpec]:
         "box_house_pink": MaterialSpec(
             "WISH_Box_House_Pink",
             "#FFFFFF",
-            roughness=0.46,
+            roughness=0.72,
             texture_file="box_house_pink_tex.png",
-            clearcoat=0.14,
-            clearcoat_roughness=0.28,
+            clearcoat=0.0,
         ),
         "box_house_blue": MaterialSpec(
             "WISH_Box_House_Blue",
             "#FFFFFF",
-            roughness=0.46,
+            roughness=0.72,
             texture_file="box_house_blue_tex.png",
-            clearcoat=0.14,
-            clearcoat_roughness=0.28,
+            clearcoat=0.0,
         ),
         "packaging_couture_m": MaterialSpec(
             "WISH_Packaging_Couture_M",
             "#FFFFFF",
-            roughness=0.46,
+            roughness=0.70,
             texture_file="packaging_couture_m_tex.png",
-            clearcoat=0.15,
-            clearcoat_roughness=0.28,
+            clearcoat=0.0,
         ),
         "packaging_bag_xs": MaterialSpec(
             "WISH_Packaging_Bag_XS",
             "#FFFFFF",
-            roughness=0.48,
+            roughness=0.72,
             texture_file="packaging_bag_xs_tex.png",
-            clearcoat=0.12,
-            clearcoat_roughness=0.30,
+            clearcoat=0.0,
+        ),
+        "satin_bow_white": MaterialSpec(
+            "WISH_Satin_Bow_White",
+            "#F9F8FA",
+            roughness=0.52,
+            normal_file="fabric_weave_normal.png",
+            normal_scale=0.18,
+            sheen=0.85,
+            sheen_roughness=0.35,
+            clearcoat=0.0,
         ),
         "pet_window_frosted": MaterialSpec(
             "WISH_PET_Window_Frosted",
             BRAND_HEX["pet_window_frosted"],
-            roughness=0.28,
+            roughness=0.14,
             metallic=0.0,
-            alpha=0.36,
-            transmission=0.78,
-            clearcoat=0.35,
-            clearcoat_roughness=0.10,
+            alpha=1.0,
+            transmission=0.86,
+            clearcoat=0.25,
+            clearcoat_roughness=0.06,
             double_sided=True,
         ),
         "card_loyalty": MaterialSpec(
@@ -641,32 +690,33 @@ def build_default_materials() -> Dict[str, MaterialSpec]:
         ),
         "glass_clear": MaterialSpec(
             "WISH_Clear_Architectural_Glass",
-            "#243A40",
-            roughness=0.02,
-            metallic=0.05,
-            alpha=0.045,
-            transmission=0.92,
+            "#EFF9F6",
+            roughness=0.015,
+            metallic=0.0,
+            alpha=1.0,
+            transmission=0.96,
             clearcoat=0.0,
             double_sided=True,
         ),
         "glass_picture": MaterialSpec(
             "WISH_Picture_Frame_Glass",
-            "#1E2428",
+            "#F3F7F8",
             roughness=0.02,
-            metallic=0.02,
-            alpha=0.035,
-            transmission=0.96,
+            metallic=0.0,
+            alpha=1.0,
+            transmission=0.95,
             clearcoat=0.0,
             double_sided=True,
         ),
         "glass_frosted": MaterialSpec(
             "WISH_Frosted_Reeded_Glass",
             "#EDF2F6",
-            roughness=0.35,
-            alpha=0.62,
-            transmission=0.48,
+            roughness=0.34,
+            alpha=1.0,
+            transmission=0.70,
             normal_file="wall_aqua_tiles_normal.png",
             normal_scale=0.35,
+            double_sided=True,
         ),
         "emissive_warm": MaterialSpec(
             "WISH_Warm_LED_Glow",

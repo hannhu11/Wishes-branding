@@ -287,6 +287,14 @@ def export_glb(scene: SceneAssembly, out_path: Path) -> Dict[str, Any]:
                 "sheenRoughnessFactor": float(spec.sheen_roughness),
             }
 
+        if spec.transmission > 0.0:
+            extensions_used.add("KHR_materials_transmission")
+            extensions_used.add("KHR_materials_ior")
+            mat_extensions["KHR_materials_transmission"] = {
+                "transmissionFactor": round(float(spec.transmission), 4)
+            }
+            mat_extensions["KHR_materials_ior"] = {"ior": 1.52}
+
         has_tex_alpha = bool(spec.texture_file and tex_meta.get(spec.texture_file, {}).get("has_alpha", False))
         alpha_mode = "BLEND" if (spec.alpha < 0.99 or has_tex_alpha) else "OPAQUE"
         is_double_sided = False if has_tex_alpha else bool(spec.double_sided)

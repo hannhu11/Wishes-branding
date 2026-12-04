@@ -60,31 +60,35 @@ def hex_rgba(code: str, a: int = 255) -> RGBA:
 # ---------------------------------------------------------------------------
 # Official V3 Haute Pâtisserie Sweetcore Maison Palette
 # ---------------------------------------------------------------------------
+# Official WISH Brand Palette (Synced 100% with GFA26GD60 70% Report p15 & W0518.jpg)
+# Pure snow white #FFFFFF, electric cyan #00E5FF, hot rose #FF2E9B, soft blush #FE82DE,
+# zest lime #CEFF05, butter starlight #FFF96D, and neutral dark charcoal ink #1E1B18.
 PALETTE: Dict[str, RGB] = {
-    "ivory": hex_rgb("#FAF5F0"),          # Soft Porcelain Ivory canvas
-    "alabaster": hex_rgb("#FFFBF7"),      # Clean archival paper stock
-    "blush": hex_rgb("#FFE5F3"),          # Blush Pearl satin ground
-    "blush_mid": hex_rgb("#F8C9E2"),      # Soft Rose Petal tint
-    "blush_deep": hex_rgb("#EBA3C9"),     # Dusty Rose velvet accent
-    "aqua": hex_rgb("#D9F6FC"),           # Whisper Aqua pastel
-    "aqua_pale": hex_rgb("#ECFBFD"),      # Airy Aqua mist stripe
-    "aqua_mid": hex_rgb("#A9E5F2"),       # Subtle Aqua framing tint
-    "buttercream": hex_rgb("#FFFCE4"),    # Buttercream lining / tray
-    "buttercream_rim": hex_rgb("#EFE5B8"),# Warm cream crease shadow
-    "magenta": hex_rgb("#FF2E9B"),        # Accent Wishes Magenta (focal jewel)
-    "rose_deep": hex_rgb("#D91E7C"),      # Deep Couture Rose (primary brand ink)
-    "rose_velvet": hex_rgb("#B31865"),    # Deep velvety shadow rose
-    "cyan_deep": hex_rgb("#007A8C"),      # Deep Parisian Teal-Cyan (legible specs/care)
-    "gold": hex_rgb("#C8A048"),           # Champagne Brass Foil
-    "gold_hi": hex_rgb("#EAD396"),        # Foil specular highlight
-    "gold_lo": hex_rgb("#9B7528"),        # Burnished antique brass
-    "espresso": hex_rgb("#432A1E"),       # Dark Espresso Ink (primary editorial text)
-    "taupe": hex_rgb("#7A6356"),          # Warm Taupe annotations
-    "taupe_light": hex_rgb("#CBBAB0"),    # Subtle rules / hatch
-    "cut_line": hex_rgb("#C81473"),       # Technical solid cut dieline
-    "fold_line": hex_rgb("#007A8C"),      # Technical dashed fold/crease line
-    "velvet_rose": hex_rgb("#EBC2D5"),    # Plush blush velvet keepsake sleeve
-    "velvet_shadow": hex_rgb("#C593AC"),  # Velvet fold depth
+    "ivory": hex_rgb("#FFFFFF"),          # Pure coated gallery white (zero warm beige AI slop!)
+    "alabaster": hex_rgb("#FFFFFF"),      # Crisp uncoated cotton paper stock
+    "blush": hex_rgb("#FFE5F4"),          # Whisper pastel pink tint
+    "blush_mid": hex_rgb("#FE82DE"),      # Official PDF #FE82DE Blush Pink
+    "blush_deep": hex_rgb("#FF5CB8"),     # Vibrant Sweetcore Rose
+    "aqua": hex_rgb("#D8FAFF"),           # Airy Sky Aqua pastel stripe
+    "aqua_pale": hex_rgb("#EFFDFF"),      # Clean glacier cloud tint
+    "aqua_mid": hex_rgb("#00E5FF"),       # Official PDF #00E5FF Electric Cyan
+    "buttercream": hex_rgb("#FFF96D"),    # Official PDF #FFF96D Butter Yellow
+    "buttercream_rim": hex_rgb("#FFF499"),# Soft butter starlight rim
+    "magenta": hex_rgb("#FF2E9B"),        # Official PDF #FF2E9B Hot Rose Pink
+    "rose_deep": hex_rgb("#FF2E9B"),      # Primary signature WISH Pink
+    "rose_velvet": hex_rgb("#C81473"),    # Contrast deep rose for readable cut/ink accents
+    "cyan_deep": hex_rgb("#007A8C"),      # High-contrast readable Teal-Cyan ink
+    "lime": hex_rgb("#CEFF05"),           # Official PDF #CEFF05 Zest Lime micro-sparkle
+    "gold": hex_rgb("#FF2E9B"),           # Signature glossy hot-rose sheen (replaces muted brass!)
+    "gold_hi": hex_rgb("#FE82DE"),        # Specular blush rose sheen
+    "gold_lo": hex_rgb("#C81473"),        # Deep rose contrast sheen
+    "espresso": hex_rgb("#1E1B18"),       # Crisp charcoal editorial ink (zero muddy brown!)
+    "taupe": hex_rgb("#5E5650"),          # Clean neutral cool-slate annotation ink
+    "taupe_light": hex_rgb("#DCE2E6"),    # Subtle neutral silver hairline rule
+    "cut_line": hex_rgb("#FF2E9B"),       # Technical solid cut dieline
+    "fold_line": hex_rgb("#00A3BA"),      # Technical dashed fold/crease line
+    "velvet_rose": hex_rgb("#FFD6EC"),    # Soft satin keepsake sleeve
+    "velvet_shadow": hex_rgb("#E8A8CB"),  # Satin fold depth
     "white": hex_rgb("#FFFFFF"),
 }
 
@@ -777,11 +781,22 @@ def draw_text_right(
     text: str,
     font: ImageFont.FreeTypeFont,
     fill: RGB | RGBA | int,
+    *,
+    tracking: float = 0.0,
 ) -> float:
     rgba_fill = fill if isinstance(fill, int) else (fill if len(fill) == 4 else (*fill, 255))
     w, h, x0, y0 = measure_text(font, text)
-    draw.text((x_right - w - x0, cy - h / 2.0 - y0), text, font=font, fill=rgba_fill)
-    return x_right - w
+    if tracking == 0.0:
+        draw.text((x_right - w - x0, cy - h / 2.0 - y0), text, font=font, fill=rgba_fill)
+        return x_right - w
+    advs = [font.getlength(ch) for ch in text]
+    total_w = sum(advs) + tracking * max(0, len(text) - 1)
+    cur = x_right - total_w
+    ty = cy - h / 2.0 - y0
+    for ch, adv in zip(text, advs):
+        draw.text((cur, ty), ch, font=font, fill=rgba_fill)
+        cur += adv + tracking
+    return x_right - total_w
 
 
 def draw_dashed_line(
@@ -946,18 +961,14 @@ BOARD_H = 1350
 
 
 def build_board_background_layer(seed: int = 11) -> Image.Image:
-    """Layer 1: Porcelain Ivory archival board with Champagne Gold double frame."""
-    bg = make_paper_canvas(BOARD_W, BOARD_H, PALETTE["ivory"], grain_amp=2.2, linen_amp=1.0, seed=seed)
+    """Layer 1: Crisp studio cotton canvas (#FFFFFF) with delicate WISH Sweetcore top ribbon trim (zero boxed chrome)."""
+    bg = make_paper_canvas(BOARD_W, BOARD_H, PALETTE["white"], grain_amp=1.4, linen_amp=0.5, seed=seed)
     frame_ovr = Image.new("RGBA", (BOARD_W, BOARD_H), (0, 0, 0, 0))
     d = ImageDraw.Draw(frame_ovr)
-    # Subtle outer border frame (alpha-composited so background stays 100% opaque alpha=255!)
-    d.rectangle([28, 28, BOARD_W - 28, BOARD_H - 28], outline=(*PALETTE["gold"], 195), width=2)
-    d.rectangle([36, 36, BOARD_W - 36, BOARD_H - 36], outline=(*PALETTE["blush_mid"], 210), width=1)
-
-    # Corner delicate 4-point gold atelier rosettes
-    for cx, cy in ((36, 36), (BOARD_W - 36, 36), (36, BOARD_H - 36), (BOARD_W - 36, BOARD_H - 36)):
-        d.ellipse([cx - 8, cy - 8, cx + 8, cy + 8], fill=(*PALETTE["ivory"], 255))
-        draw_sparkle4(d, cx, cy, 8, (*PALETTE["gold"], 235))
+    # Crisp 8px signature dual-tone edge accent along top & bottom bleed margins
+    d.rectangle([0, 0, BOARD_W // 2, 7], fill=(*PALETTE["aqua_mid"], 210))
+    d.rectangle([BOARD_W // 2, 0, BOARD_W, 7], fill=(*PALETTE["magenta"], 220))
+    d.rectangle([0, BOARD_H - 5, BOARD_W, BOARD_H], fill=(*PALETTE["blush"], 240))
     bg.alpha_composite(frame_ovr, (0, 0))
     return bg
 
@@ -972,118 +983,89 @@ def build_board_header_and_footer_layer(
     swatches: Sequence[Tuple[str, RGB]],
     show_dieline_legend: bool = True,
 ) -> Image.Image:
-    """Layer: Editorial top masthead + bottom architectural specification & swatch bar."""
+    """Layer: Open Pentagram-grade editorial masthead + unboxed architectural specification bar."""
     lyr = Image.new("RGBA", (BOARD_W, BOARD_H), (0, 0, 0, 0))
     d = ImageDraw.Draw(lyr)
 
-    # --- Top Masthead Band (y = 54 .. 168) ---
-    logo = load_wish_logo_rgba(recolor=PALETTE["rose_deep"])
-    lh = 64
+    # --- Top Editorial Masthead (y = 44 .. 156, unboxed open white space) ---
+    logo = load_wish_logo_rgba(recolor=PALETTE["magenta"])
+    lh = 62
     lw = int(round(logo.width * (lh / logo.height)))
-    lyr.alpha_composite(logo.resize((lw, lh), Image.Resampling.LANCZOS), (68, 66))
+    lyr.alpha_composite(logo.resize((lw, lh), Image.Resampling.LANCZOS), (72, 62))
 
-    div_x = 68 + lw + 26
-    d.line([(div_x, 66), (div_x, 134)], fill=(*PALETTE["gold"], 220), width=2)
+    div_x = 72 + lw + 28
+    d.line([(div_x, 58), (div_x, 128)], fill=(*PALETTE["taupe_light"], 255), width=2)
 
-    tx = div_x + 26
+    tx = div_x + 28
     draw_text_left(
         d,
         tx,
-        74,
-        "MAISON WISH PASTRY  •  COUTURE PACKAGING SYSTEM V3",
+        68,
+        f"WISH PASTRY  •  PACKAGING ARCHITECTURE  •  {sheet_code}",
         font_epilogue(13, "Bold"),
         PALETTE["cyan_deep"],
-        tracking=2.2,
+        tracking=2.4,
     )
-    draw_text_left(d, tx, 108, title_en, font_epilogue(31, "ExtraBold"), PALETTE["espresso"])
-    draw_text_left(d, tx, 142, title_sub, font_epilogue(15, "Medium"), PALETTE["taupe"])
+    draw_text_left(d, tx, 102, title_en, font_epilogue(34, "ExtraBold"), PALETTE["espresso"])
+    draw_text_left(d, tx, 138, title_sub, font_epilogue(15, "Medium"), PALETTE["taupe"])
 
-    # Top-right Sheet & Dimensions Pill
-    pill_w = 548
-    pill_x0 = BOARD_W - 68 - pill_w
-    pill_y0, pill_y1 = 64, 138
-    d.rounded_rectangle(
-        [pill_x0, pill_y0, pill_x0 + pill_w, pill_y1],
-        radius=16,
-        fill=(*PALETTE["alabaster"], 255),
-        outline=(*PALETTE["gold"], 210),
-        width=2,
-    )
-    # Left crimson accent strip inside badge
-    d.rounded_rectangle(
-        [pill_x0 + 10, pill_y0 + 10, pill_x0 + 150, pill_y1 - 10],
-        radius=10,
-        fill=(*PALETTE["rose_deep"], 255),
-    )
-    draw_text_centered(d, pill_x0 + 80, (pill_y0 + pill_y1) / 2.0, sheet_code, font_epilogue(15, "ExtraBold"), PALETTE["alabaster"], tracking=1.2)
-    draw_text_left(d, pill_x0 + 170, pill_y0 + 25, dimensions_badge, font_epilogue(16, "Bold"), PALETTE["espresso"])
-    draw_text_left(d, pill_x0 + 170, pill_y0 + 50, "300 DPI PRINT-READY  •  CMYK + GOLD FOIL", font_epilogue(11, "SemiBold"), PALETTE["taupe"], tracking=0.9)
+    # Clean unboxed right-aligned specification callout (no AI pill box!)
+    rx = BOARD_W - 72
+    draw_text_right(d, rx, 72, dimensions_badge, font_epilogue(18, "ExtraBold"), PALETTE["espresso"])
+    draw_text_right(d, rx, 102, "300 DPI PRINT DIELINE  •  3D PATH-TRACED STUDIO", font_epilogue(12, "Bold"), PALETTE["magenta"], tracking=1.4)
+    draw_text_right(d, rx, 126, f"{COPY_ADDRESS}  •  {COPY_WEB}", font_epilogue(11, "SemiBold"), PALETTE["taupe"], tracking=0.8)
 
-    # Hairline divider under masthead
-    d.line([(68, 166), (BOARD_W - 68, 166)], fill=(*PALETTE["gold"], 165), width=2)
+    # Crisp hairline divider under masthead
+    d.line([(72, 162), (BOARD_W - 72, 162)], fill=(*PALETTE["espresso"], 45), width=2)
 
-    # --- Bottom Architectural Specification Bar (y = 1178 .. 1298) ---
-    bar_y0, bar_y1 = 1176, 1296
-    d.rounded_rectangle(
-        [68, bar_y0, BOARD_W - 68, bar_y1],
-        radius=16,
-        fill=(*PALETTE["alabaster"], 245),
-        outline=(*PALETTE["blush_mid"], 230),
-        width=2,
-    )
-    d.line([(68, bar_y0), (BOARD_W - 68, bar_y0)], fill=(*PALETTE["gold"], 175), width=2)
+    # --- Bottom Architectural Specification Strip (y = 1178 .. 1300, unboxed) ---
+    bar_y0, bar_y1 = 1178, 1298
+    d.line([(72, bar_y0), (BOARD_W - 72, bar_y0)], fill=(*PALETTE["espresso"], 55), width=2)
 
-    # Col 1: Material & Finish Specs (x = 92 .. 870)
-    draw_text_left(d, 96, bar_y0 + 24, "MATERIALS & FINISHING SPECIFICATIONS", font_epilogue(12, "Bold"), PALETTE["rose_deep"], tracking=1.8)
+    # Col 1: Materials & Finishing Specs
+    draw_text_left(d, 72, bar_y0 + 26, "MATERIALS & FINISHING SPECIFICATIONS", font_epilogue(12, "ExtraBold"), PALETTE["magenta"], tracking=1.8)
     for idx, line in enumerate(materials[:3]):
-        draw_sparkle4(d, 102, bar_y0 + 50 + idx * 23, 5, (*PALETTE["gold"], 240))
-        draw_text_left(d, 116, bar_y0 + 50 + idx * 23, line, font_epilogue(13, "Medium"), PALETTE["espresso"])
+        d.ellipse([74, bar_y0 + 48 + idx * 24 - 3, 80, bar_y0 + 48 + idx * 24 + 3], fill=(*PALETTE["cyan_deep"], 255))
+        draw_text_left(d, 94, bar_y0 + 48 + idx * 24, line, font_epilogue(13, "Medium"), PALETTE["espresso"])
 
     # Divider 1
-    d.line([(900, bar_y0 + 18), (900, bar_y1 - 18)], fill=(*PALETTE["gold"], 150), width=1)
+    d.line([(900, bar_y0 + 18), (900, bar_y1 - 12)], fill=(*PALETTE["taupe_light"], 220), width=1)
 
-    # Col 2: Official V3 Color Swatches (x = 926 .. 1545)
-    draw_text_left(d, 926, bar_y0 + 24, "HAUTE PÂTISSERIE PALETTE SWATCHES", font_epilogue(12, "Bold"), PALETTE["cyan_deep"], tracking=1.8)
+    # Col 2: Official WISH Palette Swatches
+    draw_text_left(d, 926, bar_y0 + 26, "OFFICIAL WISH PALETTE (GUIDELINE S15)", font_epilogue(12, "ExtraBold"), PALETTE["cyan_deep"], tracking=1.8)
     sx = 926
     for name, rgb in swatches[:6]:
-        # Swatch circle + hex tag
-        d.ellipse([sx, bar_y0 + 44, sx + 34, bar_y0 + 78], fill=(*rgb, 255), outline=(*PALETTE["taupe_light"], 255), width=2)
-        draw_text_centered(d, sx + 17, bar_y0 + 95, name, font_epilogue(10, "Bold"), PALETTE["espresso"])
+        d.ellipse([sx, bar_y0 + 46, sx + 34, bar_y0 + 80], fill=(*rgb, 255), outline=(*PALETTE["espresso"], 65), width=2)
+        draw_text_centered(d, sx + 17, bar_y0 + 96, name, font_epilogue(10, "Bold"), PALETTE["espresso"])
         hex_code = f"#{rgb[0]:02X}{rgb[1]:02X}{rgb[2]:02X}"
-        draw_text_centered(d, sx + 17, bar_y0 + 109, hex_code, font_epilogue(9, "Medium"), PALETTE["taupe"])
+        draw_text_centered(d, sx + 17, bar_y0 + 111, hex_code, font_epilogue(9, "Medium"), PALETTE["taupe"])
         sx += 100
 
     # Divider 2
-    d.line([(1550, bar_y0 + 18), (1550, bar_y1 - 18)], fill=(*PALETTE["gold"], 150), width=1)
+    d.line([(1550, bar_y0 + 18), (1550, bar_y1 - 12)], fill=(*PALETTE["taupe_light"], 220), width=1)
 
-    # Col 3: Dieline Legend or Craft Note + Boutique Colophon (x = 1576 .. 2306)
+    # Col 3: Dieline Key or Collector Note
     if show_dieline_legend:
-        draw_text_left(d, 1576, bar_y0 + 24, "DIELINE PRODUCTION KEY", font_epilogue(12, "Bold"), PALETTE["espresso"], tracking=1.8)
-        # Solid Cut Line
-        d.line([(1576, bar_y0 + 50), (1628, bar_y0 + 50)], fill=(*PALETTE["cut_line"], 255), width=3)
-        draw_text_left(d, 1638, bar_y0 + 50, "Die-Cut Trim", font_epilogue(12, "SemiBold"), PALETTE["espresso"])
-        # Dashed Crease
-        draw_dashed_line(d, (1760, bar_y0 + 50), (1812, bar_y0 + 50), PALETTE["fold_line"], width=3, dash=7, gap=5)
-        draw_text_left(d, 1822, bar_y0 + 50, "Score / Fold", font_epilogue(12, "SemiBold"), PALETTE["espresso"])
-        # Foil Accent
-        d.rectangle([1946, bar_y0 + 44, 1986, bar_y0 + 56], fill=(*PALETTE["gold"], 255), outline=(*PALETTE["gold_lo"], 255), width=1)
-        draw_text_left(d, 1996, bar_y0 + 50, "Hot Foil Stamp", font_epilogue(12, "SemiBold"), PALETTE["espresso"])
-        # Frosted PET
-        d.rectangle([2132, bar_y0 + 44, 2172, bar_y0 + 56], fill=(*PALETTE["aqua_pale"], 255), outline=(*PALETTE["cyan_deep"], 200), width=1)
-        draw_text_left(d, 2182, bar_y0 + 50, "Frosted PET", font_epilogue(12, "SemiBold"), PALETTE["espresso"])
+        draw_text_left(d, 1576, bar_y0 + 26, "DIELINE PRODUCTION KEY", font_epilogue(12, "ExtraBold"), PALETTE["espresso"], tracking=1.8)
+        d.line([(1576, bar_y0 + 54), (1628, bar_y0 + 54)], fill=(*PALETTE["cut_line"], 255), width=3)
+        draw_text_left(d, 1638, bar_y0 + 54, "Die-Cut Trim", font_epilogue(12, "SemiBold"), PALETTE["espresso"])
+        draw_dashed_line(d, (1760, bar_y0 + 54), (1812, bar_y0 + 54), PALETTE["fold_line"], width=3, dash=7, gap=5)
+        draw_text_left(d, 1822, bar_y0 + 54, "Score / Fold", font_epilogue(12, "SemiBold"), PALETTE["espresso"])
+        d.rectangle([1946, bar_y0 + 48, 1986, bar_y0 + 60], fill=(*PALETTE["magenta"], 255))
+        draw_text_left(d, 1996, bar_y0 + 54, "Satin / Ink", font_epilogue(12, "SemiBold"), PALETTE["espresso"])
+        d.rectangle([2120, bar_y0 + 48, 2160, bar_y0 + 60], fill=(*PALETTE["aqua"], 255), outline=(*PALETTE["cyan_deep"], 200), width=1)
+        draw_text_left(d, 2170, bar_y0 + 54, "Frosted PET", font_epilogue(12, "SemiBold"), PALETTE["espresso"])
     else:
-        draw_text_left(d, 1576, bar_y0 + 24, "COMPLIMENTARY COLLECTOR'S EDITION", font_epilogue(12, "Bold"), PALETTE["rose_deep"], tracking=1.8)
-        draw_text_left(d, 1576, bar_y0 + 50, "Included with Celebration Cakes (Size L) & Couture Gift Sets", font_epilogue(12, "Medium"), PALETTE["espresso"])
+        draw_text_left(d, 1576, bar_y0 + 26, "COMPLIMENTARY COLLECTOR'S EDITION", font_epilogue(12, "ExtraBold"), PALETTE["magenta"], tracking=1.8)
+        draw_text_left(d, 1576, bar_y0 + 54, "Included with Celebration Cakes (Size L) & Couture Gift Sets", font_epilogue(12, "Medium"), PALETTE["espresso"])
 
-    # Mandatory Brand Footer Line (bottom right inside spec bar)
-    d.line([(1576, bar_y0 + 74), (2306, bar_y0 + 74)], fill=(*PALETTE["blush_mid"], 180), width=1)
-    draw_text_left(d, 1576, bar_y0 + 96, f"{COPY_ADDRESS}   •   {COPY_WEB}", font_epilogue(12, "Bold"), PALETTE["cyan_deep"], tracking=0.9)
+    draw_text_left(d, 1576, bar_y0 + 100, f"WISH PASTRY  •  {COPY_ADDRESS}  •  {COPY_WEB}", font_epilogue(12, "Bold"), PALETTE["cyan_deep"], tracking=0.9)
 
     return lyr
 
 
 # ---------------------------------------------------------------------------
-# Shaded Isometric 3D Assembly Preview Renderers (Clean Corner Badges!)
+# Minimal Editorial Markers (Zero AI Pills / Heavy Rounded Boxes!)
 # ---------------------------------------------------------------------------
 
 
@@ -1093,18 +1075,13 @@ def draw_section_label_pill(
     y: float,
     text: str,
     *,
-    bg: RGB = PALETTE["blush"],
-    fg: RGB = PALETTE["rose_deep"],
+    bg: RGB = PALETTE["aqua"],
+    fg: RGB = PALETTE["cyan_deep"],
     border: RGB = PALETTE["gold"],
 ) -> None:
-    """Draw a sleek small architectural label pill above a dieline section."""
-    f = font_epilogue(12, "ExtraBold")
-    tracking = 1.0
-    tw = sum(f.getlength(ch) for ch in text) + tracking * max(0, len(text) - 1)
-    pw = tw + 36
-    ph = 28
-    draw.rounded_rectangle([x, y, x + pw, y + ph], radius=14, fill=(*bg, 255), outline=(*border, 220), width=1)
-    draw_text_centered(draw, x + pw / 2.0, y + ph / 2.0, text, f, fg, tracking=tracking)
+    """Draw a clean editorial eyebrow heading with an accent swatch dot (zero rounded pill frames)."""
+    draw.ellipse([x, y + 7, x + 12, y + 19], fill=(*fg, 255))
+    draw_text_left(draw, x + 20, y + 13, text, font_epilogue(13, "ExtraBold"), fg, tracking=1.6)
 
 
 def draw_feature_badge_card(
@@ -1117,20 +1094,11 @@ def draw_feature_badge_card(
     title: str,
     subtitle: str,
 ) -> None:
-    """Draw a crisp uncrossed architectural feature callout card (zero lines slashing across artwork)."""
-    draw.rounded_rectangle(
-        [x0, y0, x0 + w, y0 + h],
-        radius=14,
-        fill=(*PALETTE["alabaster"], 248),
-        outline=(*PALETTE["blush_mid"], 230),
-        width=2,
-    )
-    cx_b = x0 + 28
-    cy_b = y0 + h / 2.0
-    draw.ellipse([cx_b - 15, cy_b - 15, cx_b + 15, cy_b + 15], fill=(*PALETTE["rose_deep"], 255), outline=(*PALETTE["gold_hi"], 255), width=2)
-    draw_text_centered(draw, cx_b, cy_b, num, font_epilogue(12, "ExtraBold"), PALETTE["alabaster"])
-    draw_text_left(draw, x0 + 54, cy_b - 10, title, font_epilogue(13, "Bold"), PALETTE["espresso"])
-    draw_text_left(draw, x0 + 54, cy_b + 11, subtitle, font_epilogue(11, "Medium"), PALETTE["taupe"])
+    """Draw a clean unboxed typographic callout row (zero AI rounded cards or oversized circle badges)."""
+    draw.line([(x0, y0), (x0 + w, y0)], fill=(*PALETTE["espresso"], 40), width=1)
+    draw_text_left(draw, x0, y0 + 22, num, font_epilogue(14, "ExtraBold"), PALETTE["magenta"])
+    draw_text_left(draw, x0 + 34, y0 + 22, title, font_epilogue(14, "ExtraBold"), PALETTE["espresso"])
+    draw_text_left(draw, x0 + 34, y0 + 46, subtitle, font_epilogue(11, "Medium"), PALETTE["taupe"])
 
 
 def draw_iso_house_box_card(
