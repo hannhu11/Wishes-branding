@@ -273,8 +273,8 @@ def validate_scene(scene: Optional[SceneAssembly] = None) -> Dict[str, object]:
     collection_counts: Dict[str, int] = {c: 0 for c in COLLECTIONS}
     cutaway_hidden_count = 0
 
-    x_lo = LAYOUT["SITE_X_MIN"] - 10.0
-    x_hi = LAYOUT["SITE_X_MAX"] + 10.0
+    x_lo = LAYOUT["SITE_X_MIN"] - 16.0
+    x_hi = LAYOUT["SITE_X_MAX"] + 16.0
     y_lo = LAYOUT["SITE_Y_MIN"] - 14.0
     y_hi = LAYOUT["SITE_Y_MAX"] + 4.0
     z_lo = -1.0

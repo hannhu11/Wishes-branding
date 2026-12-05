@@ -1109,31 +1109,60 @@ def make_fabric_weave_set() -> Tuple[Image.Image, Image.Image]:
     return normal_im, orm_im
 
 
+def make_velvet_plush_normal() -> Image.Image:
+    """velvet_plush_normal.png (512x512): Diamond-quilted plush velvet pillow tufts + soft velvety micro-nap."""
+    W, H = 512, 512
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    # Periodic diamond quilting grid (8x8 diamonds across tile)
+    u = xx / W * 8.0
+    v = yy / H * 8.0
+    d1 = np.abs(np.sin(math.pi * (u + v)))
+    d2 = np.abs(np.sin(math.pi * (u - v)))
+    tuft = (d1 * d2) ** 0.55
+    nap = periodic_grain(H, W, seed=761, amp=0.14, sigma_x=1.4, sigma_y=1.4)
+    soft_nap = periodic_grain(H, W, seed=762, amp=0.10, sigma_x=4.5, sigma_y=4.5)
+    height = np.clip(0.32 + 0.48 * tuft + nap + soft_nap, 0.0, 1.0)
+    return height_to_normal(height, strength=3.4)
+
+
+def make_woven_cord_normal() -> Image.Image:
+    """woven_cord_normal.png (512x512): Braided diagonal twisted 3-strand satin cord relief for gift bag/box handles."""
+    W, H = 512, 512
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    u = xx / W * 2.0 * math.pi
+    v = yy / H * 2.0 * math.pi
+    braid_a = np.cos(10.0 * u + 18.0 * v)
+    braid_b = np.cos(10.0 * u - 18.0 * v)
+    strand = np.maximum(braid_a, braid_b)
+    twist = 0.5 + 0.36 * np.sign(strand) * (np.abs(strand) ** 0.68)
+    fiber = periodic_grain(H, W, seed=771, amp=0.06, sigma_x=1.2, sigma_y=3.5)
+    height = np.clip(twist + fiber, 0.0, 1.0)
+    return height_to_normal(height, strength=5.2)
+
+
 def make_wall_facade_stripes() -> Image.Image:
     """
     wall_facade_stripes.png (512x512, seamlessly tileable):
-    Refined muted French couture blush-rose (#EA8EBA) & Warm Linen Ivory (#FAF4EC)
-    canvas/millwork stripes with subtle woven pinstripes (zero harsh plastic neon!).
+    Crisp WISH Couture rose-pink (#EE8DBE) & Warm Linen Ivory (#FAF6F2)
+    canvas awning stripes with subtle woven pinstripes & cyan hairline stitch!
     """
     W, H = 512, 512
     n_stripes = 8  # Exact 64px per stripe
     stripe_w = W // n_stripes
     arr = np.zeros((H, W, 3), dtype=np.float32)
 
-    c_rose = np.array(hex_rgb("#DEC2CB"), dtype=np.float32)
-    c_ivory = np.array(COLORS["ivory_stripe"], dtype=np.float32)   # #FAF4EC
-    c_pin = np.array(hex_rgb("#F1DFE6"), dtype=np.float32)
+    c_rose = np.array(hex_rgb("#EE8BBD"), dtype=np.float32)
+    c_ivory = np.array(COLORS["white"], dtype=np.float32)
+    c_pin = np.array(hex_rgb("#FFE5F3"), dtype=np.float32)
 
     for i in range(n_stripes):
         x0 = i * stripe_w
         x1 = (i + 1) * stripe_w
         base = c_rose if i % 2 == 0 else c_ivory
         arr[:, x0:x1, :] = base
-        # Delicate woven pinstripe seam & soft textile edge
-        arr[:, x0 : x0 + 2, :] = arr[:, x0 : x0 + 2, :] * 0.75 + c_pin * 0.25
-        arr[:, x1 - 1 : x1, :] *= 0.96
+        arr[:, x0 : x0 + 2, :] = arr[:, x0 : x0 + 2, :] * 0.72 + c_pin * 0.28
+        arr[:, x1 - 1 : x1, :] *= 0.95
 
-    # Seamless canvas warp-weft & painted micro-grain
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     weave = (
         np.sin(2.0 * math.pi * xx * 72.0 / W) * 1.6
@@ -2518,28 +2547,50 @@ def make_box_house_blue_tex() -> Image.Image:
 
 
 def make_card_loyalty_tex() -> Image.Image:
-    """card_loyalty_tex.png (512x320) calibrated warm white balance."""
+    """card_loyalty_tex.png (512x320) — Official V5 Wish Club VIP Card (Slide 15 + curly Wish mark, NO legacy WISHES!)."""
     W, H = 512, 320
-    src = Image.open(LOYALTY_CARD_PATH).convert("RGB")
-    target_aspect = W / H
-    src_aspect = src.width / src.height
+    S = 2
+    im = Image.new("RGBA", (W * S, H * S), (*hex_rgb("#FFFFFF"), 255))
+    d = ImageDraw.Draw(im)
 
-    if src_aspect > target_aspect:
-        new_w = int(round(src.height * target_aspect))
-        x0 = (src.width - new_w) // 2
-        src = src.crop((x0, 0, x0 + new_w, src.height))
-    else:
-        new_h = int(round(src.width / target_aspect))
-        y0 = (src.height - new_h) // 2
-        src = src.crop((0, y0, src.width, y0 + new_h))
+    # Electric Cyan (#00E5FF) & Snow White (#FFFFFF) vertical couture stripes + Hot Magenta border
+    sw = 24 * S
+    for ix in range(0, W * S, sw):
+        if (ix // sw) % 2 == 0:
+            d.rectangle([ix, 0, ix + sw, H * S], fill=(*hex_rgb("#D8FAFF"), 255))
 
-    out = src.resize((W, H), Image.Resampling.LANCZOS)
-    out = ImageEnhance.Sharpness(out).enhance(1.12)
-    # Soft warm-paper highlight roll-off (cap pure 255 whites -> #FAF6F2)
-    arr = np.array(out, dtype=np.float32)
-    scale = np.array([250.0 / 255.0, 246.0 / 255.0, 242.0 / 255.0], dtype=np.float32)
-    arr *= scale[None, None, :]
-    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB")
+    # Top Hot Magenta header band with scalloped edge & Acid-Lime accent bar
+    d.rectangle([0, 0, W * S, 64 * S], fill=(*hex_rgb("#FF2E9B"), 255))
+    d.rectangle([0, 64 * S, W * S, 70 * S], fill=(*hex_rgb("#CEFF05"), 255))
+
+    # Central crisp white scalloped crest card
+    pad = 22 * S
+    d.rounded_rectangle([pad, 86 * S, W * S - pad, H * S - 28 * S], radius=18 * S, fill=(255, 255, 255, 250), outline=(*hex_rgb("#FF2E9B"), 255), width=3 * S)
+
+    # Curly Wish logo centered in crest
+    logo = load_wish_logo(recolor=hex_rgb("#FF2E9B"))
+    lh = 76 * S
+    lw = max(2, int(round(logo.width * (lh / logo.height))))
+    logo_r = logo.resize((lw, lh), Image.Resampling.LANCZOS)
+    im.alpha_composite(logo_r, ((W * S - lw) // 2, 100 * S))
+
+    f_hdr = load_sans_font(15 * S, "Bold")
+    f_disp = load_display_font(28 * S)
+    f_sub = load_sans_font(13 * S, "Bold")
+    f_sm = load_sans_font(11 * S, "SemiBold")
+
+    draw_text_centered(d, W * S / 2.0, 32 * S, "WISH CLUB  •  ODE TO WISH & WISH-CHU", f_hdr, hex_rgb("#FFFFFF"))
+    draw_text_centered(d, W * S / 2.0, 200 * S, "Make a Wish. Take a Bite.", f_disp, hex_rgb("#FF2E9B"))
+    draw_text_centered(d, W * S / 2.0, 240 * S, "10.000đ = 1 POINT   •   REDEEM UP TO 25% OFF", f_sub, hex_rgb("#007A8C"))
+    draw_text_centered(d, W * S / 2.0, 266 * S, "PHAN HUY ÍCH, GÒ VẤP  •  wishesvn.store", f_sm, hex_rgb("#1E1B18"))
+
+    # Slide 15 Star accents (Acid Lime #CEFF05, Lemon Yellow #FFF96D, Cyan #00E5FF)
+    draw_star(d, 54 * S, 134 * S, 16 * S, fill=hex_rgb("#CEFF05"), outline=hex_rgb("#1E1B18"), outline_w=1 * S)
+    draw_star(d, W * S - 54 * S, 134 * S, 16 * S, fill=hex_rgb("#FFF96D"), outline=hex_rgb("#FF2E9B"), outline_w=1 * S)
+    draw_star(d, 44 * S, 32 * S, 12 * S, fill=hex_rgb("#FFF96D"))
+    draw_star(d, W * S - 44 * S, 32 * S, 12 * S, fill=hex_rgb("#00E5FF"))
+
+    return im.convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
 
 
 def make_framed_campaign_poster(
@@ -2647,6 +2698,8 @@ def generate_all() -> List[Tuple[str, str, Tuple[int, int], int]]:
     f_nrm, f_orm = make_fabric_weave_set()
     record("fabric_weave_normal.png", f_nrm, allow_pal=False)
     record("fabric_weave_orm.png", f_orm, allow_pal=False)
+    record("velvet_plush_normal.png", make_velvet_plush_normal(), allow_pal=False)
+    record("woven_cord_normal.png", make_woven_cord_normal(), allow_pal=False)
 
     record("wall_facade_stripes.png", make_wall_facade_stripes(), allow_pal=True, max_kb=220, dither=False)
     record("wall_pink_stripes.png", make_wall_pink_stripes(), allow_pal=True, max_kb=220, dither=False)

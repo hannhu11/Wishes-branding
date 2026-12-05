@@ -800,7 +800,7 @@ def _build_ground_and_street() -> List[MeshItem]:
     """Full street plaza, modular granite curb, asphalt road, brass mosaic inlay, & wing walls."""
     items: List[MeshItem] = []
 
-    sx0, sx1 = LAYOUT["SITE_X_MIN"], LAYOUT["SITE_X_MAX"]  # -9.00, +9.00
+    sx0, sx1 = -18.00, 18.00  # Extended streetscape so Cam_01/Cam_02 never see empty horizon voids
     sy0, sy1 = LAYOUT["SITE_Y_MIN"], LAYOUT["SITE_Y_MAX"]  # -5.50, +10.50
     z_street = LAYOUT["Z_STREET"]                          # 0.00
     z_floor = LAYOUT["Z_FLOOR"]                            # 0.08
@@ -837,7 +837,7 @@ def _build_ground_and_street() -> List[MeshItem]:
             bevel=0.005,
         )
     )
-    n_curb_blocks = 12
+    n_curb_blocks = 24
     curb_w = (sx1 - sx0) / n_curb_blocks
     for ci in range(n_curb_blocks):
         cx0 = sx0 + ci * curb_w + 0.002
@@ -1184,14 +1184,81 @@ def _build_ground_and_street() -> List[MeshItem]:
         items.append(cylinder_at(f"WingWall_L_IronPicket_{si}", COL_EXT, sx, 1.60, 0.72, 1.25, 0.008, "ink_steel", segments=8))
     items.append(bevel_box_at("WingWall_L_GateTopRail", COL_EXT, -5.25, -4.20, 1.584, 1.616, 1.95, 1.98, "ink_steel", bevel=0.003))
 
-    # 9. Saigon Context Neighborhood Across the Street & Canopy Foliage (realistic depth & sunlit window reflections!)
-    items.append(box_at("Context_Opposite_RoadBed", COL_EXT, -16.0, 16.0, -10.5, -5.50, -0.16, -0.075, "road_asphalt", uv_mode="tile", uv_scale=(0.45, 0.45)))
-    items.append(box_at("Context_Opposite_Sidewalk", COL_EXT, -16.0, 16.0, -12.6, -10.5, -0.16, 0.01, "plaster_grey", uv_mode="tile", uv_scale=(0.55, 0.55)))
+    # 9. Saigon Context Neighborhood: Flanking Adjoining Colonial-Modern Shophouses, Opposite Street & Parisian Lantern
+    # Eliminate all side horizon voids in Cam_01 & Cam_02 while keeping X=[-6.10..-4.20] planted sunlit alley open for West window!
+    items.append(box_at("Context_Opposite_RoadBed", COL_EXT, -22.0, 22.0, -10.5, -5.50, -0.16, -0.075, "road_asphalt", uv_mode="tile", uv_scale=(0.45, 0.45)))
+    items.append(box_at("Context_Opposite_Sidewalk", COL_EXT, -22.0, 22.0, -12.6, -10.5, -0.16, 0.01, "plaster_grey", uv_mode="tile", uv_scale=(0.55, 0.55)))
+
+    # Right Adjoining Colonial-Modern Saigon/Parisian Shophouse (X=+4.20..+16.80, Y=0.04..7.40) — meets East wall seamlessly!
+    items.append(bevel_box_at("FlankShop_R_Plinth", COL_EXT, 4.20, 16.80, -0.04, 7.40, z_street, 0.72, "curb_granite", bevel=0.012))
+    items.append(box_at("FlankShop_R_Body", COL_EXT, 4.20, 16.80, 0.04, 7.40, 0.72, 7.80, "shophouse_ochre"))
+    for rpi, rpx in enumerate([4.20, 8.20, 12.20]):
+        items.append(bevel_box_at(f"FlankShop_R_Pilaster_{rpi}", COL_EXT, rpx, rpx + 0.38, -0.02, 0.08, 0.72, 7.50, "white_matte", bevel=0.008))
+    items.append(bevel_box_at("FlankShop_R_BeltCourse", COL_EXT, 4.20, 16.85, -0.08, 0.10, 3.86, 4.02, "white_matte", bevel=0.008))
+    items.append(bevel_box_at("FlankShop_R_OgeeCornice1", COL_EXT, 4.20, 16.90, -0.18, 0.10, 7.48, 7.64, "white_matte", bevel=0.010))
+    items.append(bevel_box_at("FlankShop_R_OgeeCornice2", COL_EXT, 4.20, 16.96, -0.28, 0.12, 7.64, 7.82, "white_matte", bevel=0.012))
+    items.append(bevel_box_at("FlankShop_R_TerracottaEave", COL_EXT, 4.20, 17.00, -0.34, 2.20, 7.82, 8.04, "shophouse_terracotta", bevel=0.010))
+    for rwi, rwx in enumerate([6.20, 10.20, 14.20]):
+        # Ground-floor arched storefront bay & upper French louvered shutter windows with wrought-iron Juliet balconies
+        items.append(bevel_box_at(f"FlankShop_R_GF_Frame_{rwi}", COL_EXT, rwx - 0.88, rwx + 0.88, 0.00, 0.05, 0.86, 3.28, "ink_steel", bevel=0.006))
+        items.append(box_at(f"FlankShop_R_GF_Interior_{rwi}", COL_EXT, rwx - 0.80, rwx + 0.80, -0.015, 0.004, 0.94, 3.20, "cream_plaster"))
+        items.append(box_at(f"FlankShop_R_GF_MuntinV_{rwi}", COL_EXT, rwx - 0.02, rwx + 0.02, -0.028, -0.010, 0.94, 3.20, "ink_steel"))
+        items.append(box_at(f"FlankShop_R_GF_MuntinH_{rwi}", COL_EXT, rwx - 0.80, rwx + 0.80, -0.028, -0.010, 2.28, 2.32, "ink_steel"))
+        items.append(box_at(f"FlankShop_R_GF_Glass_{rwi}", COL_EXT, rwx - 0.80, rwx + 0.80, -0.024, -0.016, 0.94, 3.20, "glass_picture"))
+        items.append(bevel_box_at(f"FlankShop_R_GF_Awning_{rwi}", COL_EXT, rwx - 0.98, rwx + 0.98, -0.55, 0.04, 3.30, 3.55, "shophouse_terracotta", bevel=0.008))
+        for fz in (4.55,):
+            items.append(bevel_box_at(f"FlankShop_R_UF_Sill_{rwi}", COL_EXT, rwx - 0.72, rwx + 0.72, -0.12, 0.06, fz - 0.10, fz, "white_matte", bevel=0.006))
+            items.append(bevel_box_at(f"FlankShop_R_UF_Frame_{rwi}", COL_EXT, rwx - 0.64, rwx + 0.64, 0.01, 0.07, fz, fz + 2.05, "white_matte", bevel=0.005))
+            items.append(box_at(f"FlankShop_R_UF_Glass_{rwi}", COL_EXT, rwx - 0.54, rwx + 0.54, 0.02, 0.05, fz + 0.08, fz + 1.96, "glass_picture"))
+            for sgn, stag in [(-1.0, "L"), (1.0, "R")]:
+                items.append(bevel_box_at(f"FlankShop_R_Shutter_{rwi}_{stag}", COL_EXT, rwx + sgn * 0.64 - 0.22, rwx + sgn * 0.64 + 0.22, -0.02, 0.04, fz + 0.04, fz + 2.02, "shophouse_sage", bevel=0.004))
+            # Wrought-iron Juliet balcony
+            items.append(bevel_box_at(f"FlankShop_R_BalcSlab_{rwi}", COL_EXT, rwx - 0.78, rwx + 0.78, -0.24, 0.04, fz - 0.14, fz - 0.06, "white_matte", bevel=0.005))
+            items.append(box_at(f"FlankShop_R_BalcRail_{rwi}", COL_EXT, rwx - 0.76, rwx + 0.76, -0.23, -0.20, fz + 0.76, fz + 0.79, "ink_steel"))
+            for bi in range(7):
+                bx_p = (rwx - 0.66) + bi * 0.22
+                items.append(cylinder_at(f"FlankShop_R_BalcBar_{rwi}_{bi}", COL_EXT, bx_p, -0.215, fz - 0.06, 0.82, 0.008, "ink_steel", segments=8))
+
+    # Left Alley Courtyard Garden Wall (X=-6.20..-4.20, Y=6.80..7.25) so iron gate view has warm architectural backdrop!
+    items.append(box_at("FlankShop_L_AlleyReturnWall", COL_EXT, -6.20, -4.18, 6.80, 7.25, z_street, 5.40, "neighbor_plaster"))
+    items.append(bevel_box_at("FlankShop_L_AlleyReturnCoping", COL_EXT, -6.24, -4.16, 6.72, 7.32, 5.40, 5.56, "white_matte", bevel=0.010))
+    items.append(bevel_box_at("FlankShop_L_AlleyArchFrame", COL_EXT, -5.65, -4.75, 6.76, 6.84, 0.72, 2.65, "white_matte", bevel=0.008))
+    items.append(box_at("FlankShop_L_AlleyDoorWood", COL_EXT, -5.55, -4.85, 6.78, 6.82, 0.76, 2.58, "shophouse_sage"))
+
+    # Left Neighboring Colonial-Modern Shophouse (X=-16.80..-6.10, Y=0.25..8.50) — leaves sunlit planted alley X=-6.10..-4.20!
+    items.append(bevel_box_at("FlankShop_L_Plinth", COL_EXT, -16.80, -6.10, 0.18, 8.50, z_street, 0.72, "curb_granite", bevel=0.012))
+    items.append(box_at("FlankShop_L_Body", COL_EXT, -16.80, -6.10, 0.25, 8.50, 0.72, 7.60, "neighbor_plaster"))
+    items.append(bevel_box_at("FlankShop_L_CornerPilaster", COL_EXT, -6.48, -6.08, 0.18, 0.55, 0.72, 7.40, "white_matte", bevel=0.008))
+    items.append(bevel_box_at("FlankShop_L_BeltCourse", COL_EXT, -16.85, -6.04, 0.12, 8.55, 3.82, 3.98, "white_matte", bevel=0.008))
+    items.append(bevel_box_at("FlankShop_L_OgeeCornice", COL_EXT, -16.90, -6.00, 0.02, 8.60, 7.38, 7.62, "white_matte", bevel=0.012))
+    items.append(bevel_box_at("FlankShop_L_TerracottaEave", COL_EXT, -16.95, -5.96, -0.06, 2.40, 7.62, 7.84, "shophouse_terracotta", bevel=0.010))
+    for lwi, lwx in enumerate([-8.40, -12.60]):
+        items.append(bevel_box_at(f"FlankShop_L_UF_Frame_{lwi}", COL_EXT, lwx - 0.62, lwx + 0.62, 0.21, 0.28, 4.45, 6.45, "white_matte", bevel=0.005))
+        items.append(box_at(f"FlankShop_L_UF_Glass_{lwi}", COL_EXT, lwx - 0.52, lwx + 0.52, 0.22, 0.26, 4.53, 6.36, "glass_picture"))
+        for sgn, stag in [(-1.0, "L"), (1.0, "R")]:
+            items.append(bevel_box_at(f"FlankShop_L_Shutter_{lwi}_{stag}", COL_EXT, lwx + sgn * 0.62 - 0.20, lwx + sgn * 0.62 + 0.20, 0.19, 0.25, 4.48, 6.42, "shophouse_sage", bevel=0.004))
+
+    # Wrought-Iron Parisian Heritage Street Lantern on Sidewalk Curb (X=-4.65, Y=-2.05)
+    lx_p, ly_p = -4.65, -2.05
+    items.append(lathe_at("StreetLantern_Base", COL_EXT, lx_p, ly_p, z_street, [(0.0, 0.0), (0.145, 0.0), (0.145, 0.08), (0.115, 0.16), (0.095, 0.42), (0.065, 0.55), (0.045, 0.62), (0.0, 0.62)], "ink_steel", segments=16))
+    items.append(cylinder_at("StreetLantern_Post", COL_EXT, lx_p, ly_p, 0.62, 2.48, 0.036, "ink_steel", radius_top=0.024, segments=14))
+    items.append(lathe_at("StreetLantern_Collar", COL_EXT, lx_p, ly_p, 3.06, [(0.0, 0.0), (0.052, 0.0), (0.042, 0.04), (0.058, 0.08), (0.0, 0.08)], "brass_aged", segments=16))
+    arm_pts = _eval_cubic_bezier((0.0, 0.0, 3.12), (0.18, 0.0, 3.44), (0.34, 0.0, 3.52), (0.44, 0.0, 3.36), steps=10)
+    items.append(MeshItem(name="StreetLantern_ScrollArm", collection=COL_EXT, kind="tube_curve", material="ink_steel", loc=(lx_p, ly_p, 0.0), params={"points": arm_pts, "radius": 0.012, "segments": 8}, smooth=True))
+    scroll_pts = _eval_cubic_bezier((0.02, 0.0, 2.86), (0.14, 0.0, 2.94), (0.24, 0.0, 3.08), (0.22, 0.0, 3.24), steps=10)
+    items.append(MeshItem(name="StreetLantern_ScrollBrace", collection=COL_EXT, kind="tube_curve", material="ink_steel", loc=(lx_p, ly_p, 0.0), params={"points": scroll_pts, "radius": 0.008, "segments": 8}, smooth=True))
+    hlx, hlz = lx_p + 0.44, 3.06
+    items.append(cylinder_at("StreetLantern_CageTop", COL_EXT, hlx, ly_p, hlz + 0.22, 0.10, 0.14, "ink_steel", radius_top=0.02, segments=6))
+    items.append(cylinder_at("StreetLantern_Finial", COL_EXT, hlx, ly_p, hlz + 0.32, 0.07, 0.016, "brass", radius_top=0.003, segments=10))
+    items.append(cylinder_at("StreetLantern_CageBot", COL_EXT, hlx, ly_p, hlz - 0.04, 0.05, 0.075, "ink_steel", radius_top=0.115, segments=6))
+    items.append(cylinder_at("StreetLantern_Glass", COL_EXT, hlx, ly_p, hlz + 0.01, 0.21, 0.095, "glass_clear", radius_top=0.125, segments=6))
+    items.append(MeshItem(name="StreetLantern_Bulb", collection=COL_EXT, kind="sphere", material="emissive_warm", loc=(hlx, ly_p, hlz + 0.11), params={"radius": 0.042, "segments": 12, "rings": 8}, smooth=True))
+
     shophouse_specs = [
-        ("ShopA", -11.8, -5.2, 7.6, "neighbor_plaster"),
-        ("ShopB", -5.2, 1.4, 8.4, "cream_plaster"),
-        ("ShopC", 1.4, 8.2, 7.2, "neighbor_plaster"),
-        ("ShopD", 8.2, 14.5, 7.9, "white_matte"),
+        ("ShopA", -14.8, -6.2, 7.6, "neighbor_plaster"),
+        ("ShopB", -6.2, 1.4, 8.4, "cream_plaster"),
+        ("ShopC", 1.4, 8.2, 7.2, "shophouse_ochre"),
+        ("ShopD", 8.2, 16.5, 7.9, "white_matte"),
     ]
     for stag, shx0, shx1, shz, smat in shophouse_specs:
         items.append(box_at(f"Context_{stag}_Body", COL_EXT, shx0 + 0.02, shx1 - 0.02, -16.0, -12.2, 0.0, shz, smat))
@@ -1205,32 +1272,33 @@ def _build_ground_and_street() -> List[MeshItem]:
                 items.append(box_at(f"Context_{stag}_WinGlass_{wi}_{int(wz)}", COL_EXT, wx - 0.42, wx + 0.42, -12.22, -12.18, wz - 0.58, wz + 0.65, "glass_picture"))
                 items.append(bevel_box_at(f"Context_{stag}_WinSill_{wi}_{int(wz)}", COL_EXT, wx - 0.54, wx + 0.54, -12.32, -12.16, wz - 0.72, wz - 0.64, "white_matte", bevel=0.005))
 
-    # Flanking & Opposite Saigon Street Trees (seen directly outside black-steel windows + cast organic sunlight dappled foliage!)
+    # Lush Saigon Boulevard Canopy Trees (zero bare protruding sticks; includes Sun Gobo Tree casting dappled leaf shadows!)
     street_trees = [
-        ("SidewalkWest", -5.85, -1.60, 0.00, 4.9, 2.35, 701),
-        ("SidewalkEast", 6.10, -1.70, 0.00, 4.8, 2.25, 702),
-        ("LeftAlleyBackdrop", -6.40, 2.20, 0.00, 4.6, 2.45, 703),
-        ("LeftAlleyMid", -7.20, 4.60, 0.00, 4.4, 2.25, 704),
-        ("OppWest", -4.40, -10.8, 0.00, 5.4, 2.80, 705),
-        ("OppEast", 4.60, -10.8, 0.00, 5.1, 2.65, 706),
+        ("SidewalkWest", -6.55, -1.70, 0.00, 5.2, 2.20, 701, 185),
+        ("SidewalkEast", 6.25, -1.70, 0.00, 5.1, 2.15, 702, 185),
+        ("LeftAlleyBackdrop", -5.15, 2.45, 0.00, 4.9, 2.15, 703, 185),
+        ("LeftAlleyMid", -5.25, 4.95, 0.00, 4.8, 2.10, 704, 175),
+        ("SunGoboCanopy", 5.85, -4.60, 0.00, 4.1, 2.20, 707, 220),
+        ("OppWest", -4.40, -10.8, 0.00, 5.4, 2.80, 705, 140),
+        ("OppEast", 4.60, -10.8, 0.00, 5.1, 2.65, 706, 140),
     ]
-    for tname, tx, ty, tz, th, tspr, tseed in street_trees:
+    for tname, tx, ty, tz, th, tspr, tseed, n_lv in street_trees:
         items.append(bevel_box_at(f"Context_TreePit_{tname}", COL_EXT, tx - 0.52, tx + 0.52, ty - 0.52, ty + 0.52, tz - 0.02, tz + 0.05, "curb_granite", bevel=0.005))
         items.append(box_at(f"Context_TreeSoil_{tname}", COL_EXT, tx - 0.44, tx + 0.44, ty - 0.44, ty + 0.44, tz, tz + 0.04, "dark_soil"))
-        items.append(cylinder_at(f"Context_TreeTrunk_{tname}", COL_EXT, tx, ty, tz + 0.04, th * 0.48, 0.13, "oak_dark", segments=10))
+        items.append(cylinder_at(f"Context_TreeTrunk_{tname}", COL_EXT, tx, ty, tz + 0.04, th * 0.46, 0.14, "oak_dark", segments=10))
         items.append(
             MeshItem(
                 name=f"Context_TreeCanopy_{tname}",
                 collection=COL_EXT,
                 kind="botanical_shrub",
                 material="foliage" if tseed % 2 == 1 else "foliage_deep",
-                loc=(tx, ty, tz + th * 0.36),
+                loc=(tx, ty, tz + th * 0.34),
                 params={
                     "height": th * 0.68,
                     "spread": tspr,
                     "seed": tseed,
-                    "leaves": 68,
-                    "leaf_start_frac": 0.18,
+                    "leaves": n_lv,
+                    "leaf_start_frac": 0.16,
                 },
                 smooth=True,
             )
@@ -1539,7 +1607,7 @@ def _build_exterior_facade() -> List[MeshItem]:
             y_door + 0.011,
             1.56,
             star_points_2d(0.026, 0.011),
-            "pink_hot",
+            "cyan",
         )
     )
     items.append(
@@ -1925,28 +1993,43 @@ def _build_exterior_facade() -> List[MeshItem]:
                 cutaway_hide=True,
             )
         )
-    # Right Fascia Crest: authentic 3D Bezier BRAND_VECTORS["W_STAR_MARK"] (with 2 real Bezier holes!) on backlit plaque
-    items.append(box_at("Fascia_CrestR_GlowRim", COL_EXT, 2.60, 3.40, -0.281, -0.272, 3.38, 3.88, "emissive_warm", rounded=0.14, cutaway_hide=True))
-    items.append(box_at("Fascia_CrestR_Plaque", COL_EXT, 2.62, 3.38, -0.287, -0.279, 3.40, 3.86, "white_ceramic", rounded=0.13, cutaway_hide=True))
+    # Right Fascia Crest: full unclipped curly WISH_WORDMARK on backlit oval porcelain plaque (replaces partial W_STAR_MARK)
+    items.append(box_at("Fascia_CrestR_GlowRim", COL_EXT, 2.48, 3.52, -0.281, -0.272, 3.38, 3.88, "emissive_warm", rounded=0.18, cutaway_hide=True))
+    items.append(box_at("Fascia_CrestR_Plaque", COL_EXT, 2.50, 3.50, -0.287, -0.279, 3.40, 3.86, "white_ceramic", rounded=0.17, cutaway_hide=True))
     items.extend(
         brand_vector_shapes_front_y(
-            "Fascia_CrestR_WStar",
+            "Fascia_CrestR_WishWordmark",
             COL_EXT,
-            "W_STAR_MARK",
+            "WISH_WORDMARK",
             3.00,
             -0.335,
             -0.287,
             3.63,
-            0.62,
-            ["pink_hot", "brass"],
+            0.56,
+            ["pink_hot", "pink_hot", "pink_hot", "pink_hot", "brass"],
             cutaway_hide=True,
         )
     )
 
-    # Triple-stepped crown stone cornice (Z=3.98..4.12)
-    items.append(bevel_box_at("Fascia_Cornice_Step1", COL_EXT, -4.28, 4.28, -0.32, 0.03, 3.98, 4.02, "white_matte", bevel=0.005, cutaway_hide=True))
-    items.append(bevel_box_at("Fascia_Cornice_Step2", COL_EXT, -4.32, 4.32, -0.35, 0.04, 4.02, 4.06, "white_matte", bevel=0.007, cutaway_hide=True))
-    items.append(bevel_box_at("Fascia_Cornice_Crown", COL_EXT, -4.36, 4.36, -0.39, 0.05, 4.06, 4.12, "white_matte", bevel=0.008, cutaway_hide=True))
+    # Multi-profile ogee/cyma crown stone cornice + 28 dentil blocks + carved capital rosettes (Z=3.92..4.14)
+    for di in range(28):
+        dx = -4.16 + di * (8.32 / 27.0)
+        items.append(bevel_box_at(f"Fascia_Dentil_{di:02d}", COL_EXT, dx - 0.055, dx + 0.055, -0.32, -0.25, 3.925, 3.980, "white_matte", bevel=0.004, cutaway_hide=True))
+    for ri, rx in enumerate([-3.80, -2.18, 2.18, 3.80]):
+        items.append(cylinder_oriented(f"Fascia_RosetteRim_{ri}", COL_EXT, (rx, -0.285, 3.62), 0.012, 0.068, "white_matte", rot_deg=(90.0, 0.0, 0.0), segments=16, cutaway_hide=True))
+        items.append(prism_front_y_at(f"Fascia_RosetteStar_{ri}", COL_EXT, rx, -0.298, -0.280, 3.62, star_points_2d(0.046, 0.022), "brass", cutaway_hide=True))
+    ogee_yz = [
+        (0.05, 3.98 - 4.06),
+        (-0.31, 3.98 - 4.06),
+        (-0.33, 4.00 - 4.06),
+        (-0.32, 4.02 - 4.06),
+        (-0.36, 4.04 - 4.06),
+        (-0.39, 4.07 - 4.06),
+        (-0.42, 4.10 - 4.06),
+        (-0.43, 4.135 - 4.06),
+        (0.06, 4.135 - 4.06),
+    ]
+    items.append(prism_side_x_at("Fascia_Cornice_OgeeProfile", COL_EXT, -4.38, 4.38, 0.0, 4.06, ogee_yz, "white_matte", cutaway_hide=True))
 
     # 6. Refined Asymmetric House-Gable Crown, Standing-Seam Roof & Chimney (Z=4.12..5.36, cutaway_hide=True)
     z_gbase = 4.12
@@ -2269,32 +2352,33 @@ def _build_exterior_facade() -> List[MeshItem]:
                 rot_deg=(104.0, 0.0, 0.0),
             )
         )
-    items.append(bevel_box_at("Awning_Right_AquaTrim", COL_EXT, 0.39, 3.81, awn_y_front - 0.020, awn_y_front + 0.010, awn_z_front - 0.012, awn_z_front + 0.022, "brass_aged", bevel=0.004))
+    items.append(bevel_box_at("Awning_Right_AquaTrim", COL_EXT, 0.39, 3.81, awn_y_front - 0.020, awn_y_front + 0.010, awn_z_front - 0.012, awn_z_front + 0.022, "cyan", bevel=0.004))
+    # Stitched scalloped cloth awning valance drape + piped electric-cyan edging along every scallop curve
+    val_h = 0.105
+    val_pts = scalloped_band_points_2d(3.40, val_h, scallops=16, scallop_depth=0.036)
     items.append(
-        bevel_box_at(
+        prism_front_y_at(
             "Awning_Right_ScallopedValance",
             COL_EXT,
-            0.40,
-            3.80,
+            2.10,
             awn_y_front - 0.018,
             awn_y_front + 0.004,
-            awn_z_front - 0.095,
-            awn_z_front - 0.010,
-            "pink_wainscot",
-            bevel=0.003,
+            awn_z_front - val_h * 0.5 - 0.008,
+            val_pts,
+            "awning_stripes",
+            uv_mode="tile",
+            uv_scale=(0.88, 0.72),
         )
     )
     items.append(
-        box_at(
-            "Awning_Right_PipedEdging",
-            COL_EXT,
-            0.40,
-            3.80,
-            awn_y_front - 0.020,
-            awn_y_front + 0.006,
-            awn_z_front - 0.102,
-            awn_z_front - 0.092,
-            "cream_plaster",
+        MeshItem(
+            name="Awning_Right_PipedEdging",
+            collection=COL_EXT,
+            kind="tube_curve",
+            material="cyan",
+            loc=(2.10, awn_y_front - 0.012, awn_z_front - val_h * 0.5 - 0.008),
+            params={"points": _scallop_hem_points(3.40, val_h, 16, 0.036, 0.0), "radius": 0.0048, "segments": 8},
+            smooth=True,
         )
     )
 
@@ -2442,8 +2526,18 @@ def _build_exterior_facade() -> List[MeshItem]:
                 segments=36,
             )
         )
-        # Soil bed exact top at Z_PLANTER_SOIL = 0.440m (foliage canopy + trunks added by confection-sculpt-v2)
+        # Soil bed exact top at Z_PLANTER_SOIL = 0.440m (foliage canopy + trunks + floral collar)
         items.append(cylinder_at(f"Planter_{label}_Soil", COL_EXT, px, py, 0.380, Z_PLANTER_SOIL - 0.380, 0.208, "dark_soil", segments=24))
+        for bfi in range(6):
+            bfa = math.radians(bfi * 60.0 + (15.0 if label == "L" else 42.0))
+            bfx = px + 0.145 * math.cos(bfa)
+            bfy = py + 0.145 * math.sin(bfa)
+            bfz = Z_PLANTER_SOIL + 0.045 + (bfi % 2) * 0.022
+            fb_mat = ("pink_hot", "cyan", "yellow_star")[bfi % 3]
+            for pk in range(5):
+                pang = math.radians(pk * 72.0)
+                items.append(MeshItem(name=f"Planter_{label}_BloomPetal_{bfi}_{pk}", collection=COL_EXT, kind="sphere", material=fb_mat, loc=(bfx + 0.014 * math.cos(pang), bfy + 0.014 * math.sin(pang), bfz), scale=(1.1, 1.1, 0.65), params={"radius": 0.014, "segments": 8, "rings": 5}, smooth=True))
+            items.append(MeshItem(name=f"Planter_{label}_BloomCenter_{bfi}", collection=COL_EXT, kind="sphere", material="brass", loc=(bfx, bfy, bfz + 0.006), params={"radius": 0.008, "segments": 8, "rings": 5}, smooth=True))
 
     # Cast brass gooseneck exterior carriage lamps on piers
     for idx, sx in enumerate([-3.38, 0.00, 3.93]):
@@ -2571,6 +2665,7 @@ def _build_exterior_facade() -> List[MeshItem]:
     items.append(bevel_box_at("ExtMenu_Vitrine_FrameL", COL_EXT, mvx - 0.272, mvx - 0.224, -0.262, -0.224, 1.232, 1.848, "brass", bevel=0.004))
     items.append(bevel_box_at("ExtMenu_Vitrine_FrameR", COL_EXT, mvx + 0.224, mvx + 0.272, -0.262, -0.224, 1.232, 1.848, "brass", bevel=0.004))
     items.append(box_at("ExtMenu_Vitrine_Graphic", COL_EXT, mvx - 0.222, mvx + 0.222, -0.240, -0.226, 1.236, 1.844, "sign_menu_board", uv_mode="fit_front"))
+    items.append(bevel_box_at("ExtMenu_Vitrine_CyanTrim", COL_EXT, mvx - 0.228, mvx + 0.228, -0.236, -0.224, 1.228, 1.852, "cyan", bevel=0.002))
     items.append(box_at("ExtMenu_Vitrine_LightBar", COL_EXT, mvx - 0.210, mvx + 0.210, -0.248, -0.232, 1.828, 1.846, "emissive_warm"))
     items.append(box_at("ExtMenu_Vitrine_Glass", COL_EXT, mvx - 0.224, mvx + 0.224, -0.256, -0.248, 1.232, 1.848, "glass_clear"))
     for mhz in (1.32, 1.76):

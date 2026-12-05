@@ -325,7 +325,7 @@ export default function Navbar() {
                   type="button"
                   onClick={() => setLang("vi")}
                   aria-pressed={lang === "vi"}
-                  className={`px-2.5 py-1 rounded-full transition-colors ${
+                  className={`relative px-2.5 py-1 rounded-full transition-colors before:absolute before:inset-x-0 before:-inset-y-3 before:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E9B] ${
                     lang === "vi"
                       ? "bg-[#FF2E9B] text-white"
                       : "text-[#6E5D53] hover:text-[#FF2E9B]"
@@ -337,7 +337,7 @@ export default function Navbar() {
                   type="button"
                   onClick={() => setLang("en")}
                   aria-pressed={lang === "en"}
-                  className={`px-2.5 py-1 rounded-full transition-colors ${
+                  className={`relative px-2.5 py-1 rounded-full transition-colors before:absolute before:inset-x-0 before:-inset-y-3 before:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E9B] ${
                     lang === "en"
                       ? "bg-[#FF2E9B] text-white"
                       : "text-[#6E5D53] hover:text-[#FF2E9B]"

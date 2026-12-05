@@ -74,46 +74,46 @@ def make_v3_box_house_pink_tex() -> Image.Image:
     W = H = TEX_SIZE
     im = make_paper_canvas(W, H, PALETTE["white"], grain_amp=1.4, linen_amp=0.6, seed=901)
 
-    # Crisp snow-white cotton card with sky-aqua pinstripes (W0518.jpg & 70% PDF Size L DNA!)
+    # Crisp snow-white card with vivid #00E5FF cyan vertical stripes FULL-HEIGHT (Slide 26!)
     draw_pinstripe_panel(
         im,
         (0, 0, W, H),
         PALETTE["white"],
-        hex_rgb("#9BF3FF"),
-        stripe_w=32,
+        hex_rgb("#5CEBFF"),
+        stripe_w=36,
         orientation="vertical",
-        hairline_col=hex_rgb("#C9F9FF"),
+        hairline_col=hex_rgb("#B5F7FF"),
         paper_seed=902,
     )
 
     d = ImageDraw.Draw(im)
 
-    # Top Signature Hot Pink scalloped cornice eaves (y = 0 .. 178)
-    top_h = 178
+    # Delicate Hot-Pink Scalloped Frieze Trim (only top 76px so cyan/white stripes dominate!)
+    top_h = 76
     d.rectangle([0, 0, W, top_h], fill=(*PALETTE["magenta"], 255))
-    d.line([(0, 20), (W, 20)], fill=(*PALETTE["white"], 220), width=3)
     draw_scalloped_lace(
         im,
         0,
         W,
         top_h,
-        count=12,
+        count=14,
         fill=PALETTE["magenta"],
         outline=PALETTE["white"],
         dot_fill=PALETTE["white"],
         direction="down",
         depth_ratio=0.45,
-        outline_w=4,
+        outline_w=3,
     )
 
-    # Crisp Snow-White Embossed WISH logo centered on pink cornice eaves
-    raw_logo = load_wish_logo_rgba(recolor=PALETTE["white"])
-    lh = 104
+    # Crisp Hot-Pink WISH badge on white scalloped cloud pill
+    raw_logo = load_wish_logo_rgba(recolor=PALETTE["magenta"])
+    lh = 92
     lw = max(2, int(round(raw_logo.width * (lh / raw_logo.height))))
     logo_top = raw_logo.resize((lw, lh), Image.Resampling.LANCZOS)
-    im.alpha_composite(logo_top, ((W - logo_top.width) // 2, 34))
+    d.rounded_rectangle([(W - lw) // 2 - 44, 118, (W + lw) // 2 + 44, 240], radius=56, fill=(255, 255, 255, 252), outline=(*PALETTE["magenta"], 255), width=4)
+    im.alpha_composite(logo_top, ((W - logo_top.width) // 2, 132))
 
-    # Clean minimal gable front around arched window (authentic W0518.jpg luxury restraint)
+    # Clean minimal gable front around arched window with Slide 26 Acid-Lime (#CEFF05) Scalloped Awning!
     draw_frosted_arch_window(
         im,
         W / 2.0,
@@ -124,6 +124,22 @@ def make_v3_box_house_pink_tex() -> Image.Image:
         gold_trim=False,
         with_star_accent=True,
         sill_col=PALETTE["white"],
+    )
+    # Slide 26 Acid-Lime (#CEFF05) scalloped awning band across top of window
+    aw_x0, aw_x1, aw_y0, aw_y1 = int(W / 2.0 - 178), int(W / 2.0 + 178), 328, 366
+    d.rounded_rectangle([aw_x0, aw_y0, aw_x1, aw_y1], radius=12, fill=(*hex_rgb("#CEFF05"), 255), outline=(*PALETTE["magenta"], 255), width=3)
+    draw_scalloped_lace(
+        im,
+        aw_x0 + 4,
+        aw_x1 - 4,
+        aw_y1,
+        count=8,
+        fill=hex_rgb("#CEFF05"),
+        outline=PALETTE["magenta"],
+        dot_fill=PALETTE["white"],
+        direction="down",
+        depth_ratio=0.45,
+        outline_w=2,
     )
 
     # Delicate butter-yellow starlight sparkles flanking the arch
@@ -161,28 +177,33 @@ def make_v3_box_house_pink_tex() -> Image.Image:
 def make_v3_box_house_blue_tex() -> Image.Image:
     """
     `box_house_blue_tex.png` (1024x1024):
-    V4 Size S Petite Cake Box skin aligned with 70% PDF + W0518.jpg:
-    Crisp pure white + sky-aqua (#B5F7FF) pastel gingham, whisper blush scalloped eaves,
-    clean white arched shield with hot-pink (#FF2E9B) WISH script mark, and butter-yellow base trim.
+    V5 Size S Petite Cake Box exterior matching Slide 28:
+    Vivid #00E5FF cyan + polka-dot pattern, hot-pink scalloped gable crest with curly `Wish` mark,
+    #CEFF05 acid-lime accent trim, and crisp white & pink piano-key rim!
     """
     W = H = TEX_SIZE
-    im = make_paper_canvas(W, H, PALETTE["white"], grain_amp=1.3, linen_amp=0.5, seed=911)
-
-    draw_gingham_panel(im, (0, 0, W, H), PALETTE["white"], hex_rgb("#BFF6FF"), cell=36, paper_seed=912)
+    im = make_paper_canvas(W, H, hex_rgb("#7BEFFF"), grain_amp=1.2, linen_amp=0.5, seed=911)
     d = ImageDraw.Draw(im)
 
-    # Top Whisper Blush Scalloped Lace Cornice (clean soft contrast, zero muddy gold boxes)
-    top_h = 136
-    d.rectangle([0, 0, W, top_h], fill=(*PALETTE["blush"], 255))
+    # Slide 28 Cyan Polka-Dot Wallpaper across exterior box walls
+    d.rectangle([0, 0, W, H], fill=(*hex_rgb("#5CEAFF"), 255))
+    for row_i, py in enumerate(range(48, H - 120, 72)):
+        off_x = 36 if row_i % 2 == 1 else 0
+        for px in range(36 + off_x, W, 72):
+            d.ellipse([px - 10, py - 10, px + 10, py + 10], fill=(255, 255, 255, 215))
+
+    # Top Hot-Pink Scalloped Lace Cornice
+    top_h = 132
+    d.rectangle([0, 0, W, top_h], fill=(*PALETTE["magenta"], 255))
     draw_scalloped_lace(
         im,
         0,
         W,
         top_h,
         count=14,
-        fill=PALETTE["blush"],
-        outline=PALETTE["blush_mid"],
-        dot_fill=PALETTE["white"],
+        fill=PALETTE["magenta"],
+        outline=PALETTE["white"],
+        dot_fill=hex_rgb("#CEFF05"),
         direction="down",
         depth_ratio=0.42,
         outline_w=3,
@@ -190,164 +211,151 @@ def make_v3_box_house_blue_tex() -> Image.Image:
     draw_text_centered(
         d,
         W / 2.0,
-        70,
+        66,
         "WISH PASTRY  •  PETITE EDITION",
         font_epilogue(22, "ExtraBold"),
-        PALETTE["magenta"],
-        tracking=2.8,
+        PALETTE["white"],
+        tracking=2.6,
     )
 
-    # Crisp Snow-White Arched Crest (clean hairline, zero clutter)
+    # Crisp Snow-White Scalloped Crest Shield with Hot-Pink Wish Script & Acid-Lime Stars
     cx = W / 2.0
-    aw, ah = 576, 540
-    ax0, ay0 = int(cx - aw / 2), 232
+    aw, ah = 560, 520
+    ax0, ay0 = int(cx - aw / 2), 216
     ax1, ay1 = ax0 + aw, ay0 + ah
     r = aw // 2
-
-    d.pieslice([ax0 - 5, ay0 - 5, ax1 + 5, ay0 + aw + 5], 180, 360, fill=(*PALETTE["blush_mid"], 255))
-    d.rectangle([ax0 - 5, ay0 + r, ax1 + 5, ay1 + 5], fill=(*PALETTE["blush_mid"], 255))
+    d.pieslice([ax0 - 6, ay0 - 6, ax1 + 6, ay0 + aw + 6], 180, 360, fill=(*PALETTE["magenta"], 255))
+    d.rectangle([ax0 - 6, ay0 + r, ax1 + 6, ay1 + 6], fill=(*PALETTE["magenta"], 255))
     d.pieslice([ax0, ay0, ax1, ay0 + aw], 180, 360, fill=(*PALETTE["white"], 255))
     d.rectangle([ax0, ay0 + r, ax1, ay1], fill=(*PALETTE["white"], 255))
 
-    draw_sparkle4(d, cx, ay0 + 74, 20, (*PALETTE["buttercream"], 255))
-    draw_sparkle4(d, cx, ay0 + 74, 9, (*PALETTE["magenta"], 255))
-
     raw_w = load_wish_logo_rgba(recolor=PALETTE["magenta"])
-    lh = 138
+    lh = 136
     lw = max(2, int(round(raw_w.width * (lh / raw_w.height))))
     logo_c = raw_w.resize((lw, lh), Image.Resampling.LANCZOS)
-    im.alpha_composite(logo_c, (int(cx - logo_c.width / 2), ay0 + 132))
+    im.alpha_composite(logo_c, (int(cx - logo_c.width / 2), ay0 + 116))
 
-    draw_text_centered(d, cx, ay0 + 308, "PATISSERIE & BOUTIQUE  •  SAIGON", font_epilogue(19, "ExtraBold"), PALETTE["cyan_deep"], tracking=2.4)
-    d.line([(cx - 160, ay0 + 340), (cx + 160, ay0 + 340)], fill=(*PALETTE["aqua_mid"], 180), width=2)
-    draw_text_centered(d, cx, ay0 + 394, COPY_SLOGAN, font_display(46), PALETTE["magenta"])
-    draw_text_centered(d, cx, ay0 + 468, "Handcrafted Fresh Daily • Enjoy Within 48H", font_epilogue(18, "Bold"), PALETTE["espresso"])
+    draw_text_centered(d, cx, ay0 + 286, "PATISSERIE & BOUTIQUE  •  SAIGON", font_epilogue(19, "ExtraBold"), PALETTE["cyan_deep"], tracking=2.2)
+    draw_text_centered(d, cx, ay0 + 368, COPY_SLOGAN, font_display(48), PALETTE["magenta"])
+    draw_text_centered(d, cx, ay0 + 444, "Handcrafted Fresh Daily • Enjoy Within 48H", font_epilogue(18, "Bold"), PALETTE["espresso"])
 
-    # Delicate butter-yellow & cyan flanking 4-pt stars
-    for sx, sy, sr in ((128, 360, 18), (W - 128, 360, 18), (128, 700, 14), (W - 128, 700, 14)):
-        draw_sparkle4(d, sx, sy, sr, (*PALETTE["buttercream"], 255))
-        draw_sparkle4(d, sx, sy, sr * 0.42, (*PALETTE["cyan_deep"], 220))
+    for sx, sy, sr, sc in ((118, 350, 22, "#CEFF05"), (W - 118, 350, 22, "#CEFF05"), (118, 690, 18, "#FFF96D"), (W - 118, 690, 18, "#FFF96D")):
+        draw_star5(d, sx, sy, sr, (*hex_rgb(sc), 255), outline=(*PALETTE["magenta"], 255), outline_w=2)
 
-    # Crisp Pastel Yellow (#FFF96D) Base Starlight Plinth Rim (matching W0518.jpg yellow accent)
-    draw_pinstripe_panel(im, (0, 906, W, H), hex_rgb("#FFF96D"), PALETTE["white"], stripe_w=28, orientation="vertical", paper_seed=914)
-    d.line([(0, 906), (W, 906)], fill=(*PALETTE["magenta"], 220), width=4)
-    draw_text_centered(
-        d,
-        W / 2.0,
-        966,
-        f"{COPY_ADDRESS}   •   {COPY_WEB}",
-        font_epilogue(18, "Bold"),
-        PALETTE["espresso"],
-        tracking=1.0,
-    )
-
+    # Bottom Slide 28 Acid-Lime (#CEFF05) + Hot-Pink & White Piano-Key Trim Band!
+    d.rectangle([0, 880, W, 916], fill=(*hex_rgb("#CEFF05"), 255))
+    key_w = W // 16
+    for ki in range(16):
+        kcol = PALETTE["magenta"] if ki % 2 == 0 else PALETTE["white"]
+        d.rectangle([ki * key_w, 916, (ki + 1) * key_w, H], fill=(*kcol, 255))
+    d.rectangle([160, 938, W - 160, 1002], fill=(*PALETTE["white"], 248), outline=(*PALETTE["magenta"], 255), width=3)
+    draw_text_centered(d, W / 2.0, 970, f"{COPY_ADDRESS}   •   {COPY_WEB}", font_epilogue(17, "Bold"), PALETTE["espresso"])
     return im.convert("RGB")
 
 
 def make_v3_packaging_couture_m_tex() -> Image.Image:
     """
     `packaging_couture_m_tex.png` (1024x1024):
-    V4 Size M Signature Pastry Sleeve & Folder skin synced with 70% PDF (#FFFFFF, #FF2E9B, #FE82DE, #00E5FF).
+    V5 Size M Music-Box Couture Tray & Sleeve synced 100% with Slide 27 (`p70_27.png`):
+    Hot-pink top band, #CEFF05 acid-lime divider bar, cyan/white horizontal stripes,
+    musical treble clef + star notes, arched window frame, scalloped cyan lace & curly `Wish`!
     """
     W = H = TEX_SIZE
-    im = make_paper_canvas(W, H, PALETTE["white"], grain_amp=1.3, linen_amp=0.5, seed=921)
-
-    # Crisp White & Sky-Aqua Horizontal Pinstripe Borders (top & bottom)
-    draw_pinstripe_panel(im, (0, 0, W, 212), hex_rgb("#BFF6FF"), PALETTE["white"], stripe_w=22, orientation="horizontal", paper_seed=922)
-    draw_pinstripe_panel(im, (0, 812, W, H), hex_rgb("#BFF6FF"), PALETTE["white"], stripe_w=22, orientation="horizontal", paper_seed=923)
-
-    # Center Hero Band: Soft Pink (#FFE5F4) & Pure White Vertical Pinstripes
-    draw_pinstripe_panel(
-        im,
-        (0, 212, W, 812),
-        PALETTE["blush"],
-        PALETTE["white"],
-        stripe_w=28,
-        orientation="vertical",
-        hairline_col=hex_rgb("#FFC4E7"),
-        paper_seed=924,
-    )
-
+    im = make_paper_canvas(W, H, PALETTE["white"], grain_amp=1.2, linen_amp=0.5, seed=921)
     d = ImageDraw.Draw(im)
-    # Clean Hot-Pink Scalloped Porcelain Lace Dividers
-    d.rectangle([0, 198, W, 224], fill=(*PALETTE["magenta"], 255))
-    d.rectangle([0, 800, W, 826], fill=(*PALETTE["magenta"], 255))
-    draw_scalloped_lace(im, 0, W, 224, count=16, fill=PALETTE["magenta"], outline=PALETTE["white"], dot_fill=PALETTE["white"], direction="down", depth_ratio=0.40, outline_w=3)
-    draw_scalloped_lace(im, 0, W, 800, count=16, fill=PALETTE["magenta"], outline=PALETTE["white"], dot_fill=PALETTE["white"], direction="up", depth_ratio=0.40, outline_w=3)
 
-    # Clean Top & Bottom White Ribbons
-    d.rounded_rectangle([108, 66, W - 108, 142], radius=38, fill=(*PALETTE["white"], 252), outline=(*PALETTE["aqua_mid"], 220), width=3)
-    draw_text_centered(d, W / 2.0, 104, COPY_FRESHNESS, font_epilogue(21, "Bold"), PALETTE["espresso"])
+    # Top Hot-Pink header + Acid-Lime (#CEFF05) rule bar (exact Slide 27 layout!)
+    d.rectangle([0, 0, W, 206], fill=(*PALETTE["magenta"], 255))
+    d.rectangle([0, 206, W, 230], fill=(*hex_rgb("#CEFF05"), 255))
+    draw_text_centered(d, W / 2.0, 62, "SIGNATURE PASTRY COLLECTION", font_epilogue(24, "ExtraBold"), PALETTE["white"], tracking=3.2)
+    draw_text_centered(d, W / 2.0, 132, COPY_SLOGAN, font_display(64), hex_rgb("#FFF96D"))
 
-    d.rounded_rectangle([136, 882, W - 136, 958], radius=38, fill=(*PALETTE["white"], 252), outline=(*PALETTE["blush_mid"], 220), width=3)
-    draw_text_centered(d, W / 2.0, 920, f"{COPY_STORAGE}   •   {COPY_WEB}", font_epilogue(21, "Bold"), PALETTE["cyan_deep"])
+    # Horizontal Electric Cyan & White Stripes (Slide 27 music-box sleeve)
+    draw_pinstripe_panel(im, (0, 230, W, 836), hex_rgb("#6DF0FF"), PALETTE["white"], stripe_w=26, orientation="horizontal", paper_seed=922)
 
-    # Central Crisp Pure-White Maison Crest Medallion (clean minimalist elevation)
-    cx, cy = W / 2.0, 512
-    d.rounded_rectangle([168, cy - 170, W - 168, cy + 170], radius=44, fill=(*PALETTE["white"], 255), outline=(*PALETTE["blush_mid"], 240), width=4)
+    # Center Electric Cyan Band with Bold Scalloped White Lace Dividers
+    d.rectangle([0, 444, W, 622], fill=(*hex_rgb("#00E5FF"), 255))
+    draw_scalloped_lace(im, 0, W, 444, count=16, fill=PALETTE["white"], outline=PALETTE["cyan_deep"], dot_fill=PALETTE["magenta"], direction="up", depth_ratio=0.38, outline_w=3)
+    draw_scalloped_lace(im, 0, W, 622, count=16, fill=PALETTE["white"], outline=PALETTE["cyan_deep"], dot_fill=PALETTE["magenta"], direction="down", depth_ratio=0.38, outline_w=3)
 
-    raw_m = load_wish_logo_rgba(recolor=PALETTE["magenta"])
-    lhm = 126
+    raw_m = load_wish_logo_rgba(recolor=PALETTE["white"])
+    lhm = 122
     lwm = max(2, int(round(raw_m.width * (lhm / raw_m.height))))
     logo_m = raw_m.resize((lwm, lhm), Image.Resampling.LANCZOS)
-    im.alpha_composite(logo_m, (int(cx - logo_m.width / 2), int(cy - 134)))
-    draw_text_centered(d, cx, cy + 16, "SIGNATURE PASTRY COLLECTION", font_epilogue(21, "ExtraBold"), PALETTE["cyan_deep"], tracking=3.0)
-    d.line([(cx - 180, cy + 48), (cx + 180, cy + 48)], fill=(*PALETTE["blush_mid"], 200), width=2)
-    draw_text_centered(d, cx, cy + 104, COPY_SLOGAN, font_display(60), PALETTE["magenta"])
+    im.alpha_composite(logo_m, ((W - logo_m.width) // 2, 472))
 
-    for sx in (88, W - 88):
-        draw_sparkle4(d, sx, cy, 22, (*PALETTE["buttercream"], 255))
-        draw_sparkle4(d, sx, cy, 10, (*PALETTE["magenta"], 255))
+    # Slide 27 Arched Cloud Window (positioned clear of left ribbon bow) with #00E5FF frame, #CEFF05 mullions & fluffy white cloud!
+    wx0, wy0, wx1, wy1 = 278, 258, 418, 386
+    wr = (wx1 - wx0) // 2
+    d.pieslice([wx0, wy0, wx1, wy0 + wr * 2], 180, 360, fill=(255, 255, 255, 255), outline=(*hex_rgb("#00E5FF"), 255), width=7)
+    d.rectangle([wx0, wy0 + wr, wx1, wy1], fill=(255, 255, 255, 255), outline=(*hex_rgb("#00E5FF"), 255), width=7)
+    d.line([((wx0 + wx1) // 2, wy0 + 6), ((wx0 + wx1) // 2, wy1 - 6)], fill=(*hex_rgb("#CEFF05"), 255), width=7)
+    d.line([(wx0 + 6, (wy0 + wy1) // 2 + 8), (wx1 - 6, (wy0 + wy1) // 2 + 8)], fill=(*hex_rgb("#CEFF05"), 255), width=7)
+    for cx_c, cy_c, cr_c in ((276, 380, 26), (304, 370, 30), (334, 382, 24)):
+        d.ellipse([cx_c - cr_c, cy_c - cr_c, cx_c + cr_c, cy_c + cr_c], fill=(255, 255, 255, 255), outline=(*hex_rgb("#00E5FF"), 255), width=4)
 
+    # Slide 27 Bold Hot-Pink Treble Clef (upper-right) + Musical Star Notes!
+    tcx, tcy = 810, 330
+    d.arc([tcx - 24, tcy - 92, tcx + 24, tcy - 20], 180, 360, fill=(*PALETTE["magenta"], 255), width=10)
+    d.line([(tcx + 20, tcy - 56), (tcx - 8, tcy + 78)], fill=(*PALETTE["magenta"], 255), width=10)
+    d.ellipse([tcx - 32, tcy + 58, tcx - 2, tcy + 88], fill=(*PALETTE["magenta"], 255))
+    d.arc([tcx - 42, tcy - 18, tcx + 42, tcy + 56], -40, 240, fill=(*PALETTE["magenta"], 255), width=10)
+    d.arc([tcx - 28, tcy - 52, tcx + 28, tcy + 14], 70, 270, fill=(*PALETTE["magenta"], 255), width=9)
+
+    for nx, ny, ncol in ((420, 342, PALETTE["magenta"]), (580, 308, hex_rgb("#CEFF05")), (240, 728, PALETTE["magenta"]), (520, 742, hex_rgb("#007A8C")), (780, 730, hex_rgb("#FFF96D"))):
+        draw_star5(d, nx, ny, 24, (*ncol, 255))
+        d.line([(nx + 15, ny - 6), (nx + 15, ny - 74)], fill=(*ncol, 255), width=7)
+        d.line([(nx + 15, ny - 74), (nx + 48, ny - 58)], fill=(*ncol, 255), width=7)
+
+    # Bottom Hot-Pink Band + White Spec Pill
+    d.rectangle([0, 836, W, H], fill=(*PALETTE["magenta"], 255))
+    d.rounded_rectangle([110, 882, W - 110, 972], radius=40, fill=(*PALETTE["white"], 255))
+    draw_text_centered(d, W / 2.0, 927, f"{COPY_FRESHNESS}   •   {COPY_WEB}", font_epilogue(18, "Bold"), PALETTE["espresso"])
     return im.convert("RGB")
 
 
 def make_v3_packaging_bag_xs_tex() -> Image.Image:
     """
     `packaging_bag_xs_tex.png` (1024x1024):
-    V4 Size XS Carry Bag skin synced with 70% PDF (#FFFFFF, #9BF3FF, #FF2E9B, #FFF96D).
+    V5 Size XS Carry Bag synced with Slide 28 & `đồ án\\túi xs_*.png`:
+    Vivid #00E5FF cyan body with #FFF96D & #CEFF05 scattered stars, #FF2E9B hot-pink scalloped top cuff,
+    curly `Wish` logo, frosted arch window, and crisp yellow/white striped base!
     """
     W = H = TEX_SIZE
-    im = make_paper_canvas(W, H, PALETTE["white"], grain_amp=1.3, linen_amp=0.5, seed=931)
-
-    draw_pinstripe_panel(
-        im,
-        (0, 0, W, H),
-        PALETTE["white"],
-        hex_rgb("#A8F4FF"),
-        stripe_w=30,
-        orientation="vertical",
-        hairline_col=hex_rgb("#D2FAFF"),
-        paper_seed=932,
-    )
+    im = make_paper_canvas(W, H, hex_rgb("#2AEBFF"), grain_amp=1.2, linen_amp=0.5, seed=931)
     d = ImageDraw.Draw(im)
 
-    # Top Soft Blush Pink Turnover Cuff + Scalloped White Trim
-    cuff_h = 160
-    d.rectangle([0, 0, W, cuff_h], fill=(*PALETTE["blush"], 255))
+    d.rectangle([0, 0, W, H], fill=(*hex_rgb("#35ECFF"), 255))
+
+    # Scattered Lemon-Yellow (#FFF96D) & Acid-Lime (#CEFF05) Stars across Cyan bag body (exact đồ án\túi xs DNA!)
+    star_spots = [
+        (110, 270, 26, "#FFF96D"), (890, 260, 26, "#FFF96D"),
+        (150, 440, 20, "#CEFF05"), (870, 460, 22, "#CEFF05"),
+        (120, 660, 24, "#FFF96D"), (900, 670, 24, "#FFF96D"),
+        (230, 820, 18, "#CEFF05"), (790, 820, 18, "#CEFF05"),
+    ]
+    for sx, sy, sr, scol in star_spots:
+        draw_star5(d, sx, sy, sr, (*hex_rgb(scol), 255))
+
+    # Top Hot-Pink Scalloped Roof Eave Trim (clean gable bag without 2D eyelet dots)
+    cuff_h = 158
+    d.rectangle([0, 0, W, cuff_h], fill=(*PALETTE["magenta"], 255))
     draw_scalloped_lace(
         im,
         0,
         W,
         cuff_h,
         count=12,
-        fill=PALETTE["blush"],
-        outline=PALETTE["blush_mid"],
-        dot_fill=PALETTE["white"],
+        fill=PALETTE["magenta"],
+        outline=PALETTE["white"],
+        dot_fill=hex_rgb("#CEFF05"),
         direction="down",
         depth_ratio=0.42,
         outline_w=3,
     )
 
-    # Satin Rose & Pearl Ribbon Eyelets
-    for gx in (310, W - 310):
-        gy = 84
-        d.ellipse([gx - 28, gy - 28, gx + 28, gy + 28], fill=(*PALETTE["magenta"], 255))
-        d.ellipse([gx - 22, gy - 22, gx + 22, gy + 22], fill=(*PALETTE["white"], 255))
-        d.ellipse([gx - 14, gy - 14, gx + 14, gy + 14], fill=(*PALETTE["espresso"], 255))
-
-    raw_b = load_wish_logo_rgba(recolor=PALETTE["magenta"])
-    lhb = 112
+    raw_b = load_wish_logo_rgba(recolor=PALETTE["white"])
+    lhb = 114
     lwb = max(2, int(round(raw_b.width * (lhb / raw_b.height))))
     logo_b = raw_b.resize((lwb, lhb), Image.Resampling.LANCZOS)
     im.alpha_composite(logo_b, ((W - logo_b.width) // 2, 224))
@@ -364,26 +372,156 @@ def make_v3_packaging_bag_xs_tex() -> Image.Image:
         sill_col=PALETTE["white"],
     )
 
-    for sx, sy, sr in ((170, 494, 20), (W - 170, 494, 20), (190, 640, 12), (W - 190, 640, 12)):
-        draw_sparkle4(d, sx, sy, sr, (*PALETTE["buttercream"], 255))
-        draw_sparkle4(d, sx, sy, sr * 0.42, (*PALETTE["magenta"], 255))
+    d.rounded_rectangle([120, 774, W - 120, 868], radius=46, fill=(*PALETTE["white"], 255), outline=(*PALETTE["magenta"], 255), width=4)
+    draw_text_centered(d, W / 2.0, 821, COPY_SLOGAN, font_display(62), PALETTE["magenta"])
 
-    # Crisp Snow-White Slogan Pill
-    d.rounded_rectangle([120, 774, W - 120, 870], radius=46, fill=(*PALETTE["white"], 255), outline=(*PALETTE["blush_mid"], 240), width=3)
-    draw_text_centered(d, W / 2.0, 822, COPY_SLOGAN, font_display(64), PALETTE["magenta"])
+    # Bottom Yellow/White Striped Base Band (exact Slide 28 Size XS!)
+    draw_pinstripe_panel(im, (0, 912, W, H), hex_rgb("#FFF96D"), PALETTE["white"], stripe_w=32, orientation="vertical", paper_seed=934)
+    d.line([(0, 912), (W, 912)], fill=(*PALETTE["magenta"], 255), width=4)
+    d.rounded_rectangle([150, 928, W - 150, 1006], radius=24, fill=(*PALETTE["white"], 242))
+    draw_text_centered(d, W / 2.0, 954, COPY_ADDRESS, font_epilogue(18, "Bold"), PALETTE["espresso"])
+    draw_text_centered(d, W / 2.0, 986, f"{COPY_FRESHNESS}  •  {COPY_WEB}", font_epilogue(14, "SemiBold"), PALETTE["cyan_deep"])
+    return im.convert("RGB")
 
-    # Bottom Starlight Butter-Yellow (#FFF96D) Base Band + Clean Ink Provenance
-    d.rectangle([0, 916, W, H], fill=(*hex_rgb("#FFF96D"), 255))
-    d.line([(0, 916), (W, 916)], fill=(*PALETTE["magenta"], 220), width=4)
-    draw_text_centered(d, W / 2.0, 956, COPY_ADDRESS, font_epilogue(19, "Bold"), PALETTE["espresso"], tracking=1.0)
-    draw_text_centered(d, W / 2.0, 990, f"{COPY_FRESHNESS}   •   {COPY_WEB}", font_epilogue(15, "SemiBold"), PALETTE["cyan_deep"])
 
+def make_v5_box_house_l_interior_tex() -> Image.Image:
+    """
+    `box_house_l_interior_tex.png` (1024x1024):
+    Authentic Slide 26 (`p70_26.png`) & `W0561.jpg` Dollhouse Bakery Interior!
+    Saturated pastel-pink walls (#F8B8D8), prominent upper bakery shelves + striped awning
+    placed high so cake in front never obscures them, large cyan star clock & bold polka-dot baseboard.
+    """
+    W = H = TEX_SIZE
+    im = make_paper_canvas(W, H, hex_rgb("#F8B8D8"), grain_amp=0.6, linen_amp=0.2, seed=941)
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W, H], fill=(*hex_rgb("#F8B8D8"), 255))
+
+    # Top pastel pink frieze
+    d.rectangle([0, 0, W, 96], fill=(*hex_rgb("#FF2E9B"), 255))
+    draw_scalloped_lace(im, 0, W, 96, count=14, fill=hex_rgb("#FF2E9B"), outline=PALETTE["white"], dot_fill=PALETTE["white"], direction="down", depth_ratio=0.38, outline_w=3)
+    raw_l = load_wish_logo_rgba(recolor=PALETTE["white"])
+    lh = 64
+    lw = max(2, int(round(raw_l.width * (lh / raw_l.height))))
+    im.alpha_composite(raw_l.resize((lw, lh), Image.Resampling.LANCZOS), ((W - lw) // 2, 16))
+
+    # Large Cyan Star Clock on upper left (placed high & visible above left cake ear!)
+    clk_x, clk_y, clk_r = 186, 236, 92
+    d.ellipse([clk_x - clk_r, clk_y - clk_r, clk_x + clk_r, clk_y + clk_r], fill=(*hex_rgb("#00E5FF"), 255), outline=(255, 255, 255, 255), width=7)
+    draw_star5(d, clk_x, clk_y, 64, (255, 255, 255, 255))
+    d.line([(clk_x, clk_y), (clk_x, clk_y - 40)], fill=(*PALETTE["magenta"], 255), width=7)
+    d.line([(clk_x, clk_y), (clk_x + 32, clk_y + 12)], fill=(*PALETTE["magenta"], 255), width=7)
+
+    # Two White Scalloped Bakery Shelves high on right/center with Bold Striped Awning (`W0561.jpg`!)
+    sx0, sx1 = 380, 920
+    n_aw = 15
+    aw_w = (sx1 - sx0) // n_aw
+    for ai in range(n_aw):
+        ac = hex_rgb("#FF2E9B") if ai % 3 == 0 else (hex_rgb("#00E5FF") if ai % 3 == 1 else (255, 255, 255))
+        d.rectangle([sx0 + ai * aw_w, 152, sx0 + (ai + 1) * aw_w, 258], fill=(*ac, 255))
+    for sy_sh in (262, 466):
+        d.rounded_rectangle([sx0 - 18, sy_sh, sx1 + 18, sy_sh + 38], radius=12, fill=(255, 255, 255, 255), outline=(*PALETTE["magenta"], 255), width=4)
+        draw_scalloped_lace(im, sx0 - 14, sx1 + 14, sy_sh + 38, count=12, fill=(255, 255, 255), outline=PALETTE["magenta"], dot_fill=PALETTE["magenta"], direction="down", depth_ratio=0.45, outline_w=2)
+
+    # Bold Cyan Polka-Dot Baseboard along bottom (y = 780 .. 1024)
+    d.rectangle([0, 780, W, H], fill=(*hex_rgb("#F8B8D8"), 255))
+    d.line([(0, 780), (W, 780)], fill=(*hex_rgb("#00E5FF"), 255), width=6)
+    for row_i, py in enumerate((830, 898, 966)):
+        off_x = 38 if row_i % 2 == 1 else 0
+        for px in range(38 + off_x, W, 76):
+            d.ellipse([px - 16, py - 16, px + 16, py + 16], fill=(*hex_rgb("#00E5FF"), 255))
+    return im.convert("RGB")
+
+
+def make_v5_box_house_s_interior_tex() -> Image.Image:
+    """
+    `box_house_s_interior_tex.png` (1024x1024):
+    Slide 28 + `đồ án\\hộp size s_mặt trong10x12.png`:
+    #CEFF05 Acid-Lime floor framed by crisp #FF2E9B & #FFFFFF piano keys & scattered pink 5-point stars!
+    """
+    W = H = TEX_SIZE
+    im = Image.new("RGBA", (W, H), (255, 255, 255, 255))
+    d = ImageDraw.Draw(im)
+
+    # White field with hot-pink scattered 5-point stars (`hộp size s_mặt trong10x12.png`)
+    for ry in range(64, H, 160):
+        off = 80 if (ry // 160) % 2 == 1 else 0
+        for rx in range(64 + off, W, 160):
+            draw_star5(d, rx, ry, 36, (*PALETTE["magenta"], 255))
+
+    # Central Acid-Lime (#CEFF05) Stage + Hot-Pink & White Piano Key Border (Slide 28!)
+    pad = 190
+    d.rectangle([pad - 44, pad - 44, W - pad + 44, H - pad + 44], fill=(255, 255, 255, 255), outline=(*PALETTE["magenta"], 255), width=4)
+    key_step = 48
+    for kx in range(pad - 44, W - pad + 44, key_step):
+        if ((kx - (pad - 44)) // key_step) % 2 == 0:
+            d.rectangle([kx, pad - 44, min(kx + key_step, W - pad + 44), pad], fill=(*PALETTE["magenta"], 255))
+            d.rectangle([kx, H - pad, min(kx + key_step, W - pad + 44), H - pad + 44], fill=(*PALETTE["magenta"], 255))
+    d.rectangle([pad, pad, W - pad, H - pad], fill=(*hex_rgb("#CEFF05"), 255))
+    return im.convert("RGB")
+
+
+def make_v5_packaging_folder_a4_tex() -> Image.Image:
+    """
+    `packaging_folder_a4_tex.png` (1024x1024):
+    Slide 22 (`p70_22.png`) A4 Folder: #00E5FF cyan vertical stripes, dotted star-house crest,
+    scalloped #FF2E9B pocket with curly `Wish` & stars!
+    """
+    W = H = TEX_SIZE
+    im = Image.new("RGBA", (W, H), (*hex_rgb("#00E5FF"), 255))
+    draw_pinstripe_panel(im, (0, 0, W, H), hex_rgb("#00E5FF"), hex_rgb("#48EEFF"), stripe_w=36, orientation="vertical", paper_seed=951)
+    d = ImageDraw.Draw(im)
+
+    # Top dotted house silhouette + heart/W badge (Slide 22)
+    hx, hy = W // 2, 270
+    house_pts = [(hx - 170, hy - 20), (hx, hy - 160), (hx + 170, hy - 20), (hx + 170, hy + 150), (hx - 170, hy + 150)]
+    d.polygon(house_pts, outline=(255, 255, 255, 240), width=6)
+    d.ellipse([hx - 88, hy - 58, hx + 88, hy + 118], fill=(255, 255, 255, 255), outline=(*PALETTE["magenta"], 255), width=5)
+    raw_f = load_wish_logo_rgba(recolor=PALETTE["magenta"])
+    lhf = 62
+    lwf = max(2, int(round(raw_f.width * (lhf / raw_f.height))))
+    im.alpha_composite(raw_f.resize((lwf, lhf), Image.Resampling.LANCZOS), (hx - lwf // 2, hy + 2))
+
+    # Lower Scalloped Hot-Pink Pocket (y = 540..1024)
+    d.rectangle([0, 540, W, H], fill=(*PALETTE["magenta"], 255))
+    draw_scalloped_lace(im, 0, W, 540, count=14, fill=(255, 255, 255), outline=PALETTE["magenta"], dot_fill=hex_rgb("#CEFF05"), direction="up", depth_ratio=0.40, outline_w=3)
+    raw_fw = load_wish_logo_rgba(recolor=PALETTE["white"])
+    lhw = 148
+    lww = max(2, int(round(raw_fw.width * (lhw / raw_fw.height))))
+    im.alpha_composite(raw_fw.resize((lww, lhw), Image.Resampling.LANCZOS), ((W - lww) // 2, 660))
+    draw_text_centered(d, W / 2.0, 848, COPY_SLOGAN, font_display(54), hex_rgb("#FFF96D"))
+    draw_text_centered(d, W / 2.0, 940, f"{COPY_ADDRESS}  •  {COPY_WEB}", font_epilogue(18, "Bold"), PALETTE["white"])
+    for sx, sy, sr, scol in ((160, 660, 26, "#CEFF05"), (W - 160, 660, 26, "#CEFF05"), (160, 840, 20, "#00E5FF"), (W - 160, 840, 20, "#00E5FF")):
+        draw_star5(d, sx, sy, sr, (*hex_rgb(scol), 255))
+    return im.convert("RGB")
+
+
+def make_v5_packaging_envelope_dl_tex() -> Image.Image:
+    """
+    `packaging_envelope_dl_tex.png` (1024x1024):
+    Slide 23 (`p70_23.png`) Gift Envelope: #FF2E9B hot-pink body, #00E5FF scalloped flap,
+    dotted white star-house address cartouche, #CEFF05 star sparks & curly `Wish`!
+    """
+    W = H = TEX_SIZE
+    im = Image.new("RGBA", (W, H), (*PALETTE["magenta"], 255))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W, 240], fill=(*hex_rgb("#00E5FF"), 255))
+    draw_scalloped_lace(im, 0, W, 240, count=14, fill=(255, 255, 255), outline=PALETTE["magenta"], dot_fill=hex_rgb("#CEFF05"), direction="down", depth_ratio=0.38, outline_w=3)
+    raw_ew = load_wish_logo_rgba(recolor=PALETTE["white"])
+    lhe = 128
+    lwe = max(2, int(round(raw_ew.width * (lhe / raw_ew.height))))
+    im.alpha_composite(raw_ew.resize((lwe, lhe), Image.Resampling.LANCZOS), (96, 330))
+    d.rounded_rectangle([420, 390, 920, 790], radius=28, fill=(255, 255, 255, 250), outline=(*hex_rgb("#CEFF05"), 255), width=5)
+    draw_text_centered(d, 670, 510, "TO:  ____________________", font_epilogue(24, "Bold"), PALETTE["espresso"])
+    draw_text_centered(d, 670, 610, "FROM:  WISH PASTRY", font_epilogue(24, "Bold"), PALETTE["magenta"])
+    draw_text_centered(d, 670, 700, COPY_WEB, font_epilogue(20, "Bold"), PALETTE["cyan_deep"])
+    for sx, sy, sr, scol in ((160, 720, 34, "#00E5FF"), (260, 840, 24, "#CEFF05"), (880, 120, 28, "#FFF96D")):
+        draw_star5(d, sx, sy, sr, (*hex_rgb(scol), 255))
     return im.convert("RGB")
 
 
 def generate_v3_packaging_textures() -> List[Dict[str, object]]:
     """
-    Idempotently generate & save all 4 V3 Couture 1024x1024 3D UV packaging textures
+    Idempotently generate & save all V5 Couture 1024x1024 3D UV packaging textures
     into `blender-wish-store/textures/`.
     """
     TEX_DIR.mkdir(parents=True, exist_ok=True)
@@ -392,6 +530,10 @@ def generate_v3_packaging_textures() -> List[Dict[str, object]]:
         ("box_house_blue_tex.png", make_v3_box_house_blue_tex()),
         ("packaging_couture_m_tex.png", make_v3_packaging_couture_m_tex()),
         ("packaging_bag_xs_tex.png", make_v3_packaging_bag_xs_tex()),
+        ("box_house_l_interior_tex.png", make_v5_box_house_l_interior_tex()),
+        ("box_house_s_interior_tex.png", make_v5_box_house_s_interior_tex()),
+        ("packaging_folder_a4_tex.png", make_v5_packaging_folder_a4_tex()),
+        ("packaging_envelope_dl_tex.png", make_v5_packaging_envelope_dl_tex()),
     ]
     report: List[Dict[str, object]] = []
     for fname, img in specs:
@@ -401,7 +543,7 @@ def generate_v3_packaging_textures() -> List[Dict[str, object]]:
         img.save(out_path, format="PNG", optimize=True, compress_level=9)
         size_b = out_path.stat().st_size
         report.append({"filename": fname, "path": str(out_path), "size": img.size, "bytes": size_b})
-        print(f"[TEX V3] {fname:30s} {img.size[0]}x{img.size[1]} RGB  {size_b / 1024.0:6.1f} KB")
+        print(f"[TEX V5] {fname:32s} {img.size[0]}x{img.size[1]} RGB  {size_b / 1024.0:6.1f} KB")
     return report
 
 

@@ -53,17 +53,17 @@ export default function Colophon() {
                 </p>
                 <ul className="space-y-1.5 font-bold text-[#1E1B18]">
                   <li>
-                    <Link href="/about" className="hover:text-[#FF2E9B] transition-colors">
+                    <Link href="/about" className="inline-block py-1.5 -my-1.5 hover:text-[#FF2E9B] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E9B] rounded-sm">
                       {lang === "vi" ? "Câu Chuyện Thương Hiệu" : "Brand Story"}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/packaging" className="hover:text-[#FF2E9B] transition-colors">
+                    <Link href="/packaging" className="inline-block py-1.5 -my-1.5 hover:text-[#FF2E9B] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E9B] rounded-sm">
                       {lang === "vi" ? "Hộp Quà & Bao Bì" : "Packaging & Gift Box"}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/wish-club" className="hover:text-[#FF2E9B] transition-colors">
+                    <Link href="/wish-club" className="inline-block py-1.5 -my-1.5 hover:text-[#FF2E9B] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E9B] rounded-sm">
                       {lang === "vi" ? "Thẻ Thành Viên Wish Club" : "Wish Club Membership"}
                     </Link>
                   </li>
@@ -77,22 +77,22 @@ export default function Colophon() {
                 </h3>
                 <ul className="space-y-2 font-bold text-[#1E1B18]">
                   <li>
-                    <Link href="/menu#cakes-big" className="hover:text-[#FF2E9B] transition-colors">
+                    <Link href="/menu#cakes-big" className="inline-block py-1.5 -my-1.5 hover:text-[#FF2E9B] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E9B] rounded-sm">
                       {lang === "vi" ? "Bánh Kem - Bánh Sinh Nhật" : "Celebration Cakes"}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/menu#cakes-small" className="hover:text-[#FF2E9B] transition-colors">
+                    <Link href="/menu#cakes-small" className="inline-block py-1.5 -my-1.5 hover:text-[#FF2E9B] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E9B] rounded-sm">
                       {lang === "vi" ? "Bánh Kem Nhỏ" : "Petite Cakes & Slices"}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/menu#combo" className="hover:text-[#FF2E9B] transition-colors">
+                    <Link href="/menu#combo" className="inline-block py-1.5 -my-1.5 hover:text-[#FF2E9B] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E9B] rounded-sm">
                       {lang === "vi" ? "Combo" : "Curated Gift Combos"}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/menu#baked-goods" className="hover:text-[#FF2E9B] transition-colors">
+                    <Link href="/menu#baked-goods" className="inline-block py-1.5 -my-1.5 hover:text-[#FF2E9B] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF2E9B] rounded-sm">
                       {lang === "vi" ? "Bánh Nướng" : "Daily Fresh Bakes"}
                     </Link>
                   </li>

@@ -1890,32 +1890,34 @@ def _build_croissant_horn(
         if i == 0 or i == n_spine - 1:
             taper = 0.0
 
-        # Asymmetric shingled overlapping laminated croissant collars with crisp overhanging fold lips
+        # Asymmetric shingled overlapping laminated croissant collars with crisp overhanging flaking fold lips
         phase = a_s * (m_half + 0.58)
         lip_overhang = 0.0
         if phase < 0.58:
             # Central puffed crown collar tucking sharply under lip edge at phase=0.58
             c_frac = phase / 0.58
-            if c_frac < 0.80:
-                collar_mod = 1.18 - 0.14 * (c_frac / 0.80) ** 1.8
+            if c_frac < 0.78:
+                collar_mod = 1.22 - 0.12 * (c_frac / 0.78) ** 1.6
             else:
-                # Crisp drop into tucked groove
-                g_t = (c_frac - 0.80) / 0.20
-                collar_mod = 1.04 - 0.44 * (g_t ** 1.4)
-            lip_overhang = 0.16 * R0 * taper * (c_frac ** 2.2)
+                # Crisp drop into deep tucked laminated groove
+                g_t = (c_frac - 0.78) / 0.22
+                collar_mod = 1.10 - 0.54 * (g_t ** 1.35)
+            lip_overhang = 0.20 * R0 * taper * (c_frac ** 2.0)
         else:
             frac = (phase - 0.58) % 1.0
-            # Sharp tucked crease at frac=0, steep overhanging pastry fold lip rising to frac=0.22, smooth taper to 0.60
-            if frac < 0.14:
-                collar_mod = 0.56 + 0.26 * ((frac / 0.14) ** 0.70)
-            elif frac < 0.26:
-                u_l = (frac - 0.14) / 0.12
-                collar_mod = 0.82 + 0.34 * math.sin(0.5 * math.pi * u_l)
+            # Sharp tucked crease at frac=0, steep overhanging pastry flaking lip rising to frac=0.22
+            if frac < 0.12:
+                collar_mod = 0.50 + 0.30 * ((frac / 0.12) ** 0.65)
+            elif frac < 0.24:
+                u_l = (frac - 0.12) / 0.12
+                collar_mod = 0.80 + 0.42 * math.sin(0.5 * math.pi * u_l)
             else:
-                u_d = (frac - 0.26) / 0.74
-                collar_mod = 1.16 - 0.56 * (u_d ** 1.65)
+                u_d = (frac - 0.24) / 0.76
+                # Micro-stepped laminated dough flakes along the collar slope
+                lam_step = 0.032 * math.sin(u_d * math.pi * 6.0)
+                collar_mod = 1.22 - 0.66 * (u_d ** 1.55) + lam_step
             # Forward lip flare so outer pastry layer physically overhangs inner crease
-            lip_overhang = -0.18 * R0 * taper * math.sin(math.pi * min(1.0, frac / 0.40))
+            lip_overhang = -0.24 * R0 * taper * math.sin(math.pi * min(1.0, frac / 0.38))
 
         rad_base = R0 * taper * max(0.18, collar_mod)
 
@@ -1923,7 +1925,7 @@ def _build_croissant_horn(
             v = j / n_ring
             ang = 2.0 * math.pi * v
             ca, sa = math.cos(ang), math.sin(ang)
-            flaky = 1.0 + 0.045 * math.cos(5.0 * ang + 2.0 * math.pi * phase)
+            flaky = 1.0 + 0.068 * math.cos(7.0 * ang + 2.0 * math.pi * phase) + 0.028 * math.sin(13.0 * ang - 3.0 * phase)
             r_eff = rad_base * flaky
             off_rad = r_eff * ca * 1.06
             off_z = r_eff * sa * (0.62 if sa < 0.0 else 1.04)
@@ -2500,31 +2502,31 @@ def _build_botanical_shrub(
 
     parts: List[Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
 
-    # 1. Central branching stem + 5 organic multi-tier frond twigs (using tapered tube_curve segments)
-    n_fronds = 5
+    # 1. Central branching stem + multi-tier lush canopy boughs (fully clothed in leaf clusters)
+    n_fronds = 7 if H > 1.2 else 5
     frond_paths: List[List[Vec3]] = []
-    trunk_top = (rng.uniform(-0.02, 0.02) * S, rng.uniform(-0.02, 0.02) * S, H * 0.44)
+    trunk_top = (rng.uniform(-0.02, 0.02) * S, rng.uniform(-0.02, 0.02) * S, H * 0.40)
     t_pos, t_norm, t_uv, t_idx, _ = _build_tube_curve(
-        [(0.0, 0.0, 0.0), (0.0, 0.0, H * 0.06), (trunk_top[0] * 0.4, trunk_top[1] * 0.4, H * 0.24), trunk_top],
-        radius=max(0.006, S * 0.036),
-        radius_end=max(0.003, S * 0.018),
+        [(0.0, 0.0, 0.0), (0.0, 0.0, H * 0.06), (trunk_top[0] * 0.4, trunk_top[1] * 0.4, H * 0.22), trunk_top],
+        radius=max(0.006, S * 0.032),
+        radius_end=max(0.003, S * 0.016),
         segments=6,
     )
     parts.append((t_pos, t_norm, t_uv, t_idx))
 
     for fi in range(n_fronds):
-        az = (2.0 * math.pi * fi) / n_fronds + rng.uniform(-0.22, 0.22)
-        tier_frac = 0.56 + 0.36 * ((fi % 3) / 2.0) if fi > 0 else 0.94
-        reach = S * (0.24 if fi == 0 else rng.uniform(0.54, 0.78))
-        z_start = H * (0.34 if fi == 0 else rng.uniform(max(leaf_start_frac, 0.24), 0.44))
+        az = (2.0 * math.pi * fi) / n_fronds + rng.uniform(-0.18, 0.18)
+        tier_frac = 0.58 + 0.34 * ((fi % 3) / 2.0) if fi > 0 else 0.92
+        reach = S * (0.20 if fi == 0 else rng.uniform(0.46, 0.68))
+        z_start = H * (0.32 if fi == 0 else rng.uniform(max(leaf_start_frac, 0.22), 0.40))
         p0 = (trunk_top[0] * 0.7, trunk_top[1] * 0.7, z_start)
-        p1 = (reach * 0.42 * math.cos(az), reach * 0.42 * math.sin(az), 0.5 * (z_start + H * tier_frac) + 0.04 * H)
-        p2 = (reach * 0.86 * math.cos(az + 0.08), reach * 0.86 * math.sin(az + 0.08), H * tier_frac)
+        p1 = (reach * 0.46 * math.cos(az), reach * 0.46 * math.sin(az), 0.5 * (z_start + H * tier_frac) + 0.05 * H)
+        p2 = (reach * 0.88 * math.cos(az + 0.06), reach * 0.88 * math.sin(az + 0.06), H * tier_frac)
         frond_paths.append([p0, p1, p2])
         b_pos, b_norm, b_uv, b_idx, _ = _build_tube_curve(
             [p0, p1, p2],
-            radius=max(0.003, S * 0.016),
-            radius_end=max(0.0015, S * 0.006),
+            radius=max(0.003, S * 0.014),
+            radius_end=max(0.0015, S * 0.005),
             segments=5,
         )
         parts.append((b_pos, b_norm, b_uv, b_idx))
@@ -2566,8 +2568,9 @@ def _build_botanical_shrub(
         (11, 12, 14), (12, 13, 14),
     ]
 
-    leaf_len_base = max(0.055, min(0.135, 0.20 * H))
-    leaf_w_base = leaf_len_base * 0.42
+    # Scale leaf size & crown density proportionally so large street trees are lush, never bare sticks!
+    leaf_len_base = max(0.055, min(0.42, 0.16 * H))
+    leaf_w_base = leaf_len_base * 0.52
 
     leaf_positions: List[Tuple[float, float, float]] = []
     leaf_uvs: List[Tuple[float, float]] = []
@@ -2576,8 +2579,8 @@ def _build_botanical_shrub(
     golden_angle = math.pi * (3.0 - math.sqrt(5.0))
     for li in range(n_leaves):
         path = frond_paths[li % n_fronds]
-        # Interpolate organically along quadratic frond twig
-        u_twig = rng.uniform(0.25, 1.02)
+        # Bias toward outer 65% of each bough so branch tips are richly clothed in foliage
+        u_twig = rng.uniform(0.32, 1.06)
         t_clamped = min(1.0, max(0.0, u_twig))
         omt = 1.0 - t_clamped
         bx = omt * omt * path[0][0] + 2.0 * omt * t_clamped * path[1][0] + t_clamped * t_clamped * path[2][0]
@@ -2585,16 +2588,16 @@ def _build_botanical_shrub(
         bz = omt * omt * path[0][2] + 2.0 * omt * t_clamped * path[1][2] + t_clamped * t_clamped * path[2][2]
 
         phi = li * golden_angle + rng.uniform(-0.35, 0.35)
-        r_jit = rng.uniform(0.01, 0.14) * S
-        z_jit = rng.uniform(-0.06, 0.08) * H
+        r_jit = rng.uniform(0.01, 0.20) * S
+        z_jit = rng.uniform(-0.08, 0.12) * H
 
         ox = bx + r_jit * math.cos(phi)
         oy = by + r_jit * math.sin(phi)
-        oz = max(z_lo, min(H * 0.95, bz + z_jit))
+        oz = max(z_lo, min(H * 0.98, bz + z_jit))
 
         r_xy = math.hypot(ox, oy)
-        if r_xy > S * 0.88:
-            scale_r = (S * 0.88) / r_xy
+        if r_xy > S * 0.92:
+            scale_r = (S * 0.92) / r_xy
             ox *= scale_r
             oy *= scale_r
 

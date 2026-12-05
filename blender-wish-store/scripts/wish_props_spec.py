@@ -998,25 +998,26 @@ def riser_frame(cx: float) -> Grp:
 
 
 def cinnamon_roll(b: B, p, g: Grp, x, y):
-    """Spiral_roll (2.5 turns) with visible dark cinnamon spiral veins, organic undulating drip_crown
-    melted icing, toasted pecan crumble & pastel star sprinkles."""
+    """Spiral_roll (2.5 turns) with visible dark cinnamon spiral veins, glossy vanilla glaze drizzle,
+    piped buttercream swirl rosette, toasted pecan crumble & pastel star sprinkles."""
     H = 0.040
     ox, oy = x - 0.0025, y - 0.003
     b.roll(f"{p}_dough", "pastry_gold", (ox, oy, 0.0), radius=0.046, height=H, turns=2.5, ribbon_w=0.011, g=g)
-    # Organic undulating melted icing crown with hanging bulbous drips
-    b.drip(f"{p}_icingCrown", "white_frosting", (ox, oy, 0.034), radius=0.0462, height=0.0066, drips=12,
-           drop_min=0.009, drop_max=0.023, thick=0.0028, rim_h=0.005, wave_amp=0.0022, flare=0.0015, seed=11, g=g)
+    # Thin glossy glaze crown hugging the dough spiral (doesn't bury the flaky coils!)
+    b.drip(f"{p}_icingCrown", "white_frosting", (ox, oy, 0.036), radius=0.0375, height=0.0042, drips=12,
+           drop_min=0.007, drop_max=0.017, thick=0.0018, rim_h=0.0028, wave_amp=0.0016, flare=0.0010, seed=11, g=g)
     # Visible dark baked cinnamon-sugar spiral veins rising proud above the glaze crown
     coil = []
     for k in range(65):
         t = k / 64.0
         a = 2 * math.pi * 2.35 * t + 0.4
-        r = 0.004 + 0.029 * t
-        coil.append((r * math.cos(a), r * math.sin(a), 0.0414 - (r / 0.042) ** 2 * 0.0030))
-    b.tube(f"{p}_coil", "choco_dark", (ox, oy, 0.0), coil, 0.0022, 0.0015, seg=8, g=g)
-    # Slender piped white cream spiral accent tucked along the cinnamon vein
-    frost_rib = [(pt[0] * 0.90, pt[1] * 0.90, pt[2] + 0.0005) for pt in coil[10::2]]
-    b.tube(f"{p}_frostSpiral", "white_frosting", (ox, oy, 0.0), frost_rib, 0.0015, 0.0012, seg=6, g=g)
+        r = 0.004 + 0.031 * t
+        coil.append((r * math.cos(a), r * math.sin(a), 0.0414 - (r / 0.042) ** 2 * 0.0028))
+    b.tube(f"{p}_coil", "choco_dark", (ox, oy, 0.0), coil, 0.0024, 0.0016, seg=8, g=g)
+    # Sculpted piped buttercream swirl rosette in center + thin caramel gloss ribbon
+    b.fdome(f"{p}_swirlPeak", "white_frosting", (ox, oy, 0.0385), 0.0135, 0.011, flutes=10, amp=0.22, twist=150.0, seg=24, rings=10, g=g)
+    frost_rib = [(pt[0] * 0.88, pt[1] * 0.88, pt[2] + 0.0006) for pt in coil[10::2]]
+    b.tube(f"{p}_frostSpiral", "glaze_caramel", (ox, oy, 0.0), frost_rib, 0.0013, 0.0010, seg=6, g=g)
     # Toasted pecan crumble nuggets around top crown
     for k, (px, py, rot_p) in enumerate([(-0.024, 0.012, 20), (0.022, 0.018, -35), (-0.018, -0.022, 50),
                                          (0.025, -0.014, -15), (0.004, 0.028, 70), (-0.006, -0.028, -60),
@@ -1088,26 +1089,34 @@ def tart(b: B, p, g: Grp, x, y, kind):
 
 
 def croissant(b: B, p, g: Grp, x, y, rotz=0.0, white_glaze=False):
-    """Deeply sculpted 7-lobe croissant_horn topped with a drip_crown strawberry or white vanilla glaze
-    saddle + toasted almond slivers + sugar pearls."""
+    """Deeply sculpted 7-lobe laminated croissant_horn with visible flaky golden-butter ridges,
+    fine glossy icing drizzle ribbons, toasted almond slivers & wet glazed berry crown."""
     gg = g.sub((x, y, 0.0), (0, 0, rotz))
     b.horn(f"{p}_horn", "pastry_gold", (0, 0, 0), length=0.132, radius=0.033, lobes=7, curve=78.0, g=gg)
     glaze_m = "white_frosting" if white_glaze else "strawberry_glaze"
-    # Sculpted drip_crown glaze saddle hugging the central and flanking lobes
-    b.drip(f"{p}_glazeSaddle", glaze_m, (0.0, 0.007, 0.044), radius=0.025, height=0.0175, drips=14,
-           drop_min=0.009, drop_max=0.022, thick=0.0030, rim_h=0.0045, wave_amp=0.0018, seed=31,
-           scale=(1.58, 0.92, 1.0), g=gg)
-    for sgn, nm in ((-1, "L"), (1, "R")):
-        b.drip(f"{p}_glazeWing{nm}", glaze_m, (sgn * 0.031, -0.002, 0.035), radius=0.0155, height=0.0125,
-               drips=8, drop_min=0.007, drop_max=0.015, thick=0.0026, rim_h=0.0035, wave_amp=0.0014,
-               seed=41 + sgn, rot=(4.0, sgn * 18.0, -sgn * 22.0), g=gg)
+    # Delicate zigzag glossy icing drizzle ribbons following croissant arch (revealing laminated crust!)
+    for di in range(5):
+        xx_c = -0.028 + di * 0.014
+        z_top = 0.056 - 0.014 * (xx_c / 0.05) ** 2
+        y_ctr = 0.008 - 0.010 * (xx_c / 0.05) ** 2
+        strand = [
+            (xx_c - 0.004, y_ctr - 0.024, z_top - 0.018),
+            (xx_c - 0.001, y_ctr - 0.011, z_top - 0.004),
+            (xx_c + 0.002, y_ctr + 0.001, z_top + 0.001),
+            (xx_c + 0.004, y_ctr + 0.012, z_top - 0.005),
+            (xx_c + 0.006, y_ctr + 0.023, z_top - 0.019),
+        ]
+        b.tube(f"{p}_drizzle{di}", glaze_m, (0.0, 0.0, 0.0), strand, 0.0018, 0.0013, seg=7, g=gg)
+    # Wet-gloss glazed strawberry / berry jewel nestled cleanly at central fold crown
+    b.sph(f"{p}_berryCrown", "cherry_gloss" if not white_glaze else "glaze_caramel", (0.0, 0.007, 0.056), 0.0065,
+          sc=(1.1, 1.0, 0.92), seg=12, rings=8, g=gg)
     # Toasted almond slivers (tapered beveled oval flakes)
     almond_pts = [(-0.0048, 0.0), (-0.0022, 0.0025), (0.0025, 0.0022), (0.0048, 0.0),
                   (0.0025, -0.0022), (-0.0022, -0.0025)]
     for i, (xx, dy, rz_a) in enumerate([(-0.022, 0.006, 28), (-0.006, -0.008, -18), (0.008, 0.009, 52),
                                         (0.022, -0.004, -34), (-0.034, -0.003, 14), (0.032, 0.005, -48)]):
         yt = 0.009 - 0.012 * (xx / 0.05) ** 2 + dy
-        zt = 0.060 - 0.016 * (xx / 0.05) ** 2
+        zt = 0.055 - 0.016 * (xx / 0.05) ** 2
         b.poly(f"{p}_almond{i}", "sponge_crumb", almond_pts, 0.0014, (xx, yt, zt),
                rot=(18 if dy < 0 else -14, -18 * (xx / 0.05), rz_a), g=gg)
     # Sugar pearls & crisp 3D pastel stars
@@ -1115,14 +1124,14 @@ def croissant(b: B, p, g: Grp, x, y, rotz=0.0, white_glaze=False):
                                       (0.013, 0.004, "chrome"), (0.027, -0.003, "white_ceramic"),
                                       (0.002, -0.010, "chrome")]):
         yt = 0.009 - 0.012 * (xx / 0.05) ** 2 + dy
-        zt = 0.0605 - 0.016 * (xx / 0.05) ** 2
-        b.sph(f"{p}_pearl{k}", pm, (xx, yt, zt), 0.0024, seg=8, rings=5, g=gg)
+        zt = 0.056 - 0.016 * (xx / 0.05) ** 2
+        b.sph(f"{p}_pearl{k}", pm, (xx, yt, zt), 0.0022, seg=8, rings=5, g=gg)
     for i, (xx, dy, sm) in enumerate([(-0.016, -0.004, "pink_hot" if white_glaze else "white_frosting"),
-                                      (0.004, 0.004, "yellow_star"),
+                                      (0.008, -0.005, "yellow_star"),
                                       (0.019, -0.006, "white_frosting")]):
         yt = 0.009 - 0.012 * (xx / 0.05) ** 2 + dy
-        zt = 0.0605 - 0.016 * (xx / 0.05) ** 2
-        b.star(f"{p}_wstar{i}", sm, (xx, yt, zt), 0.0052, 0.0023, 0.0016, rot=(0, 0, 33 * i), g=gg)
+        zt = 0.056 - 0.016 * (xx / 0.05) ** 2
+        b.star(f"{p}_wstar{i}", sm, (xx, yt, zt), 0.0050, 0.0022, 0.0015, rot=(0, 0, 33 * i), g=gg)
 
 
 def cookie_prof(R, t):
@@ -1279,41 +1288,67 @@ def _chaikin(pts, n=2):
 
 
 def star_spoon(b: B, p, mat, g: Grp, s=1.0):
-    """Hollow oval bowl + tapered flat stem + embossed collar/crest/jewel + pierced rounded 5-point star loop.
-    Frame g: bowl bottom at local z~0, handle along +Z, flat face normal = local +X."""
-    t = 0.0030 * s
-    R = 0.0105 * s
-    d = 0.0036 * s
-    accent = "brass" if mat == "chrome" else "chrome"
+    """Single-piece Mirror 304 Chrome sculpted WISH Star Spoon matching Slide 29 (p70_29.png):
+    thick deep rounded bowl + smooth tapered oval cutlery stem (zero floating ribs) + chunky beveled 5-point star ring handle."""
+    R = 0.0142 * s
+    d = 0.0056 * s
+    wall = 0.0012 * s
     prof = [(0.0, 0.0)]
-    for k in (0.3, 0.6, 0.9):
-        prof.append((k * R, d * k * k))
-    prof += [(R, d), (R, d + 0.0004 * s)]
-    for k in (0.9, 0.6, 0.3):
-        prof.append((k * R, d * k * k + 0.0004 * s))
-    prof.append((0.0, 0.0004 * s))
-    b.lathe(f"{p}_bowl", mat, (0.0, 0.0, 0.0140 * s), prof, seg=28, rot=(0, 90, 0), scale=(1.30, 1.0, 1.0), g=g)
-    z0, z1 = 0.0265 * s, 0.1030 * s
-    w0, w1 = 0.0058 * s, 0.0088 * s
-    b.poly(f"{p}_stem", mat, [(-z0, -w0 / 2), (-z0, w0 / 2), (-z1, w1 / 2), (-z1, -w1 / 2)], t, (0.0022 * s, 0.0, 0.0),
+    for k in (0.20, 0.42, 0.66, 0.86, 0.96):
+        prof.append((k * R, d * (k ** 1.80)))
+    prof += [(R, d), (R + 0.0005 * s, d + wall * 0.55), (R, d + wall)]
+    for k in (0.94, 0.75, 0.52, 0.28):
+        prof.append((k * R, d * (k ** 1.80) + wall))
+    prof.append((0.0, wall))
+    b.lathe(f"{p}_bowl", mat, (0.0, 0.0, 0.0155 * s), prof, seg=44, rot=(0, 90, 0), scale=(1.28, 1.0, 1.0), g=g)
+
+    # Ergonomic rounded-oval cutlery neck & tapered stem (continuous sleek curve, zero mid-stem bumps!)
+    z0, z1 = 0.0308 * s, 0.1060 * s
+    stem_pts = []
+    for i in range(17):
+        u = i / 16.0
+        zz = z0 + (z1 - z0) * u
+        xx = 0.0040 * s + 0.0012 * s * math.sin(math.pi * u) + 0.0006 * s * u
+        stem_pts.append((xx, 0.0, zz))
+    b.add(
+        f"{p}_stem",
+        "tube_curve",
+        mat,
+        (0.0, 0.0, 0.0),
+        params={
+            "points": [tuple(round(v, 6) for v in q) for q in stem_pts],
+            "radius": 0.0038 * s,
+            "radius_end": 0.0060 * s,
+            "segments": 22,
+        },
+        scale=(0.50, 1.0, 1.0),
+        smooth=True,
+        g=g,
+    )
+    # Shallow crisp engraved star accent on upper stem (no protruding blobs)
+    b.star(f"{p}_crestStar", mat, (0.0068 * s, 0.0, 0.088 * s), 0.0026 * s, 0.0012 * s, 0.0004 * s,
            rot=(0, 90, 0), g=g)
-    x_top = 0.0050 * s
-    b.box(f"{p}_collar", accent, (x_top + 0.0003 * s, 0.0, 0.0280 * s), (0.0014 * s, w0 * 1.18, 0.0042 * s), bevel=0.0004 * s, g=g)
-    b.poly(f"{p}_rib", mat, [(-(0.034 * s), -0.0012 * s), (-(0.034 * s), 0.0012 * s),
-                              (-(0.095 * s), 0.0018 * s), (-(0.095 * s), -0.0018 * s)],
-           0.0009 * s, (x_top, 0.0, 0.0), rot=(0, 90, 0), g=g)
-    crest_pts = [(0.0046 * s * math.cos(2 * math.pi * i / 14), 0.0028 * s * math.sin(2 * math.pi * i / 14)) for i in range(14)]
-    b.poly(f"{p}_crest", accent, crest_pts, 0.0010 * s, (x_top + 0.0002 * s, 0.0, 0.068 * s), rot=(0, 90, 0), g=g)
-    b.star(f"{p}_crestStar", mat, (x_top + 0.0012 * s, 0.0, 0.068 * s), 0.0026 * s, 0.0012 * s, 0.0007 * s,
-           rot=(0, 90, 0), g=g)
-    for kb, zb_off in enumerate((-0.0085 * s, 0.0085 * s)):
-        b.sph(f"{p}_bead{kb}", accent, (x_top + 0.0009 * s, 0.0, 0.068 * s + zb_off), 0.0009 * s, seg=10, rings=6, g=g)
-    outer = _chaikin(star_points_2d(0.0155 * s, 0.0084 * s, 5, 180.0), 2)
-    hole = _chaikin(star_points_2d(0.0076 * s, 0.0040 * s, 5, 180.0), 2)
-    zc = 0.1165 * s
-    b.poly_holes(f"{p}_star", mat, outer, [hole], t, (0.0022 * s, 0.0, zc), rot=(0, 90, 0), g=g, smooth=False)
-    rim_in = _chaikin(star_points_2d(0.0094 * s, 0.0051 * s, 5, 180.0), 2)
-    b.poly_holes(f"{p}_starRim", accent, outer, [rim_in], 0.0008 * s, (x_top + 0.0001 * s, 0.0, zc), rot=(0, 90, 0), g=g, smooth=False)
+
+    # Chunky ~4 mm beveled continuous 3D hollow 5-point star ring handle (single smooth Chaikin closed tube)
+    star_loop = _chaikin(star_points_2d(0.0162 * s, 0.0092 * s, 5, 180.0), 2)
+    zc = 0.1190 * s
+    ring_pts = [(0.0, q[0], q[1]) for q in star_loop]
+    b.add(
+        f"{p}_starRing",
+        "tube_curve",
+        mat,
+        (0.0048 * s, 0.0, zc),
+        params={
+            "points": [tuple(round(v, 6) for v in q) for q in ring_pts],
+            "radius": 0.0042 * s,
+            "radius_end": 0.0042 * s,
+            "segments": 16,
+            "closed": True,
+        },
+        scale=(0.56, 1.0, 1.0),
+        smooth=True,
+        g=g,
+    )
 
 
 # --------------------------------------------------------------------------------------
@@ -1394,6 +1429,10 @@ def house_box(b: B, p, cx, cy, zb, w, d, h, blue=False, window=True, bow=True, h
                (cx, cy - d / 2 + wt * 0.72, zb + zw_rel), rot=(90, 0, 0))
         b.box(f"{p}_winSill", trim_m, (cx, cy - d / 2 - 0.0016, zb + zw_rel - 0.0012),
               (ww + 0.013, 0.0056, 0.0040), bevel=0.0012)
+        if not blue:
+            # Slide 26 Signature Acid-Lime (#CEFF05) scalloped awning over arched window!
+            b.box(f"{p}_limeAwning", "lime", (cx, cy - d / 2 - 0.0022, zb + zw_rel + wh + 0.003),
+                  (ww + 0.016, 0.0068, 0.0065), bevel=0.0012)
         cake_flav = flavor or ("tux" if blue else "melon")
         k_cake = min((ww * 0.72) / 0.031, (wh * 0.64) / 0.028, (d - 2.6 * wt) / 0.044)
         g = Grp((cx, cy - d * 0.06, zb + wt + 0.0020), (0, 0, 0))
@@ -1404,7 +1443,7 @@ def house_box(b: B, p, cx, cy, zb, w, d, h, blue=False, window=True, bow=True, h
     rh = rh if rh is not None else 0.36 * w
     ov = 0.011 * (w / 0.19)
     rw, rd = w + 2 * ov, d + 2 * ov
-    b.poly(f"{p}_gable", mat, [(-w / 2, 0.0), (w / 2, 0.0), (0.0, rh)], d * 0.990, (cx, cy, zb + h), rot=(90, 0, 0), uv="fit_front")
+    b.poly(f"{p}_gable", "pink_blush" if not blue else "cyan_pale", [(-w / 2, 0.0), (w / 2, 0.0), (0.0, rh)], d * 0.990, (cx, cy, zb + h), rot=(90, 0, 0), uv="box")
     b.star(f"{p}_gableStar", "brass", (cx, cy - d * 0.496, zb + h + rh * 0.42), 0.0075 * (w / 0.18), 0.0036 * (w / 0.18), 0.0018, rot=(90, 0, 0))
     a = math.atan2(rh, rw / 2)
     Lp = math.hypot(rw / 2, rh) + 0.0045
@@ -1423,16 +1462,17 @@ def house_box(b: B, p, cx, cy, zb, w, d, h, blue=False, window=True, bow=True, h
         for s_g, gy in (("F", -rr), ("B", rr)):
             b.tor(f"{p}_grom{s_g}", "brass", (cx, cy + gy, ridge + 0.0032), 0.0045 * k, 0.0014 * k, ms=14, ns=8)
         arc = [(0.0, -rr * math.cos(math.pi * i / 18), rr * 0.96 * math.sin(math.pi * i / 18)) for i in range(19)]
-        b.tube(f"{p}_handle", "mint_ribbon", (cx, cy, ridge + 0.0032), arc, 0.0030 * k, seg=10)
+        b.tube(f"{p}_handle", "woven_cord_mint", (cx, cy, ridge + 0.0032), arc, 0.0032 * k, seg=10)
     if bow:
         bwid, bhei, bdep = 0.058 * k + 0.02, 0.032 * k + 0.012, 0.017 * k + 0.008
         kb = bdep / 0.036
         by_bow = cy - d * 0.985 / 2 - 0.004 * kb
-        b.bow(f"{p}_bow", "mint_ribbon", (cx, by_bow, ridge + 0.001), width=bwid, height=bhei, depth=bdep)
+        bow_m = "mint_ribbon" if blue else "satin_bow_white"
+        b.bow(f"{p}_bow", bow_m, (cx, by_bow, ridge + 0.001), width=bwid, height=bhei, depth=bdep)
         for ts, sg in (("L", -1.0), ("R", 1.0)):
             tail = [(sg * 0.003 * k, 0.0, 0.0), (sg * 0.014 * k, -0.004 * k, -0.012 * k),
                     (sg * 0.024 * k, -0.006 * k, -0.028 * k), (sg * 0.029 * k, -0.003 * k, -0.044 * k)]
-            b.tube(f"{p}_bowTail{ts}", "mint_ribbon", (cx, by_bow - 0.002, ridge - 0.001), tail, 0.0024 * k, seg=8)
+            b.tube(f"{p}_bowTail{ts}", bow_m, (cx, by_bow - 0.002, ridge - 0.001), tail, 0.0024 * k, seg=8)
     return ridge
 
 
@@ -1469,60 +1509,91 @@ def candy_jar(b: B, p, cx, cy, zb, r=0.05, h=0.14):
 
 
 def gift_bag(b: B, p, cx, cy, zb, w=0.11, d=0.055, h=0.185, mat="packaging_bag_xs", star_mat="brass", window=True, ribbon_mat="mint_ribbon"):
-    """Size XS standing boutique gift bag: recessed arched PET window + interior cat cake, turnover cuff, 4 brass grommets, braided satin rope handles & star charm."""
-    wt = 0.0026
+    """Size XS Gable-Top House Carry Bag matching Slide 28 & đồ án/túi xs_trước:
+    cyan/yellow striped body + crystal-clear PET arch window showing lit mini cake + hot-pink pitched house roof & flat pink strap handles."""
+    wt = 0.0024
+    hb = h * 0.76
+    rh = w * 0.28
     if window:
         b.box(f"{p}_base", "white_matte", (cx, cy, zb + wt / 2), (w - 0.001, d - 0.001, wt), bevel=0.0006)
         b.box(f"{p}_liner", "pink_blush", (cx, cy, zb + wt + 0.0009), (w - 2.4 * wt, d - 2.4 * wt, 0.0018), bevel=0.0004)
-        b.box(f"{p}_back", mat, (cx, cy + d / 2 - wt / 2, zb + h / 2), (w, wt, h), bevel=0.0020, uv="fit_front")
-        b.box(f"{p}_backLiner", "pink_soft", (cx, cy + d / 2 - wt - 0.0008, zb + h / 2), (w - 2.2 * wt, 0.0014, h - 0.010), bevel=0.0004)
+        b.box(f"{p}_back", mat, (cx, cy + d / 2 - wt / 2, zb + hb / 2), (w, wt, hb), bevel=0.0018, uv="fit_front")
+        b.box(f"{p}_backLiner", "box_house_s_interior", (cx, cy + d / 2 - wt - 0.0008, zb + hb / 2), (w - 2.2 * wt, 0.0014, hb - 0.008), bevel=0.0004, uv="fit_front")
         for side, sg in (("L", -1.0), ("R", 1.0)):
-            b.box(f"{p}_side{side}", mat, (cx + sg * (w / 2 - wt / 2), cy + wt / 2, zb + h / 2),
-                  (wt, d - wt, h), bevel=0.0020, uv="box")
-            b.box(f"{p}_pleat{side}", "pink_soft", (cx + sg * (w / 2 + 0.0004), cy, zb + h * 0.52),
-                  (0.0014, 0.0040, h * 0.90), bevel=0.0004)
-        ww, wh = 0.35 * w, 0.34 * h
-        zw_rel = 0.28 * h
-        outer_pts = [(-w / 2, 0.0), (w / 2, 0.0), (w / 2, h), (-w / 2, h)]
-        arch_hole = [(px, py + zw_rel) for px, py in arch_window_pts(ww, wh, n=12)]
+            b.box(f"{p}_side{side}", mat, (cx + sg * (w / 2 - wt / 2), cy + wt / 2, zb + hb / 2),
+                  (wt, d - wt, hb), bevel=0.0018, uv="fit_front")
+            b.box(f"{p}_pleat{side}", "pink_soft", (cx + sg * (w / 2 + 0.0004), cy, zb + hb * 0.50),
+                  (0.0014, 0.0038, hb * 0.88), bevel=0.0004)
+        ww, wh = 0.46 * w, 0.46 * hb
+        zw_rel = 0.22 * hb
+        outer_pts = [(-w / 2, 0.0), (w / 2, 0.0), (w / 2, hb), (-w / 2, hb)]
+        arch_hole = [(px, py + zw_rel) for px, py in arch_window_pts(ww, wh, n=14)]
         b.poly_holes(f"{p}_front", mat, outer_pts, [arch_hole], wt, (cx, cy - d / 2 + wt / 2, zb),
                      rot=(90, 0, 0), uv="fit_front", smooth=False)
-        frame_out = arch_window_pts(ww + 0.006, wh + 0.005, n=12)
-        frame_in = [(px, py + 0.0018) for px, py in arch_window_pts(ww, wh, n=12)]
-        b.poly_holes(f"{p}_winFrame", "white_matte", frame_out, [frame_in], 0.0022,
-                     (cx, cy - d / 2 - 0.0005, zb + zw_rel - 0.0018), rot=(90, 0, 0), smooth=False)
-        b.poly(f"{p}_winGlass", "pet_window_frosted", arch_window_pts(ww + 0.002, wh + 0.001, n=12), 0.0009,
+        frame_out = arch_window_pts(ww + 0.007, wh + 0.006, n=14)
+        frame_in = [(px, py + 0.0018) for px, py in arch_window_pts(ww, wh, n=14)]
+        b.poly_holes(f"{p}_winFrame", "pink_hot", frame_out, [frame_in], 0.0022,
+                     (cx, cy - d / 2 - 0.0006, zb + zw_rel - 0.0018), rot=(90, 0, 0), smooth=False)
+        b.poly(f"{p}_winGlass", "pet_window_frosted", arch_window_pts(ww + 0.0015, wh + 0.001, n=14), 0.0005,
                (cx, cy - d / 2 + wt * 0.72, zb + zw_rel), rot=(90, 0, 0))
-        g_cake = Grp((cx, cy - 0.002, zb + wt + 0.0018), (0, 0, 0))
-        mini_cake(b, f"{p}_peekCake", g_cake, 0.0, 0.0, 0.0, k=min(0.95, ww / 0.036), flavor="melon")
+        b.box(f"{p}_winSill", "white_matte", (cx, cy - d / 2 - 0.0014, zb + zw_rel - 0.0012), (ww + 0.012, 0.0046, 0.0034), bevel=0.0010)
+        # Interior shelf pedestal + warm bounce lighting so mini_cake sits dead-center behind crystal-clear PET window!
+        b.box(f"{p}_inGlow", "emissive_warm", (cx, cy - 0.006, zb + hb - 0.006), (ww * 0.90, d * 0.48, 0.0030), bevel=0.0004)
+        b.box(f"{p}_cakePed", "white_matte", (cx, cy - d * 0.04, zb + zw_rel * 0.50), (w - 3.0 * wt, d * 0.70, zw_rel), bevel=0.0006)
+        g_cake = Grp((cx, cy - d * 0.08, zb + zw_rel), (0, 0, 0))
+        mini_cake(b, f"{p}_peekCake", g_cake, 0.0, 0.0, 0.0, k=min(1.68, (ww * 0.78) / 0.025), flavor="melon")
     else:
-        b.box(f"{p}_bag", mat, (cx, cy, zb + h / 2), (w, d, h), bevel=0.004, uv="fit_front")
-        b.star(f"{p}_star", star_mat, (cx, cy - d / 2 - 0.0008, zb + h * 0.46), 0.026, 0.012, 0.0028, rot=(90, 0, 0))
-    b.box(f"{p}_band", "white_matte", (cx, cy, zb + h - 0.0024), (w + 0.002, d + 0.002, 0.0048), bevel=0.0012)
-    x_gr = w * 0.19
-    y_gr = d * 0.46
-    z_gr_rel = -0.082 * h
-    z_gr = zb + h + z_gr_rel
+        b.box(f"{p}_bag", mat, (cx, cy, zb + hb / 2), (w, d, hb), bevel=0.004, uv="fit_front")
+        b.star(f"{p}_star", star_mat, (cx, cy - d / 2 - 0.0008, zb + hb * 0.46), 0.026, 0.012, 0.0028, rot=(90, 0, 0))
+
+    # Gable-Top Hot-Pink Pitched House Roof (Side-slope fold along Y so pitched roof faces front -Y & back +Y!)
+    ov = 0.007
+    rw, rd = w + 2 * ov, d + 0.010
+    z_eave = zb + hb
+    z_ridge = z_eave + rh
+    # Gable triangles on left & right ends
+    b.poly(f"{p}_gableCore", "cyan_pale", [(-d / 2.0, 0.0), (d / 2.0, 0.0), (0.0, rh)], w * 0.985,
+           (cx, cy, z_eave), rot=(90.0, 0.0, 90.0), uv="box")
+    ang = math.atan2(rh, rd / 2.0)
+    lp = math.hypot(rd / 2.0, rh) + 0.003
+    rt = 0.0034
+    ny, nz = math.sin(ang), math.cos(ang)
     for fb, sy in (("F", -1.0), ("B", 1.0)):
-        yg = cy + sy * y_gr
-        for lr, sx in (("L", -1.0), ("R", 1.0)):
-            b.tor(f"{p}_grom{fb}{lr}", "brass", (cx + sx * x_gr, cy + sy * (d * 0.505), z_gr), 0.0034, 0.0010, rot=(90, 0, 0), ms=12, ns=8)
-        for braid_i, phase in enumerate((0.0, math.pi)):
-            pts = []
-            for ti in range(21):
-                u = ti / 20.0
-                ang = math.pi * (1.0 - u)
-                bx = x_gr * math.cos(ang)
-                bz_rel = z_gr_rel + (-z_gr_rel + 0.044) * math.sin(ang)
-                twist = 7.0 * math.pi * u + phase
-                r_br = 0.0011 * math.sin(ang)
-                pts.append((bx + r_br * math.cos(twist) * math.sin(ang), r_br * math.sin(twist), bz_rel))
-            b.tube(f"{p}_handle{fb}{braid_i}", ribbon_mat if braid_i == 0 else "white_matte",
-                   (cx, yg, zb + h), pts, 0.0020, seg=8)
-    xt, yt = cx + x_gr + 0.002, cy - d / 2 - 0.0025
-    b.cyl2(f"{p}_tagCord", "brass", (xt, yt + 0.001, z_gr), (xt + 0.006, yt - 0.001, z_gr - 0.032), 0.0007, seg=8)
-    b.star(f"{p}_tagStar", star_mat, (xt + 0.007, yt - 0.0015, z_gr - 0.039), 0.011, 0.0052, 0.0024, rot=(86, 0, -14))
-    return zb + h + 0.052
+        rc_y = cy + sy * (rd / 4.0 + ny * rt / 2.0)
+        rc_z = z_eave + rh / 2.0 + nz * rt / 2.0
+        b.box(f"{p}_roof{fb}", "pink_hot", (cx, rc_y, rc_z), (rw, lp, rt), rot=(-sy * math.degrees(ang), 0.0, 0.0), bevel=0.0010)
+        ec_y = cy + sy * (rd / 4.0 - ny * 0.0012)
+        ec_z = z_eave + rh / 2.0 - nz * 0.0012
+        b.box(f"{p}_eave{fb}", "white_matte", (cx, ec_y, ec_z), (rw * 0.985, lp * 0.98, 0.0016), rot=(-sy * math.degrees(ang), 0.0, 0.0), bevel=0.0004)
+    # Front hot-pink scalloped eave frieze band + ridge cap
+    b.box(f"{p}_roofFrieze", "pink_hot", (cx, cy - rd / 2.0 + 0.004, z_eave - 0.002), (rw, 0.004, 0.010), bevel=0.0010)
+    b.cyl2(f"{p}_ridge", "pink_hot", (cx - rw / 2.0, cy, z_ridge + 0.0010), (cx + rw / 2.0, cy, z_ridge + 0.0010), 0.0046, seg=14)
+    b.star(f"{p}_roofStar", "yellow_star", (cx, cy - rd * 0.27, z_eave + rh * 0.56 + 0.003), 0.0095, 0.0044, 0.0020,
+           rot=(90.0 - math.degrees(ang), 0.0, 0.0))
+
+    # Tall flat hot-pink ribbon strap handles anchored along front & rear roof slopes (exact Slide 28 silhouette!)
+    x_st = w * 0.25
+    y_st = rd * 0.14
+    z_anch = z_ridge - 0.006
+    for fb, sy in (("F", -1.0), ("B", 1.0)):
+        pts_h = []
+        for ti in range(19):
+            u = ti / 18.0
+            a_h = math.pi * (1.0 - u)
+            pts_h.append((x_st * math.cos(a_h), sy * (y_st * (1.0 - 0.25 * math.sin(a_h))), 0.048 * math.sin(a_h)))
+        b.add(
+            f"{p}_strap{fb}",
+            "tube_curve",
+            "pink_hot",
+            (cx, cy, z_anch),
+            params={"points": [tuple(round(v, 6) for v in q) for q in pts_h], "radius": 0.0036, "radius_end": 0.0036, "segments": 12},
+            scale=(1.0, 0.34, 1.0),
+            smooth=True,
+        )
+    xt, yt = cx + x_st + 0.004, cy - rd * 0.22
+    b.cyl2(f"{p}_tagCord", "brass", (xt, yt, z_anch + 0.008), (xt + 0.008, yt - 0.008, z_anch - 0.018), 0.0006, seg=8)
+    b.star(f"{p}_tagStar", star_mat, (xt + 0.009, yt - 0.009, z_anch - 0.025), 0.010, 0.0048, 0.0022, rot=(66, 0, -14))
+    return z_ridge + 0.050
 
 
 def flat_box_stack(b: B, p, cx, cy, zb, w, d, n=2, mat="pink_blush_gloss"):
@@ -1719,9 +1790,12 @@ def build_packaging(seen) -> List[MeshItem]:
         d = (math.cos(a) * math.sin(lean), math.sin(a) * math.sin(lean), math.cos(lean))
         org = tuple(ptop[k] - d[k] * 0.050 for k in range(3))
         star_spoon(b, f"jar_spoon{i}", spoon_cols[i], Grp(org, (0.0, math.degrees(lean), az)), 0.9)
-    # ---------- Assembled house boxes on the counter (X~1.42, Y~4.12) ----------------
-    house_box(b, "cnt_houseL", 1.375, 4.14, zc, 0.20, 0.16, 0.115, blue=False, window=True, bow=True, handle=True)
+    # ---------- Stacked authentic V5 gift boxes on counter & rear return ----------------
+    zt_c = flat_box_stack(b, "cnt_flatStk", 1.375, 4.14, zc, 0.21, 0.17, n=2, mat="packaging_couture_m")
+    house_box(b, "cnt_houseL", 1.375, 4.14, zt_c, 0.19, 0.15, 0.110, blue=False, window=True, bow=True, handle=True)
     house_box(b, "cnt_houseS", 1.545, 4.10, zc, 0.115, 0.10, 0.075, blue=True, window=True, bow=True)
+    zt_r = flat_box_stack(b, "ret_flatStk", -3.72, 4.92, Z_REAR_BAR, 0.18, 0.14, n=2, mat="box_house_pink")
+    house_box(b, "ret_houseM", -3.72, 4.92, zt_r, 0.14, 0.11, 0.080, blue=True, window=True, bow=True)
 
     # ---------- Back wall floating shelves (Y=6.62) -----------------------------------
     segs = [(-3.55, -1.15), (1.05, 1.65), (3.25, 3.82)]
@@ -1760,6 +1834,24 @@ def build_packaging(seen) -> List[MeshItem]:
         b.box(f"bar_trayLip{nm}", "brass", (cx_, cy_, zr + 0.012), (sx_, sy_, 0.008), bevel=0.0012)
     for i, x in enumerate((-0.31, -0.11, 0.09)):
         coffee_cup(b, f"bar_cup{i}", x, 6.38, zr + 0.008, "white_ceramic", k=0.82, art=(i != 1), handle_az=-20 + 25 * i)
+    # Espresso syrup station: brass caddy + 3 tall glass syrup bottles with chrome pump dispensers + stainless frothing pitchers
+    b.box("bar_syrupTray", "brass", (0.44, 6.40, zr + 0.004), (0.32, 0.14, 0.008), bevel=0.002)
+    syrup_specs = [
+        ("Vanilla", 0.34, "syrup_amber", 0.19),
+        ("Berry", 0.44, "syrup_berry", 0.21),
+        ("Melon", 0.54, "syrup_mint", 0.18),
+    ]
+    for sname, sx_b, smat, sh_b in syrup_specs:
+        b.lathe(f"bar_syrup_{sname}", smat, (sx_b, 6.40, zr + 0.008),
+                [(0.0, 0.0), (0.032, 0.0), (0.034, sh_b * 0.58), (0.015, sh_b * 0.80), (0.014, sh_b), (0.0, sh_b)], seg=24)
+        b.cyl(f"bar_syrupNeck_{sname}", "chrome", sx_b, 6.40, zr + 0.008 + sh_b, 0.020, 0.0155, seg=18)
+        b.cyl(f"bar_syrupStem_{sname}", "chrome", sx_b, 6.40, zr + 0.028 + sh_b, 0.016, 0.0055, seg=12)
+        b.tube(f"bar_syrupSpout_{sname}", "chrome", (sx_b, 6.40, zr + 0.044 + sh_b),
+               [(0.0, 0.0, 0.0), (0.0, -0.024, 0.002), (0.0, -0.038, -0.008)], 0.0035, seg=8)
+    for pi_f, (fx_p, fy_p, fr_p) in enumerate([(-0.50, 6.24, 0.038), (0.24, 6.22, 0.034)]):
+        b.lathe(f"bar_pitcher_{pi_f}", "chrome", (fx_p, fy_p, zr),
+                [(0.0, 0.0), (fr_p, 0.0), (fr_p * 0.94, 0.065), (fr_p * 0.82, 0.105), (fr_p * 0.88, 0.116), (0.0, 0.116)], seg=24)
+        cup_handle(b, f"bar_pitcherHandle_{pi_f}", "chrome", fx_p + fr_p * 0.90, fy_p, zr + 0.058, 0.022, 0.004, 0.0)
     # satin bow_ribbon spool rack
     x0, y0 = 0.90, 6.40
     b.box("bar_rackBase", "oak_dark", (x0, y0, zr + 0.011), (0.42, 0.14, 0.022), bevel=0.003)
@@ -1969,8 +2061,8 @@ def build_cafe(seen) -> List[MeshItem]:
     for i, (y, z, o, m, st) in enumerate([(2.86, 2.44, 0.050, "emissive_neon_pink", 90), (4.94, 2.46, 0.050, "emissive_neon_cyan", 100),
                                           (2.90, 1.96, 0.034, "emissive_neon_cyan", 80), (4.90, 1.98, 0.034, "emissive_neon_pink", 95)]):
         b.poly(f"neon_star{i}", m, star_points_2d(o, o * 0.46, 5, 90.0), 0.016, (xw - 0.008, y, z), rot=WALL_EUL)
-    # ---------- True 3D Bezier wall sculptures (W + star mark, house-star icon) --------------
-    wall_sculpture(b, "wall_W", "W_STAR_MARK", 3.90, 3.06, 0.64, ["pink_hot", "yellow_star"], pins=4)
+    # ---------- True 3D Bezier wall sculptures (full curly Wish wordmark + house-star icon) --------------
+    wall_sculpture(b, "wall_W", "WISH_WORDMARK", 3.90, 3.06, 1.18, ["pink_hot", "pink_hot", "pink_hot", "pink_hot", "yellow_star"], pins=4)
     house_icon(b, "wall_house", 3.90, 1.45, 0.30)
 
     # ---------- Floor-length pleated curtains flanking the banquette alcove ---------------------
